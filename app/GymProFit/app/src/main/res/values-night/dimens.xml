@@ -5,4 +5,8 @@
     <!-- GP-292: la fuerza del grano de ruido del fondo ambiental, en niveles de color (su
          desviación típica; Ambiente.pintar). Más en oscuro, donde un nivel se nota más. -->
     <item name="gp_ambiente_grano" format="float" type="dimen">1.5</item>
+    <!-- GP-292: la fuerza del grano del relleno del cristal estático, en niveles de alfa
+         (RellenoCristal). Con medio nivel el redondeo de la mezcla deja de dibujar franjas; se
+         suma al grano del fondo, tres veces mayor, y no se nota. -->
+    <item name="gp_cristal_grano" format="float" type="dimen">0.5</item>
 </resources>
