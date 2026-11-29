@@ -239,7 +239,11 @@ jobs:
 
       # Caché de Gradle (dependencias y wrapper)
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # Caché básica, de código abierto: la «enhanced» por defecto es un
+          # componente cerrado de Gradle que obliga a aceptar sus Términos de Uso.
+          cache-provider: basic
 
       # Versionado en ci/ con otro nombre: google-services.json está en el .gitignore.
       # Lo comparte con app-release-r8.
@@ -280,7 +284,11 @@ jobs:
           java-version: "17"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # Caché básica, de código abierto: la «enhanced» por defecto es un
+          # componente cerrado de Gradle que obliga a aceptar sus Términos de Uso.
+          cache-provider: basic
 
       # Para compilar el módulo de los tests hace falta, como en android-build-test.
       - name: google-services.json de mentira
@@ -347,7 +355,11 @@ jobs:
           cache: maven
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # Caché básica, de código abierto: la «enhanced» por defecto es un
+          # componente cerrado de Gradle que obliga a aceptar sus Términos de Uso.
+          cache-provider: basic
 
       # El emulador necesita KVM: en los runners de Ubuntu hay que abrirlo al usuario.
       - name: Habilitar KVM
