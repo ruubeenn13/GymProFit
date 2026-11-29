@@ -14,12 +14,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 // ============================================================
 // HojasVersionadasWebTest — cada página de web/ pide sus hojas con la versión de su
@@ -118,9 +116,7 @@ public class HojasVersionadasWebTest {
     }
 
     private static List<Path> paginas(Path web) throws IOException {
-        try (Stream<Path> todo = Files.walk(web)) {
-            return todo.filter(p -> p.toString().endsWith(".html")).sorted().collect(Collectors.toCollection(ArrayList::new));
-        }
+        return ArbolWeb.ficheros(web).stream().filter(p -> p.toString().endsWith(".html")).collect(Collectors.toList());
     }
 
     private static String leer(Path fichero) throws IOException {

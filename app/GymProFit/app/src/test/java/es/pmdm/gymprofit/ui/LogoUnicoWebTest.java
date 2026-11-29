@@ -107,13 +107,9 @@ public class LogoUnicoWebTest {
     }
 
     private static List<Path> paginas() throws IOException {
-        List<Path> lista;
-        try (Stream<Path> s = Files.walk(web())) {
-            lista = s.filter(f -> f.toString().endsWith(".html"))
-                    .filter(f -> !f.toString().contains(".impeccable"))
-                    .sorted()
-                    .collect(Collectors.toList());
-        }
+        List<Path> lista = ArbolWeb.ficheros(web()).stream()
+                .filter(f -> f.toString().endsWith(".html"))
+                .collect(Collectors.toList());
         assertTrue("faltan páginas en web/: " + lista, lista.size() >= 9);
         return lista;
     }
