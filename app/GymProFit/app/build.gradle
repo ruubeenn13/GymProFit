@@ -51,7 +51,7 @@ android {
     def firmaConSubida = pideBundleRelease && !releaseCi
 
     namespace 'es.pmdm.gymprofit'
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         // Identidad de la app en Play y en cada instalación. NO es el paquete Java:
