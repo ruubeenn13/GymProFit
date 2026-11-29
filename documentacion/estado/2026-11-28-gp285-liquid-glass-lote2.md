@@ -288,3 +288,119 @@ Con el build final (`1fc571fa`). Cuentas locales y API local. En las de API 36 l
 1. **Revisar las capturas del remate** y decidir la fusión.
 2. **Medir los fotogramas** (lo de arriba).
 3. Las dudas.
+
+## Segundo remate (29-11-2026)
+
+Lo que decidió el propietario sobre las cinco dudas del remate, y la medida de fotogramas. **La PR #149 sigue en borrador y sin fusionar**: la tanda no vale entera (falta API 32) y, donde vale, la Sesión en vivo pasa del 2 % en API 36, también en `main`.
+
+### Commits
+
+| Hash | Qué |
+|---|---|
+| `507b144a` | el canto de los campos, la palabra final corta del título y la fila con el foco de TalkBack, con sus tests y DESIGN.md |
+| `edb8cd02` | lo que encontró el revisor de UI: con TalkBack, la fila enfocada empieza donde acaba el velo del resumen |
+
+Después va el commit de documentación que trae esta sección y el CHANGELOG.
+
+### Las cinco dudas
+
+1. **Canto de «Terminar» en claro (1,25:1): se acepta.** Lo identifica su texto. Sin cambio.
+2. **Canto del campo sobre la fila dorada: sube a 3:1 o más.** El canto de un campo editable cuenta (WCAG 1.4.11). Llevaba el color de los aros y las barras apagadas (`gp_cristal_barra_tenue`), que no se toca; el campo tiene ahora su token, `gp_cristal_campo_borde`: tinta al 55 % en claro (era al 50 %) y blanco al 60 % en oscuro (era al 45 %). Va en todos los campos, no solo en los de la fila dorada: un campo es el mismo control en cualquier fila. `ContrasteCristalTest` lo mide ya contra la tarjeta, contra la fila dorada y contra lo de dentro, y **enseñó que el oscuro estaba peor que el claro** en su peor punto (2,65:1), cosa que la captura del revisor no había visto.
+
+   | Canto del campo (oscuro · claro) | Antes | Ahora |
+   |---|---|---|
+   | contra la tarjeta | 3,09 · 3,10 | 4,24 · 3,53 |
+   | contra lo de dentro | 3,81 · 3,22 | 5,49 · 3,69 |
+   | en la fila dorada, contra el dorado | 2,65 · 3,04 | **3,49 · 3,45** |
+   | en la fila dorada, contra lo de dentro | 3,73 · 3,18 | 5,33 · 3,64 |
+   | en captura (API 36), fila dorada por fuera | — · 2,95 | **4,85 · 3,38–3,42** |
+
+3. **La «C» sola a letra 1,5: una palabra final de una o dos letras no se queda sola en su línea.** Va unida a la anterior con un espacio duro (`TextoSinPartir.unirFinalCorto`, activado en el título de la sesión): «Cuerpo completo / C» pasa a «Cuerpo / completo C». Si las dos juntas no caben en una línea ni encogiendo hasta su tamaño a letra 1,0, el texto va como antes: partir la pieza por una letra sería peor que la letra sola.
+4. **Filas bajo la cabecera con TalkBack: la fila que recibe el foco queda entera por debajo de la cabecera y del resumen.** `ui/widget/FilaALaVista`: cuando el foco de accesibilidad entra en una fila (o en algo de dentro), la lista se desplaza lo justo, sin animación, para que la fila entera quede en su ventana libre, que es su relleno (arriba, cabecera y resumen; abajo, el descanso). **Comprobado con TalkBack real en API 36**: con la lista desplazada y varias series bajo la cabecera, retrocediendo desde una fila visible («Repeticiones, serie 2» → «Kilos, serie 2» → «Serie 2» → «Hecha. Serie 1 apuntada» → … → el aviso del récord), cada fila que estaba tapada baja entera bajo el resumen al recibir el foco (captura `talkback_retroceder-bajo-la-cabecera.png`).
+5. **Foco en Android 7 a letra 2,0: se acepta.** Comprobado en API 24, en claro y en oscuro: al abrir, el campo con el foco (kilos de la serie 1) se ve entero, entre el resumen y la barra del sistema, con su canto naranja de 2 dp (capturas `API24\…_foco-al-abrir.png`). Sin cambio.
+
+### Tests
+
+**Nuevos, todos vistos en rojo:**
+
+| Test | Rojo |
+|---|---|
+| `ContrasteCristalTest`, 3 pares nuevos | con el canto de antes: `oscuro sesión, borde del campo en el récord gp_cristal_campo_borde 2.65:1 (mínimo 3.0) sobre #77592F` |
+| `TextoSinPartirFinalTest` (unitario, 5) | con la cuenta vacía, en dos de los cinco: se esperaba «Cuerpo completo C» con espacio duro antes de la «C» y llegaba con un espacio normal (`ComparisonFailure`), y lo mismo con «Empuje  B» |
+| `CabeceraSesionTest`, comprobación nueva en sus 5 casos (instrumentado) | sin la unión: `es a 1.5 en 411 dp, «Cuerpo completo C» / «Cuerpo completo»: «C» se queda sola en la última línea del título` |
+| `FilaALaVistaTest` (unitario, 5) | con la cuenta vacía: `expected:<-250> but was:<0>`, `expected:<60> but was:<0>`, `expected:<100> but was:<0>` |
+| `FilaALaVistaListaTest` (instrumentado, 4) | sin instalar: `con el foco, su canto de arriba al de la ventana expected:<300> but was:<60>` y `su canto de abajo al de la ventana expected:<800> but was:<900>` |
+| `SesionEnVivoCristalTest`, 1 caso nuevo | sin la línea de la pantalla: `la lista trae a la vista la fila enfocada` |
+| `CantoVivoTest`, 1 caso nuevo (el del revisor) | con la cuenta vacía: `el hueco entero menos lo que ya da el relleno expected:<42> but was:<0>` |
+| `FilaALaVistaListaTest`, 1 caso más (el del revisor) | sin el aire: `su canto de arriba, bajo el velo expected:<340> but was:<300>` |
+
+**Batería.**
+- Unitarios: 1.468; fallan solo los 4 `*WebTest` locales de siempre.
+- Instrumentados: **61 de 61 en API 36, API 32 y API 24**, con el código final (`edb8cd02`).
+- Lint sin errores. **CI en verde en `507b144a`** (`android-build-test`, `api-build-test`, `app-release-r8`, `secretos`); el de `edb8cd02` y el del commit de documentación, ver la PR.
+
+### Revisor de UI (cuarta pasada de la pantalla)
+
+Por el cambio de diseño de `507b144a`. API 36; español claro 1,0, inglés oscuro 1,0, español oscuro 1,3 e inglés claro 1,3, cada una con principio, medio y final de la lista; además letra 1,5 y 2,0, el descanso abierto, el campo con foco y TalkBack real. **Sin altos. Un medio y cuatro bajos.**
+
+- **Medio, arreglado en `edb8cd02`:** con TalkBack, la fila que estaba tapada salía de debajo del resumen, pero empezaba 10 dp bajo su canto y el velo llega a 24 dp: sus 14 dp de arriba quedaban velados, y el canto de arriba del campo de repeticiones medía 1,83–1,88:1 contra lo de fuera (2,28–2,36:1 contra lo de dentro). La lista usaba como ventana su relleno, que deja sitio al velo contando con los 16 dp que trae la primera tarjeta; una fila de serie no los trae. Ahora la ventana empieza donde acaba el velo (`CantoVivo.aire`, `FilaALaVista.ponerAire`).
+  - **Comprobado a mano, con TalkBack real en API 36** (español, claro, letra 1,0; la lista desplazada con las series 1 y 2 de Hip thrust bajo la cabecera, retrocediendo): la serie 1, al recibir el foco, queda con su canto de arriba en torno a 556 px (el canto del resumen está en 483 y el velo acaba en 546), y **el canto de arriba de su campo de repeticiones, en y = 562, mide 3,49:1 contra lo de fuera y 3,82:1 contra lo de dentro**; el de abajo, 3,85 y 3,53. Como es el único medio y la pasada no dejó altos, no se repite el revisor (regla de entrega): la medida es esta.
+- **Bajo, sin tocar (a «Dudas»):** al abrir la pantalla en frío con un descanso ya en marcha, en español a letra 1,3 (donde «Siguiente: Press de banca con mancuernas, serie 1» ocupa dos líneas y el panel mide 169 dp en vez de 145), la serie siguiente queda a 5–8 dp del canto del panel, a medio velar. No pasa al empezar el descanso, ni al volver de minimizar, ni en inglés, ni a letra 1,0 o 2,0.
+- **Tres bajos que no son de este lote** (a «Dudas»): TalkBack lee dos veces el nombre de un campo con valor y añade la marca de la última vez sin decir qué es («Kilos, serie 1. 62.5. Cuadro de edición. Kilos, serie 1, 60»); el resumen dice a TalkBack «Tiempo 600 min» con el cronómetro en 30:41:51 (la descripción se recorta en `LogicaSesion.MAX_MINUTOS`, solo con sesiones de más de 10 horas como la de pruebas); y el cursor y el tirador de los campos son dorados (`colorSecondary` es `gp_gold`), cuando el dorado es de récords y logros.
+
+Lo que midió de los tres puntos del remate: **el canto de los campos pasa 3:1 en todo el perímetro**, con un barrido de 14 posiciones por tema (fila dorada 3,33:1 en claro y 4,94:1 en oscuro contra lo de fuera; fila normal 3,33 y 5,11; serie en curso 3,81 y 4,62; por dentro, de 3,75 a 6,79). En claro va a la par del aro sin marcar (3,2:1) y de «Añadir serie» (3,35–3,47:1); en oscuro queda un escalón más vivo (6,4:1 frente a 3,9 y 4,9): a su juicio no desentona, pero pide que el propietario lo mire. **El título**, bien a letra 1,0, 1,3, 1,5 y 2,0 en los dos temas («Cuerpo / completo C» desde 1,5, «Terminar» entero). Medidor: ninguna zona pulsable por debajo de 48 dp ni sin nombre.
+
+Sin comprobar por el revisor: los niveles 2 y 3 (API 32 y 24), el aviso del fin del descanso (dejó agotar uno y no lo vio), TalkBack en oscuro o con una fila más alta que la ventana, la excepción de «las dos palabras juntas no caben», y las hojas y el menú.
+
+### Fotogramas lentos
+
+Protocolo de siempre (`medir.py`): `main` (`76abc4f1`) y la rama (`507b144a`; el arreglo posterior, `edb8cd02`, solo toca lo que pasa cuando TalkBack mueve su foco, pero la próxima tanda se hace con la rama recompilada), las dos compiladas desde cero; por emulador recién arrancado con `-gpu host`, en oscuro y a letra 1,0, una ronda de calentamiento y dos que cuentan, variantes intercaladas, Inicio y Sesión en vivo. Durante toda la tanda (13:36–14:06) un vigía apuntó cada 20 s la batería y la CPU: **enchufado (`BatteryStatus` 2) en las 88 muestras**, CPU total de mediana 4 %, y la app de escritorio de Claude a 0,2 % de un núcleo de mediana (0,7 % en el percentil 90; un pico de 6,1 % a las 13:46:35, entre un emulador y el siguiente, fuera de toda pasada). Ningún navegador, ningún Gradle, ninguna otra sesión.
+
+| | `main` Inicio | rama Inicio | `main` Sesión | rama Sesión | p50 |
+|---|---|---|---|---|---|
+| **API 36** (nivel 1) | 0,73 · 0,82 % | **0,91 · 0,82 %** | 2,41 · 1,95 % | **2,16 · 2,26 %** | 17–18 ms |
+| **API 24** (nivel 3) | 0,00 · 0,00 % | **0,00 · 0,00 %** | 0,00 · 0,00 % | **0,00 · 0,00 %** | 5 ms |
+| **API 32** (nivel 2) | 18,15 · 17,37 % | 19,20 · 18,60 % | 16,21 · 15,44 % | 18,56 · 20,16 % | 23–24 ms |
+
+- **API 36 vale** (`main` estable, p50 el de siempre). Inicio, dentro del 2 %. **La Sesión en vivo pasa del 2 % en la rama (2,16 y 2,26 %: 23 fotogramas de 1.067 y 24 de 1.062), y también en `main` (2,41 y 1,95 %)**, que es la pantalla de antes del rediseño: la media es 2,18 % en `main` y 2,21 % en la rama, y `main` baila más entre sus dos rondas (0,46 puntos) que lo que separa a las dos. Es la primera vez que esta pantalla se mide: no hay cifra anterior.
+- **API 24 vale**: cero en todo.
+- **API 32 NO vale.** `main` sale estable entre rondas, pero al 15–18 % donde el 27-11 dio 1,51 %, con el p50 en 23–24 ms (era 17): el emulador iba degradado, las dos variantes por igual. No sé por qué: la carga del emulador estuvo entre 0,9 y 1,4 toda la tanda (en API 36, entre 0,4 y 1,2) y arrancó a 1,48, casi en el tope de 1,5.
+- **La repetición de API 32 tampoco vale**: el cargador se desenchufó a las 14:10:06, cuatro minutos después de acabar la tanda y un minuto antes de que empezara la repetición, y el equipo estuvo suspendido de 14:16 a 16:27 con ella a medias.
+
+**La causa de lo de la Sesión en API 36, hasta donde he llegado.** No la trae la rama: `main` da lo mismo. Para ver dónde se van esos fotogramas volqué `dumpsys gfxinfo framestats` tras cada deslizamiento, en `main` y en la rama, dos veces cada una, **ya con batería, así que solo vale como indicio** (con batería medio guion pasa de 22 ms en las dos). En las dos variantes el hilo principal casi no pesa (entrada, animación, medida y grabado suman menos de 1,5 ms de mediana, y en los fotogramas largos su exceso es de 0,2–0,6 ms por etapa); lo que se alarga es lo de después de mandar a dibujar (el hilo de render y la entrega del búfer, 6–7 ms de exceso) y la sincronización (3–4 ms), igual en `main` que en la rama. Eso apunta al emulador y a lo que se pinta en cada fotograma de la pantalla (el cronómetro del resumen se repinta cada segundo en las dos), no a medir, colocar o enlazar filas. **No está cerrado**: hay que repetirlo enchufado, y entonces separar la pantalla quieta de la pantalla desplazándose.
+
+### Lo que salió mal
+
+- **Quité series de la sesión de prueba del emulador de API 36.** Al buscar cómo manejar TalkBack por adb lancé deslizamientos con `adb shell input swipe` sobre las filas: con TalkBack encendido no pasan por la exploración táctil, llegan crudos a la app, y un deslizamiento horizontal sobre una serie la quita. La sesión pasó de 5 de 13 series a 3 de 11. Es la sesión en curso de la cuenta local de pruebas, que vive en el emulador: no ha salido nada de la máquina y sigue sirviendo para medir, pero ya no es la de las capturas anteriores. Para los gestos de TalkBack vale la consola del emulador (`adb emu event mouse`), que sí entra como un toque de verdad.
+- El primer intento de ver en rojo el test del enganche no valía: la línea comentada seguía conteniendo el texto que el test busca. Repetido quitándola de verdad.
+
+### Capturas
+
+En `Desktop\GymProFit\2026-11-28-gp285-lote-2\remate\`, junto a las del remate:
+
+- `API36\claro_es_letra1.0_fila-dorada-campo.png` (y la misma en oscuro): la fila dorada con sus campos.
+- `API36\claro_es_letra1.5_titulo.png`: el título a letra 1,5, «Cuerpo / completo C».
+- `API36\talkback_retroceder-bajo-la-cabecera.png`: once pasos de TalkBack hacia atrás, con el marco del foco, ya con el arreglo de `edb8cd02`.
+- `API24\claro_es_letra2.0_foco-al-abrir.png` (y en oscuro): Android 7 a letra 2,0 al abrir.
+
+### Decisiones tomadas
+
+1. **El canto nuevo va en todos los campos**, no solo en la fila dorada, y con margen sobre el 3:1 (3,45 en el peor punto del test, para que la captura, que sale algo por debajo de la cuenta, no se quede otra vez en el límite).
+2. **El color de los aros y de «Añadir serie» no cambia** (`gp_cristal_barra_tenue`): no son campos editables y pasan 3:1 contra la tarjeta.
+3. **La unión de la palabra final corta se activa solo en el título de la sesión**, que es donde se pidió; `TextoSinPartir` la ofrece a quien la quiera. Cuenta como corta la palabra de una o dos letras.
+4. **La fila enfocada se trae sin animación**: el marco de TalkBack ya está puesto y tiene que coincidir con la fila.
+5. **No fusiono**: API 32 sin medida válida y la Sesión por encima del 2 % en API 36.
+
+### Dudas
+
+1. **El presupuesto del 2 % en la Sesión en vivo.** `main`, sin rediseño, ya da 2,18 % de media en API 36 con este guion. Si el presupuesto es «2 % o menos», la pantalla no lo cumplía antes del lote; si es «no empeorar `main`», la rama lo cumple (2,21 %). Hace falta saber cuál de los dos manda aquí, o si se arregla primero la pantalla.
+2. **API 32 degradado** sin causa conocida: si vuelve a salir con el p50 en 23 ms con el equipo enchufado y quieto, habrá que mirar el emulador (rehacer el AVD) antes que la app.
+3. **El canto del campo en oscuro**, más vivo que el aro y que «Añadir serie» (6,4:1 frente a 3,9 y 4,9): es lo que hace falta para pasar 3:1 sobre el peor punto de la fila dorada. Si se ve demasiado, la alternativa es subirlo solo en la fila dorada.
+4. **El descanso ya en marcha al abrir en frío, en español a letra 1,3** (el bajo del revisor): la serie siguiente queda a medio velar sobre el panel.
+5. **Los tres bajos que no son de este lote**: la pista que TalkBack lee tras el valor de un campo, el «600 min» del resumen para TalkBack y el cursor dorado de los campos. Son de la pantalla de antes o del tema de la app; no los he tocado.
+
+### Pendiente
+
+1. **Medir API 32** (y repetir el diagnóstico de la Sesión en API 36) con el portátil enchufado durante toda la tanda: unos 15 minutos por emulador.
+2. Las dos dudas.
+3. La fusión, cuando la medida valga.
