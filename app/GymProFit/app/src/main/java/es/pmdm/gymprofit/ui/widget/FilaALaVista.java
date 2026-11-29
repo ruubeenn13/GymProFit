@@ -18,7 +18,8 @@ import androidx.recyclerview.widget.RecyclerViewAccessibilityDelegate;
 // visible una fila que está debajo de la cabecera: el foco caía en algo que no se veía.
 //
 // La ventana libre de la lista es su relleno (SesionEnVivoActivity le da arriba lo que mide la
-// cabecera y abajo lo que mide el descanso). Cuando el foco de accesibilidad entra en una fila,
+// cabecera y abajo lo que mide el descanso) menos, arriba, el aire que se le pida (ponerAire):
+// bajo el canto del resumen hay un velo, y una fila suelta tiene que empezar donde acaba. Cuando el foco de accesibilidad entra en una fila,
 // o en algo de dentro de ella, la lista se desplaza lo justo para que la fila entera quede
 // dentro de esa ventana; una fila más alta que la ventana enseña su principio. Sin animación:
 // el foco ya está puesto y su marco tiene que estar donde la fila.
@@ -28,6 +29,8 @@ import androidx.recyclerview.widget.RecyclerViewAccessibilityDelegate;
 public final class FilaALaVista extends RecyclerViewAccessibilityDelegate {
 
     private final RecyclerView lista;
+    // Lo que la ventana empieza por debajo del relleno de arriba (el velo de un cristal vivo), en px.
+    private int aireArriba;
 
     private FilaALaVista(@NonNull RecyclerView lista) {
         super(lista);
@@ -35,8 +38,20 @@ public final class FilaALaVista extends RecyclerViewAccessibilityDelegate {
     }
 
     /** Hace que esa lista traiga a su ventana libre (su relleno) la fila que recibe el foco de TalkBack. */
-    public static void instalar(@NonNull RecyclerView lista) {
-        lista.setAccessibilityDelegateCompat(new FilaALaVista(lista));
+    @NonNull
+    public static FilaALaVista instalar(@NonNull RecyclerView lista) {
+        FilaALaVista delegado = new FilaALaVista(lista);
+        lista.setAccessibilityDelegateCompat(delegado);
+        return delegado;
+    }
+
+    /**
+     * Lo que la ventana libre empieza por debajo del relleno de arriba de la lista, en px: bajo
+     * el canto de un cristal vivo hay un velo que desvanece la lista (CantoVivo), y una fila que
+     * empezara justo en el relleno tendría su franja de arriba velada.
+     */
+    public void ponerAire(int arriba) {
+        aireArriba = Math.max(0, arriba);
     }
 
     @Override
@@ -44,7 +59,7 @@ public final class FilaALaVista extends RecyclerViewAccessibilityDelegate {
                                                    @NonNull AccessibilityEvent event) {
         // «child» es la fila: el hijo directo de la lista por el que sube el aviso.
         if (host == lista && event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
-            int dy = desplazamiento(child.getTop(), child.getBottom(), lista.getPaddingTop(),
+            int dy = desplazamiento(child.getTop(), child.getBottom(), lista.getPaddingTop() + aireArriba,
                     lista.getHeight() - lista.getPaddingBottom());
             if (dy != 0) lista.scrollBy(0, dy);
         }

@@ -125,6 +125,8 @@ public class SesionEnVivoActivity extends AppCompatActivity implements SesionEnV
     // Los velos de los cantos (CantoVivo): bajo el último cristal de la cabecera y sobre el descanso.
     private final BordeSistema veloArriba = new BordeSistema(true), veloAbajo = new BordeSistema(false);
     private View cabecera, filaCabecera, bordeSuperior, bordeInferior, veloResumen, veloDescanso;
+    // Trae a la ventana libre de la lista la fila que recibe el foco de TalkBack.
+    private es.pmdm.gymprofit.ui.widget.FilaALaVista filaALaVista;
     // El hueco del sistema de abajo sin contar el teclado (lo que el borde de abajo tapa siempre).
     private int huecoSistema, huecoBarras;
 
@@ -219,7 +221,7 @@ public class SesionEnVivoActivity extends AppCompatActivity implements SesionEnV
         rv.setAdapter(adapter);
         // Con TalkBack, la fila que recibe el foco queda entera bajo la cabecera y el resumen (y
         // sobre el descanso): la lista pasa por debajo de ellos y sus filas siguen en el árbol.
-        es.pmdm.gymprofit.ui.widget.FilaALaVista.instalar(rv);
+        filaALaVista = es.pmdm.gymprofit.ui.widget.FilaALaVista.instalar(rv);
         // La tarjeta de cristal de cada ejercicio, de una pieza, detrás de sus filas.
         rv.addItemDecoration(SesionEnVivoAdapter.tarjetas(rv.getContext()));
         // Las filas no parpadean al marcar: el cambio es el tinte, no un fundido.
@@ -483,6 +485,9 @@ public class SesionEnVivoActivity extends AppCompatActivity implements SesionEnV
         int velo = alto > 0 ? CantoVivo.sitio(huecoVelo, pieza.getTop()) : 0;
         int abajo = Math.max(Math.max(hueco, alto + velo), huecoSistema + margen);
         int arriba = cabecera.getHeight() + CantoVivo.sitio(huecoVelo, dimen(R.dimen.envivo_tarjeta_separacion));
+        // La fila que recibe el foco de TalkBack no trae la separación de la primera tarjeta:
+        // empieza donde acaba el velo, no dentro de él.
+        filaALaVista.ponerAire(CantoVivo.aire(huecoVelo, dimen(R.dimen.envivo_tarjeta_separacion)));
         ajustarBordeInferior(conDescanso);
         if (cabecera.getHeight() > 0 && (rv.getPaddingTop() != arriba || rv.getPaddingBottom() != abajo)) {
             // Si la lista está arriba del todo, sigue arriba: su primer ejercicio, bajo la cabecera.

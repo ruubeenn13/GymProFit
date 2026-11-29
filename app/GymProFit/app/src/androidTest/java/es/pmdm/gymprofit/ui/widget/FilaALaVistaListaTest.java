@@ -35,6 +35,8 @@ public class FilaALaVistaListaTest {
 
     private static final int ANCHO = 600, ALTO = 1000, ARRIBA = 300, ABAJO = 200, FILA = 120;
 
+    private static FilaALaVista instalada;
+
     private static RecyclerView lista() {
         Context base = InstrumentationRegistry.getInstrumentation().getTargetContext();
         Context c = new ContextThemeWrapper(base, R.style.Theme_GymProFit);
@@ -61,7 +63,7 @@ public class FilaALaVistaListaTest {
                 return 30;
             }
         });
-        FilaALaVista.instalar(rv);
+        instalada = FilaALaVista.instalar(rv);
         // Con un padre: sin él, una vista no sube el aviso a nadie.
         new FrameLayout(c).addView(rv);
         colocar(rv);
@@ -124,6 +126,30 @@ public class FilaALaVistaListaTest {
             int antes = fila.getTop();
             enfocar(rv, fila);
             assertEquals(antes, fila(rv, 2).getTop());
+        });
+    }
+
+    // Bajo el canto de un cristal vivo hay un velo que desvanece la lista: la primera tarjeta trae
+    // su separación y en reposo no lo toca, pero una fila suelta empezaría dentro de él (el canto
+    // de arriba de sus campos se quedaba en 1,83:1; revisor de UI). Con aire, la fila enfocada
+    // empieza donde acaba el velo.
+    @Test
+    public void con_aire_la_fila_enfocada_empieza_donde_acaba_el_velo() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            RecyclerView rv = lista();
+            instalada.ponerAire(40);
+            rv.scrollBy(0, 5 * FILA);
+            enfocar(rv, fila(rv, 3));
+            assertEquals("su canto de arriba, bajo el velo", ARRIBA + 40, fila(rv, 3).getTop());
+            // Una que no tapa el cristal, pero con su principio dentro del velo, también baja.
+            rv.scrollBy(0, 30);
+            assertEquals(ARRIBA + 10, fila(rv, 3).getTop());
+            enfocar(rv, fila(rv, 3));
+            assertEquals(ARRIBA + 40, fila(rv, 3).getTop());
+            // Y la que ya está por debajo del velo no se mueve.
+            int quinta = fila(rv, 5).getTop();
+            enfocar(rv, fila(rv, 5));
+            assertEquals(quinta, fila(rv, 5).getTop());
         });
     }
 

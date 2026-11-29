@@ -129,6 +129,20 @@ public class CantoVivoTest {
         assertTrue("y abajo, con el descanso", codigo.contains("CantoVivo.sitio(huecoVelo, pieza.getTop())"));
     }
 
+    // La fila que recibe el foco de TalkBack no trae la separación de la primera tarjeta: la
+    // lista le deja, además de su relleno, lo que falta hasta el final del velo (revisor de UI:
+    // sus 14 dp de arriba quedaban velados).
+    @Test
+    public void una_fila_suelta_necesita_el_resto_del_velo() throws java.io.IOException {
+        assertEquals("el hueco entero menos lo que ya da el relleno", 42, CantoVivo.aire(63, 42));
+        assertEquals("si la separación ya cubre el velo, el velo entero", 40, CantoVivo.aire(40, 42));
+        assertEquals("sitio y aire suman el hueco", 63, CantoVivo.sitio(63, 42) + CantoVivo.aire(63, 42));
+        String codigo = new String(Files.readAllBytes(Paths.get("src", "main", "java", "es", "pmdm", "gymprofit", "ui",
+                "activities", "SesionEnVivoActivity.java")), StandardCharsets.UTF_8);
+        assertTrue("la pantalla se lo da a la lista", codigo.contains(
+                "filaALaVista.ponerAire(CantoVivo.aire(huecoVelo, dimen(R.dimen.envivo_tarjeta_separacion)))"));
+    }
+
     private static int dp(String dimens, String nombre) {
         Matcher m = Pattern.compile("<dimen name=\"" + nombre + "\">(\\d+)dp</dimen>").matcher(dimens);
         if (!m.find()) throw new AssertionError("no existe el dimen " + nombre);

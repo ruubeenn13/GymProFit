@@ -92,4 +92,14 @@ public final class CantoVivo {
     public static int sitio(int hueco, int separacion) {
         return Math.max(0, hueco - separacion);
     }
+
+    /**
+     * Lo que le falta a una fila que no trae esa separación (una serie, «Añadir serie») para
+     * empezar donde acaba el velo, contando desde el relleno de la lista: el hueco entero menos
+     * el {@link #sitio} que el relleno ya deja. Es lo que la lista añade a su ventana libre cuando
+     * trae a la vista la fila que recibe el foco de TalkBack (FilaALaVista).
+     */
+    public static int aire(int hueco, int separacion) {
+        return Math.max(0, hueco - sitio(hueco, separacion));
+    }
 }
