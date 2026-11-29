@@ -60,6 +60,11 @@ import es.pmdm.gymprofit.R;
 //                  el canto de un control (gp_cristal_campo_borde, 3:1 también sobre la fila dorada), sin
 //                  brillos ni filo.
 //   · CAMPO_FOCO   el mismo con foco: el canto de 2 dp en el naranja de los gráficos.
+//   · CAMPO_RESALTADO  el campo de una fila resaltada (la dorada de un récord, la lente de la
+//                  serie en curso): el mismo relleno con su canto (gp_cristal_campo_borde_resaltado).
+//                  En oscuro esas filas son mucho más claras que la tarjeta, y un solo canto que
+//                  pasara 3:1 sobre ellas quedaba a más de 6:1 en las demás; en claro los dos
+//                  cantos son el mismo.
 //
 // La sombra del cristal estático en claro no la pinta este dibujo sino su tarjeta
 // (TarjetaCristal), que es quien puede dibujar fuera de su caja; la de la lente sí, y por eso
@@ -72,7 +77,7 @@ public class Cristal extends Drawable {
 
     public static final int TARJETA = 0, LENTE = 1, ORO = 2, ORO_FILA = 3, VIVO = 4, VIVO_OPACO = 5, VIVO_GRUESO = 6;
     public static final int MARCA = 7;
-    public static final int CAMPO = 8, CAMPO_FOCO = 9;
+    public static final int CAMPO = 8, CAMPO_FOCO = 9, CAMPO_RESALTADO = 10;
 
     /** El ángulo del degradado del relleno, como en CSS: 0 hacia arriba, 90 hacia la derecha. */
     static final float ANGULO = 160f;
@@ -234,11 +239,13 @@ public class Cristal extends Drawable {
                 grosor = r.getDimension(R.dimen.cristal_campo_foco);
                 trazo.setStrokeWidth(grosor);
                 // Sigue: el relleno es el del campo.
+            case CAMPO_RESALTADO:
             case CAMPO:
                 a = R.color.gp_cristal_campo_alto;
                 m = R.color.gp_cristal_campo_medio;
                 b = R.color.gp_cristal_campo_bajo;
                 if (tipo == CAMPO) borde = R.color.gp_cristal_campo_borde;
+                else if (tipo == CAMPO_RESALTADO) borde = R.color.gp_cristal_campo_borde_resaltado;
                 // Un canto de tinta y nada más: el brillo blanco de arriba lo taparía.
                 brillo = brilloBajo = canto = 0;
                 break;

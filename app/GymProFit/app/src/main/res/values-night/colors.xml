@@ -135,12 +135,18 @@
     <!-- La barra del descanso que se vacía: del acento claro al naranja, como en la maqueta. -->
     <color name="gp_cristal_descanso_alto">#FFB27A</color>
     <color name="gp_cristal_descanso_bajo">#FF6A00</color>
-    <!-- El campo de una serie: en oscuro, el surco de siempre (la pista de las barras). Su canto,
-         blanco al 60 %: al 45 % (el de los aros) se quedaba en 2,65:1 sobre la fila dorada. -->
+    <!-- El campo de una serie: en oscuro, el surco de siempre (la pista de las barras). Su canto
+         es blanco translúcido y hay dos, cada uno el mínimo que pasa 3:1 con margen sobre su peor
+         fondo (ContrasteCristalTest, que también falla si alguno pasa de 4,5:1): al 49 % en una
+         fila normal (3,36:1 sobre la tarjeta) y al 58 % en una fila resaltada, la dorada de un
+         récord o la lente de la serie en curso, que en oscuro son mucho más claras que la
+         tarjeta (3,35:1 y 3,57:1). Uno solo que pasara en la fila dorada quedaba a más de 6:1 en
+         una fila normal, por encima del aro de la serie y de «Añadir serie». -->
     <color name="gp_cristal_campo_alto">@color/gp_cristal_pista</color>
     <color name="gp_cristal_campo_medio">@color/gp_cristal_pista</color>
     <color name="gp_cristal_campo_bajo">@color/gp_cristal_pista</color>
-    <color name="gp_cristal_campo_borde">#99FFFFFF</color>
+    <color name="gp_cristal_campo_borde">#7CFFFFFF</color>
+    <color name="gp_cristal_campo_borde_resaltado">#94FFFFFF</color>
     <!-- Cristal estático: relleno a 160° blanco 16 % → 5 % (al 55 %) → 9 %, borde 18 % y brillo
          superior 35 %. -->
     <color name="gp_cristal_alto">#29FFFFFF</color>

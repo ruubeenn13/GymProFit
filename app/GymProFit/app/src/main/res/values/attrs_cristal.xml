@@ -20,6 +20,7 @@
             <enum name="marca" value="7" />
             <enum name="campo" value="8" />
             <enum name="campo_foco" value="9" />
+            <enum name="campo_resaltado" value="10" />
         </attr>
     </declare-styleable>
 

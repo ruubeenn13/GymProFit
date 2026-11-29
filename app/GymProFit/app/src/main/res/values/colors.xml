@@ -275,6 +275,10 @@
     <color name="gp_cristal_campo_medio">@color/gp_cristal_medio</color>
     <color name="gp_cristal_campo_bajo">@color/gp_cristal_bajo</color>
     <color name="gp_cristal_campo_borde">#8C15171B</color>
+    <!-- El canto del campo en una fila resaltada (la dorada de un récord, la lente de la serie
+         en curso): en claro, el mismo (esas filas y la tarjeta tienen casi la misma luz); en
+         oscuro, el suyo. -->
+    <color name="gp_cristal_campo_borde_resaltado">@color/gp_cristal_campo_borde</color>
     <!-- Cristal estático: relleno a 160° blanco 62 % → 34 % (al 55 %) → 48 %, borde blanco 80 %,
          brillo superior blanco 100 %, línea inferior blanca 40 %, filo exterior de 0,5 dp y
          sombra suave (28 dp de difuminado, 10 hacia abajo), que en oscuro no hay. -->

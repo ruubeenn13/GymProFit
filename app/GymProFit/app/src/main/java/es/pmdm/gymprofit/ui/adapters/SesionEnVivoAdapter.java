@@ -618,6 +618,16 @@ public class SesionEnVivoAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 fila.setBackground(null);
             }
 
+            // El canto de los campos, el de su fila: en la dorada y en la lente es otro (en oscuro
+            // son mucho más claras que la tarjeta). Solo se cambia cuando la fila cambia de clase.
+            int fondoCampo = f.oro || f.lente ? R.drawable.bg_cristal_campo_resaltado : R.drawable.bg_cristal_campo;
+            for (EditText et : new EditText[]{etKg, etReps, etTiempo}) {
+                if (!Integer.valueOf(fondoCampo).equals(et.getTag(R.id.etReps))) {
+                    et.setBackgroundResource(fondoCampo);
+                    et.setTag(R.id.etReps, fondoCampo);
+                }
+            }
+
             // Los textos, con los colores medidos sobre cada fondo (ContrasteCristalTest): en la
             // fila dorada, el número y «¡Récord!» en su dorado; sobre la lente, el número y los
             // kilos en su acento y la marca anterior en el texto principal (el secundario no

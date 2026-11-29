@@ -167,6 +167,23 @@ public class SesionEnVivoCristalTest {
         assertFalse("la lista tiene su relleno de arriba", lista.getAttributeNS(ANDROID, "paddingTop").isEmpty());
     }
 
+    // El campo de una fila resaltada (la dorada de un récord, la lente de la serie en curso)
+    // lleva su propio canto (bg_cristal_campo_resaltado): en oscuro esas filas son mucho más
+    // claras que la tarjeta, y el canto que pasa 3:1 sobre ellas quedaba a más de 6:1 en las
+    // demás (revisor de UI). Lo pone la lista al pintar la fila, y con foco es el de todos.
+    @Test
+    public void el_campo_de_una_fila_resaltada_lleva_su_canto() throws Exception {
+        String dibujo = leer("res/drawable/bg_cristal_campo_resaltado.xml").replaceAll("(?s)<!--.*?-->", "");
+        assertTrue("lo pinta Cristal, tipo campo_resaltado", dibujo.contains("app:cristalTipo=\"campo_resaltado\""));
+        assertTrue("con foco, el canto de foco de todos los campos", dibujo.contains("android:state_focused=\"true\"")
+                && dibujo.contains("app:cristalTipo=\"campo_foco\""));
+        String cristal = leer("java/es/pmdm/gymprofit/ui/cristal/Cristal.java");
+        assertTrue("su canto es el de las filas resaltadas", cristal.contains("R.color.gp_cristal_campo_borde_resaltado"));
+        String lista = leer("java/es/pmdm/gymprofit/ui/adapters/SesionEnVivoAdapter.java");
+        assertTrue("la lista se lo pone a los campos de la fila del récord y de la serie en curso",
+                lista.contains("f.oro || f.lente ? R.drawable.bg_cristal_campo_resaltado : R.drawable.bg_cristal_campo"));
+    }
+
     private static String leer(String ruta) throws IOException {
         return new String(Files.readAllBytes(MAIN.resolve(ruta)), StandardCharsets.UTF_8);
     }

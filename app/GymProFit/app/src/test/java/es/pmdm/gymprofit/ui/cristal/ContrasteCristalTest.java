@@ -65,6 +65,8 @@ public class ContrasteCristalTest {
     private static final String[] MARCA_RELLENO = { "gp_marca_alto", "gp_marca_bajo" };
 
     private static final double TEXTO = 4.5, GRANDE = 3.0;
+    // El canto de un campo, contra lo de fuera y en su peor punto: de 3:1 a esto, no más.
+    private static final double TOPE_CANTO = 4.5;
 
     // ── Regla 2: cristal estático ────────────────────────────────────────────
 
@@ -292,8 +294,10 @@ public class ContrasteCristalTest {
             }
             // El aro de una serie sin marcar y el borde de «Añadir serie».
             t.medirCompuesto("sesión, aro de la serie", "gp_cristal_barra_tenue", tarjeta, GRANDE, fallos);
-            // El canto de un campo (gp_cristal_campo_borde), contra la tarjeta que lo rodea.
-            t.medirCompuesto("sesión, borde de campo", "gp_cristal_campo_borde", tarjeta, GRANDE, fallos);
+            // El canto de un campo (gp_cristal_campo_borde), contra la tarjeta que lo rodea: 3:1
+            // en su peor punto y sin pasar del tope (más marcado que eso destaca sobre el aro
+            // de la serie y sobre «Añadir serie», que son sus vecinos).
+            t.medirCompuesto("sesión, borde de campo", "gp_cristal_campo_borde", tarjeta, GRANDE, TOPE_CANTO, fallos);
             // La serie en curso: la lente. Lo que tenía hecho la última vez va en el texto
             // principal (el secundario no llega sobre la lente) y su número, sus kilos y su aro,
             // en el acento de la lente.
@@ -328,11 +332,21 @@ public class ContrasteCristalTest {
             t.medir("sesión, kilos de la serie en curso", "gp_cristal_lente_acento", t.capas(lente, surco), TEXTO, fallos);
             // El borde del campo también contra lo de dentro: un control, 3:1.
             t.medirCompuesto("sesión, borde del campo por dentro", "gp_cristal_campo_borde", campo, GRANDE, fallos);
-            // Y en la fila dorada de un récord, que es más oscura que la tarjeta en claro: contra
-            // el dorado de fuera y contra lo de dentro (WCAG 1.4.11: el canto de un campo editable
-            // cuenta). Con el canto de los aros (gp_cristal_barra_tenue) se quedaba en 2,95:1.
-            t.medirCompuesto("sesión, borde del campo en el récord", "gp_cristal_campo_borde", oro, GRANDE, fallos);
-            t.medirCompuesto("sesión, borde del campo en el récord, por dentro", "gp_cristal_campo_borde",
+            // En la serie en curso, contra la lente: el canto de las filas resaltadas.
+            t.medirCompuesto("sesión, borde del campo en la serie en curso", "gp_cristal_campo_borde_resaltado", lente,
+                    GRANDE, TOPE_CANTO, fallos);
+            t.medirCompuesto("sesión, borde del campo en la serie en curso, por dentro", "gp_cristal_campo_borde_resaltado",
+                    t.capas(lente, surco), GRANDE, fallos);
+            // Y en la fila dorada de un récord, contra el dorado de fuera y contra lo de dentro
+            // (WCAG 1.4.11: el canto de un campo editable cuenta). Con el canto de los aros
+            // (gp_cristal_barra_tenue) se quedaba en 2,95:1 en claro y en 2,65:1 en oscuro. En
+            // oscuro la fila dorada y la lente son mucho más claras que la tarjeta: un solo canto
+            // que pasara ahí quedaba a más de 6:1 en las demás filas (revisor de UI). Por eso los
+            // campos de esas dos filas llevan el suyo (gp_cristal_campo_borde_resaltado), cada
+            // uno el mínimo con margen sobre su peor fondo y ninguno por encima del tope.
+            t.medirCompuesto("sesión, borde del campo en el récord", "gp_cristal_campo_borde_resaltado", oro, GRANDE,
+                    TOPE_CANTO, fallos);
+            t.medirCompuesto("sesión, borde del campo en el récord, por dentro", "gp_cristal_campo_borde_resaltado",
                     t.capas(oro, surco), GRANDE, fallos);
             // Minimizar y «Terminar»: cristal estático sobre el fondo (nada pasa por detrás).
             t.medir("sesión, «Terminar» en cristal estático", "gp_vivo_accion", tarjeta, TEXTO, fallos);
@@ -551,8 +565,19 @@ public class ContrasteCristalTest {
             return colores;
         }
 
+        /** Lo mismo, y además el peor punto no pasa de un tope: ni poco marcado ni de más. */
+        void medirCompuesto(String donde, String token, Set<Integer> superficies, double minimo, double tope,
+                            List<String> fallos) {
+            int antes = fallos.size();
+            double peor = medirCompuesto(donde, token, superficies, minimo, fallos);
+            if (fallos.size() == antes && peor > tope) {
+                fallos.add(String.format(Locale.ROOT, "%s %s: %s queda a %.2f:1 en su peor punto, por encima del tope de %.1f:1",
+                        nombre, donde, token, peor, tope));
+            }
+        }
+
         /** Lo mismo para algo translúcido: se compone sobre cada superficie y se mide contra ella. */
-        void medirCompuesto(String donde, String token, Set<Integer> superficies, double minimo, List<String> fallos) {
+        double medirCompuesto(String donde, String token, Set<Integer> superficies, double minimo, List<String> fallos) {
             int capa = color(token);
             double peor = Double.MAX_VALUE;
             int peorColor = 0;
@@ -564,6 +589,7 @@ public class ContrasteCristalTest {
                 }
             }
             apuntar(donde, token, peor, minimo, peorColor, fallos);
+            return peor;
         }
 
         /** El peor contraste del texto sobre esas superficies; si no llega, lo apunta. */
