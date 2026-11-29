@@ -91,6 +91,12 @@ Todo cambio funcional se anota en `CHANGELOG.md` con su hash.
 Reglas fijas: no hace falta repetirlas en cada encargo.
 
 - **Flujo.** Rama por tarea → CI en verde → fusión en `main` → esperar a que Render despliegue la API (`/actuator/info` da el commit) → comprobar en producción con cuentas de prueba, que luego se borran → borrar la rama. Un lote **no cambia `versionName` ni crea etiqueta** (DEC-056).
+- **Ramas.** GitHub Flow: `main` es la única rama permanente; no hay `develop` ni `release/*`.
+  - Nombre `<tipo>/<id>-<descripcion-corta>`, en minúsculas, ASCII y con guiones. Tipos: `feature/`, `fix/`, `hotfix/` (solo con producción rota), `refactor/`, `chore/` y `docs/`. Son tipos de rama, no de commit: el `chore` que se excluye en *Commits* sigue excluido en los mensajes.
+  - El nombre exacto lo da el encargo. Si no lo da, se pregunta antes de crear la rama.
+  - Las ramas `dependabot/...` no se renombran. Las anteriores a esta regla terminan con el nombre que tienen.
+  - Una rama por tarea, y se borra en local y en remoto al fusionarla.
+- **Dependabot.** Se revisa cada semana, por encargo. Los grupos de cambios menores y parches se fusionan con el CI en verde: el de Maven, tras comprobarlo en producción; el de Gradle, tras compilar el APK de release. Las versiones mayores no se fusionan sueltas.
 - **Versión.** Hasta publicar en Google Play, los lotes no suben la versión. Solo se sube el **PARCHE** (1.8.0 → 1.8.1) cuando el propietario pide un APK para dárselo a alguien, y entonces se etiqueta (`vX.Y.Z`). El lanzamiento en Google Play será la **2.0.0**; después vuelve la regla MAYOR.MENOR.PARCHE de siempre. Lo que se entrega entre APK va en «Sin publicar» del `CHANGELOG.md`.
 - **Autoría.** Nunca `Co-Authored-By` ni ninguna mención a Claude como autor, ni en commits ni en el `CHANGELOG.md`.
 - **Credenciales.** Nunca en ficheros, commits, logs ni informes: solo en variables de entorno de los comandos. Y nada de trazas (`set -x`, `sh -x`, `bash -x`) en un comando que lleve credenciales: la traza imprime la orden ya expandida, con la clave dentro, y así salió la de la demo en el registro de la sesión de GP-239.
