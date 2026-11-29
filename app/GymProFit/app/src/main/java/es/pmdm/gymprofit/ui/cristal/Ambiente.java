@@ -21,7 +21,20 @@ import androidx.annotation.NonNull;
 // lleva decimales, y un degradado tan largo sobre casi negro, redondeado sin más, se ve a
 // escalones. Los degradados de la GPU traman cada uno a la manera de su versión de Android
 // (en Android 7, un damero con saltos de hasta 10 niveles entre vecinos); este es el mismo en
-// todas: menos de un nivel, repartido para que la media de cada zona sea la exacta.
+// todas.
+//
+// El tramado es grano de ruido (GP-292; DEC-070: todo degradado amplio sobre fondo oscuro
+// lleva tramado). Antes era un tramado ordenado de menos de un nivel: la media salía exacta,
+// pero su dibujo regular alternaba zonas lisas (donde el valor cae cerca de un nivel entero)
+// con zonas en damero (donde cae entre dos), y en oscuro esa alternancia se veía como anillos,
+// sobre todo en el azul y el dorado. Ahora, antes de redondear, a cada canal se le suma ruido
+// de media cero de una baldosa de 128 × 128 que se repite: ruido sin bajas frecuencias (no hace
+// manchas, solo grano fino) y con la fuerza que pide cada tema, en niveles. Con ruido de esa
+// fuerza ninguna zona queda lisa, el error de redondeo deja de depender del valor (no hay
+// anillos) y, como la baldosa suma cero, el fondo ni se aclara ni se oscurece: el contraste de
+// lo que va encima es el mismo. Va en la propia imagen y no en una capa encima, así que lo
+// llevan también los bordes del sistema y los velos, que pintan trozos de esa imagen, y
+// dibujarlo no cuesta nada por fotograma.
 //
 // No toca Android (los colores son enteros ARGB): se prueba sola (AmbienteTest).
 // ============================================================
@@ -125,27 +138,30 @@ public final class Ambiente {
     }
 
     /**
-     * Pinta unas filas del fondo, a resolución completa y con tramado.
+     * Pinta unas filas del fondo, a resolución completa y con grano de ruido.
      *
-     * <p>Cada canal se redondea hacia abajo tras sumarle un umbral de 0 a 1 que cambia de píxel
-     * a píxel (ruido de gradiente entrelazado): la media de cualquier zona es la exacta, y el
-     * tramado nunca aparta un píxel más de un nivel de su valor.
+     * <p>Cada canal se redondea tras sumarle el ruido de su píxel (la baldosa de {@link #ruido},
+     * por la fuerza pedida): la media de cada baldosa es la exacta, ninguna zona queda lisa y
+     * el grano nunca aparta un píxel más de {@link #GRANO_MAXIMO} veces su fuerza (más el
+     * redondeo).
      *
      * <p>El bucle de dentro va en enteros (coma fija de 16 bits) y sin llamadas: es una pantalla
-     * entera de píxeles y se pinta en el hilo de la interfaz, una vez por tamaño.
+     * entera de píxeles, y se pinta una vez por tamaño.
      *
      * @param px    donde se pinta, ARGB opaco: {@code filas} filas de {@code ancho}, una tras otra.
      * @param ancho ancho del fondo, en px.
      * @param alto  alto del fondo entero, en px.
      * @param desde primera fila que se pinta.
      * @param filas cuántas.
+     * @param grano fuerza del grano, en niveles de color (la desviación típica del ruido): la
+     *              del tema, {@code gp_ambiente_grano}. Con cero, redondeo sin más.
      */
     public static void pintar(@NonNull int[] px, int ancho, int alto, int desde, int filas, int base,
-                              @NonNull Brillo[] brillos) {
+                              @NonNull Brillo[] brillos, float grano) {
         int columnas = (ancho + PASO - 1) / PASO + 1;
         float[] arriba = new float[columnas * 3], abajo = new float[columnas * 3];
         int[] fila = new int[columnas * 3];
-        int[] umbrales = UMBRALES;
+        int[] umbrales = umbrales(grano);
         int celda = Integer.MIN_VALUE;
         for (int n = 0; n < filas; n++) {
             int y = desde + n, c = y / PASO;
@@ -171,11 +187,18 @@ public final class Ambiente {
                 int dr = (fila[i + 3] - r) / PASO, dg = (fila[i + 4] - g) / PASO, db = (fila[i + 5] - b) / PASO;
                 for (; x < fin; x++) {
                     int u = filaUmbral + (x & (LADO_UMBRALES - 1));
-                    // El mismo dibujo en los tres canales, desplazado: el grano no tiene color propio.
-                    px[p + x] = 0xFF000000
-                            | ((r + umbrales[u]) >> 16) << 16
-                            | ((g + umbrales[(u + SALTO_VERDE) & (umbrales.length - 1)]) >> 16) << 8
-                            | (b + umbrales[(u + SALTO_AZUL) & (umbrales.length - 1)]) >> 16;
+                    // La misma baldosa en los tres canales, desplazada: cada canal lleva su grano
+                    // y juntos no hacen motas de un color.
+                    int rr = (r + umbrales[u]) >> 16;
+                    int gg = (g + umbrales[(u + SALTO_VERDE) & (umbrales.length - 1)]) >> 16;
+                    int bb = (b + umbrales[(u + SALTO_AZUL) & (umbrales.length - 1)]) >> 16;
+                    // El grano puede sacar un canal de 0 a 255 junto a los extremos.
+                    if (((rr | gg | bb) & ~0xFF) != 0) {
+                        rr = rr < 0 ? 0 : Math.min(rr, 255);
+                        gg = gg < 0 ? 0 : Math.min(gg, 255);
+                        bb = bb < 0 ? 0 : Math.min(bb, 255);
+                    }
+                    px[p + x] = 0xFF000000 | rr << 16 | gg << 8 | bb;
                     r += dr;
                     g += dg;
                     b += db;
@@ -184,26 +207,88 @@ public final class Ambiente {
         }
     }
 
+    /** Lo más que el grano aparta un píxel de su valor, en veces su fuerza. */
+    public static final float GRANO_MAXIMO = 3f;
+
     // Coma fija: un nivel de color son 65.536 unidades.
     private static final int UNO = 1 << 16;
-    // Los umbrales del tramado, en una baldosa de 128 × 128 que se repite, y lo que se desplaza
-    // el dibujo en el verde y en el azul.
+    // La baldosa del grano, de 128 × 128, que se repite, y lo que se desplaza en el verde y en
+    // el azul.
     private static final int LADO_UMBRALES = 128, SALTO_VERDE = 5003, SALTO_AZUL = 9001;
-    private static final int[] UMBRALES = umbrales();
+    private static final float[] RUIDO = ruido();
+    // Lo que se suma a cada canal antes de truncar, para la última fuerza pedida (una por tema).
+    private static float fuerzaUmbrales = Float.NaN;
+    private static int[] umbrales;
 
-    // Ruido de gradiente entrelazado: reparte los umbrales de forma que vecinos y zonas pequeñas
-    // los llevan todos, sin el dibujo regular de un tramado ordenado. De casi 0 a casi 1: no
-    // toca ninguno de los dos para que un valor entero (el fondo base, lejos de todo brillo) no
-    // se mueva un nivel por un error de redondeo.
-    private static int[] umbrales() {
-        int[] t = new int[LADO_UMBRALES * LADO_UMBRALES];
-        for (int y = 0; y < LADO_UMBRALES; y++) {
-            for (int x = 0; x < LADO_UMBRALES; x++) {
-                double u = 52.9829189 * fraccion(0.06711056 * x + 0.00583715 * y);
-                t[y * LADO_UMBRALES + x] = (int) ((0.0005 + fraccion(u) * 0.999) * UNO);
+    // Medio nivel (truncar pasa a ser redondear) más el ruido de cada píxel por la fuerza, en
+    // coma fija. Se guarda la última tabla: el fondo de una pantalla se pinta por tandas de filas.
+    private static synchronized int[] umbrales(float grano) {
+        if (umbrales == null || grano != fuerzaUmbrales) {
+            int[] t = new int[RUIDO.length];
+            for (int i = 0; i < t.length; i++) t[i] = Math.round((0.5f + grano * RUIDO[i]) * UNO);
+            umbrales = t;
+            fuerzaUmbrales = grano;
+        }
+        return umbrales;
+    }
+
+    /**
+     * La baldosa de ruido del grano: 128 × 128 valores de media cero y desviación típica uno,
+     * ninguno más allá de ±{@link #GRANO_MAXIMO}, siempre los mismos (no hay azar al arrancar:
+     * el fondo es idéntico de una vez a otra y de un móvil a otro).
+     *
+     * <p>Es ruido blanco al que se le quitan las bajas frecuencias (a cada punto se le resta la
+     * media ponderada de su entorno de 5 × 5, con vuelta en los bordes para que la baldosa case
+     * consigo misma): lo que queda es grano fino, sin las manchas que el ojo ve en el ruido
+     * blanco, y en una ventana de unos pocos píxeles ya suma casi cero.
+     */
+    @NonNull
+    static float[] ruido() {
+        final int n = LADO_UMBRALES;
+        float[] blanco = new float[n * n];
+        long s = 0x9E3779B97F4A7C15L;
+        for (int i = 0; i < blanco.length; i++) {
+            // xorshift64: reparto uniforme, de −0,5 a 0,5.
+            s ^= s << 13;
+            s ^= s >>> 7;
+            s ^= s << 17;
+            blanco[i] = (s >>> 40) / (float) (1 << 24) - 0.5f;
+        }
+        // El entorno de 5 × 5 con pesos 1-4-6-4-1, en dos pasadas (filas y columnas).
+        final int[] peso = { 1, 4, 6, 4, 1 };
+        float[] filas = new float[n * n], suave = new float[n * n];
+        for (int y = 0; y < n; y++) {
+            for (int x = 0; x < n; x++) {
+                float v = 0f;
+                for (int k = -2; k <= 2; k++) v += peso[k + 2] * blanco[y * n + ((x + k) & (n - 1))];
+                filas[y * n + x] = v / 16f;
             }
         }
-        return t;
+        for (int y = 0; y < n; y++) {
+            for (int x = 0; x < n; x++) {
+                float v = 0f;
+                for (int k = -2; k <= 2; k++) v += peso[k + 2] * filas[((y + k) & (n - 1)) * n + x];
+                suave[y * n + x] = v / 16f;
+            }
+        }
+        float[] r = new float[n * n];
+        for (int i = 0; i < r.length; i++) r[i] = blanco[i] - suave[i];
+        // Media cero y desviación uno; lo que se salga del tope se recorta y se vuelve a centrar.
+        for (int vuelta = 0; vuelta < 3; vuelta++) {
+            double suma = 0, cuadrados = 0;
+            for (float v : r) suma += v;
+            float media = (float) (suma / r.length);
+            for (float v : r) cuadrados += (v - media) * (double) (v - media);
+            float desviacion = (float) Math.sqrt(cuadrados / r.length);
+            float tope = GRANO_MAXIMO * 0.98f;
+            for (int i = 0; i < r.length; i++) r[i] = Math.max(-tope, Math.min(tope, (r[i] - media) / desviacion));
+        }
+        // La última vuelta de recorte pudo dejar una media de millonésimas: fuera, repartida.
+        double suma = 0;
+        for (float v : r) suma += v;
+        float media = (float) (suma / r.length);
+        for (int i = 0; i < r.length; i++) r[i] -= media;
+        return r;
     }
 
     // El color exacto de una fila, un punto cada PASO píxeles.
@@ -216,10 +301,6 @@ public final class Ambiente {
             destino[c * 3 + 1] = rgb[1];
             destino[c * 3 + 2] = rgb[2];
         }
-    }
-
-    private static double fraccion(double v) {
-        return v - Math.floor(v);
     }
 
     /**

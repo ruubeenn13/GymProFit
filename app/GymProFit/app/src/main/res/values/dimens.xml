@@ -337,4 +337,7 @@
          queda a menos de barra_margen_boton de la barra (EncajeHeroe): hasta 48, con el icono de 40. -->
     <dimen name="hoy_ejercicio_icono_alto">72dp</dimen>
     <dimen name="hoy_ejercicio_icono_cede">24dp</dimen>
+    <!-- GP-292: la fuerza del grano de ruido del fondo ambiental, en niveles de color (su
+         desviación típica; Ambiente.pintar). Más en oscuro, donde un nivel se nota más. -->
+    <item name="gp_ambiente_grano" format="float" type="dimen">0.75</item>
 </resources>

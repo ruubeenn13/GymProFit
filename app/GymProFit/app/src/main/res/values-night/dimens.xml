@@ -2,4 +2,7 @@
 <!-- En oscuro la tarjeta se distingue por el tono (#1B1E24 sobre #0B0C0E): sin borde. -->
 <resources>
     <dimen name="tarjeta_borde">0dp</dimen>
+    <!-- GP-292: la fuerza del grano de ruido del fondo ambiental, en niveles de color (su
+         desviación típica; Ambiente.pintar). Más en oscuro, donde un nivel se nota más. -->
+    <item name="gp_ambiente_grano" format="float" type="dimen">1.5</item>
 </resources>
