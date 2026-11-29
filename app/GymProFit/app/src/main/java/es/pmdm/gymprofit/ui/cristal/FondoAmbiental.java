@@ -25,10 +25,15 @@ import es.pmdm.gymprofit.R;
 // ============================================================
 // FondoAmbiental — el fondo de las pantallas Liquid Glass (GP-285, DEC-070).
 //
-// La base (#08090B en oscuro, #F2EDE8 en claro) con los brillos radiales difusos encima. Es
+// La base (#08090B en oscuro, #F2EDE8 en claro) con los brillos radiales difusos encima (los
+// de Inicio o, con sesion(), los de la Sesión en vivo: naranja, dorado y azul). Es
 // estático: se calcula una vez por tamaño, a resolución completa y con tramado propio
 // (Ambiente.pintar), y dibujarlo es pegar una imagen opaca; no se mueve con el scroll ni se
 // recalcula. El contenido, que sí se mueve, pasa por encima.
+//
+// El tramado es grano de ruido con la fuerza de su tema (gp_ambiente_grano; GP-292, DEC-070:
+// todo degradado amplio sobre fondo oscuro lleva tramado). Va en la imagen, a 8 bits por canal
+// (ARGB_8888), y se dibuja píxel a píxel, sin filtro: llega intacto a la pantalla.
 //
 // No son degradados de la GPU a propósito (lote 1b): cada versión de Android los trama a su
 // manera (en Android 7, un damero de grano grueso) y solo saben bajar en línea recta, que
@@ -59,6 +64,8 @@ public class FondoAmbiental extends Drawable {
 
     private final int base;
     private final Ambiente.Brillo[] brillos;
+    // La fuerza del grano del tema, en niveles de color.
+    private final float grano;
     private final long fundido;
     private final Handler interfaz = new Handler(Looper.getMainLooper());
     private final Paint pintura = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -71,12 +78,26 @@ public class FondoAmbiental extends Drawable {
 
     /** El fondo de Inicio, con los colores del tema de ese contexto. */
     public FondoAmbiental(@NonNull Context context) {
-        base = ContextCompat.getColor(context, R.color.gp_ambiente_base);
-        brillos = Ambiente.inicio(
+        this(context, Ambiente.inicio(
                 ContextCompat.getColor(context, R.color.gp_ambiente_brillo_1),
                 ContextCompat.getColor(context, R.color.gp_ambiente_brillo_2),
                 ContextCompat.getColor(context, R.color.gp_ambiente_brillo_3),
-                ContextCompat.getColor(context, R.color.gp_ambiente_brillo_4));
+                ContextCompat.getColor(context, R.color.gp_ambiente_brillo_4)));
+    }
+
+    /** El fondo de la Sesión en vivo: naranja, dorado y azul (Ambiente.sesion). */
+    @NonNull
+    public static FondoAmbiental sesion(@NonNull Context context) {
+        return new FondoAmbiental(context, Ambiente.sesion(
+                ContextCompat.getColor(context, R.color.gp_ambiente_sesion_1),
+                ContextCompat.getColor(context, R.color.gp_ambiente_sesion_2),
+                ContextCompat.getColor(context, R.color.gp_ambiente_sesion_3)));
+    }
+
+    private FondoAmbiental(@NonNull Context context, @NonNull Ambiente.Brillo[] brillos) {
+        base = ContextCompat.getColor(context, R.color.gp_ambiente_base);
+        this.brillos = brillos;
+        grano = androidx.core.content.res.ResourcesCompat.getFloat(context.getResources(), R.dimen.gp_ambiente_grano);
         fundido = context.getResources().getInteger(android.R.integer.config_shortAnimTime);
     }
 
@@ -103,7 +124,7 @@ public class FondoAmbiental extends Drawable {
         if (imagen != null && imagen.getWidth() == ancho && imagen.getHeight() == alto) return;
         final int esta = ++pedido;
         HILO.execute(() -> {
-            Bitmap nueva = calcular(ancho, alto, base, brillos);
+            Bitmap nueva = calcular(ancho, alto, base, brillos, grano);
             interfaz.post(() -> {
                 if (esta == pedido) estrenar(nueva);
             });
@@ -112,13 +133,13 @@ public class FondoAmbiental extends Drawable {
 
     // En el hilo aparte: no toca nada de esta instancia.
     @NonNull
-    private static Bitmap calcular(int ancho, int alto, int base, Ambiente.Brillo[] brillos) {
+    private static Bitmap calcular(int ancho, int alto, int base, Ambiente.Brillo[] brillos, float grano) {
         Bitmap nueva = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888);
         nueva.setHasAlpha(false);
         int[] px = new int[ancho * TANDA];
         for (int y = 0; y < alto; y += TANDA) {
             int filas = Math.min(TANDA, alto - y);
-            Ambiente.pintar(px, ancho, alto, y, filas, base, brillos);
+            Ambiente.pintar(px, ancho, alto, y, filas, base, brillos, grano);
             nueva.setPixels(px, 0, ancho, 0, y, ancho, filas);
         }
         return nueva;
