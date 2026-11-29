@@ -154,6 +154,19 @@ public class SesionEnVivoCristalTest {
         assertTrue("el de abajo, al panel del descanso o al aviso de su fin", codigo.contains("CantoVivo.sobre("));
     }
 
+    // La lista pasa por debajo de la cabecera, del resumen y del descanso, y sus filas siguen en
+    // el árbol de accesibilidad aunque estén tapadas: la que recibe el foco de TalkBack se trae
+    // entera a la ventana libre (FilaALaVista; remate del lote 2). La ventana es el relleno de
+    // la lista, así que no puede recortar a su relleno ni perderlo.
+    @Test
+    public void la_fila_con_el_foco_de_talkback_queda_entera_bajo_la_cabecera() throws Exception {
+        String codigo = leer("java/es/pmdm/gymprofit/ui/activities/SesionEnVivoActivity.java");
+        assertTrue("la lista trae a la vista la fila enfocada", codigo.contains("FilaALaVista.instalar(rv)"));
+        Element lista = porId(xml("res/layout/activity_sesion_en_vivo.xml"), "rvSesion");
+        assertEquals("false", lista.getAttributeNS(ANDROID, "clipToPadding"));
+        assertFalse("la lista tiene su relleno de arriba", lista.getAttributeNS(ANDROID, "paddingTop").isEmpty());
+    }
+
     private static String leer(String ruta) throws IOException {
         return new String(Files.readAllBytes(MAIN.resolve(ruta)), StandardCharsets.UTF_8);
     }

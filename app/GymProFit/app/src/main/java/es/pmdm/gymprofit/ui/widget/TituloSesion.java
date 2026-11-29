@@ -25,7 +25,9 @@ import es.pmdm.gymprofit.R;
 //
 //   · El título (tvTituloSesion), como mucho en dos líneas y sin partir palabras: es un
 //     TextoSinPartir con su tope de líneas, que encoge lo justo (nunca por debajo de su tamaño
-//     a letra 1,0) para caber entero en ellas antes de recortar nada.
+//     a letra 1,0) para caber entero en ellas antes de recortar nada. Una palabra final de una
+//     o dos letras no se queda sola en la segunda línea («Cuerpo completo / C»): va unida a la
+//     anterior (TextoSinPartir.unirFinalCorto).
 //   · El programa (tvSubtituloSesion), desde letra 1,5, solo se ve si dice algo que el título
 //     no dice ya y cabe entero en una línea. Si repite el título («Cuerpo completo» bajo «Cuerpo
 //     completo C») o no cabe, se oculta. Por debajo de 1,5 se ve siempre, como hasta ahora.
@@ -93,6 +95,7 @@ public class TituloSesion extends LinearLayout {
         super.onFinishInflate();
         titulo = findViewById(R.id.tvTituloSesion);
         titulo.encogerParaCaber(true);
+        titulo.unirFinalCorto(true);
         programa = findViewById(R.id.tvSubtituloSesion);
     }
 

@@ -75,6 +75,9 @@ public class CabeceraSesionTest {
         return raiz;
     }
 
+    // El espacio duro (U+00A0) con el que el título une su palabra final corta a la anterior.
+    private static final char DURO = (char) 0xA0;
+
     /** @param seVe si el programa tiene que verse; null, lo que decida la regla (solo se comprueba que cabe). */
     private static void comprobar(float escala, String idioma, int anchoDp, String rutina, String programa,
                                   Boolean seVe) {
@@ -87,13 +90,22 @@ public class CabeceraSesionTest {
             TextoSinPartir titulo = raiz.findViewById(R.id.tvTituloSesion);
             Layout lt = titulo.getLayout();
             assertTrue(caso + ": el título ocupa " + lt.getLineCount() + " líneas", lt.getLineCount() <= 2);
-            assertEquals(caso + ": el título va recortado", rutina, titulo.getText().toString());
+            // Entero: lo único que puede cambiar es el espacio duro que une una palabra final corta.
+            assertEquals(caso + ": el título va recortado", rutina,
+                    titulo.getText().toString().replace(DURO, ' '));
             for (int i = 0; i < lt.getLineCount() - 1; i++) {
                 int fin = lt.getLineEnd(i);
                 assertTrue(caso + ": el título se parte a media palabra tras «"
                                 + titulo.getText().subSequence(lt.getLineStart(i), fin) + "»",
                         Character.isWhitespace(titulo.getText().charAt(fin - 1)));
             }
+
+            // Una palabra final de una o dos letras no se queda sola en su línea.
+            int ultima = lt.getLineCount() - 1;
+            String cola = titulo.getText().subSequence(lt.getLineStart(ultima), lt.getLineEnd(ultima)).toString().trim();
+            assertTrue(caso + ": «" + cola + "» se queda sola en la última línea del título",
+                    ultima == 0 || cola.replace(String.valueOf(DURO), " ").trim().contains(" ")
+                            || cola.codePointCount(0, cola.length()) > 2);
 
             // El programa.
             TituloSesion grupo = raiz.findViewById(R.id.tituloSesion);

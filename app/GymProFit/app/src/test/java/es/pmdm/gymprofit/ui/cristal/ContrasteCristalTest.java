@@ -290,8 +290,10 @@ public class ContrasteCristalTest {
             for (String grafico : new String[]{ "gp_cristal_grafico", "gp_cristal_exito" }) {
                 t.medir("sesión, gráfico en la tarjeta", grafico, tarjeta, GRANDE, fallos);
             }
-            // El aro de una serie sin marcar, el borde de un campo y el de «Añadir serie».
-            t.medirCompuesto("sesión, aro y borde de campo", "gp_cristal_barra_tenue", tarjeta, GRANDE, fallos);
+            // El aro de una serie sin marcar y el borde de «Añadir serie».
+            t.medirCompuesto("sesión, aro de la serie", "gp_cristal_barra_tenue", tarjeta, GRANDE, fallos);
+            // El canto de un campo (gp_cristal_campo_borde), contra la tarjeta que lo rodea.
+            t.medirCompuesto("sesión, borde de campo", "gp_cristal_campo_borde", tarjeta, GRANDE, fallos);
             // La serie en curso: la lente. Lo que tenía hecho la última vez va en el texto
             // principal (el secundario no llega sobre la lente) y su número, sus kilos y su aro,
             // en el acento de la lente.
@@ -325,7 +327,13 @@ public class ContrasteCristalTest {
             // En la serie en curso, los kilos (escritos o propuestos) van en el acento de la lente.
             t.medir("sesión, kilos de la serie en curso", "gp_cristal_lente_acento", t.capas(lente, surco), TEXTO, fallos);
             // El borde del campo también contra lo de dentro: un control, 3:1.
-            t.medirCompuesto("sesión, borde del campo por dentro", "gp_cristal_barra_tenue", campo, GRANDE, fallos);
+            t.medirCompuesto("sesión, borde del campo por dentro", "gp_cristal_campo_borde", campo, GRANDE, fallos);
+            // Y en la fila dorada de un récord, que es más oscura que la tarjeta en claro: contra
+            // el dorado de fuera y contra lo de dentro (WCAG 1.4.11: el canto de un campo editable
+            // cuenta). Con el canto de los aros (gp_cristal_barra_tenue) se quedaba en 2,95:1.
+            t.medirCompuesto("sesión, borde del campo en el récord", "gp_cristal_campo_borde", oro, GRANDE, fallos);
+            t.medirCompuesto("sesión, borde del campo en el récord, por dentro", "gp_cristal_campo_borde",
+                    t.capas(oro, surco), GRANDE, fallos);
             // Minimizar y «Terminar»: cristal estático sobre el fondo (nada pasa por detrás).
             t.medir("sesión, «Terminar» en cristal estático", "gp_vivo_accion", tarjeta, TEXTO, fallos);
             t.medir("sesión, minimizar en cristal estático", "gp_cristal_texto", tarjeta, GRANDE, fallos);

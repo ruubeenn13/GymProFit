@@ -57,7 +57,8 @@ import es.pmdm.gymprofit.R;
 //                  hacia abajo. Pulsado, el brillo y la media luna suben (ponerLuz, Hundir).
 //   · CAMPO        el campo de una serie (kg, reps, tiempo) en la Sesión en vivo: el relleno
 //                  gp_cristal_campo_* (en claro, el de las tarjetas; en oscuro, el surco liso) con
-//                  el canto de un control (gp_cristal_barra_tenue, 3:1), sin brillos ni filo.
+//                  el canto de un control (gp_cristal_campo_borde, 3:1 también sobre la fila dorada), sin
+//                  brillos ni filo.
 //   · CAMPO_FOCO   el mismo con foco: el canto de 2 dp en el naranja de los gráficos.
 //
 // La sombra del cristal estático en claro no la pinta este dibujo sino su tarjeta
@@ -237,7 +238,7 @@ public class Cristal extends Drawable {
                 a = R.color.gp_cristal_campo_alto;
                 m = R.color.gp_cristal_campo_medio;
                 b = R.color.gp_cristal_campo_bajo;
-                if (tipo == CAMPO) borde = R.color.gp_cristal_barra_tenue;
+                if (tipo == CAMPO) borde = R.color.gp_cristal_campo_borde;
                 // Un canto de tinta y nada más: el brillo blanco de arriba lo taparía.
                 brillo = brilloBajo = canto = 0;
                 break;

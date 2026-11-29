@@ -268,10 +268,13 @@
     <color name="gp_cristal_descanso_bajo">#A33800</color>
     <!-- El campo de una serie (kg, reps, tiempo), remate del lote 2: cristal estático con el
          relleno de las tarjetas (el surco, tinta al 10 %, se leía como una caja gris opaca). Su
-         canto sigue en tinta (gp_cristal_barra_tenue, 3:1). -->
+         canto va en tinta al 55 %: el de los aros (gp_cristal_barra_tenue, al 50 %) se quedaba en
+         2,95:1 sobre la fila dorada de un récord, y el canto de un campo editable tiene que pasar
+         3:1 contra lo de fuera y lo de dentro (WCAG 1.4.11; ContrasteCristalTest). -->
     <color name="gp_cristal_campo_alto">@color/gp_cristal_alto</color>
     <color name="gp_cristal_campo_medio">@color/gp_cristal_medio</color>
     <color name="gp_cristal_campo_bajo">@color/gp_cristal_bajo</color>
+    <color name="gp_cristal_campo_borde">#8C15171B</color>
     <!-- Cristal estático: relleno a 160° blanco 62 % → 34 % (al 55 %) → 48 %, borde blanco 80 %,
          brillo superior blanco 100 %, línea inferior blanca 40 %, filo exterior de 0,5 dp y
          sombra suave (28 dp de difuminado, 10 hacia abajo), que en oscuro no hay. -->

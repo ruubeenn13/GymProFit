@@ -217,6 +217,9 @@ public class SesionEnVivoActivity extends AppCompatActivity implements SesionEnV
         adapter = new SesionEnVivoAdapter(this, repo, this);
         adapter.setQuitar(this::quitarSerie);
         rv.setAdapter(adapter);
+        // Con TalkBack, la fila que recibe el foco queda entera bajo la cabecera y el resumen (y
+        // sobre el descanso): la lista pasa por debajo de ellos y sus filas siguen en el árbol.
+        es.pmdm.gymprofit.ui.widget.FilaALaVista.instalar(rv);
         // La tarjeta de cristal de cada ejercicio, de una pieza, detrás de sus filas.
         rv.addItemDecoration(SesionEnVivoAdapter.tarjetas(rv.getContext()));
         // Las filas no parpadean al marcar: el cambio es el tinte, no un fundido.
