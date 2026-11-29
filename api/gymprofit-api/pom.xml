@@ -79,12 +79,12 @@
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-core</artifactId>
-			<version>11.15.0</version>
+			<version>11.20.3</version>
 		</dependency>
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-mysql</artifactId>
-			<version>11.15.0</version>
+			<version>11.20.3</version>
 		</dependency>
 		<dependency>
 			<groupId>org.mapstruct</groupId>
@@ -144,12 +144,12 @@
 		<dependency>
 			<groupId>net.javacrumbs.shedlock</groupId>
 			<artifactId>shedlock-spring</artifactId>
-			<version>7.11.0</version>
+			<version>7.12.0</version>
 		</dependency>
 		<dependency>
 			<groupId>net.javacrumbs.shedlock</groupId>
 			<artifactId>shedlock-provider-jdbc-template</artifactId>
-			<version>7.11.0</version>
+			<version>7.12.0</version>
 		</dependency>
 		<!-- Sentry (GP-221): los 500 y las excepciones sin capturar de la API llegan como aviso.
 		     Solo se enciende con SENTRY_DSN (su autoconfiguración pide sentry.dsn); sin ella, en
@@ -157,13 +157,13 @@
 		<dependency>
 			<groupId>io.sentry</groupId>
 			<artifactId>sentry-spring-boot-starter-jakarta</artifactId>
-			<version>8.64.0</version>
+			<version>8.66.0</version>
 		</dependency>
 		<!-- Firebase Admin SDK: envío de notificaciones push (FCM) desde el backend -->
 		<dependency>
 			<groupId>com.google.firebase</groupId>
 			<artifactId>firebase-admin</artifactId>
-			<version>9.11.0</version>
+			<version>9.12.0</version>
 		</dependency>
 	</dependencies>
 
@@ -217,7 +217,7 @@
 			<plugin>
 				<groupId>org.jooq</groupId>
 				<artifactId>jooq-codegen-maven</artifactId>
-				<version>3.21.9</version>
+				<version>3.21.10</version>
 
 				<executions>
 					<execution>
