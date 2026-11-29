@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `4761701a` | fix(android): en el tema oscuro, las tarjetas de cristal ya no tienen franjas finas por dentro: su relleno lleva un grano de ruido muy fino, que a simple vista no se distingue, como el del fondo (GP-292). El tema claro no cambia. **Sin medida de fotogramas lentos** (portátil con batería): no se fusiona hasta tenerla. |
 | `77dd97df` | fix(android): el fondo de Inicio y de la Sesión en vivo ya no se ve a anillos en el tema oscuro: lleva un grano de ruido muy fino, que a simple vista no se distingue, en lugar del tramado ordenado de antes (GP-292). Dentro de las tarjetas de cristal quedan franjas finas del propio relleno de la tarjeta: pendiente, en su tarea. |
 | `6a0edfd6` | fix(android): en la Sesión en vivo, en el tema oscuro, el borde de los campos de kilos y repeticiones ya no destaca más que el aro de la serie y que «Añadir serie» (GP-285). |
 | `edb8cd02` | fix(android): en la Sesión en vivo, con TalkBack la fila que recibe el foco ya no queda con su parte de arriba desvanecida bajo el resumen (GP-285). |
