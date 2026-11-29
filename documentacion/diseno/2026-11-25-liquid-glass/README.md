@@ -156,7 +156,7 @@ Lo que cambió tras revisar el propietario las capturas. Las reglas, en DEC-070;
 |---|---|---|
 | Minimizar y «Terminar», de cristal vivo | la lista se desvanece antes de esa fila: no hay nada que desenfocar | **cristal estático** (`BotonCristal`). Regla: un elemento flotante bajo el que nunca pasa contenido es cristal estático |
 | La lista pasa bajo el resumen y bajo el descanso tal cual | el texto de la tarjeta de debajo asomaba nítido justo bajo el canto, con media línea ya tapada | **un velo junto al canto** (el fondo ambiental): opaco 2 dp por fuera del canto y una rampa de 22 dp hacia la lista; por dentro del cristal la lista sigue pasando desenfocada. En los tres niveles. La lista deja 8 dp más bajo el resumen para que en reposo no toque la primera tarjeta |
-| Campos de kg y reps en claro: un surco (tinta al 10 %) con borde | sobre la tarjeta clara se leían como cajas grises opacas | **cristal estático**: el relleno de las tarjetas (blanco 62 % → 34 % → 48 %) y canto de tinta al 50 % (3,10:1). Lo escrito, 13,85:1; la pista, 6,46:1. El oscuro no cambia |
+| Campos de kg y reps en claro: un surco (tinta al 10 %) con borde | sobre la tarjeta clara se leían como cajas grises opacas | **cristal estático**: el relleno de las tarjetas (blanco 62 % → 34 % → 48 %) y canto de tinta al 55 % (3,53:1 contra la tarjeta y 3,45:1 contra la fila dorada; al 50 %, el de los aros, se quedaba en 2,95:1 sobre ella). Lo escrito, 13,85:1; la pista, 6,46:1. En oscuro el relleno no cambia; el canto pasa a blanco al 49 % en una fila normal y al 58 % en la dorada y en la serie en curso (29-11-2026: cada uno el mínimo que pasa 3:1 con margen sobre su peor fondo, con un tope de 4,5:1) |
 | Título y programa, hasta dos líneas cada uno | a letra 2,0, cuatro líneas («Cuerpo / completo C / Cuerpo / completo») que empujaban todo | el título, dos líneas como mucho, encogiendo lo justo para caber entero; **desde letra 1,5 el programa solo se ve si no repite el título y cabe en una línea** (TalkBack lo lee siempre). «Terminar» no se corta |
 
 ## Ajustes al implementar (GP-285, lote 1, 26-11-2026)
@@ -193,12 +193,15 @@ El desenfoque de la maqueta (`blur(22px)`) es la desviación (σ); en Android el
 
 ### Lote 1b (26-11-2026): suavidad
 
+**Regla (GP-292): todo degradado amplio sobre fondo oscuro lleva tramado**, y el tramado es grano de ruido, no un dibujo ordenado. Estas maquetas se ven suaves porque el navegador trama sus degradados; la app tiene que tramarlos ella. Vale para el fondo ambiental de cualquier pantalla y para cualquier degradado nuevo que ocupe media pantalla. Pendiente: el relleno de las tarjetas de cristal estático sigue con el tramado de la GPU y en oscuro deja franjas finas (medio nivel cada 28–30 px).
+
 Lo que el propietario veía en el oscuro («se ven píxeles detrás, quiero que sea smooth»), medido en los tres emuladores antes de tocar nada, y cómo queda. Vale para los lotes siguientes:
 
 | Qué | Causa | Cómo queda |
 |---|---|---|
 | «Bordes de mancha» en el fondo | cada brillo bajaba en línea recta hasta apagarse al 70 % del radio (el `transparent 70%` de la maqueta): la pendiente pasa de golpe a cero y se ve el canto | la misma elipse y el mismo alfa en el centro, con una curva plana en el centro y plana al apagarse |
 | Grano en el fondo en Android 7 | tres degradados de la GPU, cada uno con el tramado de su versión: saltos de hasta 10 niveles entre píxeles vecinos | el fondo es una imagen calculada a resolución completa con tramado propio de menos de un nivel, igual en todas las versiones |
+| Anillos en el fondo, en oscuro (GP-292, 29-11-2026) | aquel tramado era ordenado: la media salía exacta, pero su dibujo regular alternaba zonas lisas y zonas en damero, y eso se ve como anillos, sobre todo en el azul y el dorado de abajo | **grano de ruido** dentro de la imagen: ruido de media cero y sin bajas frecuencias, baldosa de 128 × 128, 1,5 niveles de desviación en oscuro y 0,75 en claro (como una textura superpuesta al 2 % y al 1 %); no cambia el color medio y no se ve a tamaño real |
 | Banda oscura bajo la barra de estado | los bordes del sistema pintaban el color base liso encima del brillo | el borde es el propio fondo ambiental |
 | Texto nítido a través de la barra (Android 11 o menos) | el nivel 3 no desenfoca y su superficie iba al 98 % | opaca del todo |
 | «Poco desenfocado» bajo la barra (Android 12 o más) | no se reproduce: el desenfoque es el de la maqueta (σ 22 dp, convertido a px con la densidad) y el lienzo no se reduce antes | sin cambios; un test lo ata a la maqueta |

@@ -404,3 +404,127 @@ En `Desktop\GymProFit\2026-11-28-gp285-lote-2\remate\`, junto a las del remate:
 1. **Medir API 32** (y repetir el diagnóstico de la Sesión en API 36) con el portátil enchufado durante toda la tanda: unos 15 minutos por emulador.
 2. Las dos dudas.
 3. La fusión, cuando la medida valga.
+
+## Cierre del lote (29-11-2026, tarde)
+
+Lo que decidió el propietario sobre las dudas del segundo remate, el canto de los campos en oscuro, el fondo sin anillos (GP-292) y la fusión.
+
+### Lo decidido
+
+1. **Presupuesto de fotogramas.** Para fusionar manda que la rama no empeore `main`: diferencia de medias de 0,3 puntos o menos por pantalla y API. El 2 % es el objetivo de cada pantalla; que la Sesión en vivo ya lo pase en `main` (2,18 %) va a una tarea aparte y no bloquea. Escrito en DEC-070, donde hasta ahora no estaba: el «2 % o menos» solo vivía en los informes de los lotes.
+2. **Se fusiona sin la medida de API 32** (emulador degradado). Queda pendiente, como quedó la de los botones.
+3. **Canto de los campos en oscuro**: abajo.
+4. **Los bajos del revisor** (descanso en frío a letra 1,3, la marca anterior que lee TalkBack, «600 min», cursor dorado): sin tocar, a una tarea aparte.
+5. **La nota de memoria de GP-285**, partida por lotes.
+
+### Commits
+
+| Hash | Qué |
+|---|---|
+| `6a0edfd6` | en oscuro, el canto de los campos baja al mínimo que cumple, con uno propio para las filas resaltadas |
+| `77dd97df` | GP-292: el tramado del fondo ambiental pasa a ser grano de ruido |
+
+Después va el commit de documentación que trae esta sección, DEC-070, la referencia de diseño y el CHANGELOG.
+
+### Fotogramas: con qué se fusiona
+
+Con la tanda del segundo remate (`main` `76abc4f1` → rama `507b144a`), contra el presupuesto nuevo:
+
+| | Inicio (`main` → rama, medias) | Sesión en vivo | Diferencia |
+|---|---|---|---|
+| API 36 | 0,78 → 0,87 % | 2,18 → 2,21 % | +0,09 y +0,03 puntos |
+| API 24 | 0,00 → 0,00 % | 0,00 → 0,00 % | 0 |
+| API 32 | **sin medida válida** | **sin medida válida** | pendiente |
+
+- Todo lo medido está dentro de los 0,3 puntos.
+- **API 32 queda pendiente** y la PR se fusiona sin ella por decisión del propietario: el emulador salió degradado (`main` al 15–18 % donde el 27-11 dio 1,51 %) y la repetición se quedó a medias al desenchufarse el cargador. No se ha medido hoy otra vez.
+- **Lo que entró después de esa tanda no está medido**: `edb8cd02` (solo actúa cuando TalkBack mueve su foco), `6a0edfd6` (un fondo de campo u otro al pintar la fila) y `77dd97df` (el grano va dentro de la imagen del fondo, que se calcula una vez por tamaño y se dibuja igual que antes). Ninguno añade trabajo por fotograma al desplazar, pero es un razonamiento, no una medida: la próxima tanda, la de API 32, debe hacerse con `main` ya fusionado y repetir API 36.
+
+### El canto de los campos en oscuro
+
+El revisor lo había medido a 6,4:1 en una fila normal, por encima del aro de la serie (3,9) y de «Añadir serie» (4,9). Se pedía bajarlo al mínimo que cumple 3:1 con margen en el peor fondo, la fila dorada, y un tope en el test.
+
+**Con un solo canto no se puede.** Es un blanco translúcido, y el mismo blanco que da 3,3:1 sobre el peor punto de la fila dorada (al 58 %) da más de 6:1 sobre la tarjeta lisa: en oscuro la fila dorada es mucho más clara que la tarjeta. Bajarlo solo del 60 % al 58 % habría dejado la fila normal en torno a 6,1:1 (calculado, no medido). Al medirlo salió además que **la lente de la serie en curso es casi tan clara como la fila dorada** (su peor punto, sobre el brillo azul).
+
+**Lo hecho: dos cantos, cada uno el mínimo con margen sobre su peor fondo.**
+
+| Canto (oscuro) | Dónde | Peor punto (test) | En captura, API 36 |
+|---|---|---|---|
+| `gp_cristal_campo_borde`, blanco al 49 % (era al 60 %) | fila normal | 3,36:1 contra la tarjeta | **4,51:1** (antes 6,36); mediana del barrido del revisor, 4,69 |
+| `gp_cristal_campo_borde_resaltado`, blanco al 58 % | fila dorada y serie en curso | 3,35:1 contra la fila dorada · 3,57:1 contra la lente | **4,62:1** en la fila dorada (antes 4,85) |
+
+- En captura sale más que en el test porque la captura mide el fondo que haya en ese sitio y el test el peor posible (la fila sobre el punto más claro de los brillos).
+- En claro los dos cantos son el mismo color de antes (tinta al 55 %): el revisor comparó los campos píxel a píxel con los de la pasada anterior y la diferencia es cero.
+- **`ContrasteCristalTest` falla también si un canto pasa de 4,5:1 en su peor punto**, además de si no llega a 3:1. Visto en rojo con un canto al 80 %: `gp_cristal_campo_borde_resaltado queda a 4.83:1 en su peor punto, por encima del tope de 4.5:1`.
+- La lista pone el fondo del campo al pintar la fila (`bg_cristal_campo` o `bg_cristal_campo_resaltado`; `Cristal`, tipo `campo_resaltado`); con foco, el canto naranja de siempre.
+- Captura: `remate\API36\oscuro_es_letra1.0_fila-dorada-campo.png`.
+
+**Revisor de UI, quinta pasada** (solo el canto; API 36, claro y oscuro, español e inglés, letra 1,0 y 1,3, 680 campos medidos en todo su perímetro): **sin altos ni medios.**
+
+- Mínimos contra lo de fuera: oscuro, 3,52 (fila normal, sobre el brillo azul), 4,62 (dorada) y 4,12 (lente); claro, 3,33, 3,27 y 3,79. Por dentro, de 3,74 a 6,28.
+- En oscuro la fila normal va ya a la par de sus vecinos: canto 4,69:1 de mediana, aro 4,48 y «Añadir serie» 4,44.
+- El canto sigue a la fila: cero desajustes entre clase de fila y canto en los 680 campos, también tras desplazar deprisa, al marcar y desmarcar (la lente pasa a la siguiente) y con un campo enfocado durante el cambio. El foco, igual en los tres tipos de fila (5,35 a 7,65:1).
+- **Un bajo, a decidir:** en esta sesión el canto de las filas resaltadas mide de mediana 5,33:1 (dorada) y 5,44–5,51:1 (lente), bastante por encima del de una fila normal. No rompe nada (el 4,5:1 del test es el peor punto calculado, 3,35 y 3,57) y dentro de su fila no destaca (el aro de la lente va a 9,7:1). Va a «Dudas».
+- Sin comprobar: el campo de tiempo (la rutina no tiene ejercicios por tiempo) y el paso de fila dorada a normal en marcha.
+
+### GP-292: el fondo, sin anillos
+
+**Qué pasaba.** En oscuro el fondo ambiental se veía a anillos, sobre todo en el azul y el dorado de abajo. No era falta de tramado: el fondo ya iba tramado desde el lote 1b, con un dibujo **ordenado** de menos de un nivel. La media de cada zona salía exacta (medido en captura: sube de 0,73 en 0,73 niveles, sin escalones), pero ese dibujo alterna zonas lisas, donde el valor cae cerca de un nivel entero, con zonas en damero, donde cae entre dos, y esa alternancia, regular y con el color de cada canal desplazado, es lo que el ojo ve como anillos. En el test, el 19,7 % del fondo de Inicio en oscuro iba liso; en el móvil, el 35,6 % del de la Sesión en vivo.
+
+**Lo hecho.** El tramado pasa a ser grano de ruido (`Ambiente.pintar`): antes de redondear, a cada canal se le suma ruido de media cero de una baldosa de 128 × 128 que se repite. Es ruido blanco al que se le quitan las bajas frecuencias (lo más parecido a ruido azul que se puede calcular al arrancar sin traer una textura): grano fino, sin manchas, y siempre el mismo.
+
+- **Fuerza elegida: 1,5 niveles de desviación típica en oscuro y 0,75 en claro** (`gp_ambiente_grano`), que es lo que daría una textura de ruido superpuesta al **2 %** y al **1 %**: el extremo bajo de lo pedido. Ningún píxel se aparta más de 4 niveles en oscuro.
+- **Va dentro de la imagen del fondo, no en una capa con `BitmapShader` encima.** Es la única desviación de lo pedido, y es a propósito: (1) los bordes del sistema y los velos de la Sesión en vivo pintan trozos de esa misma imagen, y con el grano en una capa aparte se vería la costura donde acaban; (2) una textura superpuesta con alfa aclara el fondo oscuro (de 1,5 a 3,5 niveles al 3 %) y el ruido sumado no: la baldosa suma cero; (3) no hay nada que dibujar de más en cada fotograma. Sigue siendo una baldosa de 128 × 128 que se repite, en el dibujo compartido (`FondoAmbiental`), sin dependencias, calculada una vez por tamaño y la misma en los tres niveles.
+- **Profundidad de color.** La imagen es `ARGB_8888` y se pega píxel a píxel, sin filtro; no hay `RGB_565` en `ui/cristal` (el test lo vigila). Comprobado en captura: lo que llega a la pantalla es lo pintado más ruido de media 0,000 y desviación 1,59 niveles en el fondo desnudo (1,49 a través de una tarjeta), máximo 4. En API 32 y API 24, 1,52 niveles: el mismo grano.
+
+**Tests, vistos en rojo.**
+
+| Test | Rojo |
+|---|---|
+| `AmbienteTest.el_fondo_lleva_grano_de_ruido_y_no_va_a_anillos` (unitario; los dos temas, Inicio y Sesión) | con el tramado de antes: `values-night, Inicio: el 19.7 % del fondo va liso, a escalones` |
+| `AmbienteTest.la_fuerza_del_grano_es_la_de_su_tema` | antes de que el fondo leyera el recurso: `el fondo lee el grano de su tema` |
+| `FondoAmbientalGranoTest` (instrumentado, 3: el dibujo de verdad, calculado en su hilo y pintado) | contra la app sin el grano, los tres: `oscuro, Sesión en vivo: el 35.6 % del fondo dibujado va liso, a escalones`, `oscuro, Inicio: el 10.9 %` y `claro, Inicio: el 4.6 %` |
+
+`ContrasteCristalTest`, en verde sin tocarlo: mide la cuenta exacta del fondo, y el grano no la mueve (el test nuevo exige que cada baldosa se quede a menos de 0,08 niveles de su media exacta).
+
+**Capturas**, a tamaño real y sin reescalar, en `remate\fondo\`: `antes_` y `despues_` de `inicio` y `sesion` en `oscuro` y `claro` (ocho), y de cada una tres recortes ampliados ×4 sin suavizar (`…_sesion_<tema>_azul-abajo_x4.png`, `…_sesion_<tema>_dorado-abajo_x4.png`, `…_inicio_<tema>_azul-abajo_x4.png`). API 36, español, letra 1,0. En el ×4 de antes se ven las franjas; en el de después, grano. A tamaño real el grano no se distingue.
+
+**Revisor de UI, sexta pasada** (solo el fondo; Inicio y Sesión en vivo, API 36, español, oscuro y claro, letra 1,0). Replicó la cuenta del fondo y comprobó que el fondo desnudo de las capturas coincide con ella píxel a píxel. **Sin altos. Un medio y dos bajos.**
+
+- **El fondo desnudo, sin anillos.** Píxeles lisos: del 37,3 % (Sesión, oscuro), 23,8 % (Inicio, oscuro) y 34,7 % (Sesión, claro) al 0,0 % en las tres. La textura deja de cambiar de un sitio a otro (variación de 0,60–0,81 a 0,07) y no queda componente periódica (0,017 niveles como mucho).
+- **El grano no se ve a tamaño real.** A unos 30 cm, ΔE medio de 0,13 y máximo de 0,76 en oscuro (0,08 y 0,38 en claro). La baldosa de 128 px se puede medir (autocorrelación de 0,97) pero no dibuja nada: plegada y suavizada deja 0,016 niveles. A través del cristal estático el grano pasa; a través del cristal vivo (resumen, barra flotante, «Sesión en curso») queda liso, como antes.
+- **Sin costuras**: bajo los bordes del sistema el fondo es idéntico al esperado al 100 %, y el grano del velo del resumen casa con el del fondo (correlación de 0,94–0,96 en oscuro).
+- **El color medio no cambia**: 0,0014–0,0024 niveles por canal. El contraste de los textos sobre el fondo, con la media, es el mismo; en el peor píxel baja como mucho 0,29 (título de la Sesión, de 16,20 a 15,91:1; la fecha de Inicio en claro, de 6,13 a 6,11:1).
+- **Quieto al desplazar** (cero píxeles distintos en los márgenes con el contenido moviéndose) y con su fundido de siempre al abrir en frío.
+- **Medio, SIN arreglar en este lote (va en una PR aparte): dentro de las tarjetas de cristal estático siguen franjas regulares en oscuro.** No son del fondo: son del relleno de la tarjeta, un degradado translúcido de blanco (16 % → 5 % → 9 %) que tiene pocos niveles de alfa entre sus extremos, y cada nivel es un escalón de casi un nivel de color cada 28–30 px. Medido: 0,55–0,75 niveles de pico a pico en «Hoy toca» y en las tarjetas de la Sesión, con el 43–52 % de la energía en esa franja (antes de GP-292, el 83 %: el grano del fondo las tapa en parte, no las quita). No es una regresión, y a tamaño real el revisor no las distingue en captura, pero quedan cerca del umbral. **Probé lo barato y no vale**: quitar el tramado de la GPU del relleno para que lo tramara el grano del fondo las sube (68–74 % de la energía, 0,80–0,92 niveles): el escalón está en el alfa del degradado, antes de mezclarse con el fondo. Arreglarlo es pintar el relleno de todo el cristal estático de otra forma (una máscara de alfa con su grano en vez del degradado de la GPU), en las dos pantallas, los dos temas y los tres niveles, con su coste por fotograma por medir. No lo he metido aquí: es otro componente que el del encargo, y un cambio así no entra sin medida (DEC-021). Queda como excepción escrita en DEC-070 y como primera tarea pendiente.
+- **Bajo:** el cristal vivo sale 0,2–0,3 niveles más oscuro que antes (el desenfoque promedia el grano y redondea). Invisible.
+- **Bajo:** muy de cerca (a unos 15 cm, simulado) el grano en oscuro roza lo perceptible y es de color (ΔE del percentil 99 de 1,3–1,5, máximo 2,5; en claro 0,65 y 1,07): cada canal lleva su grano. A «Dudas».
+- Sin comprobar: el velo sobre el descanso, y cómo se ve todo esto en un móvil de verdad (todo sale de capturas del emulador).
+
+### Tests
+
+- Unitarios: 1.471; fallan solo los 4 `*WebTest` locales de siempre.
+- Instrumentados: **64 de 64 en API 36, API 32 y API 24**, con el código final (`77dd97df`).
+- Lint sin errores. CI: ver la PR.
+
+### Decisiones tomadas
+
+1. **Dos cantos de campo en oscuro, no uno** (arriba): es la única forma de que cada fila lleve el mínimo que cumple. La lente entra con la fila dorada porque su peor fondo es casi igual de claro.
+2. **El tope del test (4,5:1) se aplica al contraste contra lo de fuera en el peor punto.** Contra lo de dentro no: en oscuro el interior del campo es un surco más oscuro que la tarjeta y ahí el contraste sube sin que el canto destaque más.
+3. **El grano va dentro de la imagen** (arriba), y con la fuerza del extremo bajo de lo pedido: con el 2 % ya no queda ninguna zona lisa, y más grano solo añadía riesgo de que se viera.
+4. **El grano es por canal** (la misma baldosa desplazada en verde y azul), como el tramado anterior: así pesa menos en luminancia que el mismo ruido en los tres canales a la vez.
+5. **La nota de memoria**: índice con las decisiones vigentes, una nota por lote (1 y 1b; 1c y botones; 2) y una más con cómo se mide y se prueba, que no es de ningún lote y que repartida habría quedado duplicada o perdida.
+
+### Dudas
+
+1. **El canto de las filas resaltadas en oscuro** (el bajo del revisor): 5,3–5,5:1 de mediana en captura. Bajarlo más lo dejaría por debajo de 3,3:1 en su peor punto (la fila sobre lo más claro de los brillos). Si se prefiere que nunca pase de 4,5:1 en captura, habría que oscurecer la fila dorada y la lente, no el canto.
+2. **Visto de paso por el revisor, sin investigar:** al bajar los kilos de la serie del récord ya marcada (62,5 → 50), la fila sigue dorada con «¡Récord! 62,5 kg × 10» y el volumen no cambia. Puede ser intencionado (la serie ya está apuntada); no es del rediseño.
+3. **Grano de color o gris.** Cada canal lleva su grano (pesa menos en luminancia), y muy de cerca se ve de color. La alternativa es el mismo grano en los tres canales: gris, algo más visible en claridad. Lo dejo como está salvo que en el móvil se vean motas de color.
+4. **La fuerza del grano se ha elegido sobre capturas del emulador**, no sobre un panel de verdad. Si en el móvil se ve grano, se baja `gp_ambiente_grano` (el test admite de 1 a 3 niveles en oscuro); si aún se intuyen anillos en el fondo desnudo, se sube.
+
+### Pendiente (tareas aparte, fuera de este lote)
+
+1. **Las franjas del relleno de las tarjetas de cristal en oscuro** (el medio de la sexta pasada del revisor): rama y PR propias (`gp-292-relleno-sin-bandas`), con medida de fotogramas y pasada del revisor en Inicio y en la Sesión en vivo.
+2. **Medir API 32** con el portátil enchufado, ya sobre `main`, y repetir API 36.
+3. **La Sesión en vivo por encima del 2 %** en API 36 (ya en `main`, 2,18 %): el diagnóstico hecho con batería apunta al render y a la entrega del búfer, no al hilo principal; sin cerrar.
+4. **Los bajos del revisor** que el propietario mandó a otra tarea: el descanso en frío a letra 1,3, la marca anterior que lee TalkBack tras el valor, «Tiempo 600 min» y el cursor dorado de los campos.
