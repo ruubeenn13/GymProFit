@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# medir.sh <etiqueta> <salida> — fotogramas lentos en el Xiaomi 17T (GP-290, DEC-070).
+# Necesita la variante medida con sesión iniciada, un entreno en curso sin descanso abierto
+# y la app en Inicio. Ronda 0 = calentamiento (se descarta); rondas 1 y 2 cuentan.
+# Guion fijo de siempre: 4 x (3 deslizamientos hacia arriba y 3 hacia abajo, del 71 % al
+# 29 % del alto, 300 ms, pausa 450 ms).
+# Cifra principal: jankyFrames / totalTimelineFrames de la capa de la actividad en
+# `dumpsys SurfaceFlinger --timestats` (FrameTimeline: el plazo de cada fotograma a la
+# frecuencia real de la pantalla, 120 Hz). gfxinfo se apunta de referencia: en este Xiaomi
+# su FrameDeadline sale ~1,2 s por delante y su «Janky frames» no detecta nada.
+export MSYS_NO_PATHCONV=1
+: "${ANDROID_SERIAL:?pon ANDROID_SERIAL con el serial USB del móvil (adb devices -l)}"
+PKG=com.gymprofit.app.medida
+ETQ=$1; OUT=$2
+DIRW=$(cd "$(dirname "$0")" && pwd -W)     # aquí viven los guiones
+RAW=$(dirname "$OUT")                       # y aquí van los volcados, fuera del repo
+X=634; Y0=1956; Y1=799          # 2756 px de alto: 71 % y 29 %
+VOLVER_BARRA="1049 2287"        # «Volver» de la barra de sesión en curso, en Inicio
+MINIMIZAR="130 259"             # botón de bajar la Sesión en vivo
+
+foco() { timeout 10 adb shell dumpsys window | grep -m1 mCurrentFocus | grep -oE '[A-Za-z]+Activity'; }
+
+pasada() {  # $1 pantalla, $2 ronda, $3 actividad
+  adb shell dumpsys gfxinfo $PKG reset >/dev/null
+  adb shell dumpsys SurfaceFlinger --timestats -disable -clear >/dev/null
+  adb shell dumpsys SurfaceFlinger --timestats -enable >/dev/null
+  for c in 1 2 3 4; do
+    for i in 1 2 3; do adb shell input swipe $X $Y0 $X $Y1 300; sleep 0.45; done
+    for i in 1 2 3; do adb shell input swipe $X $Y1 $X $Y0 300; sleep 0.45; done
+  done
+  adb shell dumpsys SurfaceFlinger --timestats -dump > "$RAW/ts_${ETQ}_$2_$1.txt"
+  adb shell dumpsys SurfaceFlinger --timestats -disable >/dev/null
+  g=$(timeout 20 adb shell dumpsys gfxinfo $PKG)
+  echo "$g" > "$RAW/gfx_${ETQ}_$2_$1.txt"
+  ts=$(python -I "$DIRW/timestats.py" "$(cd "$RAW" && pwd -W)/ts_${ETQ}_$2_$1.txt" "$3")
+  gx=$(echo "$g" | grep -E '^(Total frames rendered|Janky frames|50th percentile|90th percentile|99th percentile):' | sed 's/ percentile//' | tr -d ' ' | paste -sd' ')
+  bat=$(adb shell dumpsys battery | grep -E '^\s+(level|temperature):' | tr -s ' ' | tr '\n' ' ')
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$ETQ" "$2" "$1" "$ts" "$gx" "$bat" | tee -a "$OUT"
+}
+
+for ronda in 0 1 2; do
+  [ "$(foco)" = MainActivity ] || { echo "ronda $ronda: no estoy en Inicio ($(foco))"; exit 1; }
+  sleep 5; pasada Inicio $ronda MainActivity
+  adb shell input tap $VOLVER_BARRA; sleep 4
+  [ "$(foco)" = SesionEnVivoActivity ] || { echo "ronda $ronda: no se abrió la sesión ($(foco))"; exit 1; }
+  sleep 3; pasada Sesion $ronda SesionEnVivoActivity
+  adb shell input tap $MINIMIZAR; sleep 4
+done
