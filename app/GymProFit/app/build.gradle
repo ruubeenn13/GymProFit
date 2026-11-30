@@ -189,6 +189,33 @@ android {
                 }
             }
         }
+        // Medida de fotogramas en el móvil del propietario (GP-290, DEC-070). Es la release
+        // (R8, sin depurar: lo que ve el usuario) pero otra app (.medida), para instalarla al
+        // lado de la GymProFit que ya tiene sin tocarla ni a ella ni a sus datos. Perfilable
+        // por el shell (src/medida/AndroidManifest.xml) para gfxinfo y Perfetto. Apunta a la
+        // API local por `adb reverse tcp:8080 tcp:8080` y no habla con Firebase: no se procesa
+        // google-services (ver abajo) y el manifiesto quita el proveedor que lo inicia.
+        medida {
+            initWith release
+            applicationIdSuffix ".medida"
+            versionNameSuffix "-medida"
+            debuggable false
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+            buildConfigField "String", "BASE_URL", "\"http://127.0.0.1:8080/api/\""
+            firebaseCrashlytics {
+                mappingFileUploadEnabled false
+            }
+        }
+    }
+
+    // La variante de medida no lleva Firebase: sin estas tareas no entra la configuración del
+    // proyecto (google-services.json no tiene cliente para .medida) ni el id de Crashlytics.
+    tasks.configureEach { tarea ->
+        if (tarea.name.contains('Medida') &&
+                (tarea.name.contains('GoogleServices') || tarea.name.contains('Crashlytics'))) {
+            tarea.enabled = false
+        }
     }
 
     // Solo los dos idiomas de la app (GP-240). Sin el filtro, la APK lleva las traducciones
