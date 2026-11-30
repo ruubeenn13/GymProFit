@@ -340,4 +340,8 @@
     <!-- GP-292: la fuerza del grano de ruido del fondo ambiental, en niveles de color (su
          desviación típica; Ambiente.pintar). Más en oscuro, donde un nivel se nota más. -->
     <item name="gp_ambiente_grano" format="float" type="dimen">0.75</item>
+    <!-- GP-292: la fuerza del grano del relleno del cristal estático, en niveles de alfa
+         (RellenoCristal). Solo en oscuro; a cero, el relleno es el degradado de la GPU: sobre un
+         fondo casi blanco el grano del alfa no llega a mover el color, y ahí no se ven franjas. -->
+    <item name="gp_cristal_grano" format="float" type="dimen">0</item>
 </resources>

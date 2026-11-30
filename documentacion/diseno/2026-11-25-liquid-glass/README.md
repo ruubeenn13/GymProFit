@@ -193,7 +193,7 @@ El desenfoque de la maqueta (`blur(22px)`) es la desviación (σ); en Android el
 
 ### Lote 1b (26-11-2026): suavidad
 
-**Regla (GP-292): todo degradado amplio sobre fondo oscuro lleva tramado**, y el tramado es grano de ruido, no un dibujo ordenado. Estas maquetas se ven suaves porque el navegador trama sus degradados; la app tiene que tramarlos ella. Vale para el fondo ambiental de cualquier pantalla y para cualquier degradado nuevo que ocupe media pantalla. Pendiente: el relleno de las tarjetas de cristal estático sigue con el tramado de la GPU y en oscuro deja franjas finas (medio nivel cada 28–30 px).
+**Regla (GP-292): todo degradado amplio sobre fondo oscuro lleva tramado**, y el tramado es grano de ruido, no un dibujo ordenado. Estas maquetas se ven suaves porque el navegador trama sus degradados; la app tiene que tramarlos ella. Vale para el fondo ambiental de cualquier pantalla y para cualquier degradado nuevo que ocupe media pantalla. El relleno de las tarjetas de cristal estático, en oscuro, es desde GP-292 una textura con ese mismo grano (a medio nivel de alfa): con el tramado de la GPU dejaba franjas finas cada 28–30 px.
 
 Lo que el propietario veía en el oscuro («se ven píxeles detrás, quiero que sea smooth»), medido en los tres emuladores antes de tocar nada, y cómo queda. Vale para los lotes siguientes:
 

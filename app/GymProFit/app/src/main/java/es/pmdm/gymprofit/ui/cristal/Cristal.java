@@ -3,6 +3,8 @@ package es.pmdm.gymprofit.ui.cristal;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
+import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
@@ -16,6 +18,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.util.AttributeSet;
 
 import androidx.annotation.NonNull;
@@ -23,6 +26,12 @@ import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 
 import org.xmlpull.v1.XmlPullParser;
+
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import es.pmdm.gymprofit.R;
 
@@ -35,7 +44,12 @@ import es.pmdm.gymprofit.R;
 // dentro del canto de abajo y un filo oscuro de medio dp en el borde: sobre un fondo claro, el
 // cristal se despega por sus cantos (en oscuro esos dos colores son transparentes y no se
 // pintan). No desenfoca nada: el fondo ya es difuso, así que es igual en todas las versiones
-// de Android y no cuesta más que un degradado.
+// de Android.
+//
+// En oscuro, el relleno del cristal estático no es un degradado de la GPU sino una textura con
+// grano de ruido calculada una vez (RellenoCristal, GP-292): con tan pocos niveles de alfa entre
+// sus extremos, el degradado se veía a franjas. El botón de marca, el tinte del cristal vivo y
+// el claro entero siguen con degradados de la GPU.
 //
 // Tipos:
 //   · TARJETA      tarjetas, tiles y chips (el radio lo da cristalRadio; sin él, píldora).
@@ -97,6 +111,9 @@ public class Cristal extends Drawable {
     // Cuánto del brillo y de la media luna se pinta otra vez encima con el botón pulsado del todo.
     static final float LUZ_PULSADO = 0.75f;
 
+    // Las texturas del relleno estático, por sus colores (textura).
+    private static final Map<List<Integer>, Bitmap> TEXTURAS = new HashMap<>();
+
     private final Paint relleno = new Paint(Paint.ANTI_ALIAS_FLAG);
     // El surco de la fila dorada: lo que oscurece la tarjeta bajo el tinte.
     private final Paint surco = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -115,6 +132,8 @@ public class Cristal extends Drawable {
     // Radio de las esquinas en px; negativo, la mitad del alto (píldora).
     private float radio = -1f;
     private float grosor = 1f, grosorFilo = 1f;
+    // La fuerza del grano del relleno estático (gp_cristal_grano); cero, sin grano.
+    private float grano;
     private int alto, medio, bajo;
     // La sombra de la lente (solo en claro): sus medidas en px y su color.
     private float sombraDifuminado, sombraBaja;
@@ -174,6 +193,7 @@ public class Cristal extends Drawable {
 
     private void leerColores(@NonNull Resources r, @Nullable Resources.Theme theme) {
         grosor = r.getDimension(R.dimen.cristal_borde);
+        grano = ResourcesCompat.getFloat(r, R.dimen.gp_cristal_grano);
         grosorFilo = r.getDimension(R.dimen.cristal_filo);
         trazo.setStrokeWidth(grosor);
         filo.setStrokeWidth(grosorFilo);
@@ -386,18 +406,22 @@ public class Cristal extends Drawable {
     }
 
     // El degradado del relleno sobre la caja: a 160° con tono medio, de lado a lado (oro) o
-    // vertical (un botón de marca).
+    // vertical (un botón de marca). En oscuro, el del cristal estático es una textura con grano
+    // (conGrano); el del botón de marca, el del cristal vivo y los del claro, degradados de la GPU.
     @Nullable
     private Shader degradado() {
         if (caja.isEmpty() || (alto == bajo && (medio == 0 || medio == alto))) {
             relleno.setColor(alto);
             return null;
         }
-        if (tipo == ORO || tipo == ORO_FILA) {
-            return new LinearGradient(caja.left, 0, caja.right, 0, alto, bajo, Shader.TileMode.CLAMP);
-        }
         if (tipo == MARCA) {
             return new LinearGradient(0, caja.top, 0, caja.bottom, alto, bajo, Shader.TileMode.CLAMP);
+        }
+        boolean oro = tipo == ORO || tipo == ORO_FILA;
+        boolean estatico = tipo != VIVO && tipo != VIVO_GRUESO && tipo != VIVO_OPACO;
+        if (estatico && grano > 0f) return conGrano(oro ? 90f : ANGULO);
+        if (oro) {
+            return new LinearGradient(caja.left, 0, caja.right, 0, alto, bajo, Shader.TileMode.CLAMP);
         }
         // Como en CSS: la línea pasa por el centro y mide |ancho·sen| + |alto·cos|.
         double rad = Math.toRadians(ANGULO);
@@ -410,6 +434,50 @@ public class Cristal extends Drawable {
                 ? new LinearGradient(x0, y0, x1, y1, alto, bajo, Shader.TileMode.CLAMP)
                 : new LinearGradient(x0, y0, x1, y1, new int[]{alto, medio, bajo},
                 new float[]{0f, MEDIO, 1f}, Shader.TileMode.CLAMP);
+    }
+
+    // El relleno del cristal estático (GP-292): la textura del degradado con su grano
+    // (RellenoCristal), colocada sobre la caja. Sin filtro, un texel por píxel, y sin el tramado
+    // de la GPU, que sobre un blanco translúcido solo podía empujar hacia abajo. El oro va de
+    // lado a lado (90°). Al cambiar de tamaño solo cambia la matriz; la textura es la misma.
+    @NonNull
+    private Shader conGrano(float angulo) {
+        int[] colores = medio == 0 ? new int[]{alto, bajo} : new int[]{alto, medio, bajo};
+        relleno.setDither(false);
+        relleno.setFilterBitmap(false);
+        // El alfa del pincel devuelve los pasos finos de la textura a su escala.
+        relleno.setColor(RellenoCristal.alfaDePintura(colores, grano) << 24);
+        BitmapShader sombreador = new BitmapShader(textura(colores, grano), Shader.TileMode.REPEAT,
+                Shader.TileMode.CLAMP);
+        Matrix aTextura = new Matrix();
+        aTextura.setValues(RellenoCristal.aTextura(caja.left, caja.top, caja.width(), caja.height(), angulo));
+        Matrix aPantalla = new Matrix();
+        aTextura.invert(aPantalla);
+        sombreador.setLocalMatrix(aPantalla);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            sombreador.setFilterMode(BitmapShader.FILTER_MODE_NEAREST);
+        }
+        return sombreador;
+    }
+
+    // La textura de unos colores: se calcula la primera vez que se pide y sirve para todas las
+    // tarjetas. Los juegos de colores están contados (tarjeta y récord): 1 MB cada uno.
+    @NonNull
+    private static Bitmap textura(@NonNull int[] colores, float grano) {
+        List<Integer> clave = new ArrayList<>(colores.length + 1);
+        for (int c : colores) clave.add(c);
+        clave.add(Float.floatToIntBits(grano));
+        synchronized (TEXTURAS) {
+            Bitmap hecha = TEXTURAS.get(clave);
+            if (hecha == null) {
+                float[] paradas = colores.length == 2 ? new float[]{0f, 1f} : new float[]{0f, MEDIO, 1f};
+                hecha = Bitmap.createBitmap(RellenoCristal.ANCHO, RellenoCristal.ALTO, Bitmap.Config.ARGB_8888);
+                // Los bytes van tal cual, ya premultiplicados.
+                hecha.copyPixelsFromBuffer(ByteBuffer.wrap(RellenoCristal.pintar(colores, paradas, grano)));
+                TEXTURAS.put(clave, hecha);
+            }
+            return hecha;
+        }
     }
 
     @Override
