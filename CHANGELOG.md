@@ -8,6 +8,8 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `a16e2e61` | build(scripts): el guion de medida de fotogramas en el móvil queda en `scripts/medir-fotogramas/` (GP-290). La app no cambia. |
+| `8dc6bdee` | build(android): variante `medida` (`com.gymprofit.app.medida`) para medir fotogramas en el móvil del propietario sin tocar su app: release sin depurar, perfilable, sin Firebase y contra la API local (GP-290, DEC-070). Sin Firebase iniciado, la app ya no pide el token push; en las demás variantes no cambia nada. **Medida real en el Xiaomi 17T a 120 Hz** (`main` con GP-292): Inicio 1,03 % y Sesión en vivo 1,13 % de fotogramas con tirón, las dos por debajo del 2 %. GP-290 se cierra. |
 | `b75232b4` | docs(decisiones): los fotogramas lentos pasan a medirse en el móvil del propietario por USB, con la condición para fusionar y qué se puede fusionar sin él (DEC-070). La app no cambia. |
 | `118bc7ae` | build(android): `gradlew` queda siempre con LF en la copia de trabajo, como `mvnw`. La app no cambia. |
 | `4761701a` | fix(android): en el tema oscuro, las tarjetas de cristal ya no tienen franjas finas por dentro: su relleno lleva un grano de ruido muy fino, que a simple vista no se distingue, como el del fondo (GP-292). El tema claro no cambia. Fotogramas lentos medidos con batería: en ninguna pantalla con medida válida empeora. **Fusionado sin medida válida en API 36 Inicio, API 32 Sesión en vivo y API 24 (Inicio y Sesión en vivo)**, por decisión del propietario. |
