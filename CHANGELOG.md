@@ -8,6 +8,8 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `b75232b4` | docs(decisiones): los fotogramas lentos pasan a medirse en el móvil del propietario por USB, con la condición para fusionar y qué se puede fusionar sin él (DEC-070). La app no cambia. |
+| `118bc7ae` | build(android): `gradlew` queda siempre con LF en la copia de trabajo, como `mvnw`. La app no cambia. |
 | `4761701a` | fix(android): en el tema oscuro, las tarjetas de cristal ya no tienen franjas finas por dentro: su relleno lleva un grano de ruido muy fino, que a simple vista no se distingue, como el del fondo (GP-292). El tema claro no cambia. Fotogramas lentos medidos con batería: en ninguna pantalla con medida válida empeora. **Fusionado sin medida válida en API 36 Inicio, API 32 Sesión en vivo y API 24 (Inicio y Sesión en vivo)**, por decisión del propietario. |
 | `77dd97df` | fix(android): el fondo de Inicio y de la Sesión en vivo ya no se ve a anillos en el tema oscuro: lleva un grano de ruido muy fino, que a simple vista no se distingue, en lugar del tramado ordenado de antes (GP-292). Dentro de las tarjetas de cristal quedan franjas finas del propio relleno de la tarjeta: pendiente, en su tarea. |
 | `6a0edfd6` | fix(android): en la Sesión en vivo, en el tema oscuro, el borde de los campos de kilos y repeticiones ya no destaca más que el aro de la serie y que «Añadir serie» (GP-285). |
