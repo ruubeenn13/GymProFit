@@ -215,6 +215,117 @@ public class RecordVivoRepositorioTest {
         assertNull(repo.tomarRecord());
     }
 
+    // ── GP-293: cambiar los valores de una serie marcada ─────
+
+    /** Cuántas veces se publica la sesión (cada una es un repintado de la pantalla). */
+    private int[] contarPublicaciones() {
+        int[] veces = {0};
+        repo.getSesion().observeForever(s -> veces[0]++);
+        veces[0] = 0;
+        return veces;
+    }
+
+    private SesionEnCurso.Ejercicio press() {
+        return repo.actual().ejercicios.get(0);
+    }
+
+    @Test
+    public void bajar_y_subir_los_kilos_de_la_serie_del_record_repinta_y_no_vuelve_a_celebrar() {
+        empezar();
+        red.marcas.get(0).ok(marcas(12, peso("82.5", 8)));
+        marcar(0, 0, "85", "7");
+        assertNotNull(repo.tomarRecord());
+        int[] veces = contarPublicaciones();
+
+        repo.escribirPeso(serie(0, 0), "80");
+
+        assertEquals("deja de ser récord: la pantalla se repinta", 1, veces[0]);
+        assertNull(LogicaRecordVivo.serieRecord(press()));
+
+        repo.escribirPeso(serie(0, 0), "85");
+
+        assertEquals(2, veces[0]);
+        assertEquals(Long.valueOf(serie(0, 0)), LogicaRecordVivo.serieRecord(press()));
+        assertNull("recuperarlo no es otra celebración", repo.tomarRecord());
+    }
+
+    @Test
+    public void bajar_y_subir_las_repeticiones_de_la_serie_del_record_repinta_y_no_vuelve_a_celebrar() {
+        empezar();
+        red.marcas.get(0).ok(marcas(12, peso("80", 8)));
+        marcar(0, 0, "80", "9");
+        assertNotNull(repo.tomarRecord());
+        int[] veces = contarPublicaciones();
+
+        repo.escribirRepeticiones(serie(0, 0), "8");
+
+        assertEquals(1, veces[0]);
+        assertNull(LogicaRecordVivo.serieRecord(press()));
+
+        repo.escribirRepeticiones(serie(0, 0), "10");
+
+        assertEquals(2, veces[0]);
+        assertEquals(Long.valueOf(serie(0, 0)), LogicaRecordVivo.serieRecord(press()));
+        assertNull(repo.tomarRecord());
+    }
+
+    @Test
+    public void cambiar_la_cifra_del_record_sin_perderlo_repinta_la_banda_y_tu_record() {
+        empezar();
+        red.marcas.get(0).ok(marcas(12, peso("82.5", 8)));
+        marcar(0, 0, "85", "7");
+        int[] veces = contarPublicaciones();
+
+        repo.escribirPeso(serie(0, 0), "87.5");
+
+        assertEquals(1, veces[0]);
+        assertEquals("87.5", LogicaRecordVivo.mostrada(press()).peso);
+    }
+
+    @Test
+    public void escribir_en_una_serie_sin_marcar_no_repinta() {
+        empezar();
+        red.marcas.get(0).ok(marcas(12, peso("82.5", 8)));
+        int[] veces = contarPublicaciones();
+
+        repo.escribirPeso(serie(0, 1), "90");
+        repo.escribirRepeticiones(serie(0, 1), "8");
+
+        assertEquals("no cambia nada de lo que se ve: la lista no se mueve al escribir", 0, veces[0]);
+    }
+
+    @Test
+    public void escribir_en_una_serie_marcada_repinta_aunque_no_toque_el_record() {
+        empezar();
+        red.marcas.get(0).ok(marcas(12, peso("82.5", 8)));
+        marcar(0, 0, "60", "8");
+        int[] veces = contarPublicaciones();
+
+        repo.escribirPeso(serie(0, 0), "6");
+
+        assertEquals("el volumen sale de sus kilos: no puede quedarse con los de antes", 1, veces[0]);
+        assertEquals(48.0, LogicaSesion.volumen(repo.actual()), 0.001);
+    }
+
+    @Test
+    public void lo_que_se_guarda_al_terminar_son_los_valores_finales_de_cada_serie() {
+        empezar();
+        red.marcas.get(0).ok(marcas(12, peso("82.5", 8)));
+        marcar(0, 0, "85", "7");
+        repo.escribirPeso(serie(0, 0), "80");
+        repo.escribirRepeticiones(serie(0, 0), "6");
+
+        assertEquals(SesionEnCursoRepositorio.Guardar.ENVIADO, repo.guardar());
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> ej = ((java.util.List<Map<String, Object>>) red.guardados.get(0).get("ejercicios")).get(0);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> fila = ((java.util.List<Map<String, Object>>) ej.get("series")).get(0);
+        assertEquals(0, new java.math.BigDecimal("80").compareTo((java.math.BigDecimal) fila.get("peso")));
+        assertEquals(6, fila.get("repeticiones"));
+        assertFalse("la app no manda ningún récord: lo calcula la API", fila.containsKey("record"));
+    }
+
     @Test
     public void un_record_no_consumido_se_pierde_al_marcar_otra_serie_sin_record() {
         empezar();

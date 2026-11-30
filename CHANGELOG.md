@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `5912d79d` | fix(android): en la Sesión en vivo, al bajar los kilos o las repeticiones de una serie marcada que era récord, deja de ser récord en el momento (se van la fila dorada, el aviso y el «de hoy» de «Tu récord») y lo vuelve a ser al subirlos, sin volver a celebrarlo; una serie marcada que se corrige hasta batir la marca pasa a ser el récord; con dos que la baten, la dorada es la mejor, como en «Tu récord» y en el resumen; y el volumen sigue a los kilos corregidos de una serie marcada (GP-293). Lo que se guarda ya salía de los valores finales: ningún récord falso en producción. |
 | `a16e2e61` | build(scripts): el guion de medida de fotogramas en el móvil queda en `scripts/medir-fotogramas/` (GP-290). La app no cambia. |
 | `8dc6bdee` | build(android): variante `medida` (`com.gymprofit.app.medida`) para medir fotogramas en el móvil del propietario sin tocar su app: release sin depurar, perfilable, sin Firebase y contra la API local (GP-290, DEC-070). Sin Firebase iniciado, la app ya no pide el token push; en las demás variantes no cambia nada. **Medida real en el Xiaomi 17T a 120 Hz** (`main` con GP-292): Inicio 1,03 % y Sesión en vivo 1,13 % de fotogramas con tirón, las dos por debajo del 2 %. GP-290 se cierra. |
 | `b75232b4` | docs(decisiones): los fotogramas lentos pasan a medirse en el móvil del propietario por USB, con la condición para fusionar y qué se puede fusionar sin él (DEC-070). La app no cambia. |

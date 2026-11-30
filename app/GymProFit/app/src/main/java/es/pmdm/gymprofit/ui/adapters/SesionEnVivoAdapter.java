@@ -193,13 +193,15 @@ public class SesionEnVivoAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             boolean tocaDada = false;
             for (SesionEnCurso.Ejercicio e : s.ejercicios) {
                 nuevas.add(cabecera(e, editable));
+                // La fila dorada, con lo que dicen las series ahora (GP-293), no la que se celebró.
+                Long serieRecord = LogicaRecordVivo.serieRecord(e);
                 for (int i = 0; i < e.series.size(); i++) {
                     Fila f = serie(e, i, editable, t, locale);
                     f.siguiente = f.id == siguienteId;
                     // La primera sin marcar de toda la sesión es la que toca.
                     f.toca = !tocaDada && !f.hecha;
                     tocaDada |= f.toca;
-                    f.oro = f.hecha && e.recordSerieId != null && e.recordSerieId == f.id;
+                    f.oro = f.hecha && serieRecord != null && serieRecord == f.id;
                     f.lente = !f.hecha && (sig != null ? f.siguiente : f.toca);
                     nuevas.add(f);
                 }
@@ -271,9 +273,12 @@ public class SesionEnVivoAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         } else if (LogicaSesion.primeraVez(e)) {
             f.record = ctx.getString(R.string.envivo_primera_vez);
         }
-        if (e.recordSerieId == null || e.marca == null) return;
+        // La banda, de la serie que es el récord ahora (GP-293): si se le bajan los kilos y deja
+        // de batir la marca, se va; si se le suben, vuelve, quieta (celebrar solo pasa al marcar).
+        Long serieRecord = LogicaRecordVivo.serieRecord(e);
+        if (serieRecord == null || e.marca == null) return;
         for (SesionEnCurso.Serie s : e.series) {
-            if (s.id != e.recordSerieId || !s.hecha) continue;
+            if (s.id != serieRecord) continue;
             SesionEnCurso.Marca nueva = LogicaRecordVivo.deSerie(e, s);
             if (nueva == null) return;
             String antes = textoMarca(e.marca);

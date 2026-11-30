@@ -221,6 +221,96 @@ public class LogicaRecordVivoTest {
         assertNull("«Primera vez: es tu punto de partida»", LogicaRecordVivo.mostrada(e));
     }
 
+    // ── GP-293: el récord sale de lo que la serie dice ahora ─
+
+    @Test
+    public void bajar_los_kilos_de_la_serie_del_record_le_quita_el_record_y_subirlos_se_lo_devuelve() {
+        SesionEnCurso.Ejercicio e = ejercicio(1, 4, peso("82.5", 8));
+        long id = hecha(e, 0, "85", "7");
+        assertNotNull(LogicaRecordVivo.alMarcar(e, id));
+        assertEquals(Long.valueOf(id), LogicaRecordVivo.serieRecord(e));
+
+        e.series.get(0).peso = "80";
+        assertNull("80 × 7 ya no bate 82,5 × 8", LogicaRecordVivo.serieRecord(e));
+        assertEquals("«Tu récord» vuelve a la de siempre", "82.5", LogicaRecordVivo.mostrada(e).peso);
+        assertFalse(LogicaRecordVivo.esDeHoy(e));
+
+        e.series.get(0).peso = "85";
+        assertEquals(Long.valueOf(id), LogicaRecordVivo.serieRecord(e));
+        assertEquals("85", LogicaRecordVivo.mostrada(e).peso);
+        assertTrue(LogicaRecordVivo.esDeHoy(e));
+    }
+
+    @Test
+    public void bajar_las_repeticiones_de_la_serie_del_record_le_quita_el_record_y_subirlas_se_lo_devuelve() {
+        SesionEnCurso.Ejercicio e = ejercicio(1, 4, peso("80", 8));
+        long id = hecha(e, 0, "80", "9");
+        assertNotNull(LogicaRecordVivo.alMarcar(e, id));
+        assertEquals(Long.valueOf(id), LogicaRecordVivo.serieRecord(e));
+
+        e.series.get(0).repeticiones = "8";
+        assertNull("igualar no es récord", LogicaRecordVivo.serieRecord(e));
+        assertEquals(8, LogicaRecordVivo.mostrada(e).repeticiones);
+
+        e.series.get(0).repeticiones = "10";
+        assertEquals(Long.valueOf(id), LogicaRecordVivo.serieRecord(e));
+        assertEquals(10, LogicaRecordVivo.mostrada(e).repeticiones);
+    }
+
+    @Test
+    public void una_serie_marcada_que_se_corrige_hasta_batir_la_marca_pasa_a_ser_el_record() {
+        SesionEnCurso.Ejercicio e = ejercicio(1, 4, peso("82.5", 8));
+        long id = hecha(e, 0, "80", "8");
+        assertNull(LogicaRecordVivo.alMarcar(e, id));
+        assertNull(LogicaRecordVivo.serieRecord(e));
+
+        e.series.get(0).peso = "85";
+
+        assertEquals(Long.valueOf(id), LogicaRecordVivo.serieRecord(e));
+    }
+
+    @Test
+    public void con_varias_que_baten_la_marca_el_record_es_la_mejor_y_vuelve_a_la_otra_si_la_mejor_baja() {
+        SesionEnCurso.Ejercicio e = ejercicio(1, 4, peso("82.5", 8));
+        long primera = hecha(e, 0, "85", "7");
+        assertNotNull(LogicaRecordVivo.alMarcar(e, primera));
+        long segunda = hecha(e, 1, "87.5", "6");
+        assertNull(LogicaRecordVivo.alMarcar(e, segunda));
+
+        assertEquals("el mismo que «Tu récord» y que el resumen", Long.valueOf(segunda), LogicaRecordVivo.serieRecord(e));
+
+        e.series.get(1).peso = "70";
+        assertEquals(Long.valueOf(primera), LogicaRecordVivo.serieRecord(e));
+    }
+
+    @Test
+    public void una_serie_desmarcada_no_es_el_record() {
+        SesionEnCurso.Ejercicio e = ejercicio(1, 4, peso("82.5", 8));
+        long id = hecha(e, 0, "85", "7");
+        assertNotNull(LogicaRecordVivo.alMarcar(e, id));
+
+        e.series.get(0).hecha = false;
+
+        assertNull(LogicaRecordVivo.serieRecord(e));
+    }
+
+    @Test
+    public void marcar_una_serie_que_bate_la_marca_pero_no_la_mejor_de_hoy_no_se_celebra() {
+        SesionEnCurso.Ejercicio e = ejercicio(1, 4, peso("82.5", 8));
+        assertNull(LogicaRecordVivo.alMarcar(e, hecha(e, 0, "80", "8")));
+        e.series.get(0).peso = "90";
+
+        assertNull("el récord de hoy es la primera, corregida", LogicaRecordVivo.alMarcar(e, hecha(e, 1, "85", "8")));
+        assertNull(e.recordSerieId);
+    }
+
+    @Test
+    public void sin_historial_no_hay_serie_del_record() {
+        SesionEnCurso.Ejercicio e = ejercicio(1, 2, null);
+        hecha(e, 0, "60", "10");
+        assertNull(LogicaRecordVivo.serieRecord(e));
+    }
+
     // ── Pedir las marcas ─────────────────────────────────────
 
     @Test
