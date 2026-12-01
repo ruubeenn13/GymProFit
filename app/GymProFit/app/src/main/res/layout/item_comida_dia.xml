@@ -5,10 +5,10 @@
   abre la comida. «Hoy no» en el resumen si se marcó (1.6.8).
   En Liquid Glass (GP-285, lote 3a, la maqueta): filas de una sola tarjeta de cristal, sin icono
   delante. La que toca por la hora y está sin registrar se marca solo con su fondo suave
-  (bg_fila_toca): sin chip ni texto añadido, y con el mismo «+» de contorno que las demás, porque
-  el único principal del diario es el «+» de la barra. TalkBack dice que es la que toca. El nombre
-  de una pendiente que no toca, en el texto secundario. «Copiar ayer» vive en la cabecera
-  «Comidas».
+  (bg_fila_toca): sin chip, y con el mismo «+» de contorno que las demás, porque el único
+  principal del diario es el «+» de la barra. Su resumen es la proteína que falta o, sin nada que
+  decir de ella, «Te toca ahora». TalkBack dice que es la que toca. El nombre de una pendiente que
+  no toca, en el texto secundario. «Copiar ayer» vive en la cabecera «Comidas».
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

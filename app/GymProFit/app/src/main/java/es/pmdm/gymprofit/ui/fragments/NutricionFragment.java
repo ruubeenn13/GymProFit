@@ -85,8 +85,8 @@ import es.pmdm.gymprofit.utils.VistaEstado;
 // La tira de la semana (de lunes a domingo, con los días futuros desactivados)
 // sustituye a las flechas ‹ ›; el calendario abre un selector de fecha hasta hoy; el
 // botón de gráficas abre «Historial y estadísticas». Debajo, las cinco comidas: tocar
-// abre la comida; su «+» abre directamente añadir alimento, y el de la comida que toca
-// por la hora va en naranja si está sin registrar.
+// abre la comida; su «+» abre directamente añadir alimento. La comida que toca por la hora,
+// sin registrar, se marca con su fondo suave y su línea secundaria (resumenDeFila).
 // Desde la 1.6.4 (tablero 1), la comida que toca ahora, si el día es hoy, está vacía y la
 // misma comida de ayer tuvo algo, lleva debajo «¿Copiar la de ayer?»: la ✓ la copia y el
 // día se recarga; la ✗ la pliega y no vuelve ese día (se guarda en el móvil).
@@ -1220,9 +1220,7 @@ public class NutricionFragment extends BaseFragment {
             // Una pendiente que no toca se apaga un punto (la maqueta).
             tvNombre.setTextColor(color(registrada || toca ? com.google.android.material.R.attr.colorOnSurface
                     : com.google.android.material.R.attr.colorOnSurfaceVariant));
-            String resumen = hoyNo ? getString(R.string.comida_hoy_no)
-                    : toca && faltaProteina > 0 ? getString(R.string.nutricion_toca_faltan, faltaProteina)
-                    : resumenComida(c);
+            String resumen = resumenDeFila(requireContext(), hoyNo, toca, faltaProteina, resumenComida(c));
             TextView tvResumen = card.findViewById(R.id.tvComidaResumen);
             tvResumen.setText(resumen);
             tvResumen.setVisibility(resumen.isEmpty() ? View.GONE : View.VISIBLE);
@@ -1264,29 +1262,51 @@ public class NutricionFragment extends BaseFragment {
     }
 
     /**
-     * Marca en el diario la fila de la comida que toca ahora y está sin registrar: solo con su
-     * fondo suave y su resumen en el texto principal. Sin chip, y su «+» sigue siendo el de las
-     * demás: el único principal del diario es el «+» de la barra (DEC-070).
+     * Marca en el diario la fila de la comida que toca ahora y está sin registrar: con su fondo
+     * suave y su resumen en el texto principal. Sin chip, y su «+» sigue siendo el de las demás:
+     * el único principal del diario es el «+» de la barra (DEC-070). Su resumen no deja sola una
+     * palabra final corta («84 g of protein / to go», GP-288).
      */
     public static void marcarLaQueToca(@NonNull View fila) {
         fila.setBackgroundResource(R.drawable.bg_fila_toca);
-        ((TextView) fila.findViewById(R.id.tvComidaResumen)).setTextColor(
-                MaterialColors.getColor(fila, com.google.android.material.R.attr.colorOnSurface));
+        TextoSinPartir resumen = fila.findViewById(R.id.tvComidaResumen);
+        resumen.setTextColor(MaterialColors.getColor(fila, com.google.android.material.R.attr.colorOnSurface));
+        resumen.unirFinalCorto(true);
     }
 
     /**
-     * Lo que dice TalkBack de una fila: el nombre, si es la que toca, su resumen y su cifra. Que
-     * toca se ve solo en el fondo de la fila, así que aquí va dicho.
+     * La línea secundaria de una fila: «Hoy no» si se marcó; en la que toca, la proteína que
+     * falta o, sin nada que decir de ella, «Te toca ahora» (la fila no puede distinguirse solo
+     * por su fondo, DEC-019); en las demás, lo que lleva apuntado.
+     *
+     * @param faltaProteina gramos que faltan para el objetivo; 0 o menos (conseguida o sin
+     *                      objetivo), nada que decir.
+     * @param registrado    lo apuntado en esa comida, o «Sin registrar».
+     */
+    @NonNull
+    public static String resumenDeFila(@NonNull Context contexto, boolean hoyNo, boolean toca,
+                                       int faltaProteina, @NonNull String registrado) {
+        if (hoyNo) return contexto.getString(R.string.comida_hoy_no);
+        if (!toca) return registrado;
+        return faltaProteina > 0 ? contexto.getString(R.string.nutricion_toca_faltan, faltaProteina)
+                : contexto.getString(R.string.nutricion_toca_ahora);
+    }
+
+    /**
+     * Lo que dice TalkBack de una fila: el nombre, si es la que toca, su resumen y su cifra. Con
+     * la proteína en su resumen, que toca solo se ve en el fondo de la fila, así que aquí va
+     * dicho; si el resumen ya es «Te toca ahora», no se repite.
      */
     @NonNull
     public static String descripcionDeFila(@NonNull Context contexto, @NonNull String nombre, boolean toca,
                                            @NonNull String resumen, @NonNull String cifra) {
-        String dicho = toca ? nombre + ". " + contexto.getString(R.string.comida_ahora_toca) : nombre;
+        boolean anunciarlo = toca && !resumen.equals(contexto.getString(R.string.nutricion_toca_ahora));
+        String dicho = anunciarlo ? nombre + ". " + contexto.getString(R.string.comida_ahora_toca) : nombre;
         return dicho + ". " + (resumen.isEmpty() ? cifra : resumen + ". " + cifra);
     }
 
     // «Tostadas con aguacate, café con leche» con uno o dos alimentos; «3 alimentos» con más;
-    // «Sin registrar» (que toca ahora lo marca el fondo de la fila). Las kcal van aparte, a la
+    // «Sin registrar» (la que toca dice otra cosa, resumenDeFila). Las kcal van aparte, a la
     // derecha.
     private String resumenComida(@Nullable Comida c) {
         if (c == null || c.getTotalCalorias() <= 0) return getString(R.string.sin_registrar);

@@ -120,6 +120,53 @@ public class NutricionFilaQueTocaTest {
         }
     }
 
+    // Sin proteína que decir (conseguida, de sobra o sin objetivo), la fila que toca no se queda
+    // en «Sin registrar» como las demás: lo dice con palabras, no solo con su fondo (DEC-019).
+    @Test
+    public void sin_proteina_que_decir_la_fila_que_toca_dice_te_toca_ahora() {
+        enCadaIdioma(new String[][] { { "es", "Te toca ahora" }, { "en", "Up now" } }, (c, esperado) -> {
+            String registrado = c.getString(R.string.sin_registrar);
+            assertEquals(esperado, NutricionFragment.resumenDeFila(c, false, true, 0, registrado));
+            assertEquals(esperado, NutricionFragment.resumenDeFila(c, false, true, -12, registrado));
+        });
+    }
+
+    @Test
+    public void con_proteina_que_decir_o_si_no_toca_su_linea_no_cambia() {
+        enCadaIdioma(new String[][] { { "es", "Te faltan 84\u00A0g de proteína" },
+                { "en", "84\u00A0g of protein to go" } }, (c, conProteina) -> {
+            String registrado = c.getString(R.string.sin_registrar);
+            assertEquals(conProteina, NutricionFragment.resumenDeFila(c, false, true, 84, registrado));
+            assertEquals(registrado, NutricionFragment.resumenDeFila(c, false, false, 84, registrado));
+            assertEquals(registrado, NutricionFragment.resumenDeFila(c, false, false, 0, registrado));
+            assertEquals(c.getString(R.string.comida_hoy_no),
+                    NutricionFragment.resumenDeFila(c, true, false, 0, registrado));
+        });
+    }
+
+    // TalkBack lo sigue diciendo, una vez: su línea ya es «Te toca ahora».
+    @Test
+    public void talkback_no_repite_que_toca_cuando_ya_lo_dice_su_linea() {
+        enCadaIdioma(new String[][] { { "es", "Merienda. Te toca ahora. " }, { "en", "Merienda. Up now. " } },
+                (c, esperado) -> assertEquals(esperado, NutricionFragment.descripcionDeFila(c, NOMBRE, true,
+                        NutricionFragment.resumenDeFila(c, false, true, 0, c.getString(R.string.sin_registrar)), "")));
+    }
+
+    private interface PruebaEnIdioma {
+        void en(Context c, String esperado);
+    }
+
+    private static void enCadaIdioma(String[][] casos, PruebaEnIdioma prueba) {
+        for (String[] caso : casos) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                Context base = InstrumentationRegistry.getInstrumentation().getTargetContext();
+                Configuration conf = new Configuration(base.getResources().getConfiguration());
+                conf.setLocale(new Locale(caso[0]));
+                prueba.en(base.createConfigurationContext(conf), caso[1]);
+            });
+        }
+    }
+
     private interface Prueba {
         void en(Context c);
     }

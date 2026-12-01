@@ -399,11 +399,13 @@
                                     android:visibility="gone" />
                             </LinearLayout>
 
-                            <LinearLayout
+                            <!-- Los tres nombres, a un mismo tamaño (GP-288). -->
+                            <es.pmdm.gymprofit.ui.widget.FilaRotulos
                                 android:id="@+id/columnaMacrosDia"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:orientation="vertical">
+                                android:orientation="vertical"
+                                app:rotulo="@id/tvMacroNombre">
 
                                 <include
                                     android:id="@+id/macroProteinas"
@@ -434,7 +436,7 @@
                                     android:layout_marginTop="8dp"
                                     android:layout_marginEnd="@dimen/aire_anillo_fuera"
                                     android:layout_marginBottom="@dimen/aire_anillo_alto_fuera" />
-                            </LinearLayout>
+                            </es.pmdm.gymprofit.ui.widget.FilaRotulos>
                         </es.pmdm.gymprofit.ui.nutricion.FilaAnillo>
 
                         <!-- Debajo, a todo el ancho: lo de sin objetivo y lo de la

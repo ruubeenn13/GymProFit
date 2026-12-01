@@ -45,6 +45,7 @@ public class NutricionSinPartirTest {
 
     private static final int[] ANCHOS = { 360, 411 };
     private static final int[] ESTRECHO = { 320 };
+    private static final int[] TODOS = { 320, 360, 411 };
     private static final float[] LETRAS = { 1f, 1.3f, 1.5f, 2f };
 
     @Test
@@ -72,6 +73,85 @@ public class NutricionSinPartirTest {
     @Test
     public void una_comida_vacia_no_parte_palabras_a_320_dp() {
         recorrer(this::comidaVacia, ESTRECHO);
+    }
+
+    // GP-288: una palabra final de una o dos letras no se queda sola («84 g of protein to / go»).
+    // La línea de la fila que toca y lo que falta de proteína, de 320 a 420 dp, que es donde la
+    // línea puede partirse justo antes de ella.
+    @Test
+    public void una_palabra_final_corta_no_se_queda_sola() {
+        int[] anchos = new int[26];
+        for (int i = 0; i < anchos.length; i++) anchos[i] = 320 + 4 * i;
+        recorrer(this::finalesCortos, anchos);
+    }
+
+    // Los tres rótulos de la tarjeta del día son hermanos: si con letra grande «Carbohidratos»
+    // tiene que encoger, «Proteínas» y «Grasas» van a su mismo tamaño.
+    @Test
+    public void los_rotulos_de_los_macros_van_al_mismo_tamano() {
+        recorrer(this::rotulosIguales, TODOS);
+    }
+
+    private void finalesCortos(Context c, LayoutInflater inflador, int anchoDp, String donde) {
+        View raiz = inflador.inflate(R.layout.fragment_nutricion, new FrameLayout(c), false);
+        ViewGroup lista = raiz.findViewById(R.id.listaComidas);
+        TextView falta = raiz.findViewById(R.id.tvProteinaFalta);
+        falta.setVisibility(View.VISIBLE);
+        List<TextView> lineas = new ArrayList<>();
+        for (int gramos : new int[]{ 4, 84, 104 }) {
+            View fila = inflador.inflate(R.layout.item_comida_dia, lista, false);
+            texto(fila, R.id.tvComidaNombre, c.getString(R.string.nutricion_merienda));
+            texto(fila, R.id.tvComidaResumen, c.getString(R.string.nutricion_toca_faltan, gramos));
+            NutricionFragment.marcarLaQueToca(fila);
+            lista.addView(fila);
+            lineas.add(fila.findViewById(R.id.tvComidaResumen));
+        }
+        falta.setText(c.getString(R.string.nutricion_proteina_faltan, 84));
+        lineas.add(falta);
+        medir(raiz, anchoDp);
+        for (TextView t : lineas) {
+            Layout l = t.getLayout();
+            if (l.getLineCount() < 2) continue;
+            String ultima = l.getText().subSequence(l.getLineStart(l.getLineCount() - 1), l.getText().length())
+                    .toString().trim();
+            assertTrue(donde + " «" + l.getText() + "»: «" + ultima + "» se queda sola", ultima.length() > 2);
+        }
+    }
+
+    private void rotulosIguales(Context c, LayoutInflater inflador, int anchoDp, String donde) {
+        View raiz = inflador.inflate(R.layout.fragment_nutricion, new FrameLayout(c), false);
+        for (int proteina : new int[]{ R.string.nutricion_proteinas, R.string.proteina_conseguida }) {
+            macro(raiz, R.id.macroProteinas, c.getString(proteina), 188, 188);
+            macro(raiz, R.id.macroCarbos, c.getString(R.string.nutricion_carbohidratos), 260, 390);
+            macro(raiz, R.id.macroGrasas, c.getString(R.string.nutricion_grasas), 104, 115);
+            medir(raiz, anchoDp);
+            mismoTamano(raiz, donde);
+        }
+        // Otro día con cifras cortas: la tarjeta se mide otra vez y siguen a uno.
+        macro(raiz, R.id.macroProteinas, c.getString(R.string.nutricion_proteinas), 0, 90);
+        macro(raiz, R.id.macroCarbos, c.getString(R.string.nutricion_carbohidratos), 0, 90);
+        macro(raiz, R.id.macroGrasas, c.getString(R.string.nutricion_grasas), 0, 60);
+        medir(raiz, anchoDp);
+        mismoTamano(raiz, donde);
+        comprobarTextos(raiz.findViewById(R.id.columnaMacrosDia), donde);
+    }
+
+    private static void mismoTamano(View raiz, String donde) {
+        List<String> vistos = new ArrayList<>();
+        float primero = 0f;
+        boolean iguales = true;
+        for (int id : new int[]{ R.id.macroProteinas, R.id.macroCarbos, R.id.macroGrasas }) {
+            TextView t = raiz.findViewById(id).findViewById(R.id.tvMacroNombre);
+            if (primero == 0f) primero = t.getTextSize();
+            iguales &= t.getTextSize() == primero;
+            vistos.add(t.getText() + " " + t.getTextSize() + " px");
+        }
+        assertTrue(donde + ": rótulos a distinto tamaño " + vistos, iguales);
+        // A letra 1,0 van a su tamaño de siempre: igualar no es encoger porque sí.
+        if (raiz.getResources().getConfiguration().fontScale == 1f) {
+            float pedido = raiz.getResources().getDimension(R.dimen.text_eyebrow);
+            assertTrue(donde + ": encogidos a letra 1,0 " + vistos, Math.abs(primero - pedido) < 1f);
+        }
     }
 
     private interface Pantalla {

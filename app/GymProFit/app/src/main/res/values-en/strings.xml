@@ -2366,6 +2366,7 @@
     <string name="agua_cifra">%1$s\u00A0L</string>
     <string name="agua_de">of %1$s</string>
     <string name="nutricion_toca_faltan">%1$d\u00A0g of protein to go</string>
+    <string name="nutricion_toca_ahora">Up now</string>
     <!-- El papel de una opción de SelectorPildora con semántica de pestañas (GP-224). -->
     <string name="selector_pestana">tab</string>
     <!-- El nombre de cada grupo de SelectorPildora para TalkBack (GP-224). -->
