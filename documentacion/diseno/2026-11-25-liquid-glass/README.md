@@ -159,6 +159,26 @@ Lo que cambió tras revisar el propietario las capturas. Las reglas, en DEC-070;
 | Campos de kg y reps en claro: un surco (tinta al 10 %) con borde | sobre la tarjeta clara se leían como cajas grises opacas | **cristal estático**: el relleno de las tarjetas (blanco 62 % → 34 % → 48 %) y canto de tinta al 55 % (3,53:1 contra la tarjeta y 3,45:1 contra la fila dorada; al 50 %, el de los aros, se quedaba en 2,95:1 sobre ella). Lo escrito, 13,85:1; la pista, 6,46:1. En oscuro el relleno no cambia; el canto pasa a blanco al 49 % en una fila normal y al 58 % en la dorada y en la serie en curso (29-11-2026: cada uno el mínimo que pasa 3:1 con margen sobre su peor fondo, con un tope de 4,5:1) |
 | Título y programa, hasta dos líneas cada uno | a letra 2,0, cuatro líneas («Cuerpo / completo C / Cuerpo / completo») que empujaban todo | el título, dos líneas como mucho, encogiendo lo justo para caber entero; **desde letra 1,5 el programa solo se ve si no repite el título y cabe en una línea** (TalkBack lo lee siempre). «Terminar» no se corta |
 
+## Lote 3a: Nutrición y una comida (01-12-2026)
+
+Lo que cambia al llevar `nutricion.dc.html` a la app. Como en los lotes anteriores: donde un valor de la maqueta choca con una regla de legibilidad, manda la regla (DEC-070), y queda con su cifra; y donde la maqueta quitaría algo que la app ya enseña o hace, se conserva. Los valores que valen son los de `app/GymProFit/DESIGN.md` («Nutrición y una comida»). La maqueta no dibuja una comida ni el tema claro. Pendiente de aprobación con capturas.
+
+| Valor de la maqueta | Problema | Implementado |
+|---|---|---|
+| Fondo: naranja `rgba(255,106,0,.45)`, azul `rgba(46,108,203,.45)` y verde `rgba(76,195,160,.3)` | sobre una tarjeta que pasa por el naranja, el secundario quedaba en 3,80:1, el acento en 3,43:1 y el aro en 2,11:1 | las mismas elipses, naranja al **26 %**, azul al **38 %** y verde al **22 %** |
+| Cabecera: «Nutrición» y un botón «Semana» | la app tiene historial, calendario y avatar | los tres, de cristal estático, con el título suelto; el contenido se desvanece antes de la fila |
+| Tira a 16 dp de los lados | cada día bajaba de 48 dp de ancho | a 12 dp |
+| Día elegido con lente blanca 16 % | la lente es la del sistema (7 %, lote 1) | la lente del sistema |
+| Dentro del anillo, «1.030 / kcal te quedan» | cambiaría los textos | «Te quedan», la cifra y «kcal para hoy» (o «para ese día»), los de la app; lo comido, bajo el anillo |
+| La tarjeta del día sin nada más | quitaría lo que falta de proteína, su rango y su base | debajo, a todo el ancho, empezando por «Proteínas: te faltan 84 g» (revisor: sin el nombre se leía como de la grasa) |
+| Anillo de 132 con los macros al lado | con letra grande, 360 dp o el día completo no caben | crece lo que pida su contenido; si no, el anillo arriba y los macros debajo |
+| Grasa en verde `#5CCFA8` | la grasa es violeta en toda la app (color de dato) | violeta; **decisión del propietario si quiere el verde, para toda la app** |
+| Comida pendiente: «Cena · Pendiente —» | quitaría el «+» que apunta en esa comida | «Sin registrar» y su «+» de cristal; el nombre, apagado |
+| «ahora toca» y «Sin alimentos registrados» | la fila dice la proteína que falta | el chip y, debajo, «Te faltan 84 g de proteína» (o «Sin registrar») |
+| Kcal sin unidad a la derecha | — | «335 kcal», como antes |
+
+La maqueta no trae la cabecera «Comidas» con «Copiar ayer», la píldora del entreno, el agua ni «Tu semana»: siguen, en cristal.
+
 ## Ajustes al implementar (GP-285, lote 1, 26-11-2026)
 
 Donde un valor de arriba chocaba con una regla de legibilidad, manda la regla (DEC-070). Los valores que valen son los de `app/GymProFit/DESIGN.md` («Liquid Glass») y `colors.xml`; cada uno está medido en `ContrasteCristalTest`. Para los lotes siguientes:

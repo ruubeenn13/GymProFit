@@ -1364,6 +1364,16 @@ En local, sin proxy delante, la última entrada es la que manda el cliente: así
 
 Pendiente de aprobación con capturas (PR en borrador).
 
+**Actualización (GP-285, lote 3a, 01-12-2026): Nutrición y una comida.** Pasan a Liquid Glass con la maqueta (`nutricion.dc.html`; una comida no tiene y sigue el sistema); lo que apuntan, copian, quitan y suman no cambia. Lo que se decide, y vale para las pantallas que vengan:
+
+- **Cabecera suelta sin cristal vivo.** La cabecera flota sobre el fondo y lo que se desplaza se desvanece antes de llegar a ella (`VeloAmbiente`, un velo estático con el propio fondo; no el borde difuminado de Android, que cuesta GPU en cada fotograma), como en la Sesión en vivo: no pasa nada por detrás, así que sus botones son cristal estático. Igual la barra de abajo de una comida. El lote no añade ningún cristal vivo.
+- **Un solo principal en una comida.** Con alimentos, «Añadir alimento»: es lo que se viene a hacer; el escáner es otro camino a lo mismo y va en secundario. Vacía, «Buscar otro alimento» es secundario y el principal es «Copiar la de ayer» cuando la hay (tablero 24: una sola voz). En el diario, el único principal es el «+» de la barra; «Vaso» es secundario y el «+» naranja de la comida que toca es un icono de fila.
+- **Los colores de dato no cambian con una maqueta**: la grasa sigue en violeta, aunque la maqueta la pinte en verde.
+- **Donde la maqueta quitaría algo que la app enseña o hace, se conserva** (el «+» de una comida pendiente, la proteína que falta con su rango, los textos de dentro del anillo), como en los lotes 1 y 2.
+- **El fondo, a los alfas que pasan**: naranja al 26 %, azul al 38 % y verde al 22 % (45, 45 y 30 % en la maqueta: 3,80:1 el secundario sobre el naranja).
+
+Pendiente de aprobación con capturas (PR en borrador).
+
 **Consecuencias.** Hay dos sistemas de tarjeta conviviendo hasta que pasen todas las pantallas, y la barra de cristal flota ya sobre pestañas que aún son opacas. El contenido pasa por debajo de la barra, así que cada pestaña lleva relleno inferior y un foco de teclado o de TalkBack puede caer en algo que queda debajo. Sobre cristal no valen `gp_primary` ni `gp_text_secondary` como texto: los colores salen del tema de cristal. Lo que se infla por código se infla con el contexto de su padre. El componente es nuestro y hay que mantenerlo: `RenderNode`, `RenderEffect` y AGSL son API públicas y estables, pero una versión nueva de Android se prueba en los tres niveles. Ningún nivel empeora los fotogramas lentos de forma apreciable en los tres emuladores (API 36, 0,73 % → 0,82 %; API 32, 0,73 % → 1,2 %; API 24, 0,0 % → 0,0 %), así que ninguno baja de nivel de salida. Son cifras de emulador con la GPU del equipo: sirven para comparar antes y después, no para predecir un móvil lento; para eso está el vigía.
 
 **Qué la invalidaría.** Que mantener el componente cueste más que depender de una librería (por ejemplo, que una versión de Android rompa `RenderNode` con efecto y la librería ya lo tenga resuelto); que el vigía baje de nivel en móviles corrientes, lo que diría que el nivel 1 es demasiado caro tal como está; o un rediseño de marca posterior. Las reglas de legibilidad no caducan con el diseño: valen para el que venga.
