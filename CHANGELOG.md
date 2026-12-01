@@ -8,6 +8,9 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `b2e0b665` | build(scripts): la medida de fotogramas lee también la capa de un emulador (GP-285). La app no cambia. |
+| `7ae17e9a` | build(scripts): los guiones de medida de fotogramas admiten las coordenadas de otra pantalla, para comparar en un emulador como señal orientativa; en el móvil hacen lo mismo (GP-285). La app no cambia. |
+| `903387b6` | fix(android): con la letra grande y un móvil muy estrecho (320 dp), en inglés, el botón «Copy yesterday's» de una comida sin apuntar ya no parte la palabra: el texto encoge lo justo (GP-285). |
 | `f6d74c25` | build(scripts): el guion de medida de fotogramas admite rondas sueltas y para si hay otra pantalla delante (una llamada) en vez de seguir deslizando (GP-285). La app no cambia. |
 | `238a6173` | refactor(android): las tarjetas de cristal se pintan sin trazados y, en el diario y en una comida, el desvanecido bajo la cabecera pasa a un velo estático. No cambia lo que se ve. Es para bajar el coste por fotograma del diario, y **no está medido en el móvil** (GP-285). |
 | `68af6f4d` | build(scripts): guion de fotogramas para el diario y una comida en el móvil (GP-285). La app no cambia. |

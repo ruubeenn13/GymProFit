@@ -1,12 +1,15 @@
 # GP-285 · Lote 3a: Nutrición y una comida en Liquid Glass (01-12-2026)
 
-Rama `feature/gp-285-lote-3a-nutricion-diario`, sobre `main` en `47d92455`. PR en borrador, **sin fusionar**.
+Rama `feature/gp-285-lote-3a-nutricion-diario`, sobre `main` en `47d92455`. PR #158 en borrador, **sin fusionar**.
 
 ## Estado
 
-Hecho y verificado salvo **los fotogramas en el móvil después de la optimización**: no hay ninguna cifra válida de la versión final. La última medida válida es anterior y el diario **no cumplía** el tope de DEC-070. Con eso, la rama no se puede dar por fusionable.
+**No está lista para fusionar.** Se intentó cerrar el lote con una excepción de DEC-070 apoyada en una comparación en emulador. **El criterio fijado para la excepción no se cumple** y no se ha escrito: ni en DEC-070 ni como excepción en el `CHANGELOG.md`.
 
-Pendiente del propietario: revisar las capturas y decidir cómo se mide (ver «Alternativas de medida»).
+- La última medida válida en el Xiaomi 17T es anterior a la optimización y el diario **no cumplía** el tope (0,26 → 0,75 %).
+- La versión final no está medida en el 17T. El emulador no sirve para suplirlo: no reproduce el coste que se midió en el móvil.
+
+Pendiente del propietario: revisar las capturas y decidir qué hacer con los fotogramas (ver «Qué queda por decidir»).
 
 | Commit | Qué |
 |---|---|
@@ -14,6 +17,9 @@ Pendiente del propietario: revisar las capturas y decidir cómo se mide (ver «A
 | `68af6f4d` | build(scripts): guion de fotogramas para el diario y una comida |
 | `238a6173` | refactor(android): cristal sin trazados y velo estático en vez del borde difuminado |
 | `f6d74c25` | build(scripts): rondas sueltas en la medida y parada si hay otra pantalla delante |
+| `903387b6` | fix(android): «Copy yesterday's» ya no parte la palabra a 320 dp |
+| `7ae17e9a` | build(scripts): coordenadas de otra pantalla en los guiones de medida |
+| `b2e0b665` | build(scripts): `timestats.py` lee también la capa de un emulador |
 
 ## Qué cambia
 
@@ -22,6 +28,12 @@ Pendiente del propietario: revisar las capturas y decidir cómo se mide (ver «A
 - **Navegación principal**: un fondo ambiental por pestaña de cristal, que se cruzan al cambiar entre Inicio y Nutrición; los bordes del sistema cruzan el mismo par de imágenes.
 - **Sin cambios de lógica**: apuntar, copiar, quitar con deshacer, «Hoy no», agua, día completo y sumas, como antes. Las hojas siguen como estaban (lote 5). Los momentos de nutrición de DEC-039 conservan duración y curva.
 - Ningún cristal vivo nuevo y ninguna dependencia nueva.
+
+## «Copy yesterday's» a 320 dp (`903387b6`)
+
+A 320 dp y letra 2,0, en inglés, el botón de Profi partía la palabra («Copy yesterday / 's»). Ahora sigue la regla de `TextoSinPartir` (GP-288): con `app:sinPartirPalabras`, `BotonMarca` encoge el texto lo justo, nunca por debajo de su tamaño a letra 1,0. Solo lo lleva ese botón; a 360 y 411 dp no cambia nada.
+
+La prueba no lo veía: `NutricionSinPartirTest` mide vistas sin ventana, y así Android no coloca los iconos de los botones (van por «inicio»), con lo que el texto tenía 32 dp más que en la app. Ahora fija la dirección del texto antes de medir, y los casos de 360 y 411 dp siguen en verde con los iconos puestos.
 
 ## Un solo principal en una comida
 
@@ -43,7 +55,7 @@ Las que se apartan de la maqueta están, con su motivo y su cifra, en el README 
 
 ## Tests
 
-Unitarios: 1.509, 0 fallos. Lint en verde. Instrumentados: 71 de 71 en API 36 y 71 de 71 en API 24.
+Unitarios: 1.509, 0 fallos. Lint en verde. Instrumentados sobre la versión final: 72 de 72 en API 36 y 72 de 72 en API 24.
 
 Nuevos, todos vistos en rojo antes de su código:
 
@@ -51,18 +63,19 @@ Nuevos, todos vistos en rojo antes de su código:
 - `NutricionCristalTest` (8): tema y tarjetas de cristal, cabecera fuera del scroll con su velo, fondo en la pestaña y en la ventana de la comida, la columna no recorta la sombra, el contexto de lo inflado, lo de la proteína la nombra, margen del error.
 - `ContrasteCristalTest` (3 nuevos): Nutrición en los dos temas (falló con los alfas de la maqueta), canto del «+» de una fila, dorado frente a carbohidratos.
 - `BordesSistemaTest` (2 nuevos): la rampa recta del velo y cuánto de él se enseña según lo desplazado.
-- Instrumentados: `NutricionSinPartirTest` (3; letra 1,0, 1,3, 1,5 y 2,0, ES y EN, 360 y 411 dp; en `main` fallaba con palabras partidas, textos fuera del anillo y macros con «…»), `ComidaUnPrincipalTest` (1) y `CristalSinTrazadosTest` (2: una tarjeta se pinta sin trazados y el brillo del canto se ve igual que con el trazado).
+- Instrumentados: `NutricionSinPartirTest` (4; letra 1,0, 1,3, 1,5 y 2,0, ES y EN, 360 y 411 dp, y la comida vacía a 320 dp; en `main` fallaba con palabras partidas, textos fuera del anillo y macros con «…»; el caso de 320 dp falló con «Copy yesterday's: parte una palabra»), `ComidaUnPrincipalTest` (1) y `CristalSinTrazadosTest` (2: una tarjeta se pinta sin trazados y el brillo del canto se ve igual que con el trazado).
 
 ## Revisor de UI
 
 - **Primera pasada**: sin bloqueantes; 1 alto (lo de la proteína, fuera de su fila, no decía que era proteína), 1 medio (el «+» sin forma en claro) y 6 bajos. Arreglados todos.
 - **Segunda pasada**: sin altos ni medios; 3 bajos. Arreglado el margen del error de una comida. Quedan dos: en claro, dorado y ámbar de carbohidratos se parecen con protanopia (ΔE 2,4); el «+» de una fila mide 48 dp y la maqueta 44 (a propósito, DEC-019).
-- **Tercera pasada**: sin altos ni medios; 1 bajo, solo a 320 dp: «Copy yesterday's» parte una palabra. Queda. A 320 dp también salen cortados los rótulos de la barra de navegación; no los toca esta rama y no se ha comprobado en `main`.
-- **Tras la optimización no se ha vuelto a pasar**: no cambia el diseño y se comprobó con la comparación de píxeles de abajo.
+- **Tercera pasada**: sin altos ni medios; 1 bajo, solo a 320 dp: «Copy yesterday's» parte una palabra. Arreglado en `903387b6`. A 320 dp también salen cortados los rótulos de la barra de navegación; no los toca esta rama y no se ha comprobado en `main`.
+- **Cuarta pasada** (comida vacía a 320 dp, ES y EN, claro y oscuro, letra 1,0 y 2,0): sin altos ni medios; el botón queda bien (48 dp o más, contraste 5,8:1 como poco, TalkBack lo lee). 1 bajo fuera del botón: en las ideas de proteína, una línea puede empezar por «·» («1 pechuga entera (272 g) / · 299 kcal…»). Queda; no se ha comprobado si ya pasaba antes.
+- Apunte del revisor, deducido del código y sin reproducir: con el escalado no lineal de Android 14, el suelo «tamaño ÷ escala de letra» de `TextoSinPartir` (y ahora de `BotonMarca`) puede quedar por debajo del tamaño real a letra 1,0. En esta pantalla no se llega.
 
 Visto aparte en las capturas, y arreglado: el fondo de una comida no llegaba bajo la barra de estado; en claro, la sombra de las tarjetas se cortaba en el relleno de la columna; a letra 2,0 en API 24, «Añadir alimento», «Buscar otro alimento» y «Copiar la de ayer» salían cortados.
 
-## Fotogramas (Xiaomi 17T, 120 Hz, variante `medida`)
+## Fotogramas en el Xiaomi 17T (120 Hz, variante `medida`)
 
 Porcentaje de fotogramas con tirón según SurfaceFlinger (`jankyFrames / totalTimelineFrames`).
 
@@ -77,7 +90,7 @@ Calentamiento descartado y dos rondas, `main` y rama alternadas.
 
 GPU mediana por fotograma (`gfxinfo`): diario 4 → 7 ms; comida 4 → 6 ms.
 
-Corrección: en la pregunta hecha al propietario durante la sesión se dijo «`main` 0,30 %, +0,45». El 0,30 era el `main` de una tanda de diagnóstico posterior; el emparejado con ese 0,75 es 0,26 %, **+0,49**. La conclusión no cambia.
+Corrección: en una pregunta hecha al propietario se dijo «`main` 0,30 %, +0,45». El 0,30 era el `main` de una tanda de diagnóstico posterior; el emparejado con ese 0,75 es 0,26 %, **+0,49**.
 
 ### Diagnóstico (variantes sueltas, solo diario, una ronda cada una: orientativo)
 
@@ -89,28 +102,53 @@ Corrección: en la pregunta hecha al propietario durante la sesión se dijo «`m
 | … y además sin cantos de tarjeta | 0,39 | 5 ms |
 | … y además sin desenfoque en la barra | 0,30 | 5–6 ms |
 
-Los porcentajes de una sola ronda varían demasiado para ordenar causas; la señal estable es la GPU: cada pieza pesaba alrededor de 1 ms.
+La señal estable es la GPU: cada pieza pesaba alrededor de 1 ms.
 
 ### Optimización (`238a6173`)
 
-Velo estático en vez de `requiresFadingEdge` y brillo del canto sin trazados. **Sin medir.** Dos intentos se cortaron por llamadas de WhatsApp entrantes; solo quedaron rondas de calentamiento, que no cuentan (`main`: Inicio 1,21 y 1,16 %; Sesión en vivo 0,92 %). De la rama optimizada no hay ninguna.
+Velo estático en vez de `requiresFadingEdge` y brillo del canto sin trazados. **Sin medir en el 17T.** Dos intentos se cortaron por llamadas entrantes (solo quedaron calentamientos); en el primero el guion hizo 24 deslizamientos y un toque sobre la pantalla de la llamada, y desde `f6d74c25` para si hay otra pantalla delante. El propietario no puede ceder el móvil: la app tiene que estar en primer plano.
 
-En el primer corte, el guion hizo 24 deslizamientos y un toque con la pantalla de la llamada delante. Desde entonces mira qué pantalla hay antes de cada tanda de deslizamientos y para (`f6d74c25`); en el segundo corte no deslizó sobre la llamada.
+## Comparación en emulador (orientativa: **no son tirones del 17T**)
 
-El propietario no puede dejar su móvil parado tanto rato y no tiene otro.
+La GPU es la del portátil. Un solo emulador (`Medium_Phone_API_36.1`, 60 Hz, `-read-only`, `-gpu host`), portátil enchufado, sin compilaciones ni otras pruebas a la vez (sí la API local y el servidor de Java del editor, en reposo). Tres versiones compiladas desde cero en variante `medida`: `main` (`47d92455`), `710fadcd` (sin optimizar) y la punta (`7ae17e9a`; `b2e0b665` solo toca el guion). Guion de `scripts/medir-fotogramas/` con las coordenadas del emulador, mismos porcentajes de pantalla. Calentamiento descartado y dos rondas, en orden `main` · `710fadcd` · rama y al revés. Cuentas locales: `prueba` con «Cuerpo completo A» en curso para Inicio y Sesión; otra con 13 alimentos en «Comida» para diario y comida.
 
-### Lo que queda por medir
+GPU mediana por fotograma (`gfxinfo`, media de las dos rondas) y % de fotogramas con tirón, **de emulador**:
 
-Con las condiciones del encargo: diario, Inicio y Sesión en vivo, `main` frente a la rama, calentamiento y dos rondas; conviene la comida, que también cambió. Inicio y Sesión no pueden empeorar `main` en más de 0,3 puntos. Si el diario queda por encima de +0,3 y por debajo del 1 %, excepción escrita en DEC-070 con las cifras; si pasa del 1 %, se para. Si Inicio o Sesión bajan, se apunta para GP-294. **Ninguna de esas tres cosas se ha podido hacer todavía.**
+| Pantalla | `main` | `710fadcd` | Rama |
+|---|---|---|---|
+| Diario | 13,5 ms (14 · 13) · 0,10 % | 13,0 ms (13 · 13) · 0,00 % | 13,0 ms (13 · 13) · 0,00 % |
+| Comida | 15,0 ms (15 · 15) · 0,57 % | 14,0 ms (14 · 14) · 0,05 % | 14,0 ms (14 · 14) · 0,00 % |
+| Inicio | 13,0 ms (13 · 13) · 0,00 % | 13,0 ms (13 · 13) · 0,00 % | 13,0 ms (13 · 13) · 0,00 % |
+| Sesión en vivo | 13,0 ms (13 · 13) · 0,31 % | 13,0 ms (13 · 13) · 0,18 % | 13,0 ms (13 · 13) · 0,09 % |
 
-### Alternativas de medida
+Dato de apoyo, fuera del criterio: media del histograma de GPU (ms, `main` · `710fadcd` · rama): diario 13,48 · 13,13 · 13,09; comida 14,58 · 13,96 · 14,06; Inicio 12,73 · 12,86 · 12,99; Sesión 13,06 · 13,06 · 13,33.
 
-1. **De noche, sin supervisión** (unos 30 min): móvil por USB, modo avión y «Permanecer activo» antes de acostarse; el portátil encendido y la sesión abierta. Cumple DEC-070 tal cual. Una alarma pararía la tanda.
-2. **A trozos**: solo el diario (unos 10 min), que es lo que fallaba; Inicio y Sesión (unos 12 min) y la comida otro día. Cada trozo alterna `main` y rama, así que vale por sí solo.
-3. **Fusionar sin medir**, por la regla de DEC-070 «sin el móvil conectado»: admite dibujo estático sin cristal vivo ni desenfoque nuevo, escrito en el informe y el `CHANGELOG.md`, y medir la próxima vez. El cambio encaja en la letra, pero **hay una medida válida anterior en la que el diario no cumplía** y nada demuestra que ya cumpla: es una decisión del propietario, no una consecuencia de la regla.
-4. **Otro móvil Android prestado un rato**: la comparación `main`–rama sirve, pero DEC-070 pide el 17T y las coordenadas del guion son suyas. Exige cambiar la decisión y el guion.
+### Criterio de la excepción
 
-Los emuladores no sirven para fotogramas (DEC-070).
+| Condición | Resultado |
+|---|---|
+| Diario: rama ≤ `main` + 1 ms | Se cumple (−0,5) |
+| Comida: rama ≤ `main` + 1 ms | Se cumple (−1,0) |
+| Diario: rama claramente por debajo de `710fadcd` | **No se cumple** (13,0 frente a 13,0) |
+| Comida: rama claramente por debajo de `710fadcd` | **No se cumple** (14,0 frente a 14,0) |
+| Inicio sin empeorar `main` | Se cumple en la mediana (en la media del histograma, +0,26 ms) |
+| Sesión en vivo sin empeorar `main` | Se cumple en la mediana (en la media, +0,27 ms, en las dos rondas) |
+
+**Resultado: no se cumple. No se escribe la excepción** ni se anota la deuda como excepción en DEC-070.
+
+### Por qué el emulador no sirve aquí
+
+En el 17T, `710fadcd` gastaba unos 3 ms más de GPU que `main` en el diario y 2 en la comida. En el emulador gasta **lo mismo o menos** que `main`: el coste que se quería arreglar no aparece, así que la comparación no puede decir si la optimización lo arregla. No es que la rama haya fallado, ni que haya aprobado.
+
+A mirar cuando se mida en el móvil: en la Sesión en vivo la media de GPU de la rama sale 0,27 ms por encima de las otras dos en las dos rondas. En el emulador es pequeño y no se sabe si se traslada al 17T; el brillo sin trazados cambia un trazado por tres imágenes en cada tarjeta.
+
+## Qué queda por decidir (propietario)
+
+La medida en el 17T del diario, la comida, Inicio y la Sesión en vivo sigue pendiente (es la deuda que iba a quedar en GP-296).
+
+1. **Medir en el 17T** de noche o a trozos (diario unos 10 min; lo demás otro rato). Es lo único que cierra DEC-070.
+2. **Fusionar con una excepción por decisión propia**, sin apoyarse en el emulador: habría que escribir que la última medida válida del diario no cumplía (+0,49) y que la versión final no está medida, con GP-296 antes de Play y antes del lote 3b.
+3. **Dejar la PR abierta** hasta poder medir.
 
 ## Comparación antes y después de la optimización (emulador API 36)
 
@@ -126,6 +164,7 @@ Mismas pantallas, oscuro y claro, arriba y desplazadas; el desplazamiento, toque
 
 - 90 capturas de las dos pantallas: API 36 (ES y EN) y API 24 (ES), claro y oscuro, letra 1,0 y 2,0. Diario arriba, con scroll, con «Copiar ayer» y día completo; comida con alimentos y vacía. Son anteriores a la optimización.
 - `antes-despues\`: 28 imágenes (Inicio, Sesión en vivo, diario y comida lado a lado, y recortes ampliados de cantos y de los bordes bajo la cabecera y sobre los botones).
+- `320dp\`: 8 capturas de la comida vacía a 320 dp con el botón arreglado (ES y EN, claro y oscuro, letra 1,0 y 2,0). A 360 y 411 dp el botón no cambia.
 
 ## Dudas para el propietario
 
@@ -134,15 +173,15 @@ Mismas pantallas, oscuro y claro, arriba y desplazadas; el desplazamiento, toque
 - Se quitan los iconos de las filas de comidas, como la maqueta.
 - «72/156 g», el chip «ahora toca» y el resumen nuevo de la fila que toca.
 - «Reintentar» sigue de contorno.
-- Los dos bajos del revisor a 320 dp y con protanopia.
+- Los bajos del revisor: el «·» a principio de línea y dorado frente a carbohidratos con protanopia.
 
 ## Sin comprobar
 
-- **Fotogramas de la versión final** (lo de arriba).
+- **Fotogramas de la versión final en el 17T.**
 - Nivel 2 del cristal (API 31–32): el lote no añade cristal vivo.
-- TalkBack real.
+- TalkBack real en las pantallas del lote, salvo el botón de copiar (cuarta pasada).
 - Giro a horizontal con el velo (el código contempla los márgenes de los lados; no se ha capturado).
 
 ## Móvil del propietario
 
-Se desinstaló la variante de medida en la primera tanda. Tras los intentos cortados **sigue instalada** (la única «GymProFit» del móvil, `com.gymprofit.app.medida`, con una cuenta local de pruebas) y con «Permanecer activo» puesto: el móvil se desconectó antes de restaurarlo. Se quita a mano o en la próxima sesión.
+No se ha tocado en la comparación en emulador. De los intentos anteriores **sigue instalada** la variante de medida (la única «GymProFit» del móvil, `com.gymprofit.app.medida`, con una cuenta local de pruebas) y «Permanecer activo» puesto: el móvil se desconectó antes de restaurarlo. Se quita a mano o cuando el propietario lo conecte.
