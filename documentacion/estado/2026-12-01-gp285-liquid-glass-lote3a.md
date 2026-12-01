@@ -24,6 +24,7 @@ Pendiente del propietario: aprobar las capturas. **No se fusiona hasta que lo es
 | `903387b6` | fix(android): «Copy yesterday's» ya no parte la palabra a 320 dp |
 | `7ae17e9a` | build(scripts): coordenadas de otra pantalla en los guiones de medida |
 | `b2e0b665` | build(scripts): `timestats.py` lee también la capa de un emulador |
+| `28a32385` | docs(decisiones,documentacion,scripts): excepción de DEC-070 para el lote, GP-296 y GP-295 |
 
 ## Qué cambia
 
