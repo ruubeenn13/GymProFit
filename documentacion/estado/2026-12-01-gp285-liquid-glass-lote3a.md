@@ -1,15 +1,19 @@
 # GP-285 · Lote 3a: Nutrición y una comida en Liquid Glass (01-12-2026)
 
-Rama `feature/gp-285-lote-3a-nutricion-diario`, sobre `main` en `47d92455`. PR #158 en borrador, **sin fusionar**.
+Rama `feature/gp-285-lote-3a-nutricion-diario`, sobre `main` en `47d92455`. PR #158 lista para revisión, **sin fusionar**.
 
 ## Estado
 
-**No está lista para fusionar.** Se intentó cerrar el lote con una excepción de DEC-070 apoyada en una comparación en emulador. **El criterio fijado para la excepción no se cumple** y no se ha escrito: ni en DEC-070 ni como excepción en el `CHANGELOG.md`.
+**Se fusionará con excepción de DEC-070**, por decisión del propietario (01-12-2026); la excepción está escrita en DEC-070. **Es decisión suya, no consecuencia de la regla «sin móvil» de DEC-070.** Los hechos:
 
-- La última medida válida en el Xiaomi 17T es anterior a la optimización y el diario **no cumplía** el tope (0,26 → 0,75 %).
-- La versión final no está medida en el 17T. El emulador no sirve para suplirlo: no reproduce el coste que se midió en el móvil.
+- El propietario no cede su Xiaomi 17T para medir (la app tiene que estar en primer plano).
+- En el 17T, `710fadcd` daba el diario 0,26 → 0,75 % (+0,49, **no cumple** el tope +0,3) y la comida +0,09.
+- La optimización `238a6173` **no está medida** en el 17T.
+- La comparación en emulador (GPU mediana igual en las tres versiones) **no aporta evidencia**, porque en el 17T `710fadcd` gastaba 2–3 ms de GPU más que `main` y el emulador no lo reproduce. Las cifras exactas, en «Comparación en emulador»: en el diario y la comida `main` queda 0,5 y 1,0 ms por encima de las otras dos, y en Inicio y la Sesión las tres coinciden.
 
-Pendiente del propietario: revisar las capturas y decidir qué hacer con los fotogramas (ver «Qué queda por decidir»).
+Condiciones: **GP-296** (ver «Tareas abiertas»), y el lote 3b no empieza hasta cerrarla o hasta que el propietario lo apruebe expresamente.
+
+Pendiente del propietario: aprobar las capturas. **No se fusiona hasta que lo escriba.**
 
 | Commit | Qué |
 |---|---|
@@ -69,7 +73,7 @@ Nuevos, todos vistos en rojo antes de su código:
 
 - **Primera pasada**: sin bloqueantes; 1 alto (lo de la proteína, fuera de su fila, no decía que era proteína), 1 medio (el «+» sin forma en claro) y 6 bajos. Arreglados todos.
 - **Segunda pasada**: sin altos ni medios; 3 bajos. Arreglado el margen del error de una comida. Quedan dos: en claro, dorado y ámbar de carbohidratos se parecen con protanopia (ΔE 2,4); el «+» de una fila mide 48 dp y la maqueta 44 (a propósito, DEC-019).
-- **Tercera pasada**: sin altos ni medios; 1 bajo, solo a 320 dp: «Copy yesterday's» parte una palabra. Arreglado en `903387b6`. A 320 dp también salen cortados los rótulos de la barra de navegación; no los toca esta rama y no se ha comprobado en `main`.
+- **Tercera pasada**: sin altos ni medios; 1 bajo, solo a 320 dp: «Copy yesterday's» parte una palabra. Arreglado en `903387b6`. A 320 dp también salen cortados los rótulos de la barra de navegación; no los toca esta rama y no se ha comprobado en `main` (GP-295).
 - **Cuarta pasada** (comida vacía a 320 dp, ES y EN, claro y oscuro, letra 1,0 y 2,0): sin altos ni medios; el botón queda bien (48 dp o más, contraste 5,8:1 como poco, TalkBack lo lee). 1 bajo fuera del botón: en las ideas de proteína, una línea puede empezar por «·» («1 pechuga entera (272 g) / · 299 kcal…»). Queda; no se ha comprobado si ya pasaba antes.
 - Apunte del revisor, deducido del código y sin reproducir: con el escalado no lineal de Android 14, el suelo «tamaño ÷ escala de letra» de `TextoSinPartir` (y ahora de `BotonMarca`) puede quedar por debajo del tamaño real a letra 1,0. En esta pantalla no se llega.
 
@@ -108,7 +112,7 @@ La señal estable es la GPU: cada pieza pesaba alrededor de 1 ms.
 
 Velo estático en vez de `requiresFadingEdge` y brillo del canto sin trazados. **Sin medir en el 17T.** Dos intentos se cortaron por llamadas entrantes (solo quedaron calentamientos); en el primero el guion hizo 24 deslizamientos y un toque sobre la pantalla de la llamada, y desde `f6d74c25` para si hay otra pantalla delante. El propietario no puede ceder el móvil: la app tiene que estar en primer plano.
 
-## Comparación en emulador (orientativa: **no son tirones del 17T**)
+## Comparación en emulador (sin valor de evidencia: **no son tirones del 17T**)
 
 La GPU es la del portátil. Un solo emulador (`Medium_Phone_API_36.1`, 60 Hz, `-read-only`, `-gpu host`), portátil enchufado, sin compilaciones ni otras pruebas a la vez (sí la API local y el servidor de Java del editor, en reposo). Tres versiones compiladas desde cero en variante `medida`: `main` (`47d92455`), `710fadcd` (sin optimizar) y la punta (`7ae17e9a`; `b2e0b665` solo toca el guion). Guion de `scripts/medir-fotogramas/` con las coordenadas del emulador, mismos porcentajes de pantalla. Calentamiento descartado y dos rondas, en orden `main` · `710fadcd` · rama y al revés. Cuentas locales: `prueba` con «Cuerpo completo A» en curso para Inicio y Sesión; otra con 13 alimentos en «Comida» para diario y comida.
 
@@ -134,7 +138,7 @@ Dato de apoyo, fuera del criterio: media del histograma de GPU (ms, `main` · `7
 | Inicio sin empeorar `main` | Se cumple en la mediana (en la media del histograma, +0,26 ms) |
 | Sesión en vivo sin empeorar `main` | Se cumple en la mediana (en la media, +0,27 ms, en las dos rondas) |
 
-**Resultado: no se cumple. No se escribe la excepción** ni se anota la deuda como excepción en DEC-070.
+**Resultado: no se cumple. Con este criterio no hay excepción.** La que consta en DEC-070 es otra: decisión del propietario, tomada después y sin apoyarse en el emulador (ver «Estado»).
 
 ### Por qué el emulador no sirve aquí
 
@@ -142,13 +146,26 @@ En el 17T, `710fadcd` gastaba unos 3 ms más de GPU que `main` en el diario y 2 
 
 A mirar cuando se mida en el móvil: en la Sesión en vivo la media de GPU de la rama sale 0,27 ms por encima de las otras dos en las dos rondas. En el emulador es pequeño y no se sabe si se traslada al 17T; el brillo sin trazados cambia un trazado por tres imágenes en cada tarjeta.
 
-## Qué queda por decidir (propietario)
+## Decidido sobre los fotogramas (propietario, 01-12-2026)
 
-La medida en el 17T del diario, la comida, Inicio y la Sesión en vivo sigue pendiente (es la deuda que iba a quedar en GP-296).
+De las tres opciones que se le dieron (medir en el 17T, fusionar con excepción por decisión propia o dejar la PR abierta), elige **fusionar con excepción por decisión propia**, sin apoyarse en el emulador (ver «Estado» y DEC-070). Los emuladores quedan descartados también como señal orientativa de coste de GPU.
 
-1. **Medir en el 17T** de noche o a trozos (diario unos 10 min; lo demás otro rato). Es lo único que cierra DEC-070.
-2. **Fusionar con una excepción por decisión propia**, sin apoyarse en el emulador: habría que escribir que la última medida válida del diario no cumplía (+0,49) y que la versión final no está medida, con GP-296 antes de Play y antes del lote 3b.
-3. **Dejar la PR abierta** hasta poder medir.
+## Tareas abiertas
+
+El backlog vive fuera del repositorio (proyecto de planificación): aquí queda el texto de las dos para llevarlas allí.
+
+### GP-296 · Fotogramas del lote 3a en el Xiaomi 17T
+
+- **Qué:** medir en el 17T el diario, la comida, Inicio y la Sesión en vivo, `main` frente a rama, con el método de DEC-070. Como la rama se borra al fusionar, «`main`» es el de antes del lote (`47d92455`) y la «rama», el código del lote (último cambio de la app, `903387b6`).
+- **Cuándo:** antes de Play y antes del lote 3b.
+- **Criterio:** si el diario pasa de +0,3 puntos, se corrige antes de Play.
+- **Bloquea:** el lote 3b no empieza hasta cerrarla o hasta que el propietario lo apruebe expresamente.
+- **A mirar de paso:** en la Sesión en vivo, la media de GPU de la rama salió 0,27 ms por encima en el emulador (no es evidencia de nada en el 17T).
+
+### GP-295 · Rótulos de la barra de navegación cortados a 320 dp
+
+- **Qué:** a 320 dp salen cortados los rótulos de la barra de navegación (visto en la tercera pasada del revisor de UI, en la rama del lote 3a, que no los toca).
+- **Primero:** comprobar si pasa en `main`.
 
 ## Comparación antes y después de la optimización (emulador API 36)
 

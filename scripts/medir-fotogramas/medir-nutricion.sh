@@ -16,8 +16,8 @@ ETQ=$1; OUT=$2; shift 2
 DIRW=$(cd "$(dirname "$0")" && pwd -W)     # aquí viven los guiones
 UI="$DIRW/../arranque/ui.py"
 RAW=$(dirname "$OUT")                       # y aquí van los volcados, fuera del repo
-# Las coordenadas por defecto son las del 17T (1268 x 2756). En otra pantalla (un emulador, solo
-# como señal orientativa) se dan por variables GP_*, sin cambiar nada más.
+# Las coordenadas por defecto son las del 17T (1268 x 2756). En otra pantalla se dan por variables
+# GP_*, sin cambiar nada más. Lo que salga de un emulador no vale como medida (DEC-070).
 X=${GP_X:-634}; Y0=${GP_Y0:-1956}; Y1=${GP_Y1:-799}   # 2756 px de alto: 71 % y 29 %
 # Entre qué alturas vale la fila «Comida» para pulsarla, dónde se pulsa y con qué arrastre se acerca.
 FILA_MIN=${GP_FILA_MIN:-500}; FILA_MAX=${GP_FILA_MAX:-2100}; FILA_X=${GP_FILA_X:-400}
