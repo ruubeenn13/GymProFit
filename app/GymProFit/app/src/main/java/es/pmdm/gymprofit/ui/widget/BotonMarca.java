@@ -1,7 +1,13 @@
 package es.pmdm.gymprofit.ui.widget;
 
 import android.content.Context;
+import android.content.res.TypedArray;
+import android.os.Build;
+import android.text.Layout;
+import android.text.TextPaint;
+import android.text.method.TransformationMethod;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.widget.HorizontalScrollView;
@@ -13,6 +19,7 @@ import androidx.core.view.ScrollingView;
 
 import com.google.android.material.card.MaterialCardView;
 
+import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.ui.cristal.Hundir;
 
 // ============================================================
@@ -25,6 +32,10 @@ import es.pmdm.gymprofit.ui.cristal.Hundir;
 // Es un BotonExpresivo que no cambia de forma al pulsarlo: se hunde y se le enciende el brillo
 // (Hundir). Su sombra naranja cae fuera de su caja: sus padres no recortan a sus hijos ni a su
 // relleno, hasta la tarjeta o lo que se desplaza (que siguen recortando lo suyo).
+//
+// Con app:sinPartirPalabras, la regla de TextoSinPartir (GP-288): si su palabra más ancha no cabe
+// junto al icono, el texto encoge lo justo, nunca por debajo de su tamaño a letra 1,0. Lo usa
+// «Copiar la de ayer»: a 320 dp y letra 2,0 salía «Copy yesterday / 's» (GP-285, lote 3a).
 // ============================================================
 public class BotonMarca extends BotonExpresivo {
 
@@ -32,9 +43,39 @@ public class BotonMarca extends BotonExpresivo {
         this(context, null);
     }
 
+    // El tamaño que pide su estilo a la letra de ahora y su suelo, el de letra 1,0, en px; cero,
+    // sin app:sinPartirPalabras.
+    private float pedidoPx, minimoPx;
+    @Nullable private TextPaint medidor;
+
     public BotonMarca(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         Hundir.alPulsar(this);
+        TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.BotonMarca);
+        boolean sinPartir = a.getBoolean(R.styleable.BotonMarca_sinPartirPalabras, false);
+        a.recycle();
+        if (!sinPartir) return;
+        // Sin guiones: también es partir una palabra.
+        if (Build.VERSION.SDK_INT >= 23) setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE);
+        pedidoPx = getTextSize();
+        float escala = getResources().getConfiguration().fontScale;
+        minimoPx = escala > 1f ? pedidoPx / escala : pedidoPx;
+        medidor = new TextPaint();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (medidor != null && MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+            // Lo que queda para el texto: sin el relleno ni el icono.
+            int ancho = MeasureSpec.getSize(widthMeasureSpec) - getCompoundPaddingLeft()
+                    - getCompoundPaddingRight();
+            TransformationMethod m = getTransformationMethod();
+            CharSequence pintado = m == null ? getText() : m.getTransformation(getText(), this);
+            medidor.set(getPaint());
+            float tamano = TextoSinPartir.tamanoQueCabe(pintado, ancho, pedidoPx, minimoPx, medidor);
+            if (tamano != getTextSize()) super.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamano);
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 
     @Override

@@ -55,6 +55,7 @@
             android:minHeight="48dp"
             android:text="@string/copiar_profi_boton"
             app:icon="@drawable/ic_ms_content_copy"
+            app:sinPartirPalabras="true"
             xmlns:app="http://schemas.android.com/apk/res-auto" />
 
         <TextView

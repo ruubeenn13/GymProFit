@@ -47,6 +47,12 @@
         <attr name="cristalSobreVivo" format="boolean" />
     </declare-styleable>
 
+    <!-- BotonMarca que no parte palabras (la regla de TextoSinPartir): si la palabra más ancha no
+         cabe, el texto encoge lo justo, nunca por debajo de su tamaño a letra 1,0. -->
+    <declare-styleable name="BotonMarca">
+        <attr name="sinPartirPalabras" format="boolean" />
+    </declare-styleable>
+
     <declare-styleable name="CristalVivo">
         <attr name="cristalRadio" />
         <!-- Sombra suave por fuera. El padre no puede recortar a sus hijos. -->

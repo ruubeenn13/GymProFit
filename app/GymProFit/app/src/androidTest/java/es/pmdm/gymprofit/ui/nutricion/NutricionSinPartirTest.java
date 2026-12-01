@@ -34,14 +34,16 @@ import es.pmdm.gymprofit.R;
 //
 // Infla las dos pantallas con las cifras y los nombres más anchos que salen a diario y las mide
 // al ancho de un móvil de 360 dp y al del móvil del propietario (411), a letra 1,0, 1,3, 1,5 y
-// 2,0, en español y en inglés. Recorre todos los textos a la vista: cada línea acaba donde acaba
-// una palabra, sin elipsis, entera y sin pasarse de ancho. Y lo que va dentro del anillo del día
+// 2,0, en español y en inglés (la comida vacía, además, a 320 dp, el más estrecho). Recorre todos
+// los textos a la vista: cada línea acaba donde acaba una palabra, sin elipsis, entera y sin
+// pasarse de ancho. Y lo que va dentro del anillo del día
 // cabe dentro de su círculo, no de la caja cuadrada que lo envuelve.
 // ============================================================
 @RunWith(AndroidJUnit4.class)
 public class NutricionSinPartirTest {
 
     private static final int[] ANCHOS = { 360, 411 };
+    private static final int[] ESTRECHO = { 320 };
     private static final float[] LETRAS = { 1f, 1.3f, 1.5f, 2f };
 
     @Test
@@ -59,15 +61,25 @@ public class NutricionSinPartirTest {
         recorrer(this::comidaVacia);
     }
 
+    // A 320 dp, «Copy yesterday's» partía la palabra dentro del bocadillo de Profi.
+    @Test
+    public void una_comida_vacia_no_parte_palabras_a_320_dp() {
+        recorrer(this::comidaVacia, ESTRECHO);
+    }
+
     private interface Pantalla {
         void comprobar(Context c, LayoutInflater inflador, int ancho, String donde);
     }
 
     private void recorrer(Pantalla pantalla) {
+        recorrer(pantalla, ANCHOS);
+    }
+
+    private void recorrer(Pantalla pantalla, int[] anchos) {
         List<String> fallos = new ArrayList<>();
         for (String idioma : new String[]{ "es", "en" }) {
             for (float letra : LETRAS) {
-                for (int ancho : ANCHOS) {
+                for (int ancho : anchos) {
                     final Locale locale = new Locale(idioma);
                     final String donde = "[" + idioma + ", letra " + letra + ", " + ancho + " dp]";
                     InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
@@ -224,6 +236,9 @@ public class NutricionSinPartirTest {
         float dp = raiz.getResources().getDisplayMetrics().density;
         int ancho = Math.round(anchoDp * dp);
         int alto = Math.round(4000 * dp);
+        // Sin ventana, Android no coloca los iconos de los botones (van por «inicio», no por
+        // izquierda) y el texto tendría más sitio que en la app: así «yesterday's» no se partía.
+        raiz.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         raiz.measure(View.MeasureSpec.makeMeasureSpec(ancho, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(alto, View.MeasureSpec.EXACTLY));
         raiz.layout(0, 0, ancho, alto);
