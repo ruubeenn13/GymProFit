@@ -17,9 +17,11 @@ ETQ=$1; OUT=$2; shift 2
 [ $# -gt 0 ] || set -- 1 2
 DIRW=$(cd "$(dirname "$0")" && pwd -W)     # aquí viven los guiones
 RAW=$(dirname "$OUT")                       # y aquí van los volcados, fuera del repo
-X=634; Y0=1956; Y1=799          # 2756 px de alto: 71 % y 29 %
-VOLVER_BARRA="1049 2287"        # «Volver» de la barra de sesión en curso, en Inicio
-MINIMIZAR="130 259"             # botón de bajar la Sesión en vivo
+# Las coordenadas por defecto son las del 17T (1268 x 2756). En otra pantalla (un emulador, solo
+# como señal orientativa) se dan por variables GP_*, sin cambiar nada más.
+X=${GP_X:-634}; Y0=${GP_Y0:-1956}; Y1=${GP_Y1:-799}   # 2756 px de alto: 71 % y 29 %
+VOLVER_BARRA=${GP_VOLVER:-"1049 2287"}   # «Volver» de la barra de sesión en curso, en Inicio
+MINIMIZAR=${GP_MINIMIZAR:-"130 259"}     # botón de bajar la Sesión en vivo
 
 foco() { timeout 10 adb shell dumpsys window | grep -m1 mCurrentFocus | grep -oE '[A-Za-z]+Activity'; }
 
