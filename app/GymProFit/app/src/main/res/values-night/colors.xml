@@ -247,10 +247,9 @@
     <color name="gp_cristal_anillo">#FF6A00</color>
     <color name="gp_cristal_disco">#D10E0F12</color>
     <color name="gp_cristal_disco_brillo">#26FFFFFF</color>
-    <!-- La fila de la comida que toca: tinte naranja, su línea de luz y el chip «ahora toca». -->
+    <!-- La fila de la comida que toca: tinte naranja y su línea de luz. -->
     <color name="gp_cristal_toca">#24FF6A00</color>
     <color name="gp_cristal_toca_brillo">#59FFB27A</color>
-    <color name="gp_cristal_chip_toca">#FFB27A</color>
     <!-- La raya entre las filas de una tarjeta de cristal. -->
     <color name="gp_cristal_divisor">#1AFFFFFF</color>
     <!-- El círculo del icono de un alimento: en oscuro, el surco. -->

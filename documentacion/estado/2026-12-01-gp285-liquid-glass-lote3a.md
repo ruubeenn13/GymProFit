@@ -1,6 +1,6 @@
 # GP-285 · Lote 3a: Nutrición y una comida en Liquid Glass (01-12-2026)
 
-Rama `feature/gp-285-lote-3a-nutricion-diario`, sobre `main` en `47d92455`. PR #158 lista para revisión, **sin fusionar**.
+Rama `feature/gp-285-lote-3a-nutricion-diario`, sobre `main` en `47d92455`. PR #158 **en borrador** hasta que el propietario apruebe las capturas, **sin fusionar**.
 
 ## Estado
 
@@ -51,7 +51,7 @@ Las que se apartan de la maqueta están, con su motivo y su cifra, en el README 
 - Brillos del fondo oscuro al 26 / 38 / 22 % (45 / 45 / 30 % en la maqueta: texto secundario a 3,80:1).
 - Se conservan los textos de la app (dentro del anillo, «Te quedan», cifra y «kcal para hoy»; lo comido, debajo), el «+» de las comidas pendientes y lo de la proteína (ahora empieza nombrándola).
 - La grasa sigue en violeta (la maqueta, verde).
-- El chip «ahora toca» sustituye al «· ahora toca» del resumen de la fila; el resumen de la que toca dice «Te faltan 84 g de proteína».
+- La fila que toca se marca solo con su fondo suave y su resumen dice «Te faltan 84 g de proteína» (ver «Remate: la fila que toca»).
 - La macro dice «72/156 g» (antes «72 / 156 g»), como la maqueta.
 - Las filas de comidas pierden el icono (la maqueta no lo trae); sigue en la comida vacía y en la hoja «¿A qué comida?».
 - La app no tiene «anillo de reparto» en una comida desde GP-216: se conserva su barra de reparto.
@@ -60,7 +60,7 @@ Las que se apartan de la maqueta están, con su motivo y su cifra, en el README 
 
 ## Tests
 
-Unitarios: 1.509, 0 fallos. Lint en verde. Instrumentados sobre la versión final: 72 de 72 en API 36 y 72 de 72 en API 24.
+Cifras de antes del remate (las vigentes, en «Remate: la fila que toca»). Unitarios: 1.509, 0 fallos. Lint en verde. Instrumentados sobre la versión final: 72 de 72 en API 36 y 72 de 72 en API 24.
 
 Nuevos, todos vistos en rojo antes de su código:
 
@@ -79,6 +79,42 @@ Nuevos, todos vistos en rojo antes de su código:
 - Apunte del revisor, deducido del código y sin reproducir: con el escalado no lineal de Android 14, el suelo «tamaño ÷ escala de letra» de `TextoSinPartir` (y ahora de `BotonMarca`) puede quedar por debajo del tamaño real a letra 1,0. En esta pantalla no se llega.
 
 Visto aparte en las capturas, y arreglado: el fondo de una comida no llegaba bajo la barra de estado; en claro, la sombra de las tarjetas se cortaba en el relleno de la columna; a letra 2,0 en API 24, «Añadir alimento», «Buscar otro alimento» y «Copiar la de ayer» salían cortados.
+
+## Remate: la fila que toca (01-12-2026, tarde)
+
+Pedido del propietario: la fila llevaba tres marcas (fondo teñido, chip «ahora toca» y «+» relleno), se veía cargada, y aquel «+» era un segundo principal junto al de la barra.
+
+**Qué cambia**
+
+- Fuera el chip. La fila que toca se marca solo con su fondo suave, en claro y oscuro, sin texto añadido; su línea secundaria sigue siendo «Te faltan 84 g de proteína».
+- Su «+» es el de cualquier pendiente: secundario, de contorno, 48 dp. En el diario no queda otro botón relleno que el «+» de la barra.
+- TalkBack sigue diciendo que es la comida que toca («Merienda. ahora toca. Te faltan 84 g de proteína.», oído con TalkBack real en español).
+- Visto al probar 320 dp, y arreglado: con letra 1,0 el título se cortaba («Nutrició») por los 8 dp de margen que este lote puso delante del botón de historial.
+- Se borran `bg_chip_toca`, `bg_circulo_cristal_principal`, `gp_cristal_chip_toca` y `FilaQueBaja.setSeguidos` (solo servían al chip).
+
+**La maqueta sí traía las tres marcas.** El encargo decía que `nutricion.dc.html` no traía chip; sí lo trae (línea 59), con un «+» relleno de 44 px. Lo hecho se aparta de la maqueta a propósito y así queda escrito en su README.
+
+**Tests.** Unitarios 1.510, 0 fallos; lint en verde; instrumentados 77 de 77 en API 36 y en API 24. Vistos en rojo antes del cambio: `la_fila_que_toca_solo_se_marca_con_su_fondo` (unitario), `la_fila_que_toca_no_lleva_chip_ni_texto_anadido`, `en_el_diario_el_unico_principal_a_la_vista_es_el_mas_de_la_barra` y `su_mas_es_el_de_las_demas_pendientes` (instrumentados, `NutricionFilaQueTocaTest`) y `el_diario_no_parte_palabras_a_320_dp`. Vistos en rojo rompiendo lo que prueban: el de TalkBack, el de «su «+»» ya reescrito y los dos contrastes nuevos. `NutricionCristalTest` no dependía del chip ni del «+» y no cambia.
+
+En `NutricionSinPartirTest`, la fila apuntada del montaje enseñaba kcal y «+» a la vez, cosa que la app no hace: en API 24, a 320 dp y letra 2,0, partía «Desayuno» y «Breakfast». Corregido el montaje (la app oculta el «+» cuando hay kcal); en las capturas de ese ancho no se parte ninguna palabra del diario (los rótulos de la barra, GP-295).
+
+**Contraste** (`ContrasteCristalTest`, peor punto, oscuro · claro)
+
+| Par | Cifra | Mínimo |
+|---|---|---|
+| Nombre y resumen sobre el fondo suave | 6,52 · 10,90 | 4,5 |
+| Icono del «+» sobre su círculo, en esa fila | 4,83 · 14,75 | 3 |
+| Canto del «+» contra el fondo suave | 1,97 · 1,60 | 1,4 |
+| Fondo suave contra la tarjeta | **1,11 · 1,11** | sin mínimo fijado |
+
+**Revisor de UI** (API 36, ES y EN, claro y oscuro, letra 1,0 y 1,3 a 411 dp; 1,0 y 2,0 a 320 dp): sin bloqueantes ni altos; lo pedido, conforme. No se ha cambiado código de la app después de su pasada.
+
+- **Medio, sin arreglar**: los días de la tira miden 38 dp de ancho a 320 dp y 44 a 360 (mínimo 48). Parece anterior al lote (deducido del código de `main`, sin ejecutarlo) y a 320 dp no caben siete celdas de 48. Decide el propietario; no está registrado como tarea.
+- Bajo, **decisión del propietario**: sin proteína que decir (conseguida o sin objetivo), la fila que toca dice «Sin registrar» como las demás y a la vista solo la distinguen el tinte y el texto en color principal (DEC-019, no depender solo del color). En captura, el tinte queda a 1,13–1,22:1 de la fila vecina. TalkBack sí lo dice.
+- Bajos: a 320 dp y letra 2,0 el título queda a 1,5 dp del botón de historial; en inglés, «go» baja sola a la segunda línea; en español, «Carbohidratos» encoge y los rótulos de macros salen a dos tamaños.
+- Documentación que señaló (la maqueta y este informe): corregida.
+
+**Capturas** rehechas en API 36 y 24 (ES y EN, claro y oscuro, letra 1,0 y 2,0): 44 del diario por versión, con una nueva, `3b-diario-la-que-toca`, centrada en la fila (en las de antes quedaba bajo la barra). En `320dp\`, 24 más del diario (API 36, los dos temas; API 24, oscuro). Las de una comida no cambian y siguen siendo anteriores a la optimización.
 
 ## Fotogramas en el Xiaomi 17T (120 Hz, variante `medida`)
 
@@ -167,6 +203,7 @@ El backlog vive fuera del repositorio (proyecto de planificación): aquí queda 
 
 - **Qué:** a 320 dp salen cortados los rótulos de la barra de navegación (visto en la tercera pasada del revisor de UI, en la rama del lote 3a, que no los toca).
 - **Primero:** comprobar si pasa en `main`.
+- **Visto también** en las capturas del remate: en API 36 y 24, a 320 dp y con letra 1,0 y 2,0, en español («Nutrició») y en inglés («NutritionProgress» pegados).
 
 ## Comparación antes y después de la optimización (emulador API 36)
 
@@ -180,16 +217,17 @@ Mismas pantallas, oscuro y claro, arriba y desplazadas; el desplazamiento, toque
 
 `Desktop\GymProFit\2026-12-01-gp285-lote-3a\`:
 
-- 90 capturas de las dos pantallas: API 36 (ES y EN) y API 24 (ES), claro y oscuro, letra 1,0 y 2,0. Diario arriba, con scroll, con «Copiar ayer» y día completo; comida con alimentos y vacía. Son anteriores a la optimización.
-- `antes-despues\`: 28 imágenes (Inicio, Sesión en vivo, diario y comida lado a lado, y recortes ampliados de cantos y de los bordes bajo la cabecera y sobre los botones).
-- `320dp\`: 8 capturas de la comida vacía a 320 dp con el botón arreglado (ES y EN, claro y oscuro, letra 1,0 y 2,0). A 360 y 411 dp el botón no cambia.
+- Diario, rehechas tras el remate: 44 en API 36 y 44 en API 24 (ES y EN, claro y oscuro, letra 1,0 y 2,0): arriba, con scroll, con «Copiar ayer», la fila que toca (`3b`) y día completo.
+- Comida, con alimentos y vacía: 36 (API 36 en ES y EN, API 24 en ES), anteriores a la optimización.
+- `antes-despues\`: 28 imágenes de la optimización (Inicio, Sesión en vivo, diario y comida lado a lado, y recortes ampliados). Las del diario son anteriores al remate.
+- `320dp\`: 8 de la comida vacía con el botón arreglado y 24 del diario tras el remate (16 en API 36, los dos temas; 8 en API 24, oscuro).
 
 ## Dudas para el propietario
 
 - La grasa sigue en violeta (la maqueta, verde).
 - Una comida tiene barra de reparto, no anillo (desde GP-216).
 - Se quitan los iconos de las filas de comidas, como la maqueta.
-- «72/156 g», el chip «ahora toca» y el resumen nuevo de la fila que toca.
+- «72/156 g» y el resumen nuevo de la fila que toca.
 - «Reintentar» sigue de contorno.
 - Los bajos del revisor: el «·» a principio de línea y dorado frente a carbohidratos con protanopia.
 
@@ -197,7 +235,9 @@ Mismas pantallas, oscuro y claro, arriba y desplazadas; el desplazamiento, toque
 
 - **Fotogramas de la versión final en el 17T.**
 - Nivel 2 del cristal (API 31–32): el lote no añade cristal vivo.
-- TalkBack real en las pantallas del lote, salvo el botón de copiar (cuarta pasada).
+- TalkBack real en las pantallas del lote, salvo el botón de copiar (cuarta pasada) y la fila que toca (en español).
+- La fila que toca con la proteína conseguida o sin objetivo, en pantalla (deducido del código).
+- Carga, error y vacío del diario en la pasada del revisor del remate (no se tocan).
 - Giro a horizontal con el velo (el código contempla los márgenes de los lados; no se ha capturado).
 
 ## Móvil del propietario

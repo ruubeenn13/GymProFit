@@ -29,12 +29,12 @@
             android:maxLines="1"
             android:text="@string/nav_nutricion" />
 
+        <!-- Sin margen delante: a 320 dp esos 8 dp cortaban el título («Nutrició»). -->
         <es.pmdm.gymprofit.ui.widget.BotonCristal
             android:id="@+id/btnHistorial"
             style="@style/Widget.GymProFit.Boton.Cristal"
             android:layout_width="@dimen/zona_tactil"
             android:layout_height="@dimen/zona_tactil"
-            android:layout_marginStart="@dimen/espacio_8"
             android:contentDescription="@string/nutricion_historial_a11y"
             android:minWidth="0dp"
             android:padding="0dp"

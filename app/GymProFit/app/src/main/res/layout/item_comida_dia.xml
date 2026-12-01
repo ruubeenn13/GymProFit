@@ -4,9 +4,11 @@
   («3 alimentos» o «Sin registrar») y sus kcal o el «+» que abre añadir alimento. Tocar la fila
   abre la comida. «Hoy no» en el resumen si se marcó (1.6.8).
   En Liquid Glass (GP-285, lote 3a, la maqueta): filas de una sola tarjeta de cristal, sin icono
-  delante. La que toca por la hora y está sin registrar va con tinte naranja (bg_fila_toca), el
-  chip «ahora toca» junto al nombre y su «+» en el naranja de la marca; el nombre de una pendiente
-  que no toca, en el texto secundario. «Copiar ayer» vive en la cabecera «Comidas».
+  delante. La que toca por la hora y está sin registrar se marca solo con su fondo suave
+  (bg_fila_toca): sin chip ni texto añadido, y con el mismo «+» de contorno que las demás, porque
+  el único principal del diario es el «+» de la barra. TalkBack dice que es la que toca. El nombre
+  de una pendiente que no toca, en el texto secundario. «Copiar ayer» vive en la cabecera
+  «Comidas».
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -31,37 +33,13 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp">
 
-        <!-- El nombre y el chip; si no caben juntos, el chip baja. -->
-        <es.pmdm.gymprofit.ui.widget.FilaQueBaja
-            android:id="@+id/filaNombreComida"
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+            android:id="@+id/tvComidaNombre"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
-                android:id="@+id/tvComidaNombre"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/text_fila"
-                android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface" />
-
-            <!-- Lo dice la descripción de la fila. -->
-            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
-                android:id="@+id/tvTocaAhora"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_chip_toca"
-                android:importantForAccessibility="no"
-                android:paddingStart="@dimen/espacio_8"
-                android:paddingEnd="@dimen/espacio_8"
-                android:paddingTop="1dp"
-                android:paddingBottom="1dp"
-                android:text="@string/comida_ahora_toca"
-                android:textColor="@color/gp_marca_texto"
-                android:textSize="@dimen/text_eyebrow"
-                android:textStyle="bold"
-                android:visibility="gone" />
-        </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/text_fila"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnSurface" />
 
         <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvComidaResumen"

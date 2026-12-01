@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -271,9 +272,9 @@ public class ContrasteCristalTest {
 
     // El diario y una comida tienen su fondo (naranja, azul y verde: Ambiente.nutricion) y sus
     // superficies: la tarjeta de cristal, el disco de dentro del anillo, la fila de la comida que
-    // toca (tinte naranja), la lente del día elegido, el círculo del icono de una fila y el chip
-    // «ahora toca». Cada texto pasa 4,5:1 sobre el peor punto de lo que puede tener debajo y cada
-    // gráfico (anillo, barras, puntos de la tira, vasos, iconos) 3:1.
+    // toca (tinte naranja), la lente del día elegido y el círculo del icono de una fila. Cada
+    // texto pasa 4,5:1 sobre el peor punto de lo que puede tener debajo y cada gráfico (anillo,
+    // barras, puntos de la tira, vasos, iconos) 3:1.
     @Test
     public void nutricion_se_lee_en_los_dos_temas() throws IOException {
         List<String> fallos = new ArrayList<>();
@@ -312,9 +313,17 @@ public class ContrasteCristalTest {
             // La comida que toca: nombre y resumen en el texto principal sobre su tinte.
             Set<Integer> toca = t.capas(tarjeta, new String[]{ "gp_cristal_toca" });
             t.medir("nutrición, la comida que toca", "gp_cristal_texto", toca, TEXTO, fallos);
-            Set<Integer> chip = new LinkedHashSet<>();
-            chip.add(t.color("gp_cristal_chip_toca"));
-            t.medir("nutrición, chip «ahora toca»", "gp_marca_texto", chip, TEXTO, fallos);
+            // Su «+», el de cualquier pendiente, sobre ese tinte.
+            t.medir("nutrición, «+» de la comida que toca", "gp_cristal_texto",
+                    t.capas(toca, new String[]{ "gp_cristal_boton" }), GRANDE, fallos);
+            // El tinte es la única marca de la fila: cuánto se separa de la tarjeta queda en el
+            // informe (no es texto ni un control; TalkBack lo dice).
+            double marca = Double.MAX_VALUE;
+            for (int c : tarjeta) {
+                marca = Math.min(marca, contraste(Ambiente.sobre(t.color("gp_cristal_toca"), c), c));
+            }
+            INFORME.append(String.format(Locale.ROOT, "%s · fondo de la comida que toca frente a la tarjeta · %.2f:1%n",
+                    t.nombre, marca));
             // El día elegido: la lente sobre la tira; su número en el acento y sus puntos.
             Set<Integer> lente = t.capas(tarjeta, new String[]{ "gp_lente" });
             t.medir("nutrición, día elegido", "gp_cristal_lente_acento", lente, TEXTO, fallos);
@@ -338,21 +347,28 @@ public class ContrasteCristalTest {
 
     // El «+» de una comida pendiente y el de una idea: en claro, con el borde blanco del cristal,
     // la forma del botón no se veía (1,05 a 1,21:1; revisor, lote 3a). Su canto compuesto sobre su
-    // relleno y sobre la tarjeta se distingue de la tarjeta, como el del botón secundario: 1,4:1.
+    // relleno y sobre la tarjeta se distingue de lo que lo rodea, como el del botón secundario:
+    // 1,4:1. También en la fila de la comida que toca, que va sobre su tinte.
     @Test
     public void el_canto_del_mas_de_una_fila_se_ve_sobre_la_tarjeta() throws IOException {
         List<String> fallos = new ArrayList<>();
         for (String tema : TEMAS) {
             Tema t = new Tema(tema);
-            double peor = Double.MAX_VALUE;
-            for (int tarjeta : t.capas(t.fondoNutricion(), CRISTAL)) {
-                int relleno = Ambiente.sobre(t.color("gp_cristal_boton"), tarjeta);
-                peor = Math.min(peor, contraste(Ambiente.sobre(t.color("gp_cristal_mas_canto"), relleno), tarjeta));
+            Set<Integer> tarjeta = t.capas(t.fondoNutricion(), CRISTAL);
+            Map<String, Set<Integer>> debajo = new LinkedHashMap<>();
+            debajo.put("la tarjeta", tarjeta);
+            debajo.put("la fila que toca", t.capas(tarjeta, new String[]{ "gp_cristal_toca" }));
+            for (Map.Entry<String, Set<Integer>> sitio : debajo.entrySet()) {
+                double peor = Double.MAX_VALUE;
+                for (int c : sitio.getValue()) {
+                    int relleno = Ambiente.sobre(t.color("gp_cristal_boton"), c);
+                    peor = Math.min(peor, contraste(Ambiente.sobre(t.color("gp_cristal_mas_canto"), relleno), c));
+                }
+                INFORME.append(String.format(Locale.ROOT, "%s · canto del «+» de una fila sobre %s · %.2f:1%n",
+                        t.nombre, sitio.getKey(), peor));
+                if (peor < 1.4) fallos.add(String.format(Locale.ROOT,
+                        "%s: el canto del «+» queda a %.2f:1 de %s", t.nombre, peor, sitio.getKey()));
             }
-            INFORME.append(String.format(Locale.ROOT, "%s · canto del «+» de una fila sobre la tarjeta · %.2f:1%n",
-                    t.nombre, peor));
-            if (peor < 1.4) fallos.add(String.format(Locale.ROOT,
-                    "%s: el canto del «+» queda a %.2f:1 de la tarjeta", t.nombre, peor));
         }
         if (!fallos.isEmpty()) fail(String.join("\n", fallos));
     }

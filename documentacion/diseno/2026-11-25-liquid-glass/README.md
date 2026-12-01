@@ -174,10 +174,20 @@ Lo que cambia al llevar `nutricion.dc.html` a la app. Como en los lotes anterior
 | Anillo de 132 con los macros al lado | con letra grande, 360 dp o el día completo no caben | crece lo que pida su contenido; si no, el anillo arriba y los macros debajo |
 | Grasa en verde `#5CCFA8` | la grasa es violeta en toda la app (color de dato) | violeta; **decisión del propietario si quiere el verde, para toda la app** |
 | Comida pendiente: «Cena · Pendiente —» | quitaría el «+» que apunta en esa comida | «Sin registrar» y su «+» de cristal; el nombre, apagado |
-| «ahora toca» y «Sin alimentos registrados» | la fila dice la proteína que falta | el chip y, debajo, «Te faltan 84 g de proteína» (o «Sin registrar») |
+| «ahora toca» y «Sin alimentos registrados» | la fila dice la proteína que falta | «Te faltan 84 g de proteína» (o «Sin registrar»), sin chip: la fila que toca se marca solo con su fondo suave (abajo, «La fila que toca») |
 | Kcal sin unidad a la derecha | — | «335 kcal», como antes |
 
 La maqueta no trae la cabecera «Comidas» con «Copiar ayer», la píldora del entreno, el agua ni «Tu semana»: siguen, en cristal.
+
+### La fila que toca: una sola marca (01-12-2026)
+
+Reversión pedida por el propietario antes de fusionar el lote.
+
+| Antes | Problema | Ahora |
+|---|---|---|
+| Fondo teñido, chip «ahora toca» y «+» relleno, los tres a la vez, como los dibuja `nutricion.dc.html` (su «+», de 44 px). **La app se aparta aquí de la maqueta a propósito** | la fila se veía cargada y con aire de plantilla hecha por IA | **solo el fondo suave**, en claro y en oscuro, sin texto añadido; la línea secundaria, «Te faltan 84 g de proteína». TalkBack sigue diciendo que es la que toca |
+| «+» relleno de marca en la fila, además del «+» de la barra | dos principales a la vez, contra «Botones de acción» (nunca dos en la misma vista) | el «+» de la fila que toca es el de cualquier pendiente: secundario, de contorno, 48 dp (DEC-019). En el diario no queda otro botón relleno que el «+» de la barra |
+| 8 dp de margen delante del botón de historial | a 320 dp el título se cortaba («Nutrició»), visto al probar ese ancho | sin ese margen, como antes del lote |
 
 ## Ajustes al implementar (GP-285, lote 1, 26-11-2026)
 

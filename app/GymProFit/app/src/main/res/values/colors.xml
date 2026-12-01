@@ -389,7 +389,6 @@
     <color name="gp_cristal_disco_brillo">#FFFFFFFF</color>
     <color name="gp_cristal_toca">#24FF6A00</color>
     <color name="gp_cristal_toca_brillo">#99FFFFFF</color>
-    <color name="gp_cristal_chip_toca">#FFB27A</color>
     <color name="gp_cristal_divisor">#1A15171B</color>
     <!-- El círculo del icono de un alimento: claro. Sobre el surco (tinta al 10 %) los colores de
          categoría se quedaban entre 2,71:1 y 2,99:1. -->

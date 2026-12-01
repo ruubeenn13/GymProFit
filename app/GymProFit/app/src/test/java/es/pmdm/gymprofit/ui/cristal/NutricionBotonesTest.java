@@ -61,6 +61,22 @@ public class NutricionBotonesTest {
         }
     }
 
+    // La fila de la comida que toca se marca solo con su fondo: sin chip, y su «+» es el de las
+    // demás pendientes, sin otro círculo ni otro color de icono puestos por código. Que se vea así
+    // sobre las vistas lo comprueba NutricionFilaQueTocaTest (instrumentado).
+    @Test
+    public void la_fila_que_toca_solo_se_marca_con_su_fondo() throws Exception {
+        Document fila = xml("item_comida_dia.xml");
+        assertEquals("el nombre, el resumen y las kcal: ningún texto más", 3, fila.getElementsByTagName(
+                "es.pmdm.gymprofit.ui.widget.TextoSinPartir").getLength());
+        for (String drawable : new String[]{ "bg_chip_toca.xml", "bg_circulo_cristal_principal.xml" }) {
+            assertFalse(drawable + " ya no existe", Files.exists(
+                    Paths.get("src", "main", "res", "drawable", drawable)));
+        }
+        String diario = java("ui/fragments/NutricionFragment.java");
+        assertFalse("ningún «+» relleno puesto por código", diario.contains("gp_cristal_sobre_principal"));
+    }
+
     @Test
     public void una_comida_tiene_un_solo_principal_y_el_escaner_es_secundario() throws Exception {
         Document comida = xml("activity_comida.xml");

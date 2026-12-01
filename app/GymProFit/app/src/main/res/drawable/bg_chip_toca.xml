@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- bg_chip_toca — el chip «ahora toca» de la comida que toca (GP-285, lote 3a): una píldora clara
-     con el texto casi negro, en los dos temas. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <corners android:radius="999dp" />
-    <solid android:color="@color/gp_cristal_chip_toca" />
-</shape>

@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.fragments.NutricionFragment;
 
 // ============================================================
 // NutricionSinPartirTest — GP-285, lote 3a: en el diario y en una comida, con letra grande, no se
@@ -34,8 +35,8 @@ import es.pmdm.gymprofit.R;
 //
 // Infla las dos pantallas con las cifras y los nombres más anchos que salen a diario y las mide
 // al ancho de un móvil de 360 dp y al del móvil del propietario (411), a letra 1,0, 1,3, 1,5 y
-// 2,0, en español y en inglés (la comida vacía, además, a 320 dp, el más estrecho). Recorre todos
-// los textos a la vista: cada línea acaba donde acaba una palabra, sin elipsis, entera y sin
+// 2,0, en español y en inglés (el diario y la comida vacía, además, a 320 dp, el más estrecho).
+// Recorre todos los textos a la vista: cada línea acaba donde acaba una palabra, sin elipsis, entera y sin
 // pasarse de ancho. Y lo que va dentro del anillo del día
 // cabe dentro de su círculo, no de la caja cuadrada que lo envuelve.
 // ============================================================
@@ -49,6 +50,12 @@ public class NutricionSinPartirTest {
     @Test
     public void el_diario_no_parte_palabras_ni_saca_las_cifras_del_anillo() {
         recorrer(this::diario);
+    }
+
+    // El móvil más estrecho, con la fila de la comida que toca entre las demás.
+    @Test
+    public void el_diario_no_parte_palabras_a_320_dp() {
+        recorrer(this::diario, ESTRECHO);
     }
 
     @Test
@@ -147,11 +154,13 @@ public class NutricionSinPartirTest {
             View fila = inflador.inflate(R.layout.item_comida_dia, lista, false);
             texto(fila, R.id.tvComidaNombre, c.getString(nombres[i]));
             texto(fila, R.id.tvComidaResumen, c.getString(R.string.nutricion_toca_faltan, 104));
+            // Como el diario: la apuntada lleva sus kcal y no «+»; la que toca, «+» y no kcal.
             if (i == 0) {
                 texto(fila, R.id.tvComidaKcal, c.getString(R.string.unidad_kcal, 1250));
                 ver(fila, R.id.tvComidaKcal);
+                fila.findViewById(R.id.btnAnadirComida).setVisibility(View.GONE);
             } else {
-                ver(fila, R.id.tvTocaAhora);
+                NutricionFragment.marcarLaQueToca(fila);
             }
             lista.addView(fila);
         }

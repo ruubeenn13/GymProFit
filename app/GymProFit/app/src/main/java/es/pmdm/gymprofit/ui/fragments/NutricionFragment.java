@@ -27,6 +27,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.MaterialDatePicker;
@@ -1219,7 +1220,6 @@ public class NutricionFragment extends BaseFragment {
             // Una pendiente que no toca se apaga un punto (la maqueta).
             tvNombre.setTextColor(color(registrada || toca ? com.google.android.material.R.attr.colorOnSurface
                     : com.google.android.material.R.attr.colorOnSurfaceVariant));
-            ((FilaQueBaja) card.findViewById(R.id.filaNombreComida)).setSeguidos(true);
             String resumen = hoyNo ? getString(R.string.comida_hoy_no)
                     : toca && faltaProteina > 0 ? getString(R.string.nutricion_toca_faltan, faltaProteina)
                     : resumenComida(c);
@@ -1232,22 +1232,13 @@ public class NutricionFragment extends BaseFragment {
             String kcalTexto = conKcal ? getString(R.string.unidad_kcal, c.getTotalCalorias()) : "";
             tvKcal.setText(kcalTexto);
             tvKcal.setVisibility(conKcal ? View.VISIBLE : View.GONE);
-            // El chip «ahora toca» se dice con la fila, detrás del nombre.
-            String dicho = toca ? nombre + ". " + getString(R.string.comida_ahora_toca) : nombre;
-            card.setContentDescription(dicho + ". " + (resumen.isEmpty() ? kcalTexto : resumen + ". " + kcalTexto));
+            card.setContentDescription(descripcionDeFila(requireContext(), nombre, toca, resumen, kcalTexto));
             card.setOnClickListener(v -> abrirComida(tipo));
 
             ImageButton mas = card.findViewById(R.id.btnAnadirComida);
             mas.setContentDescription(getString(anadirA11y(tipo)));
             mas.setVisibility(conKcal ? View.GONE : View.VISIBLE);
-            if (toca) {
-                card.setBackgroundResource(R.drawable.bg_fila_toca);
-                card.findViewById(R.id.tvTocaAhora).setVisibility(View.VISIBLE);
-                tvResumen.setTextColor(color(com.google.android.material.R.attr.colorOnSurface));
-                mas.setBackgroundResource(R.drawable.bg_circulo_cristal_principal);
-                mas.setImageTintList(ColorStateList.valueOf(
-                        ContextCompat.getColor(requireContext(), R.color.gp_cristal_sobre_principal)));
-            }
+            if (toca) marcarLaQueToca(card);
             mas.setOnClickListener(v -> anadirAlimento(tipo));
             if (lista.getChildCount() > 0) {
                 View raya = new View(lista.getContext());
@@ -1272,8 +1263,31 @@ public class NutricionFragment extends BaseFragment {
         }
     }
 
+    /**
+     * Marca en el diario la fila de la comida que toca ahora y está sin registrar: solo con su
+     * fondo suave y su resumen en el texto principal. Sin chip, y su «+» sigue siendo el de las
+     * demás: el único principal del diario es el «+» de la barra (DEC-070).
+     */
+    public static void marcarLaQueToca(@NonNull View fila) {
+        fila.setBackgroundResource(R.drawable.bg_fila_toca);
+        ((TextView) fila.findViewById(R.id.tvComidaResumen)).setTextColor(
+                MaterialColors.getColor(fila, com.google.android.material.R.attr.colorOnSurface));
+    }
+
+    /**
+     * Lo que dice TalkBack de una fila: el nombre, si es la que toca, su resumen y su cifra. Que
+     * toca se ve solo en el fondo de la fila, así que aquí va dicho.
+     */
+    @NonNull
+    public static String descripcionDeFila(@NonNull Context contexto, @NonNull String nombre, boolean toca,
+                                           @NonNull String resumen, @NonNull String cifra) {
+        String dicho = toca ? nombre + ". " + contexto.getString(R.string.comida_ahora_toca) : nombre;
+        return dicho + ". " + (resumen.isEmpty() ? cifra : resumen + ". " + cifra);
+    }
+
     // «Tostadas con aguacate, café con leche» con uno o dos alimentos; «3 alimentos» con más;
-    // «Sin registrar» (que toca ahora lo dice el chip). Las kcal van aparte, a la derecha.
+    // «Sin registrar» (que toca ahora lo marca el fondo de la fila). Las kcal van aparte, a la
+    // derecha.
     private String resumenComida(@Nullable Comida c) {
         if (c == null || c.getTotalCalorias() <= 0) return getString(R.string.sin_registrar);
         List<AlimentoComida> alimentos = alimentosPorComida.get(c.getId());
