@@ -1,6 +1,6 @@
 # GP-285 · Lote 3a: Nutrición y una comida en Liquid Glass (01-12-2026)
 
-Rama `feature/gp-285-lote-3a-nutricion-diario`, sobre `main` en `47d92455`. PR #158 **en borrador** hasta que el propietario apruebe las capturas, **sin fusionar**.
+Rama `feature/gp-285-lote-3a-nutricion-diario`, sobre `main` en `47d92455`. PR #158; el propietario aprobó las capturas (01-12-2026) y se fusiona con la excepción de DEC-070 (hash de la fusión, en el resumen de la entrega).
 
 ## Estado
 
@@ -13,7 +13,7 @@ Rama `feature/gp-285-lote-3a-nutricion-diario`, sobre `main` en `47d92455`. PR #
 
 Condiciones: **GP-296** (ver «Tareas abiertas»), y el lote 3b no empieza hasta cerrarla o hasta que el propietario lo apruebe expresamente.
 
-Pendiente del propietario: aprobar las capturas. **No se fusiona hasta que lo escriba.**
+Capturas del lote aprobadas por el propietario (01-12-2026), con los retoques de «Último retoque».
 
 | Commit | Qué |
 |---|---|
@@ -26,6 +26,7 @@ Pendiente del propietario: aprobar las capturas. **No se fusiona hasta que lo es
 | `b2e0b665` | build(scripts): `timestats.py` lee también la capa de un emulador |
 | `28a32385` | docs(decisiones,documentacion,scripts): excepción de DEC-070 para el lote, GP-296 y GP-295 |
 | `9114cad5` | fix(android): la fila que toca se marca solo con su fondo y el título del diario no se corta a 320 dp |
+| `51a4f432` | fix(android): la fila que toca dice «Te toca ahora» sin proteína que decir; sin palabras finales huérfanas ni rótulos de macros a dos tamaños |
 
 ## Qué cambia
 
@@ -61,7 +62,7 @@ Las que se apartan de la maqueta están, con su motivo y su cifra, en el README 
 
 ## Tests
 
-Cifras de antes del remate (las vigentes, en «Remate: la fila que toca»). Unitarios: 1.509, 0 fallos. Lint en verde. Instrumentados sobre la versión final: 72 de 72 en API 36 y 72 de 72 en API 24.
+Cifras de antes del remate (las vigentes, en «Último retoque»). Unitarios: 1.509, 0 fallos. Lint en verde. Instrumentados sobre la versión final: 72 de 72 en API 36 y 72 de 72 en API 24.
 
 Nuevos, todos vistos en rojo antes de su código:
 
@@ -111,11 +112,43 @@ En `NutricionSinPartirTest`, la fila apuntada del montaje enseñaba kcal y «+»
 **Revisor de UI** (API 36, ES y EN, claro y oscuro, letra 1,0 y 1,3 a 411 dp; 1,0 y 2,0 a 320 dp): sin bloqueantes ni altos; lo pedido, conforme. No se ha cambiado código de la app después de su pasada.
 
 - **Medio, sin arreglar**: los días de la tira miden 38 dp de ancho a 320 dp y 44 a 360 (mínimo 48). Parece anterior al lote (deducido del código de `main`, sin ejecutarlo) y a 320 dp no caben siete celdas de 48. Decide el propietario; no está registrado como tarea.
-- Bajo, **decisión del propietario**: sin proteína que decir (conseguida o sin objetivo), la fila que toca dice «Sin registrar» como las demás y a la vista solo la distinguen el tinte y el texto en color principal (DEC-019, no depender solo del color). En captura, el tinte queda a 1,13–1,22:1 de la fila vecina. TalkBack sí lo dice.
-- Bajos: a 320 dp y letra 2,0 el título queda a 1,5 dp del botón de historial; en inglés, «go» baja sola a la segunda línea; en español, «Carbohidratos» encoge y los rótulos de macros salen a dos tamaños.
+- Bajo, **decisión del propietario**: sin proteína que decir (conseguida o sin objetivo), la fila que toca dice «Sin registrar» como las demás y a la vista solo la distinguen el tinte y el texto en color principal (DEC-019, no depender solo del color). En captura, el tinte queda a 1,13–1,22:1 de la fila vecina. TalkBack sí lo dice. **Resuelto después, ver «Último retoque».**
+- Bajos: a 320 dp y letra 2,0 el título queda a 1,5 dp del botón de historial (GP-295); en inglés, «go» baja sola a la segunda línea y en español «Carbohidratos» encoge y los rótulos de macros salen a dos tamaños (**resueltos después, ver «Último retoque»**).
 - Documentación que señaló (la maqueta y este informe): corregida.
 
 **Capturas** rehechas en API 36 y 24 (ES y EN, claro y oscuro, letra 1,0 y 2,0): 44 del diario por versión, con una nueva, `3b-diario-la-que-toca`, centrada en la fila (en las de antes quedaba bajo la barra). En `320dp\`, 24 más del diario (API 36, los dos temas; API 24, oscuro). Las de una comida no cambian y siguen siendo anteriores a la optimización.
+
+## Último retoque: «Te toca ahora» y palabras sueltas (01-12-2026, noche)
+
+Pedido del propietario tras aprobar las capturas: quitado el chip y el «+» relleno, la fila que toca se marcaba solo con su fondo suave y, sin proteína que decir, la fila decía «Sin registrar» como las demás: a la vista solo cambiaba el color (DEC-019). Además, dos bajos del revisor contradecían GP-288. Commit `51a4f432`.
+
+**Qué cambia**
+
+- Sin proteína que decir (conseguida, o sin objetivo), la línea secundaria de la fila que toca dice **«Te toca ahora»** («Up now») en lugar de «Sin registrar». Con proteína pendiente sigue «Te faltan 84 g de proteína». Sin chip, sin acento de color en el texto (va en el color principal, como el nombre) y sin ningún elemento añadido.
+- TalkBack sigue diciendo que es la que toca: con proteína, «Merienda. ahora toca. Te faltan 84 g de proteína.»; con «Te toca ahora», «Merienda. Te toca ahora.», sin repetirlo.
+- «go» ya no baja sola a la segunda línea en inglés (a 320 dp y letra 2,0 sale «84 g of protein / to go»): el resumen de la fila que toca une su palabra final de una o dos letras a la anterior (`unirFinalCorto`, como en la Sesión en vivo).
+- Los tres nombres de los macros del diario (`columnaMacrosDia`) van a un mismo tamaño: `FilaRotulos` admite `app:rotulo` (el rótulo es la vista de ese id dentro de cada hijo), porque aquí cada nombre vive en su propia fila junto a una cifra de distinto ancho y «Carbohidratos» encogía solo. A 320 dp y letra 2,0 en español pasaban de 66 / 59 / 66 px a un solo tamaño.
+- No se tocan la tira de la semana (GP-297) ni el título frente al botón de historial (GP-295).
+
+**Tests.** Unitarios 1.510, 0 fallos; lint, 0 errores; instrumentados 82 de 82 en API 36 y en API 24 (77 + 5 nuevos). Vistos en rojo antes del código:
+
+- `sin_proteina_que_decir_la_fila_que_toca_dice_te_toca_ahora` (`NutricionFilaQueTocaTest`): fallaba con «Sin registrar».
+- `talkback_no_repite_que_toca_cuando_ya_lo_dice_su_linea` (ídem): con solo el cambio de texto salía «Merienda. ahora toca. Sin registrar.».
+- `una_palabra_final_corta_no_se_queda_sola` (`NutricionSinPartirTest`; 320 a 420 dp de 4 en 4, ES y EN, letra 1,0 a 2,0): fallaba con «go» sola en inglés a letra 2,0 de 320 a 348 dp.
+- `los_rotulos_de_los_macros_van_al_mismo_tamano` (ídem; 320, 360 y 411 dp): fallaba en español, letra 2,0, 320 dp, con `[Proteínas 66,0 px, Carbohidratos 59,0 px, Grasas 66,0 px]`.
+- `con_proteina_que_decir_o_si_no_toca_su_linea_no_cambia` (`NutricionFilaQueTocaTest`) es una guarda de lo que no cambia: pasa antes y después, **no se vio en rojo**.
+
+**Revisor de UI** (API 36 y API 24; ES y EN, claro y oscuro; letra 1,0 y 2,0 a 411 y 320 dp, y 1,5 en algunas): sin bloqueantes, altos ni medios; los tres cambios se cumplen. Midió contraste del resumen de la fila que toca de 13,6 a 14,3:1 en claro y de 12,5 a 13,1:1 en oscuro, un «+» de 48 × 48 dp con nombre accesible en todas las combinaciones, «Carbohidratos» sin encoger sola, y `content-desc` como arriba. Dos bajos que ya existían y no son del cambio: con proteína pendiente la fila se distingue a la vista solo por el tinte (1,11:1 de la tarjeta; compromiso ya escrito en DESIGN.md, TalkBack lo dice), y el `content-desc` pone «ahora toca» en minúscula tras el nombre. TalkBack real no se ha vuelto a pasar: se infiere del `content-desc`.
+
+**Capturas y comparación antes/después** (API 36 y 24, ES y EN, claro y oscuro, letra 1,0 y 2,0; a 320 dp, API 36 en los dos temas y API 24 en oscuro): 180 pares (60 de ellos a 320 dp), con la build anterior (`1438fd26`) y la nueva. La comparación fue por bordes alineando el scroll de cada par, porque el desplazamiento por toques no cae en el mismo píxel dos veces; 10 pares se rehicieron porque el scroll no había llegado a la fila o a los macros (y una captura de API 24 salió corrupta y se repitió). Resultado: 130 pares idénticos y 50 con diferencias, **todas dentro de lo previsto**:
+
+- `3c-diario-te-toca-ahora` (28, captura nueva con la proteína conseguida): cambia la línea secundaria de la fila que toca, y solo ella («Sin registrar» → «Te toca ahora»).
+- `3b-diario-la-que-toca` (16, todas en API 36): a 320 dp, letra 2,0, en inglés, la línea pasa a dos líneas con «to go» junta y la fila cambia de alto (el «+» baja o sube con ella); el resto es ruido de un subpíxel del scroll en los cantos, de menos de 60 píxeles de borde por franja.
+- `1b-diario-macros` (3, a 320 dp en español y letra 2,0): solo cambian los dos rótulos que se igualan.
+- `2-diario-scroll` (3): ruido de un subpíxel y la barra flotante. No cambia nada a la vista.
+- Franjas de la cabecera con su velo y de la barra de navegación flotante: no se mueven con el scroll y por eso salen al alinear el contenido; vistas, son lo mismo.
+
+Capturas en `Desktop\GymProFit\2026-12-01-gp285-lote-3a\`: nuevas `1b-diario-macros` (los macros centrados en pantalla) y `3c-diario-te-toca-ahora`. Con el APK de la comparación (antes de dos retoques de orden de `import` y de comentarios en el código, sin efecto en pantalla).
 
 ## Fotogramas en el Xiaomi 17T (120 Hz, variante `medida`)
 
@@ -194,7 +227,7 @@ El backlog vive fuera del repositorio (proyecto de planificación): aquí queda 
 
 ### GP-296 · Fotogramas del lote 3a en el Xiaomi 17T
 
-- **Qué:** medir en el 17T el diario, la comida, Inicio y la Sesión en vivo, `main` frente a rama, con el método de DEC-070. Como la rama se borra al fusionar, «`main`» es el de antes del lote (`47d92455`) y la «rama», el código del lote (último cambio de la app, `9114cad5`).
+- **Qué:** medir en el 17T el diario, la comida, Inicio y la Sesión en vivo, `main` frente a rama, con el método de DEC-070. Como la rama se borra al fusionar, «`main`» es el de antes del lote (`47d92455`) y la «rama», el código del lote (último cambio de la app, `51a4f432`; lo que se añada después en la rama es solo documentación).
 - **Cuándo:** antes de Play y antes del lote 3b.
 - **Criterio:** si el diario pasa de +0,3 puntos, se corrige antes de Play.
 - **Bloquea:** el lote 3b no empieza hasta cerrarla o hasta que el propietario lo apruebe expresamente.
@@ -218,17 +251,17 @@ Mismas pantallas, oscuro y claro, arriba y desplazadas; el desplazamiento, toque
 
 `Desktop\GymProFit\2026-12-01-gp285-lote-3a\`:
 
-- Diario, rehechas tras el remate: 44 en API 36 y 44 en API 24 (ES y EN, claro y oscuro, letra 1,0 y 2,0): arriba, con scroll, con «Copiar ayer», la fila que toca (`3b`) y día completo.
+- Diario, rehechas tras el último retoque: 60 en API 36 y 60 en API 24 (ES y EN, claro y oscuro, letra 1,0 y 2,0): arriba, con scroll, con «Copiar ayer», macros (`1b`, nueva), la fila que toca con proteína pendiente (`3b`), la fila que toca sin proteína que decir (`3c`, nueva, con una cuenta que ya la tiene conseguida) y día completo.
 - Comida, con alimentos y vacía: 36 (API 36 en ES y EN, API 24 en ES), anteriores a la optimización.
 - `antes-despues\`: 28 imágenes de la optimización (Inicio, Sesión en vivo, diario y comida lado a lado, y recortes ampliados). Las del diario son anteriores al remate.
-- `320dp\`: 8 de la comida vacía con el botón arreglado y 24 del diario tras el remate (16 en API 36, los dos temas; 8 en API 24, oscuro).
+- `320dp\`: 8 de la comida vacía con el botón arreglado y 60 del diario tras el último retoque (arriba, «Copiar ayer», macros, `3b` y `3c`: 40 en API 36, los dos temas; 20 en API 24, oscuro).
 
 ## Dudas para el propietario
 
 - La grasa sigue en violeta (la maqueta, verde).
 - Una comida tiene barra de reparto, no anillo (desde GP-216).
 - Se quitan los iconos de las filas de comidas, como la maqueta.
-- «72/156 g» y el resumen nuevo de la fila que toca.
+- «72/156 g», el resumen nuevo de la fila que toca y «Te toca ahora» (con proteína pendiente, a la vista solo la marca el tinte, 1,11:1).
 - «Reintentar» sigue de contorno.
 - Los bajos del revisor: el «·» a principio de línea y dorado frente a carbohidratos con protanopia.
 
@@ -237,7 +270,7 @@ Mismas pantallas, oscuro y claro, arriba y desplazadas; el desplazamiento, toque
 - **Fotogramas de la versión final en el 17T.**
 - Nivel 2 del cristal (API 31–32): el lote no añade cristal vivo.
 - TalkBack real en las pantallas del lote, salvo el botón de copiar (cuarta pasada) y la fila que toca (en español).
-- La fila que toca con la proteína conseguida o sin objetivo, en pantalla (deducido del código).
+- La fila que toca **sin objetivo de proteína** (solo con la proteína conseguida se vio en pantalla; el texto es el mismo por el mismo camino).
 - Carga, error y vacío del diario en la pasada del revisor del remate (no se tocan).
 - Giro a horizontal con el velo (el código contempla los márgenes de los lados; no se ha capturado).
 

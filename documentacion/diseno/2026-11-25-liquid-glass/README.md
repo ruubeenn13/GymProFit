@@ -161,7 +161,7 @@ Lo que cambió tras revisar el propietario las capturas. Las reglas, en DEC-070;
 
 ## Lote 3a: Nutrición y una comida (01-12-2026)
 
-Lo que cambia al llevar `nutricion.dc.html` a la app. Como en los lotes anteriores: donde un valor de la maqueta choca con una regla de legibilidad, manda la regla (DEC-070), y queda con su cifra; y donde la maqueta quitaría algo que la app ya enseña o hace, se conserva. Los valores que valen son los de `app/GymProFit/DESIGN.md` («Nutrición y una comida»). La maqueta no dibuja una comida ni el tema claro. Pendiente de aprobación con capturas.
+Lo que cambia al llevar `nutricion.dc.html` a la app. Como en los lotes anteriores: donde un valor de la maqueta choca con una regla de legibilidad, manda la regla (DEC-070), y queda con su cifra; y donde la maqueta quitaría algo que la app ya enseña o hace, se conserva. Los valores que valen son los de `app/GymProFit/DESIGN.md` («Nutrición y una comida»). La maqueta no dibuja una comida ni el tema claro. Capturas aprobadas por el propietario (01-12-2026).
 
 | Valor de la maqueta | Problema | Implementado |
 |---|---|---|
@@ -174,7 +174,7 @@ Lo que cambia al llevar `nutricion.dc.html` a la app. Como en los lotes anterior
 | Anillo de 132 con los macros al lado | con letra grande, 360 dp o el día completo no caben | crece lo que pida su contenido; si no, el anillo arriba y los macros debajo |
 | Grasa en verde `#5CCFA8` | la grasa es violeta en toda la app (color de dato) | violeta; **decisión del propietario si quiere el verde, para toda la app** |
 | Comida pendiente: «Cena · Pendiente —» | quitaría el «+» que apunta en esa comida | «Sin registrar» y su «+» de cristal; el nombre, apagado |
-| «ahora toca» y «Sin alimentos registrados» | la fila dice la proteína que falta | «Te faltan 84 g de proteína» (o «Sin registrar»), sin chip: la fila que toca se marca solo con su fondo suave (abajo, «La fila que toca») |
+| «ahora toca» y «Sin alimentos registrados» | la fila dice la proteína que falta | «Te faltan 84 g de proteína» (o «Te toca ahora»), sin chip: la fila que toca se marca solo con su fondo suave (abajo, «La fila que toca») |
 | Kcal sin unidad a la derecha | — | «335 kcal», como antes |
 
 La maqueta no trae la cabecera «Comidas» con «Copiar ayer», la píldora del entreno, el agua ni «Tu semana»: siguen, en cristal.
@@ -185,7 +185,7 @@ Reversión pedida por el propietario antes de fusionar el lote.
 
 | Antes | Problema | Ahora |
 |---|---|---|
-| Fondo teñido, chip «ahora toca» y «+» relleno, los tres a la vez, como los dibuja `nutricion.dc.html` (su «+», de 44 px). **La app se aparta aquí de la maqueta a propósito** | la fila se veía cargada y con aire de plantilla hecha por IA | **solo el fondo suave**, en claro y en oscuro, sin texto añadido; la línea secundaria, «Te faltan 84 g de proteína». TalkBack sigue diciendo que es la que toca |
+| Fondo teñido, chip «ahora toca» y «+» relleno, los tres a la vez, como los dibuja `nutricion.dc.html` (su «+», de 44 px). **La app se aparta aquí de la maqueta a propósito** | la fila se veía cargada y con aire de plantilla hecha por IA | **solo el fondo suave**, en claro y en oscuro, sin texto añadido; la línea secundaria, «Te faltan 84 g de proteína» o, sin proteína que decir, «Te toca ahora» («Up now») en vez de «Sin registrar», para que no se distinga solo por el color (DEC-019). TalkBack sigue diciendo que es la que toca |
 | «+» relleno de marca en la fila, además del «+» de la barra | dos principales a la vez, contra «Botones de acción» (nunca dos en la misma vista) | el «+» de la fila que toca es el de cualquier pendiente: secundario, de contorno, 48 dp (DEC-019). En el diario no queda otro botón relleno que el «+» de la barra |
 | 8 dp de margen delante del botón de historial | a 320 dp el título se cortaba («Nutrició»), visto al probar ese ancho | sin ese margen, como antes del lote |
 
