@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# medir.sh <etiqueta> <salida> — fotogramas lentos en el Xiaomi 17T (GP-290, DEC-070).
+# medir.sh <etiqueta> <salida> [ronda…] — fotogramas lentos en el Xiaomi 17T (GP-290, DEC-070).
 # Necesita la variante medida con sesión iniciada, un entreno en curso sin descanso abierto
-# y la app en Inicio. Ronda 0 = calentamiento (se descarta); rondas 1 y 2 cuentan.
+# y la app en Inicio. Ronda 0 = calentamiento (se descarta); sin más argumentos cuentan las
+# rondas 1 y 2. Con ellos, calentamiento y las que se le den: así se alterna main y la rama
+# reinstalando cada APK entre llamadas, como en medir-nutricion.sh.
 # Guion fijo de siempre: 4 x (3 deslizamientos hacia arriba y 3 hacia abajo, del 71 % al
 # 29 % del alto, 300 ms, pausa 450 ms).
 # Cifra principal: jankyFrames / totalTimelineFrames de la capa de la actividad en
@@ -11,7 +13,8 @@
 export MSYS_NO_PATHCONV=1
 : "${ANDROID_SERIAL:?pon ANDROID_SERIAL con el serial USB del móvil (adb devices -l)}"
 PKG=com.gymprofit.app.medida
-ETQ=$1; OUT=$2
+ETQ=$1; OUT=$2; shift 2
+[ $# -gt 0 ] || set -- 1 2
 DIRW=$(cd "$(dirname "$0")" && pwd -W)     # aquí viven los guiones
 RAW=$(dirname "$OUT")                       # y aquí van los volcados, fuera del repo
 X=634; Y0=1956; Y1=799          # 2756 px de alto: 71 % y 29 %
@@ -25,6 +28,8 @@ pasada() {  # $1 pantalla, $2 ronda, $3 actividad
   adb shell dumpsys SurfaceFlinger --timestats -disable -clear >/dev/null
   adb shell dumpsys SurfaceFlinger --timestats -enable >/dev/null
   for c in 1 2 3 4; do
+    # Una llamada o un aviso delante: no deslizar sobre otra aplicación.
+    [ "$(foco)" = "$3" ] || { echo "pasada $1: otra pantalla delante ($(foco)); paro"; exit 1; }
     for i in 1 2 3; do adb shell input swipe $X $Y0 $X $Y1 300; sleep 0.45; done
     for i in 1 2 3; do adb shell input swipe $X $Y1 $X $Y0 300; sleep 0.45; done
   done
@@ -38,7 +43,7 @@ pasada() {  # $1 pantalla, $2 ronda, $3 actividad
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$ETQ" "$2" "$1" "$ts" "$gx" "$bat" | tee -a "$OUT"
 }
 
-for ronda in 0 1 2; do
+for ronda in 0 "$@"; do
   [ "$(foco)" = MainActivity ] || { echo "ronda $ronda: no estoy en Inicio ($(foco))"; exit 1; }
   sleep 5; pasada Inicio $ronda MainActivity
   adb shell input tap $VOLVER_BARRA; sleep 4

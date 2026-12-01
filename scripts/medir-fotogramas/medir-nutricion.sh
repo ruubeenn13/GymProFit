@@ -25,6 +25,8 @@ pasada() {  # $1 pantalla, $2 ronda, $3 actividad
   adb shell dumpsys SurfaceFlinger --timestats -disable -clear >/dev/null
   adb shell dumpsys SurfaceFlinger --timestats -enable >/dev/null
   for c in 1 2 3 4; do
+    # Una llamada o un aviso delante: no deslizar sobre otra aplicación.
+    [ "$(foco)" = "$3" ] || { echo "pasada $1: otra pantalla delante ($(foco)); paro"; exit 1; }
     for i in 1 2 3; do adb shell input swipe $X $Y0 $X $Y1 300; sleep 0.45; done
     for i in 1 2 3; do adb shell input swipe $X $Y1 $X $Y0 300; sleep 0.45; done
   done
