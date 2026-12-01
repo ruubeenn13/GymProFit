@@ -5,7 +5,7 @@
   Cabecera suelta con atrás, el nombre de la comida y el día; abajo, sueltos, «Añadir alimento»
   (el único principal) y el escáner. Nada pasa por detrás de ninguna de las dos filas, así que sus
   botones son de cristal estático o el de marca, y lo que se desplaza entre ellas se desvanece
-  antes de llegar (ScrollCristal). El resumen en la tarjeta héroe: las kcal, qué parte son de lo
+  antes de llegar (VeloAmbiente). El resumen en la tarjeta héroe: las kcal, qué parte son de lo
   del día, el reparto en una barra y los gramos de cada macro. Debajo, «N alimentos» y las filas
   en una tarjeta (deslizar o mantener pulsado para quitar). Vacía: el icono de la comida y «Aún no
   has apuntado…», y abajo «Buscar otro alimento», secundario: el principal es el «Sí, copiar» de
@@ -76,12 +76,10 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+        <androidx.core.widget.NestedScrollView
             android:id="@+id/scrollComida"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fadingEdgeLength="@dimen/borde_sistema_desvanecido"
-            android:requiresFadingEdge="vertical">
+            android:layout_height="match_parent">
 
             <!-- Sin recortar al relleno: ahí cae la sombra de las tarjetas, en claro. -->
             <LinearLayout
@@ -421,7 +419,21 @@
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
-        </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- El contenido se desvanece antes de la cabecera y de la barra de botones. -->
+        <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+            android:id="@+id/veloCabecera"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/borde_sistema_desvanecido"
+            android:importantForAccessibility="no" />
+
+        <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+            android:id="@+id/veloBarra"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/borde_sistema_desvanecido"
+            android:layout_gravity="bottom"
+            android:importantForAccessibility="no" />
 
         <!-- Con su margen: el texto del error llegaba a 11 dp del borde. -->
         <include

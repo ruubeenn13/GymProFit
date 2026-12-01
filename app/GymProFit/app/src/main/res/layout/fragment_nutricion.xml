@@ -6,7 +6,7 @@
 
   La cabecera (título, historial, calendario y avatar) flota suelta sobre el fondo ambiental de
   Nutrición, que pinta MainActivity detrás: nada pasa por detrás de ella, así que sus botones son
-  cristal estático y lo que se desplaza se desvanece antes de llegar (ScrollCristal). Debajo, lo
+  cristal estático y lo que se desplaza se desvanece antes de llegar (VeloAmbiente). Debajo, lo
   que se desplaza: la tira de la semana con el punto de cada día y la marca del entreno; «Día de
   entreno · …» si ese día hubo; la tarjeta del día (el anillo con lo que queda y los macros al
   lado, o debajo si no caben, FilaAnillo; con el día completo, el ✓ y «Día completo»); las cinco
@@ -65,15 +65,17 @@
             android:layout_marginStart="@dimen/espacio_8" />
     </LinearLayout>
 
-    <!-- MainActivity le da el relleno de abajo (la barra flotante) por su id. -->
-    <es.pmdm.gymprofit.ui.cristal.ScrollCristal
-        android:id="@+id/scrollPestana"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fadingEdgeLength="@dimen/borde_sistema_desvanecido"
-        android:fillViewport="true"
-        android:requiresFadingEdge="vertical">
+        android:layout_weight="1">
+
+    <!-- MainActivity le da el relleno de abajo (la barra flotante) por su id. -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollPestana"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -780,5 +782,13 @@
                 </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
             </LinearLayout>
         </LinearLayout>
-    </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- El contenido se desvanece antes de la cabecera suelta; MainActivity le da el fondo. -->
+    <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+        android:id="@+id/veloCabecera"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/borde_sistema_desvanecido"
+        android:importantForAccessibility="no" />
+    </FrameLayout>
 </LinearLayout>

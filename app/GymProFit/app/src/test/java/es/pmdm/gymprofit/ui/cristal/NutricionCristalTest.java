@@ -25,7 +25,7 @@ import es.pmdm.gymprofit.utils.NavTabs;
 //
 // · La raíz lleva el tema de cristal y las tarjetas son de cristal estático: ni una opaca.
 // · La cabecera flota sin nada detrás: va fuera de lo que se desplaza y el contenido se
-//   desvanece antes de su fila (ScrollCristal). Por eso no hay cristal vivo en ninguna de las
+//   desvanece antes de su fila (VeloAmbiente). Por eso no hay cristal vivo en ninguna de las
 //   dos (un elemento flotante bajo el que nunca pasa contenido es cristal estático).
 // · Nutrición tiene su fondo ambiental, el de su maqueta, en la pestaña y en la comida.
 // · Lo inflado por código se infla con el contexto de su padre, que es el que lleva el tema.
@@ -35,7 +35,8 @@ public class NutricionCristalTest {
     private static final Path MAIN = Paths.get("src", "main");
     private static final String ANDROID = "http://schemas.android.com/apk/res/android";
     private static final String TEMA = "@style/ThemeOverlay.GymProFit.Cristal";
-    private static final String SCROLL = "es.pmdm.gymprofit.ui.cristal.ScrollCristal";
+    private static final String SCROLL = "androidx.core.widget.NestedScrollView";
+    private static final String VELO = "es.pmdm.gymprofit.ui.cristal.VeloAmbiente";
     private static final String[] LAYOUTS = { "fragment_nutricion", "activity_comida" };
 
     @Test
@@ -60,17 +61,30 @@ public class NutricionCristalTest {
         String[][] casos = { { "fragment_nutricion", "tvTituloNutricion" }, { "activity_comida", "tvTituloComida" } };
         for (String[] caso : casos) {
             Document d = xml(caso[0]);
-            assertEquals(caso[0] + ": un solo scroll, de cristal", 1, d.getElementsByTagName(SCROLL).getLength());
+            assertEquals(caso[0] + ": un solo scroll", 1, d.getElementsByTagName(SCROLL).getLength());
             Element scroll = (Element) d.getElementsByTagName(SCROLL).item(0);
             assertFalse(caso[0] + ": la cabecera no se desplaza", dentro(porId(d, caso[1]), scroll));
-            assertEquals(caso[0], "vertical", scroll.getAttributeNS(ANDROID, "requiresFadingEdge"));
-            assertEquals(caso[0], "@dimen/borde_sistema_desvanecido",
-                    scroll.getAttributeNS(ANDROID, "fadingEdgeLength"));
+            // Fotogramas (GP-285, lote 3a): el borde difuminado de Android copia el fotograma en
+            // cada pintado. El desvanecido es un velo estático, hermano del scroll.
+            assertEquals(caso[0] + ": sin borde difuminado de Android", "",
+                    scroll.getAttributeNS(ANDROID, "requiresFadingEdge"));
+            Element velo = porId(d, "veloCabecera");
+            assertEquals(caso[0], VELO, velo.getTagName());
+            assertTrue(caso[0] + ": el velo va junto al scroll", velo.getParentNode() == scroll.getParentNode());
+            assertEquals(caso[0], "@dimen/borde_sistema_desvanecido", velo.getAttributeNS(ANDROID, "layout_height"));
+            assertEquals(caso[0] + ": no es contenido", "no",
+                    velo.getAttributeNS(ANDROID, "importantForAccessibility"));
         }
         // La pestaña recibe el hueco de la barra flotante en lo que se desplaza, no en su raíz.
         assertEquals("@+id/scrollPestana", ((Element) xml("fragment_nutricion").getElementsByTagName(SCROLL).item(0))
                 .getAttributeNS(ANDROID, "id"));
         assertTrue(java("ui/activities/MainActivity.java").contains("R.id.scrollPestana"));
+        // Cada velo recibe el fondo del que pinta su trozo.
+        assertTrue(java("ui/activities/MainActivity.java").contains("R.id.veloCabecera"));
+        String comida = java("ui/activities/ComidaActivity.java");
+        assertTrue(comida.contains("R.id.veloCabecera") && comida.contains("R.id.veloBarra"));
+        assertEquals("abajo, el de la barra de botones", VELO,
+                porId(xml("activity_comida"), "veloBarra").getTagName());
     }
 
     @Test
@@ -90,8 +104,9 @@ public class NutricionCristalTest {
     // la pantalla. El fondo va en la ventana.
     @Test
     public void en_la_comida_el_fondo_llega_bajo_las_barras_del_sistema() throws Exception {
-        assertTrue(java("ui/activities/ComidaActivity.java")
-                .contains("getWindow().setBackgroundDrawable(FondoAmbiental.nutricion(this))"));
+        String actividad = java("ui/activities/ComidaActivity.java");
+        assertTrue(actividad.contains("FondoAmbiental.nutricion(this)")
+                && actividad.contains("getWindow().setBackgroundDrawable("));
         assertEquals("la raíz no tapa el fondo de la ventana", "",
                 xml("activity_comida").getDocumentElement().getAttributeNS(ANDROID, "background"));
     }

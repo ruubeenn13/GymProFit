@@ -23,6 +23,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -53,6 +54,7 @@ import es.pmdm.gymprofit.network.ComidaApi;
 import es.pmdm.gymprofit.ui.adapters.AlimentoComidaAdapter;
 import es.pmdm.gymprofit.ui.adapters.BusquedaAlimentoAdapter;
 import es.pmdm.gymprofit.ui.cristal.FondoAmbiental;
+import es.pmdm.gymprofit.ui.cristal.VeloAmbiente;
 import es.pmdm.gymprofit.ui.cristal.VentanaCristal;
 import es.pmdm.gymprofit.ui.nutricion.BarraReparto;
 import es.pmdm.gymprofit.ui.nutricion.CopiarComida;
@@ -168,8 +170,14 @@ public class ComidaActivity extends BaseActivity {
         setContentView(R.layout.activity_comida);
         // El fondo ambiental sigue bajo las barras del sistema: va en la ventana, porque
         // InsetsUtils separa de ellas el contenido entero con relleno.
-        getWindow().setBackgroundDrawable(FondoAmbiental.nutricion(this));
+        FondoAmbiental fondo = FondoAmbiental.nutricion(this);
+        getWindow().setBackgroundDrawable(fondo);
         VentanaCristal.barrasTransparentes(this);
+        // Lo que se desplaza se desvanece antes de la cabecera y de la barra de botones.
+        NestedScrollView scroll = findViewById(R.id.scrollComida);
+        View ventana = getWindow().getDecorView();
+        ((VeloAmbiente) findViewById(R.id.veloCabecera)).seguir(scroll, fondo, ventana, true);
+        ((VeloAmbiente) findViewById(R.id.veloBarra)).seguir(scroll, fondo, ventana, false);
 
         tipoComida = getIntent().getStringExtra("tipoComida");
         if (tipoComida == null) tipoComida = ComidaQueToca.ahora();

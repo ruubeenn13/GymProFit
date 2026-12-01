@@ -247,6 +247,7 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
                                                       @Nullable Bundle estado) {
                         pager.post(() -> ocultarPestanasNoVisibles(pager.getCurrentItem()));
                         aplicarHuecoInferior();
+                        ponerVelo(v);
                     }
                 }, false);
 
@@ -561,6 +562,18 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
     /** Alto del pie (la barra flotante y, si hay sesión, la suya), que tapa el final de cada pestaña. */
     public int altoPie() {
         return pie == null ? 0 : pie.getHeight();
+    }
+
+    // El velo bajo la cabecera suelta de una pestaña (Nutrición): desvanece hacia el fondo
+    // ambiental de esa pestaña, el trozo que cae bajo él.
+    private void ponerVelo(@NonNull View raiz) {
+        es.pmdm.gymprofit.ui.cristal.VeloAmbiente velo = raiz.findViewById(R.id.veloCabecera);
+        if (velo == null) return;
+        for (Ambiental a : ambientales) {
+            if (a.pestana == NavTabs.NUTRICION) {
+                velo.seguir(raiz.findViewById(R.id.scrollPestana), a.fondo, a.vista, true);
+            }
+        }
     }
 
     // El contenido de cada pestaña pasa por debajo del pie (la barra y, si hay sesión, la suya):
