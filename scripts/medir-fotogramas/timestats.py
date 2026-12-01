@@ -1,6 +1,7 @@
 """timestats.py <fichero> <Actividad> — fotogramas con tirón de la capa de una actividad.
 
-Lee `dumpsys SurfaceFlinger --timestats -dump`: el bloque de la capa VRI-...<Actividad>.
+Lee `dumpsys SurfaceFlinger --timestats -dump`: el bloque de la capa VRI-...<Actividad>. En un
+emulador la capa no lleva «VRI-» («paquete/…<Actividad>#12»): solo se busca así si no hay VRI.
 Imprime una línea con tabuladores: fps de pantalla, totalTimelineFrames, jankyFrames,
 porcentaje, desglose de causas y fotogramas con relleno de búfer (no son tirón).
 """
@@ -12,6 +13,8 @@ def main() -> None:
     texto = open(sys.argv[1], encoding='utf-8', errors='replace').read()
     bloques = texto.split('displayRefreshRate = ')[1:]
     capas = [b for b in bloques if re.search(r'layerName = VRI-[^\n]*' + sys.argv[2], b)]
+    if not capas:
+        capas = [b for b in bloques if re.search(r'layerName = [\w.]+/[\w.]*' + sys.argv[2] + r'#\d+\n', b)]
     if not capas:
         print('sin_capa')
         return
