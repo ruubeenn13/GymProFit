@@ -115,17 +115,12 @@
     <color name="gp_programa_mancuernas">#7A3A10</color>
     <color name="gp_programa_corporal">#0E5562</color>
     <color name="gp_hero">#3A2110</color>
-    <!-- Los macros dentro de la tarjeta protagonista: los de oscuro en los dos temas, porque
-         el fondo no cambia (sobre #3A2110: 5,95 a 7,27:1; los de claro daban menos de 3:1). -->
-    <color name="gp_hero_macro_proteinas">#6BA6F5</color>
     <!-- La línea del peso de «Tu cuerpo» en Progreso (tablero 16): el azul de dato, no el naranja,
          que es de lo que se pulsa. Es el tono de la proteína en cada tema (5,09:1 en claro y 6,68:1 en oscuro sobre la tarjeta). -->
     <color name="gp_linea_peso">@color/gp_macro_proteinas</color>
     <!-- La insignia de «datos revisados» (ficha, filas de Añadir y escáner; lienzo de Nutrición): el
          azul de dato, con su propio nombre (GP-225). Sobre la tarjeta, 5,09:1 en claro y 6,68:1 en oscuro. -->
     <color name="gp_revisado">@color/gp_macro_proteinas</color>
-    <color name="gp_hero_macro_carbos">#E8A94B</color>
-    <color name="gp_hero_macro_grasas">#B295E8</color>
     <color name="gp_on_hero">#FFF4E8</color>
     <color name="gp_on_hero_variant">#FFD3B0</color>
     <!-- El botón principal dentro de la tarjeta protagonista: el naranja de oscuro y su texto. -->
@@ -381,4 +376,29 @@
     <color name="gp_marca_borde_bajo">#26FFFFFF</color>
     <color name="gp_marca_reflejo">#66FFFFFF</color>
     <color name="gp_marca_sombra">#59FF6A00</color>
+    <!-- ── Nutrición y una comida (GP-285, lote 3a), en claro ─────────────────
+         No hay maqueta en claro: el naranja, el azul y el verde del tema claro de Inicio. -->
+    <color name="gp_ambiente_nutricion_1">#8CFF7A28</color>
+    <color name="gp_ambiente_nutricion_2">#5C507DFF</color>
+    <color name="gp_ambiente_nutricion_3">#423CBEA0</color>
+    <color name="gp_cristal_carbos">#874500</color>
+    <color name="gp_cristal_grasas">#6A45B4</color>
+    <color name="gp_cristal_proteinas_texto">#1F55A3</color>
+    <color name="gp_cristal_anillo">@color/gp_cristal_grafico</color>
+    <color name="gp_cristal_disco">#B8FFFFFF</color>
+    <color name="gp_cristal_disco_brillo">#FFFFFFFF</color>
+    <color name="gp_cristal_toca">#24FF6A00</color>
+    <color name="gp_cristal_toca_brillo">#99FFFFFF</color>
+    <color name="gp_cristal_chip_toca">#FFB27A</color>
+    <color name="gp_cristal_divisor">#1A15171B</color>
+    <!-- El círculo del icono de un alimento: claro. Sobre el surco (tinta al 10 %) los colores de
+         categoría se quedaban entre 2,71:1 y 2,99:1. -->
+    <color name="gp_cristal_icono_fondo">@color/gp_cristal_boton</color>
+    <!-- El canto del «+» de una fila (una comida pendiente, una idea): en claro, tinta al 35 % (va
+         sobre el relleno blanco del círculo: al 20 % del botón secundario quedaba en 1,19:1); con
+         el blanco del cristal su forma estaba a 1,05:1. -->
+    <color name="gp_cristal_mas_canto">#5915171B</color>
+    <!-- La barra y el trofeo de «Proteína conseguida»: un dorado que no se confunda con la barra
+         de los carbohidratos (quedaban a ΔE76 de 10 o menos). -->
+    <color name="gp_cristal_oro_barra">#665300</color>
 </resources>

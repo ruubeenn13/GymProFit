@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_filas — una tarjeta de cristal que es una lista de filas (las comidas del día, los
+     alimentos de una comida, las ideas): radio 28 (GP-285, lote 3a). La lista se recorta a él. -->
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    class="es.pmdm.gymprofit.ui.cristal.Cristal"
+    app:cristalRadio="@dimen/radio_protagonista" />

@@ -98,6 +98,20 @@ public final class Ambiente {
         };
     }
 
+    /**
+     * La mezcla de Nutrición y de una comida (lote 3a): naranja arriba a la izquierda, azul a la
+     * derecha a media altura y verde abajo a la izquierda. Las medidas son las de su maqueta de
+     * 390 × 844 (elipses de 400 × 320, 360 × 320 y 360 × 300).
+     */
+    @NonNull
+    public static Brillo[] nutricion(int naranja, int azul, int verde) {
+        return new Brillo[]{
+                new Brillo(0.10f, 0.05f, 400f / 390f, 320f / 390f, naranja),
+                new Brillo(1.00f, 0.40f, 360f / 390f, 320f / 390f, azul),
+                new Brillo(0.10f, 0.90f, 360f / 390f, 300f / 390f, verde),
+        };
+    }
+
     /** El alfa (0 a 1) de un brillo en un punto de una pantalla de ese tamaño. */
     public static float alfaEn(@NonNull Brillo b, float x, float y, float ancho, float alto) {
         float lado = Math.min(ancho, alto);

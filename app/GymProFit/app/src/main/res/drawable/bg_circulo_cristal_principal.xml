@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_circulo_cristal_principal — el «+» de la comida que toca (GP-285, lote 3a): un círculo en el
+     naranja de la marca. Es un icono de fila, no un botón principal (DEC-070). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/boton_capa">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/gp_cristal_principal" />
+        </shape>
+    </item>
+</ripple>

@@ -187,8 +187,10 @@ public class Cristal extends Drawable {
                 : r.obtainAttributes(attrs, R.styleable.Cristal);
         tipo = a.getInt(R.styleable.Cristal_cristalTipo, TARJETA);
         radio = a.getDimension(R.styleable.Cristal_cristalRadio, -1f);
+        boolean conSombra = a.getBoolean(R.styleable.Cristal_cristalSombra, true);
         a.recycle();
         leerColores(r, theme);
+        if (!conSombra) sombraColor = 0;
     }
 
     private void leerColores(@NonNull Resources r, @Nullable Resources.Theme theme) {

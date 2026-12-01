@@ -11,6 +11,8 @@
 
     <declare-styleable name="Cristal">
         <attr name="cristalRadio" />
+        <!-- Falso: sin la sombra que ese cristal tendría (la lente en claro). -->
+        <attr name="cristalSombra" />
         <!-- Qué cristal es: ver Cristal.java. -->
         <attr name="cristalTipo" format="enum">
             <enum name="tarjeta" value="0" />

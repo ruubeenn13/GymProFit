@@ -805,7 +805,7 @@
     <string name="nutricion_te_pasas">Over by</string>
     <string name="nutricion_kcal_de">of %1$s\u00A0kcal</string>
     <string name="nutricion_kcal_valor">%1$s\u00A0kcal</string>
-    <string name="nutricion_macro_valor">%1$d / %2$d\u00A0g</string>
+    <string name="nutricion_macro_valor">%1$d/%2$d\u00A0g</string>
     <plurals name="comida_n_alimentos">
         <item quantity="one">%d food</item>
         <item quantity="other">%d foods</item>
@@ -1679,7 +1679,7 @@
     <string name="comida_vacia_merienda">You haven\'t logged your snack yet</string>
     <string name="comida_vacia_cena">You haven\'t logged dinner yet</string>
     <string name="comida_es_la_que_toca">This is the meal for right now</string>
-    <string name="comida_error_lista">Couldn\'t load this meal</string>
+    <string name="comida_error_lista">Couldn\'t load this meal.</string>
     <string name="comida_quitar_error">Couldn\'t remove %1$s</string>
 
     <!-- Lote 1.6.2 (decisión 17): crear y editar un alimento como en la etiqueta -->
@@ -1956,7 +1956,7 @@
     <string name="dia_completo_texto">All your meals, logged</string>
     <string name="dia_completo_a11y">Day complete: all your meals logged. %1$s</string>
     <string name="proteina_conseguida">Protein reached</string>
-    <string name="nutricion_te_faltan">%1$d\u00A0g to go</string>
+    <string name="nutricion_proteina_faltan">Protein: %1$d\u00A0g to go</string>
     <string name="nutricion_macro_a11y">%1$s: %2$d of %3$d grams</string>
     <plurals name="nutricion_macro_falta_a11y">
         <item quantity="one">%1$d gram to go</item>
@@ -2365,7 +2365,7 @@
     <string name="nutricion_semana_kcal_pie">kcal on average</string>
     <string name="agua_cifra">%1$s\u00A0L</string>
     <string name="agua_de">of %1$s</string>
-    <string name="nutricion_toca_proteina">Up next · %1$d\u00A0g of protein to go</string>
+    <string name="nutricion_toca_faltan">%1$d\u00A0g of protein to go</string>
     <!-- El papel de una opción de SelectorPildora con semántica de pestañas (GP-224). -->
     <string name="selector_pestana">tab</string>
     <!-- El nombre de cada grupo de SelectorPildora para TalkBack (GP-224). -->

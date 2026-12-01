@@ -267,6 +267,114 @@ public class ContrasteCristalTest {
         if (!fallos.isEmpty()) fail(String.join("\n", fallos));
     }
 
+    // ── Nutrición y una comida (lote 3a) ─────────────────────────────────────
+
+    // El diario y una comida tienen su fondo (naranja, azul y verde: Ambiente.nutricion) y sus
+    // superficies: la tarjeta de cristal, el disco de dentro del anillo, la fila de la comida que
+    // toca (tinte naranja), la lente del día elegido, el círculo del icono de una fila y el chip
+    // «ahora toca». Cada texto pasa 4,5:1 sobre el peor punto de lo que puede tener debajo y cada
+    // gráfico (anillo, barras, puntos de la tira, vasos, iconos) 3:1.
+    @Test
+    public void nutricion_se_lee_en_los_dos_temas() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            Set<Integer> fondo = t.fondoNutricion();
+            // Sobre el fondo: títulos de sección, la pista de deslizar, «Copiar ayer».
+            for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_enlace" }) {
+                t.medir("nutrición, sobre el fondo", texto, fondo, TEXTO, fallos);
+            }
+            Set<Integer> tarjeta = t.capas(fondo, CRISTAL);
+            for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_acento",
+                    "gp_cristal_exito", "gp_cristal_oro_fila", "gp_cristal_proteinas_texto" }) {
+                t.medir("nutrición, tarjeta", texto, tarjeta, TEXTO, fallos);
+            }
+            // Gráficos sueltos sobre la tarjeta: los puntos de la tira, los iconos, el agua y los
+            // vasos llenos, el trofeo. El aro del anillo y las barras se miden contra su pista.
+            for (String grafico : new String[]{ "gp_cristal_grafico", "gp_cristal_carbos", "gp_cristal_agua",
+                    "gp_cristal_exito", "gp_cristal_oro_barra" }) {
+                t.medir("nutrición, gráfico en la tarjeta", grafico, tarjeta, GRANDE, fallos);
+            }
+            // Un día que no ha llegado (3:1, apagado a propósito) y un vaso vacío.
+            t.medirCompuesto("nutrición, día futuro y vaso vacío", "gp_cristal_barra_tenue", tarjeta, GRANDE, fallos);
+            // Cada relleno contra su pista: el anillo del día, las barras y el reparto de una comida.
+            Set<Integer> pistas = t.capas(tarjeta, new String[]{ "gp_cristal_pista" });
+            for (String relleno : new String[]{ "gp_cristal_anillo", "gp_cristal_exito", "gp_cristal_proteinas",
+                    "gp_cristal_carbos", "gp_cristal_grasas", "gp_cristal_oro_barra" }) {
+                t.medir("nutrición, relleno contra su pista", relleno, pistas, GRANDE, fallos);
+            }
+            // Dentro del anillo, sobre el disco.
+            Set<Integer> disco = t.capas(tarjeta, new String[]{ "gp_cristal_disco" });
+            t.medir("nutrición, dentro del anillo", "gp_cristal_texto", disco, TEXTO, fallos);
+            t.medir("nutrición, dentro del anillo", "gp_cristal_texto_2", disco, TEXTO, fallos);
+            t.medir("nutrición, ✓ del día completo", "gp_cristal_exito",
+                    t.capas(disco, new String[]{ "gp_cristal_exito_fondo" }), GRANDE, fallos);
+            // La comida que toca: nombre y resumen en el texto principal sobre su tinte.
+            Set<Integer> toca = t.capas(tarjeta, new String[]{ "gp_cristal_toca" });
+            t.medir("nutrición, la comida que toca", "gp_cristal_texto", toca, TEXTO, fallos);
+            Set<Integer> chip = new LinkedHashSet<>();
+            chip.add(t.color("gp_cristal_chip_toca"));
+            t.medir("nutrición, chip «ahora toca»", "gp_marca_texto", chip, TEXTO, fallos);
+            // El día elegido: la lente sobre la tira; su número en el acento y sus puntos.
+            Set<Integer> lente = t.capas(tarjeta, new String[]{ "gp_lente" });
+            t.medir("nutrición, día elegido", "gp_cristal_lente_acento", lente, TEXTO, fallos);
+            for (String punto : new String[]{ "gp_cristal_exito", "gp_cristal_carbos", "gp_cristal_acento" }) {
+                t.medir("nutrición, punto del día elegido", punto, lente, GRANDE, fallos);
+            }
+            // El icono de un alimento en su círculo, sobre la tarjeta: cada categoría.
+            Set<Integer> circulo = t.capas(tarjeta, new String[]{ "gp_cristal_icono_fondo" });
+            for (String icono : new String[]{ "gp_macro_proteinas", "gp_macro_carbos", "gp_macro_grasas",
+                    "gp_success", "gp_agua", "gp_cristal_texto" }) {
+                t.medir("nutrición, icono de un alimento", icono, circulo, GRANDE, fallos);
+            }
+            // El «+» y el ✓ de una idea, sobre su círculo translúcido.
+            t.medir("nutrición, «+» de una idea", "gp_cristal_texto",
+                    t.capas(tarjeta, new String[]{ "gp_cristal_boton" }), GRANDE, fallos);
+            t.medir("nutrición, ✓ de una idea", "gp_cristal_exito",
+                    t.capas(tarjeta, new String[]{ "gp_cristal_exito_fondo" }), GRANDE, fallos);
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
+    // El «+» de una comida pendiente y el de una idea: en claro, con el borde blanco del cristal,
+    // la forma del botón no se veía (1,05 a 1,21:1; revisor, lote 3a). Su canto compuesto sobre su
+    // relleno y sobre la tarjeta se distingue de la tarjeta, como el del botón secundario: 1,4:1.
+    @Test
+    public void el_canto_del_mas_de_una_fila_se_ve_sobre_la_tarjeta() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            double peor = Double.MAX_VALUE;
+            for (int tarjeta : t.capas(t.fondoNutricion(), CRISTAL)) {
+                int relleno = Ambiente.sobre(t.color("gp_cristal_boton"), tarjeta);
+                peor = Math.min(peor, contraste(Ambiente.sobre(t.color("gp_cristal_mas_canto"), relleno), tarjeta));
+            }
+            INFORME.append(String.format(Locale.ROOT, "%s · canto del «+» de una fila sobre la tarjeta · %.2f:1%n",
+                    t.nombre, peor));
+            if (peor < 1.4) fallos.add(String.format(Locale.ROOT,
+                    "%s: el canto del «+» queda a %.2f:1 de la tarjeta", t.nombre, peor));
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
+    // La barra dorada de «Proteína conseguida» no se confunde con la de los carbohidratos (revisor,
+    // lote 3a: ΔE76 9,6 y 10,1): 20 o más, y 3:1 contra su pista.
+    @Test
+    public void el_dorado_de_la_proteina_no_es_el_de_los_carbohidratos() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            double d = deltaE(t.color("gp_cristal_oro_barra"), t.color("gp_cristal_carbos"));
+            INFORME.append(String.format(Locale.ROOT, "%s · barra dorada frente a carbohidratos · ΔE76 %.1f%n",
+                    t.nombre, d));
+            if (d < 20) fallos.add(String.format(Locale.ROOT, "%s: el dorado queda a ΔE %.1f de los carbohidratos",
+                    t.nombre, d));
+            t.medir("nutrición, barra dorada contra su pista", "gp_cristal_oro_barra",
+                    t.capas(t.capas(t.fondoNutricion(), CRISTAL), new String[]{ "gp_cristal_pista" }), GRANDE, fallos);
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
     // ── La Sesión en vivo (lote 2) ───────────────────────────────────────────
 
     // La Sesión en vivo tiene su propio fondo (naranja, dorado y azul: Ambiente.sesion) y sus
@@ -497,6 +605,22 @@ public class ContrasteCristalTest {
         Set<Integer> fondo() {
             Ambiente.Brillo[] brillos = Ambiente.inicio(color("gp_ambiente_brillo_1"),
                     color("gp_ambiente_brillo_2"), color("gp_ambiente_brillo_3"), color("gp_ambiente_brillo_4"));
+            int base = color("gp_ambiente_base");
+            Set<Integer> colores = new LinkedHashSet<>();
+            for (float[] p : PANTALLAS) {
+                for (float y = 0; y <= p[1]; y += 2) {
+                    for (float x = 0; x <= p[0]; x += 2) {
+                        colores.add(Ambiente.colorEn(x, y, p[0], p[1], base, brillos));
+                    }
+                }
+            }
+            return colores;
+        }
+
+        /** Lo mismo para el fondo de Nutrición y de una comida (naranja, azul y verde). */
+        Set<Integer> fondoNutricion() {
+            Ambiente.Brillo[] brillos = Ambiente.nutricion(color("gp_ambiente_nutricion_1"),
+                    color("gp_ambiente_nutricion_2"), color("gp_ambiente_nutricion_3"));
             int base = color("gp_ambiente_base");
             Set<Integer> colores = new LinkedHashSet<>();
             for (float[] p : PANTALLAS) {

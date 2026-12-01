@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_tira — la tira de la semana de Nutrición: cristal estático de radio 24 (GP-285, lote 3a). -->
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    class="es.pmdm.gymprofit.ui.cristal.Cristal"
+    app:cristalRadio="@dimen/radio_tarjeta" />

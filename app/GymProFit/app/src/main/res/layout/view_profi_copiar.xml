@@ -2,7 +2,9 @@
 <!--
   view_profi_copiar — «Copiar la de ayer» en una comida sin apuntar (GP-216, tablero 24): Profi
   señala y su bocadillo dice qué se tomó (nombres, kcal y proteína) con el botón que copia y un
-  «Ahora no» que la pliega ese día para esa comida. La rellena ComidaActivity.
+  «Ahora no» que la pliega ese día para esa comida. La rellena ComidaActivity. En Liquid Glass
+  (GP-285, lote 3a) el bocadillo es cristal (la superficie del tema) y «Sí, copiar» es el botón de
+  marca, el único principal de una comida vacía.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/tarjetaCopiarAyer"
@@ -43,9 +45,10 @@
             android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/text_body" />
 
-        <com.google.android.material.button.MaterialButton
+        <es.pmdm.gymprofit.ui.widget.BotonMarca
             android:id="@+id/btnSiCopiar"
-            style="@style/Widget.GymProFit.BotonPildora"
+            android:maxLines="3"
+            style="@style/Widget.GymProFit.Boton.Marca"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/espacio_8"
@@ -65,6 +68,7 @@
             android:paddingStart="4dp"
             android:paddingEnd="8dp"
             android:text="@string/copiar_profi_ahora_no"
-            android:textAppearance="@style/TextAppearance.GymProFit.Enlace" />
+            android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
+            android:textColor="@color/gp_cristal_acento" />
     </LinearLayout>
 </LinearLayout>
