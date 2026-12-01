@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# medir-nutricion.sh <etiqueta> <salida> <ronda> [ronda…] — fotogramas con tirón en el diario de
+# Nutrición y en una comida, en el Xiaomi 17T (GP-285, lote 3a; DEC-070). El mismo método y el
+# mismo guion de scroll que medir.sh.
+# Necesita la variante medida con sesión iniciada en una cuenta local cuya comida de hoy
+# («Comida») tenga alimentos de sobra para desplazarse, el diario también, y la app en español.
+# Cada llamada hace una ronda de calentamiento (0, se descarta) y las rondas que se le den:
+# alternando llamadas entre main y la rama (instalando cada APK) quedan las dos medidas en las
+# mismas condiciones.
+# Cifra principal: jankyFrames / totalTimelineFrames de la capa de la actividad en
+# `dumpsys SurfaceFlinger --timestats` (timestats.py).
+export MSYS_NO_PATHCONV=1
+: "${ANDROID_SERIAL:?pon ANDROID_SERIAL con el serial USB del móvil (adb devices -l)}"
+PKG=com.gymprofit.app.medida
+ETQ=$1; OUT=$2; shift 2
+DIRW=$(cd "$(dirname "$0")" && pwd -W)     # aquí viven los guiones
+UI="$DIRW/../arranque/ui.py"
+RAW=$(dirname "$OUT")                       # y aquí van los volcados, fuera del repo
+X=634; Y0=1956; Y1=799          # 2756 px de alto: 71 % y 29 %
+
+foco() { timeout 10 adb shell dumpsys window | grep -m1 mCurrentFocus | grep -oE '[A-Za-z]+Activity'; }
+
+pasada() {  # $1 pantalla, $2 ronda, $3 actividad
+  adb shell dumpsys gfxinfo $PKG reset >/dev/null
+  adb shell dumpsys SurfaceFlinger --timestats -disable -clear >/dev/null
+  adb shell dumpsys SurfaceFlinger --timestats -enable >/dev/null
+  for c in 1 2 3 4; do
+    for i in 1 2 3; do adb shell input swipe $X $Y0 $X $Y1 300; sleep 0.45; done
+    for i in 1 2 3; do adb shell input swipe $X $Y1 $X $Y0 300; sleep 0.45; done
+  done
+  adb shell dumpsys SurfaceFlinger --timestats -dump > "$RAW/ts_${ETQ}_$2_$1.txt"
+  adb shell dumpsys SurfaceFlinger --timestats -disable >/dev/null
+  g=$(timeout 20 adb shell dumpsys gfxinfo $PKG)
+  echo "$g" > "$RAW/gfx_${ETQ}_$2_$1.txt"
+  ts=$(python -I "$DIRW/timestats.py" "$(cd "$RAW" && pwd -W)/ts_${ETQ}_$2_$1.txt" "$3")
+  gx=$(echo "$g" | grep -E '^(Total frames rendered|Janky frames|50th percentile|90th percentile|99th percentile):' | sed 's/ percentile//' | tr -d ' ' | paste -sd' ')
+  bat=$(adb shell dumpsys battery | grep -E '^\s+(level|temperature):' | tr -s ' ' | tr '\n' ' ')
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$ETQ" "$2" "$1" "$ts" "$gx" "$bat" | tee -a "$OUT"
+}
+
+# La fila «Comida» del diario, por encima de la barra flotante; si está más abajo, se acerca.
+abrir_comida() {
+  local y
+  for intento in 1 2 3 4 5 6; do
+    y=$(timeout 40 python -I "$UI" ids | grep -E '^tvComidaNombre \| Comida \|' | head -1 \
+        | sed -E 's/.*\[[0-9]+,([0-9]+)\]\[[0-9]+,[0-9]+\].*/\1/')
+    if [ -n "$y" ] && [ "$y" -lt 2100 ] && [ "$y" -gt 500 ]; then
+      adb shell input tap 400 $((y + 20)); sleep 4; return 0
+    fi
+    adb shell input swipe $X 1700 $X 1100 600; sleep 1.2
+  done
+  echo "no encuentro la fila «Comida» en el diario"; exit 1
+}
+
+arriba_del_todo() {
+  for i in 1 2 3 4; do adb shell input swipe $X $Y1 $X $Y0 200; sleep 0.5; done
+}
+
+adb shell am force-stop $PKG
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 8
+timeout 40 python -I "$UI" tap "Nutrición" || exit 1
+sleep 4
+
+for ronda in 0 "$@"; do
+  [ "$(foco)" = MainActivity ] || { echo "ronda $ronda: no estoy en el diario ($(foco))"; exit 1; }
+  arriba_del_todo; sleep 4; pasada Diario "$ronda" MainActivity
+  abrir_comida
+  [ "$(foco)" = ComidaActivity ] || { echo "ronda $ronda: no se abrió la comida ($(foco))"; exit 1; }
+  sleep 3; pasada Comida "$ronda" ComidaActivity
+  adb shell input keyevent 4; sleep 4
+done
