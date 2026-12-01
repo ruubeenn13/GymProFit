@@ -25,6 +25,7 @@ Pendiente del propietario: aprobar las capturas. **No se fusiona hasta que lo es
 | `7ae17e9a` | build(scripts): coordenadas de otra pantalla en los guiones de medida |
 | `b2e0b665` | build(scripts): `timestats.py` lee también la capa de un emulador |
 | `28a32385` | docs(decisiones,documentacion,scripts): excepción de DEC-070 para el lote, GP-296 y GP-295 |
+| `9114cad5` | fix(android): la fila que toca se marca solo con su fondo y el título del diario no se corta a 320 dp |
 
 ## Qué cambia
 
@@ -193,7 +194,7 @@ El backlog vive fuera del repositorio (proyecto de planificación): aquí queda 
 
 ### GP-296 · Fotogramas del lote 3a en el Xiaomi 17T
 
-- **Qué:** medir en el 17T el diario, la comida, Inicio y la Sesión en vivo, `main` frente a rama, con el método de DEC-070. Como la rama se borra al fusionar, «`main`» es el de antes del lote (`47d92455`) y la «rama», el código del lote (último cambio de la app, `903387b6`).
+- **Qué:** medir en el 17T el diario, la comida, Inicio y la Sesión en vivo, `main` frente a rama, con el método de DEC-070. Como la rama se borra al fusionar, «`main`» es el de antes del lote (`47d92455`) y la «rama», el código del lote (último cambio de la app, `9114cad5`).
 - **Cuándo:** antes de Play y antes del lote 3b.
 - **Criterio:** si el diario pasa de +0,3 puntos, se corrige antes de Play.
 - **Bloquea:** el lote 3b no empieza hasta cerrarla o hasta que el propietario lo apruebe expresamente.
