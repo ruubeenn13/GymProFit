@@ -32,5 +32,13 @@ public final class NavTabs {
         return tab != INICIO;
     }
 
+    /**
+     * Si esta pestaña ya está en Liquid Glass y enseña un fondo ambiental detrás (GP-285): la
+     * navegación principal le pone el suyo y los bordes del sistema desvanecen hacia él.
+     */
+    public static boolean conFondoAmbiental(int tab) {
+        return tab == INICIO || tab == NUTRICION;
+    }
+
     private NavTabs() {}
 }

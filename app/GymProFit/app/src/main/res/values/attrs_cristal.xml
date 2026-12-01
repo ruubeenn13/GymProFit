@@ -11,6 +11,8 @@
 
     <declare-styleable name="Cristal">
         <attr name="cristalRadio" />
+        <!-- Falso: sin la sombra que ese cristal tendría (la lente en claro). -->
+        <attr name="cristalSombra" />
         <!-- Qué cristal es: ver Cristal.java. -->
         <attr name="cristalTipo" format="enum">
             <enum name="tarjeta" value="0" />
@@ -43,6 +45,12 @@
          en el nivel 3, donde el panel ya es opaco y un botón opaco no se distinguiría de él. -->
     <declare-styleable name="BotonCristal">
         <attr name="cristalSobreVivo" format="boolean" />
+    </declare-styleable>
+
+    <!-- BotonMarca que no parte palabras (la regla de TextoSinPartir): si la palabra más ancha no
+         cabe, el texto encoge lo justo, nunca por debajo de su tamaño a letra 1,0. -->
+    <declare-styleable name="BotonMarca">
+        <attr name="sinPartirPalabras" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="CristalVivo">

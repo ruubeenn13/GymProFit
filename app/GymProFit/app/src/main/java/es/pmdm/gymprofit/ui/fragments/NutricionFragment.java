@@ -1,6 +1,7 @@
 package es.pmdm.gymprofit.ui.fragments;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.ClipDrawable;
@@ -26,10 +27,10 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.MaterialDatePicker;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -54,12 +55,15 @@ import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.ComidaApi;
 import es.pmdm.gymprofit.network.DiarioApi;
+import es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal;
 import es.pmdm.gymprofit.ui.activities.AnadirAlimentoActivity;
 import es.pmdm.gymprofit.ui.activities.ComidaActivity;
 import es.pmdm.gymprofit.ui.activities.SemanaNutricionActivity;
 import es.pmdm.gymprofit.ui.nutricion.AnilloDia;
 import es.pmdm.gymprofit.ui.nutricion.CopiarComida;
 import es.pmdm.gymprofit.ui.nutricion.ElegirComida;
+import es.pmdm.gymprofit.ui.widget.FilaQueBaja;
+import es.pmdm.gymprofit.ui.widget.TextoSinPartir;
 import es.pmdm.gymprofit.utils.Agua;
 import es.pmdm.gymprofit.utils.ComidaQueToca;
 import es.pmdm.gymprofit.utils.ComidasRecientes;
@@ -81,8 +85,8 @@ import es.pmdm.gymprofit.utils.VistaEstado;
 // La tira de la semana (de lunes a domingo, con los días futuros desactivados)
 // sustituye a las flechas ‹ ›; el calendario abre un selector de fecha hasta hoy; el
 // botón de gráficas abre «Historial y estadísticas». Debajo, las cinco comidas: tocar
-// abre la comida; su «+» abre directamente añadir alimento, y el de la comida que toca
-// por la hora va en naranja si está sin registrar.
+// abre la comida; su «+» abre directamente añadir alimento. La comida que toca por la hora,
+// sin registrar, se marca con su fondo suave y su línea secundaria (resumenDeFila).
 // Desde la 1.6.4 (tablero 1), la comida que toca ahora, si el día es hoy, está vacía y la
 // misma comida de ayer tuvo algo, lleva debajo «¿Copiar la de ayer?»: la ✓ la copia y el
 // día se recarga; la ✗ la pliega y no vuelve ese día (se guarda en el móvil).
@@ -98,6 +102,11 @@ import es.pmdm.gymprofit.utils.VistaEstado;
 //   · El día completo: las cinco comidas apuntadas o marcadas «Hoy no» (en la pantalla de
 //     la comida). El anillo se cierra en verde, «Día completo» y «Tu semana». Al completarse
 //     mientras se mira, el momento 21, una vez al día.
+//
+// Desde GP-285, lote 3a, Liquid Glass: el fondo ambiental de Nutrición lo pone MainActivity
+// detrás; aquí, tarjetas de cristal estático, la cabecera suelta sobre el fondo y lo demás
+// desvaneciéndose antes de llegar a ella. Lo que se infla o se crea por código coge el contexto
+// de su padre, que es el que lleva el tema de cristal, y los colores salen de ahí.
 // ============================================================
 public class NutricionFragment extends BaseFragment {
 
@@ -188,32 +197,18 @@ public class NutricionFragment extends BaseFragment {
         findViewById(R.id.btnHistorial).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), SemanaNutricionActivity.class)));
         findViewById(R.id.btnCalendario).setOnClickListener(v -> elegirFecha());
-        prepararMacro(R.id.macroProteinas, R.string.nutricion_proteinas, R.color.gp_macro_proteinas, 10);
-        prepararMacro(R.id.macroCarbos, R.string.nutricion_carbohidratos, R.color.gp_macro_carbos, 8);
-        prepararMacro(R.id.macroGrasas, R.string.nutricion_grasas, R.color.gp_macro_grasas, 8);
+        prepararMacro(R.id.macroProteinas, R.string.nutricion_proteinas, R.color.gp_cristal_proteinas);
+        prepararMacro(R.id.macroCarbos, R.string.nutricion_carbohidratos, R.color.gp_cristal_carbos);
+        prepararMacro(R.id.macroGrasas, R.string.nutricion_grasas, R.color.gp_cristal_grasas);
+        // «Torso A»: la letra de la rutina no se queda sola en la segunda línea de la píldora.
+        ((TextoSinPartir) findViewById(R.id.tvEntreno)).unirFinalCorto(true);
+        // Las filas se recortan a la forma de su tarjeta: el tinte de la que toca y la capa al pulsar.
+        findViewById(R.id.listaComidas).setClipToOutline(true);
+        for (int id : new int[]{R.id.cabeceraComidas, R.id.filaAgua, R.id.cabeceraSemana}) {
+            ((FilaQueBaja) findViewById(id)).setCentrados(true);
+        }
         findViewById(R.id.btnVaso).setOnClickListener(v -> anadirVaso(v));
         findViewById(R.id.cardAgua).setVisibility(View.GONE);
-        // Con letra grande (1,3 o más) el centro del anillo no cabía en 136 al lado de lo que
-        // queda: se apilan, el anillo arriba y a 200, y lo que queda (o «Día completo») debajo.
-        if (getResources().getConfiguration().fontScale >= 1.3f) {
-            float d = getResources().getDisplayMetrics().density;
-            LinearLayout fila = findViewById(R.id.filaKcal);
-            fila.setOrientation(LinearLayout.VERTICAL);
-            fila.setGravity(Gravity.CENTER_HORIZONTAL);
-            View marco = findViewById(R.id.marcoAnilloDia);
-            ViewGroup.LayoutParams lp = marco.getLayoutParams();
-            lp.width = lp.height = Math.round(200 * d);
-            marco.setLayoutParams(lp);
-            for (int id : new int[]{R.id.grupoQuedan, R.id.grupoCompleto}) {
-                View g = findViewById(id);
-                LinearLayout.LayoutParams lg = (LinearLayout.LayoutParams) g.getLayoutParams();
-                lg.width = ViewGroup.LayoutParams.MATCH_PARENT;
-                lg.weight = 0;
-                lg.setMarginStart(0);
-                lg.topMargin = Math.round(16 * d);
-                g.setLayoutParams(lg);
-            }
-        }
     }
 
     @Override
@@ -275,10 +270,11 @@ public class NutricionFragment extends BaseFragment {
 
         int texto = color(com.google.android.material.R.attr.colorOnSurface);
         int secundario = color(com.google.android.material.R.attr.colorOnSurfaceVariant);
-        int apagado = color(com.google.android.material.R.attr.colorOutline);
-        int sobreContenedor = ContextCompat.getColor(requireContext(), R.color.gp_on_primary_container);
+        // Un día que no ha llegado: apagado, pero a 3:1 sobre el cristal.
+        int apagado = ContextCompat.getColor(requireContext(), R.color.gp_cristal_barra_tenue);
+        int enLente = ContextCompat.getColor(requireContext(), R.color.gp_cristal_lente_acento);
 
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        LayoutInflater inflater = LayoutInflater.from(tira.getContext());
         for (int i = 0; i < 7; i++) {
             final Calendar esteDia = (Calendar) dia.clone();
             boolean elegido = mismoDia(esteDia, fechaSel);
@@ -294,9 +290,9 @@ public class NutricionFragment extends BaseFragment {
 
             if (elegido) {
                 celda.setBackgroundResource(R.drawable.bg_dia_elegido);
-                tvInicial.setTextColor(sobreContenedor);
+                tvInicial.setTextColor(enLente);
                 tvInicial.setTypeface(tvInicial.getTypeface(), android.graphics.Typeface.BOLD);
-                tvNumero.setTextColor(texto);
+                tvNumero.setTextColor(enLente);
                 tvNumero.setTypeface(tvNumero.getTypeface(), android.graphics.Typeface.BOLD);
             } else {
                 celda.setBackgroundResource(R.drawable.bg_dia_pulsable);
@@ -335,12 +331,12 @@ public class NutricionFragment extends BaseFragment {
             case COMPLETO:
                 v.setBackgroundResource(R.drawable.bg_punto_dia);
                 v.setBackgroundTintList(ColorStateList.valueOf(
-                        ContextCompat.getColor(requireContext(), R.color.gp_success)));
+                        ContextCompat.getColor(requireContext(), R.color.gp_cristal_exito)));
                 break;
             case A_MEDIAS:
                 v.setBackgroundResource(R.drawable.bg_punto_dia);
                 v.setBackgroundTintList(ColorStateList.valueOf(
-                        ContextCompat.getColor(requireContext(), R.color.gp_macro_carbos)));
+                        ContextCompat.getColor(requireContext(), R.color.gp_cristal_carbos)));
                 break;
             case EN_CURSO:
                 v.setBackgroundTintList(null);
@@ -663,21 +659,26 @@ public class NutricionFragment extends BaseFragment {
         TextView unidad = findViewById(R.id.tvQuedanUnidad);
         findViewById(R.id.grupoQuedan).setVisibility(completo ? View.GONE : View.VISIBLE);
         findViewById(R.id.grupoCompleto).setVisibility(completo ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tvCompletoTexto).setVisibility(completo ? View.VISIBLE : View.GONE);
+        // Sin objetivo, lo que hay que hacer para tenerlo va bajo el anillo; con el día completo, no.
+        findViewById(R.id.grupoSinObjetivo).setVisibility(d.sinObjetivo && !completo ? View.VISIBLE : View.GONE);
+        // Dentro del anillo, lo que queda; debajo, lo comido frente al objetivo. Sin objetivo, lo
+        // comido va dentro y debajo no se repite (salvo con el día completo, que dentro va el ✓).
+        findViewById(R.id.filaLlevas).setVisibility(!d.sinObjetivo || completo ? View.VISIBLE : View.GONE);
 
         String a11y;
         if (d.sinObjetivo) {
             // Sin peso ni altura (GP-103): lo comido, sin objetivo que restar.
             tvObjetivo.setText(R.string.nutricion_kcal_sola);
-            rotulo.setText(R.string.nutricion_sin_objetivo_rotulo);
-            quedan.setVisibility(View.GONE);
-            unidad.setText(R.string.nutricion_sin_objetivo_accion);
-            contarKcal(tvKcal, null, d.kcal, 0, modo, nf);
+            rotulo.setVisibility(View.GONE);
+            unidad.setText(R.string.nutricion_kcal_sola);
+            contarKcal(tvKcal, quedan, d.kcal, 0, modo, nf);
             a11y = getString(R.string.nutricion_sin_objetivo_a11y, nf.format(d.kcal));
         } else {
             tvObjetivo.setText(getString(R.string.nutricion_kcal_de, nf.format(d.objetivoKcal)));
             int restantes = d.kcalRestantes();
             rotulo.setText(restantes >= 0 ? R.string.nutricion_te_quedan : R.string.nutricion_te_pasas);
-            quedan.setVisibility(View.VISIBLE);
+            rotulo.setVisibility(View.VISIBLE);
             // «para hoy» solo hoy; mirando otro día, «para ese día» (lo vio el revisor).
             unidad.setText(DiaNutricion.rotuloKcal(esHoy(), restantes >= 0));
             contarKcal(tvKcal, quedan, d.kcal, d.objetivoKcal, modo, nf);
@@ -703,32 +704,28 @@ public class NutricionFragment extends BaseFragment {
         }
     }
 
-    // Las cifras del centro y de lo que queda: cuentan al entrar (momento 7), si no, saltan.
-    private void contarKcal(TextView tvKcal, @Nullable TextView quedan, int kcal, int objetivo,
+    // Las cifras de lo comido y de lo que queda: cuentan al entrar (momento 7), si no, saltan.
+    // Sin objetivo (0), las dos dicen lo comido.
+    private void contarKcal(TextView tvKcal, TextView quedan, int kcal, int objetivo,
                             AnilloDia.Modo modo, NumberFormat nf) {
         if (modo != AnilloDia.Modo.CONTAR || Movimiento.quieto(requireContext())) {
             tvKcal.setText(nf.format(kcal));
-            if (quedan != null) quedan.setText(nf.format(Math.abs(objetivo - kcal)));
+            quedan.setText(nf.format(Math.abs(objetivo - kcal)));
             return;
         }
         Movimiento.contar(0, Movimiento.CIFRAS, f -> {
             if (!isAdded()) return;
             int ahora = Math.round(kcal * f);
             tvKcal.setText(nf.format(ahora));
-            if (quedan != null) quedan.setText(nf.format(Math.abs(objetivo - ahora)));
+            quedan.setText(nf.format(Math.abs(objetivo - ahora)));
         });
     }
 
-    private void prepararMacro(int id, int nombre, int colorRes, int grosorDp) {
+    private void prepararMacro(int id, int nombre, int colorRes) {
         View fila = findViewById(id);
         ((TextView) fila.findViewById(R.id.tvMacroNombre)).setText(nombre);
-        int c = ContextCompat.getColor(requireContext(), colorRes);
-        fila.findViewById(R.id.vMacroPunto).setBackgroundTintList(ColorStateList.valueOf(c));
-        LinearProgressIndicator barra = fila.findViewById(R.id.barraMacro);
-        barra.setIndicatorColor(c);
-        int px = Math.round(grosorDp * getResources().getDisplayMetrics().density);
-        barra.setTrackThickness(px);
-        barra.setTrackCornerRadius(px / 2);
+        ((BarraProgresoCristal) fila.findViewById(R.id.barraMacro))
+                .setColorRelleno(ContextCompat.getColor(requireContext(), colorRes));
     }
 
     // La proteína: «Te faltan 54 g» debajo; con el día completo y llegada, «Proteína
@@ -737,35 +734,35 @@ public class NutricionFragment extends BaseFragment {
         View fila = findViewById(R.id.macroProteinas);
         TextView nombre = fila.findViewById(R.id.tvMacroNombre);
         TextView valor = fila.findViewById(R.id.tvMacroValor);
-        TextView falta = fila.findViewById(R.id.tvMacroFalta);
+        TextView falta = findViewById(R.id.tvProteinaFalta);
+        TextView base = findViewById(R.id.tvProteinaBase);
         ImageView trofeo = fila.findViewById(R.id.ivMacroIcono);
-        View punto = fila.findViewById(R.id.vMacroPunto);
-        LinearProgressIndicator barra = fila.findViewById(R.id.barraMacro);
-        int azul = ContextCompat.getColor(requireContext(), R.color.gp_macro_proteinas);
-        int oro = ContextCompat.getColor(requireContext(), R.color.gp_gold);
-        int oroTexto = ContextCompat.getColor(requireContext(), R.color.gp_gold_text);
+        BarraProgresoCristal barra = fila.findViewById(R.id.barraMacro);
+        int azul = ContextCompat.getColor(requireContext(), R.color.gp_cristal_proteinas);
+        int oro = ContextCompat.getColor(requireContext(), R.color.gp_cristal_oro_barra);
         int gramos = (int) Math.round(d.proteinas);
 
         boolean dorada = completo && hecha;
         trofeo.setVisibility(dorada ? View.VISIBLE : View.GONE);
         trofeo.setImageTintList(ColorStateList.valueOf(oro));
-        punto.setVisibility(dorada ? View.GONE : View.VISIBLE);
         nombre.setText(dorada ? R.string.proteina_conseguida : R.string.nutricion_proteinas);
-        nombre.setTextColor(dorada ? oroTexto : color(com.google.android.material.R.attr.colorOnSurface));
-        nombre.setTypeface(null, android.graphics.Typeface.BOLD);
-        barra.setIndicatorColor(dorada ? oro : azul);
+        // El nombre en el dorado de texto (el de la fila de un récord); el trofeo y la barra, en el
+        // de los gráficos.
+        nombre.setTextColor(dorada ? ContextCompat.getColor(requireContext(), R.color.gp_cristal_oro_fila)
+                : color(com.google.android.material.R.attr.colorOnSurface));
+        barra.setColorRelleno(dorada ? oro : azul);
 
         if (d.sinObjetivo) {
             valor.setText(getString(R.string.nutricion_macro_solo, gramos));
-            valor.setTextColor(color(com.google.android.material.R.attr.colorOnSurface));
-            barra.setProgressCompat(0, false);
+            valor.setTextColor(color(com.google.android.material.R.attr.colorOnSurfaceVariant));
+            barra.setProgreso(0, false);
             falta.setVisibility(View.GONE);
+            base.setVisibility(View.GONE);
             fila.setContentDescription(nombre.getText() + ", " + valor.getText());
             return;
         }
         valor.setText(getString(R.string.nutricion_macro_valor, gramos, d.objetivoProteinas));
         // El rango y sobre qué se calculó (GP-206); un objetivo anterior no los trae y no se inventan.
-        TextView base = fila.findViewById(R.id.tvMacroBase);
         StringBuilder detalle = new StringBuilder();
         if (d.proteinaMinima > 0 && d.proteinaMinima < d.objetivoProteinas) {
             detalle.append(getString(R.string.nutricion_proteina_rango, d.objetivoProteinas, d.proteinaMinima));
@@ -777,12 +774,15 @@ public class NutricionFragment extends BaseFragment {
         }
         base.setVisibility(detalle.length() > 0 ? View.VISIBLE : View.GONE);
         base.setText(detalle);
-        valor.setTextColor(hecha && !dorada ? ContextCompat.getColor(requireContext(), R.color.gp_success)
-                : color(com.google.android.material.R.attr.colorOnSurface));
-        barra.setProgressCompat(DiaNutricion.porcentaje(d.proteinas, d.objetivoProteinas), animar());
+        valor.setTextColor(hecha && !dorada ? ContextCompat.getColor(requireContext(), R.color.gp_cristal_exito)
+                : color(com.google.android.material.R.attr.colorOnSurfaceVariant));
+        barra.setProgreso(DiaNutricion.porcentaje(d.proteinas, d.objetivoProteinas), animar());
+        // Debajo de los macros, lo primero nombra la proteína: fuera de su fila, «Te faltan» y el
+        // objetivo se leían como de la grasa (revisor, GP-285). Sin nada que falte, solo su nombre.
         int faltan = Math.max(0, d.objetivoProteinas - gramos);
-        falta.setVisibility(faltan > 0 ? View.VISIBLE : View.GONE);
-        falta.setText(getString(R.string.nutricion_te_faltan, faltan));
+        falta.setVisibility(faltan > 0 || detalle.length() > 0 ? View.VISIBLE : View.GONE);
+        falta.setText(faltan > 0 ? getString(R.string.nutricion_proteina_faltan, faltan)
+                : getString(R.string.nutricion_proteinas));
         // Lo que falta va antes del rango y de la base, cada cosa en su frase (GP-225: se leía
         // «Calculada sobre tu peso., te faltan 80»).
         String[] lineas = detalle.toString().split("\n");
@@ -801,18 +801,18 @@ public class NutricionFragment extends BaseFragment {
         View fila = findViewById(id);
         TextView nombre = fila.findViewById(R.id.tvMacroNombre);
         TextView tvValor = fila.findViewById(R.id.tvMacroValor);
-        LinearProgressIndicator barra = fila.findViewById(R.id.barraMacro);
+        BarraProgresoCristal barra = fila.findViewById(R.id.barraMacro);
         int gramos = (int) Math.round(valor);
         if (sinObjetivo) {
             tvValor.setText(getString(R.string.nutricion_macro_solo, gramos));
-            tvValor.setTextColor(color(com.google.android.material.R.attr.colorOnSurface));
-            barra.setProgressCompat(0, false);
+            tvValor.setTextColor(color(com.google.android.material.R.attr.colorOnSurfaceVariant));
+            barra.setProgreso(0, false);
             fila.setContentDescription(nombre.getText() + ", " + tvValor.getText());
             return;
         }
         tvValor.setText(getString(R.string.nutricion_macro_valor, gramos, objetivo));
         tvValor.setTextColor(colorEstado(estado));
-        barra.setProgressCompat(DiaNutricion.porcentaje(valor, objetivo), animar());
+        barra.setProgreso(DiaNutricion.porcentaje(valor, objetivo), animar());
         fila.setContentDescription(getString(R.string.nutricion_macro_a11y, nombre.getText(), gramos, objetivo));
     }
 
@@ -928,7 +928,7 @@ public class NutricionFragment extends BaseFragment {
         TextView tvDiasPie = findViewById(R.id.tvSemanaDiasPie);
         if (sn.hayObjetivoProteina()) {
             tvDias.setText(getString(R.string.nutricion_semana_dias_cifra, sn.proteinaConseguida(), dias));
-            tvDias.setTextColor(ContextCompat.getColor(requireContext(), R.color.gp_macro_proteinas));
+            tvDias.setTextColor(ContextCompat.getColor(requireContext(), R.color.gp_cristal_proteinas_texto));
             tvDiasPie.setText(getResources().getQuantityString(R.plurals.nutricion_semana_proteina_pie, dias));
         } else {
             tvDias.setText(nf.format(dias));
@@ -1015,8 +1015,8 @@ public class NutricionFragment extends BaseFragment {
         LinearLayout filas = findViewById(R.id.filasVasos);
         filas.removeAllViews();
         LinearLayout fila = null;
-        int azul = ContextCompat.getColor(requireContext(), R.color.gp_agua);
-        int vacio = ContextCompat.getColor(requireContext(), R.color.gp_stroke);
+        int azul = ContextCompat.getColor(requireContext(), R.color.gp_cristal_agua);
+        int vacio = ContextCompat.getColor(requireContext(), R.color.gp_cristal_barra_tenue);
         int alto = Math.round(48 * getResources().getDisplayMetrics().density);
         // Cada vaso se puede tocar: caben los que den la zona táctil de ancho. El ancho es el de
         // la fila ya medida; antes de medirse, la pantalla menos el margen y el relleno de la tarjeta.
@@ -1027,18 +1027,18 @@ public class NutricionFragment extends BaseFragment {
         int porFila = Agua.vasosPorFila(ancho, res.getDimensionPixelSize(R.dimen.zona_tactil));
         for (int i = 0; i < total; i++) {
             if (i % porFila == 0) {
-                fila = new LinearLayout(requireContext());
+                fila = new LinearLayout(filas.getContext());
                 fila.setOrientation(LinearLayout.HORIZONTAL);
                 fila.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
                 filas.addView(fila, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, alto));
             }
-            fila.addView(vaso(i, llenos, i == nuevo, azul, vacio),
+            fila.addView(vaso(filas.getContext(), i, llenos, i == nuevo, azul, vacio),
                     new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         }
         // La última fila se completa con huecos para que los vasos no se estiren.
         if (fila != null) {
             for (int i = total % porFila; i != 0 && i < porFila; i++) {
-                fila.addView(new View(requireContext()),
+                fila.addView(new View(filas.getContext()),
                         new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
             }
         }
@@ -1046,22 +1046,23 @@ public class NutricionFragment extends BaseFragment {
 
     // Un vaso: el contorno y, encima, el relleno recortado desde abajo. El nuevo se llena
     // de abajo arriba con rebote y crece un poco (momento 22).
-    private View vaso(int i, int llenos, boolean nuevo, @ColorInt int azul, @ColorInt int vacio) {
-        FrameLayout celda = new FrameLayout(requireContext());
+    private View vaso(@NonNull Context c, int i, int llenos, boolean nuevo, @ColorInt int azul,
+                      @ColorInt int vacio) {
+        FrameLayout celda = new FrameLayout(c);
         int lado = Math.round(28 * getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(lado, lado, Gravity.CENTER);
-        ImageView contorno = new ImageView(requireContext());
+        ImageView contorno = new ImageView(c);
         contorno.setImageResource(R.drawable.ic_ms_local_drink);
         contorno.setImageTintList(ColorStateList.valueOf(i < llenos ? azul : vacio));
         celda.addView(contorno, lp);
         if (i < llenos) {
-            Drawable relleno = ContextCompat.getDrawable(requireContext(), R.drawable.ic_ms_local_drink_fill);
+            Drawable relleno = ContextCompat.getDrawable(c, R.drawable.ic_ms_local_drink_fill);
             if (relleno != null) {
                 relleno = relleno.mutate();
                 relleno.setTint(azul);
                 ClipDrawable recorte = new ClipDrawable(relleno, Gravity.BOTTOM, ClipDrawable.VERTICAL);
                 recorte.setLevel(10000);
-                ImageView lleno = new ImageView(requireContext());
+                ImageView lleno = new ImageView(c);
                 lleno.setImageDrawable(recorte);
                 celda.addView(lleno, new FrameLayout.LayoutParams(lado, lado, Gravity.CENTER));
                 if (nuevo && !Movimiento.quieto(requireContext())) {
@@ -1201,7 +1202,7 @@ public class NutricionFragment extends BaseFragment {
         LinearLayout lista = findViewById(R.id.listaComidas);
         lista.removeAllViews();
         String queToca = esHoy() ? ComidaQueToca.ahora() : null;
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        LayoutInflater inflater = LayoutInflater.from(lista.getContext());
         NumberFormat nf = NumberFormat.getIntegerInstance(FechaUtils.localeDeLaApp(requireContext()));
         DiaNutricion dia = DiaNutricion.de(new ArrayList<>(comidasDia.values()), DiaNutricion.objetivo(prefsManager));
         int faltaProteina = dia.sinObjetivo ? 0 : (int) Math.round(dia.objetivoProteinas - dia.proteinas);
@@ -1213,12 +1214,13 @@ public class NutricionFragment extends BaseFragment {
             boolean toca = tipo.equals(queToca) && !registrada && !hoyNo;
 
             View card = inflater.inflate(R.layout.item_comida_dia, lista, false);
-            ((ImageView) card.findViewById(R.id.ivComidaIcono)).setImageResource(ElegirComida.icono(tipo));
             String nombre = getString(ComidaQueToca.titulo(tipo));
-            ((TextView) card.findViewById(R.id.tvComidaNombre)).setText(nombre);
-            String resumen = hoyNo ? getString(R.string.comida_hoy_no)
-                    : toca && faltaProteina > 0 ? getString(R.string.nutricion_toca_proteina, faltaProteina)
-                    : resumenComida(c, toca);
+            TextView tvNombre = card.findViewById(R.id.tvComidaNombre);
+            tvNombre.setText(nombre);
+            // Una pendiente que no toca se apaga un punto (la maqueta).
+            tvNombre.setTextColor(color(registrada || toca ? com.google.android.material.R.attr.colorOnSurface
+                    : com.google.android.material.R.attr.colorOnSurfaceVariant));
+            String resumen = resumenDeFila(requireContext(), hoyNo, toca, faltaProteina, resumenComida(c));
             TextView tvResumen = card.findViewById(R.id.tvComidaResumen);
             tvResumen.setText(resumen);
             tvResumen.setVisibility(resumen.isEmpty() ? View.GONE : View.VISIBLE);
@@ -1228,32 +1230,19 @@ public class NutricionFragment extends BaseFragment {
             String kcalTexto = conKcal ? getString(R.string.unidad_kcal, c.getTotalCalorias()) : "";
             tvKcal.setText(kcalTexto);
             tvKcal.setVisibility(conKcal ? View.VISIBLE : View.GONE);
-            card.setContentDescription(nombre + ". " + (resumen.isEmpty() ? kcalTexto : resumen + ". " + kcalTexto));
+            card.setContentDescription(descripcionDeFila(requireContext(), nombre, toca, resumen, kcalTexto));
             card.setOnClickListener(v -> abrirComida(tipo));
 
             ImageButton mas = card.findViewById(R.id.btnAnadirComida);
             mas.setContentDescription(getString(anadirA11y(tipo)));
             mas.setVisibility(conKcal ? View.GONE : View.VISIBLE);
-            if (toca) {
-                mas.setBackgroundResource(R.drawable.bg_circulo_primario_pulsable);
-                mas.setImageTintList(ColorStateList.valueOf(color(com.google.android.material.R.attr.colorOnPrimary)));
-            }
+            if (toca) marcarLaQueToca(card);
             mas.setOnClickListener(v -> anadirAlimento(tipo));
-            // El círculo del icono: naranja tintado si está apuntada, gris si falta (tablero 15).
-            View circulo = card.findViewById(R.id.circuloComida);
-            ImageView icono = card.findViewById(R.id.ivComidaIcono);
-            circulo.setBackgroundTintList(conKcal ? ColorStateList.valueOf(
-                    ContextCompat.getColor(requireContext(), R.color.gp_primary_container)) : null);
-            icono.setImageTintList(ColorStateList.valueOf(conKcal
-                    ? ContextCompat.getColor(requireContext(), R.color.gp_on_primary_container)
-                    : color(com.google.android.material.R.attr.colorOnSurfaceVariant)));
             if (lista.getChildCount() > 0) {
-                View raya = new View(requireContext());
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        getResources().getDimensionPixelSize(R.dimen.separador_alto));
-                lp.setMarginStart(getResources().getDimensionPixelSize(R.dimen.fila_sangria_separador));
-                raya.setLayoutParams(lp);
-                raya.setBackgroundColor(color(com.google.android.material.R.attr.colorSurfaceVariant));
+                View raya = new View(lista.getContext());
+                raya.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        getResources().getDimensionPixelSize(R.dimen.separador_alto)));
+                raya.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.gp_cristal_divisor));
                 raya.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 lista.addView(raya);
             }
@@ -1272,13 +1261,55 @@ public class NutricionFragment extends BaseFragment {
         }
     }
 
+    /**
+     * Marca en el diario la fila de la comida que toca ahora y está sin registrar: con su fondo
+     * suave y su resumen en el texto principal. Sin chip, y su «+» sigue siendo el de las demás:
+     * el único principal del diario es el «+» de la barra (DEC-070). Su resumen no deja sola una
+     * palabra final corta («84 g of protein / to go», GP-288).
+     */
+    public static void marcarLaQueToca(@NonNull View fila) {
+        fila.setBackgroundResource(R.drawable.bg_fila_toca);
+        TextoSinPartir resumen = fila.findViewById(R.id.tvComidaResumen);
+        resumen.setTextColor(MaterialColors.getColor(fila, com.google.android.material.R.attr.colorOnSurface));
+        resumen.unirFinalCorto(true);
+    }
+
+    /**
+     * La línea secundaria de una fila: «Hoy no» si se marcó; en la que toca, la proteína que
+     * falta o, sin nada que decir de ella, «Te toca ahora» (la fila no puede distinguirse solo
+     * por su fondo, DEC-019); en las demás, lo que lleva apuntado.
+     *
+     * @param faltaProteina gramos que faltan para el objetivo; 0 o menos (conseguida o sin
+     *                      objetivo), nada que decir.
+     * @param registrado    lo apuntado en esa comida, o «Sin registrar».
+     */
+    @NonNull
+    public static String resumenDeFila(@NonNull Context contexto, boolean hoyNo, boolean toca,
+                                       int faltaProteina, @NonNull String registrado) {
+        if (hoyNo) return contexto.getString(R.string.comida_hoy_no);
+        if (!toca) return registrado;
+        return faltaProteina > 0 ? contexto.getString(R.string.nutricion_toca_faltan, faltaProteina)
+                : contexto.getString(R.string.nutricion_toca_ahora);
+    }
+
+    /**
+     * Lo que dice TalkBack de una fila: el nombre, si es la que toca, su resumen y su cifra. Con
+     * la proteína en su resumen, que toca solo se ve en el fondo de la fila, así que aquí va
+     * dicho; si el resumen ya es «Te toca ahora», no se repite.
+     */
+    @NonNull
+    public static String descripcionDeFila(@NonNull Context contexto, @NonNull String nombre, boolean toca,
+                                           @NonNull String resumen, @NonNull String cifra) {
+        boolean anunciarlo = toca && !resumen.equals(contexto.getString(R.string.nutricion_toca_ahora));
+        String dicho = anunciarlo ? nombre + ". " + contexto.getString(R.string.comida_ahora_toca) : nombre;
+        return dicho + ". " + (resumen.isEmpty() ? cifra : resumen + ". " + cifra);
+    }
+
     // «Tostadas con aguacate, café con leche» con uno o dos alimentos; «3 alimentos» con más;
-    // «Sin registrar», con «· ahora toca» si toca. Las kcal van aparte, a la derecha.
-    private String resumenComida(@Nullable Comida c, boolean toca) {
-        if (c == null || c.getTotalCalorias() <= 0) {
-            return toca ? getString(R.string.comida_resumen, getString(R.string.sin_registrar),
-                    getString(R.string.comida_ahora_toca)) : getString(R.string.sin_registrar);
-        }
+    // «Sin registrar» (la que toca dice otra cosa, resumenDeFila). Las kcal van aparte, a la
+    // derecha.
+    private String resumenComida(@Nullable Comida c) {
+        if (c == null || c.getTotalCalorias() <= 0) return getString(R.string.sin_registrar);
         List<AlimentoComida> alimentos = alimentosPorComida.get(c.getId());
         if (alimentos == null || alimentos.isEmpty()) return "";
         if (alimentos.size() <= 2) {
@@ -1327,26 +1358,21 @@ public class NutricionFragment extends BaseFragment {
 
     private int colorEstado(DiaNutricion.Estado e) {
         switch (e) {
-            case LOGRADO: return ContextCompat.getColor(requireContext(), R.color.gp_success);
-            default:      return color(com.google.android.material.R.attr.colorOnSurface);
+            case LOGRADO: return ContextCompat.getColor(requireContext(), R.color.gp_cristal_exito);
+            default:      return color(com.google.android.material.R.attr.colorOnSurfaceVariant);
         }
-    }
-
-    private int fondoPulsable() {
-        TypedValue tv = new TypedValue();
-        requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
-        return tv.resourceId;
     }
 
     private int fondoPulsableSinBorde() {
         TypedValue tv = new TypedValue();
-        requireContext().getTheme().resolveAttribute(androidx.appcompat.R.attr.selectableItemBackgroundBorderless, tv, true);
+        requireView().getContext().getTheme().resolveAttribute(androidx.appcompat.R.attr.selectableItemBackgroundBorderless, tv, true);
         return tv.resourceId;
     }
 
+    // Del tema de la vista, que es el de cristal: el de la actividad no lo lleva.
     private int color(@AttrRes int attr) {
         TypedValue tv = new TypedValue();
-        requireContext().getTheme().resolveAttribute(attr, tv, true);
-        return tv.data;
+        requireView().getContext().getTheme().resolveAttribute(attr, tv, true);
+        return tv.resourceId != 0 ? ContextCompat.getColor(requireView().getContext(), tv.resourceId) : tv.data;
     }
 }

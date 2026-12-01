@@ -3,7 +3,9 @@
   item_alimento_comida — un alimento de una comida (decisión 16, tablero 2, lote 1.6.2): el
   icono de su categoría en el círculo de 40 de las filas (Fila.Icono, lote 12), el nombre en una línea, la cantidad debajo
   («2 rebanadas (56 g)»), y a la derecha las kcal y la proteína. Tocarla abre la ficha;
-  deslizarla o mantenerla pulsada, quitarla. Una raya la separa de la siguiente.
+  deslizarla o mantenerla pulsada, quitarla. Una raya la separa de la siguiente. Sobre la tarjeta
+  de cristal desde GP-285, lote 3a; sus textos son TextoSinPartir: con letra grande no parten una
+  palabra y un nombre que no cabe acaba en «…» tras una palabra entera.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -23,6 +25,7 @@
     <ImageView
         android:id="@+id/ivCategoriaFila"
         style="@style/Widget.GymProFit.Fila.Icono"
+        android:background="@drawable/bg_icono_cristal"
         app:tint="?attr/colorOnSurfaceVariant" />
 
     <LinearLayout
@@ -33,16 +36,15 @@
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical">
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvNombreAlimento"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="3"
             android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/text_fila" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvCantidadGramos"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -59,7 +61,7 @@
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical">
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvCaloriasItem"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -68,13 +70,13 @@
             android:textSize="@dimen/text_fila"
             android:textStyle="bold" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvProteinaItem"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFeatureSettings="tnum"
-            android:textColor="@color/gp_macro_proteinas"
+            android:textColor="@color/gp_cristal_proteinas_texto"
             android:textSize="@dimen/text_eyebrow" />
     </LinearLayout>
 </LinearLayout>

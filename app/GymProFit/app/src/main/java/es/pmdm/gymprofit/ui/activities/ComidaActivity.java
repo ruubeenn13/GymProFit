@@ -11,6 +11,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -20,7 +21,9 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -50,9 +53,13 @@ import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.ComidaApi;
 import es.pmdm.gymprofit.ui.adapters.AlimentoComidaAdapter;
 import es.pmdm.gymprofit.ui.adapters.BusquedaAlimentoAdapter;
+import es.pmdm.gymprofit.ui.cristal.FondoAmbiental;
+import es.pmdm.gymprofit.ui.cristal.VeloAmbiente;
+import es.pmdm.gymprofit.ui.cristal.VentanaCristal;
 import es.pmdm.gymprofit.ui.nutricion.BarraReparto;
 import es.pmdm.gymprofit.ui.nutricion.CopiarComida;
 import es.pmdm.gymprofit.ui.nutricion.ElegirComida;
+import es.pmdm.gymprofit.ui.widget.FilaQueBaja;
 import es.pmdm.gymprofit.utils.AnadirRapido;
 import es.pmdm.gymprofit.utils.CantidadFicha;
 import es.pmdm.gymprofit.utils.Cantidades;
@@ -97,6 +104,10 @@ import es.pmdm.gymprofit.utils.VistaEstado;
 // el diario sabía cómo estaba (EXTRA_DIARIO_LISTO): sin eso no se ofrece lo que no se sabe.
 // Extras: tipoComida, comidaId (-1 si aún no existe), fecha (yyyy-MM-dd), EXTRA_HOY_NO y
 // EXTRA_DIARIO_LISTO.
+// Desde GP-285, lote 3a, Liquid Glass: el fondo ambiental de Nutrición en la ventana, tarjetas de
+// cristal estático, la cabecera y la barra de abajo sueltas y lo demás desvaneciéndose antes de
+// llegar a ellas. Un solo principal (DEC-070): «Añadir alimento» o, vacía, el «Sí, copiar» de
+// Profi; el escáner y «Buscar otro alimento» son secundarios.
 // ============================================================
 public class ComidaActivity extends BaseActivity {
 
@@ -112,8 +123,6 @@ public class ComidaActivity extends BaseActivity {
     private boolean hoyNoDisponible, hoyNo, cambiandoHoyNo;
     /** ¿Está Profi en pantalla proponiendo copiar la de ayer? Entonces la vacía no lleva cabecera. */
     private boolean profiVisible;
-    /** Los colores de «Añadir alimento» tal como los pone su estilo, para volver a ellos. */
-    private ColorStateList fondoAnadir, textoAnadir, iconoAnadir;
     private final es.pmdm.gymprofit.network.DiarioApi diarioApi =
             ApiClient.service(es.pmdm.gymprofit.network.DiarioApi.class);
 
@@ -159,6 +168,16 @@ public class ComidaActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_comida);
+        // El fondo ambiental sigue bajo las barras del sistema: va en la ventana, porque
+        // InsetsUtils separa de ellas el contenido entero con relleno.
+        FondoAmbiental fondo = FondoAmbiental.nutricion(this);
+        getWindow().setBackgroundDrawable(fondo);
+        VentanaCristal.barrasTransparentes(this);
+        // Lo que se desplaza se desvanece antes de la cabecera y de la barra de botones.
+        NestedScrollView scroll = findViewById(R.id.scrollComida);
+        View ventana = getWindow().getDecorView();
+        ((VeloAmbiente) findViewById(R.id.veloCabecera)).seguir(scroll, fondo, ventana, true);
+        ((VeloAmbiente) findViewById(R.id.veloBarra)).seguir(scroll, fondo, ventana, false);
 
         tipoComida = getIntent().getStringExtra("tipoComida");
         if (tipoComida == null) tipoComida = ComidaQueToca.ahora();
@@ -180,13 +199,11 @@ public class ComidaActivity extends BaseActivity {
         });
 
         estado = new VistaEstado(findViewById(R.id.estadoComida));
-        apilarConLetraGrande();
-        // Se recorta la lista por dentro del borde: recortando la tarjeta, las filas lo tapaban en las esquinas.
-        findViewById(R.id.rvAlimentosComida).setClipToOutline(true);
-        View sepCabecera = findViewById(R.id.sepCabeceraComida);
-        ((androidx.core.widget.NestedScrollView) findViewById(R.id.scrollComida)).setOnScrollChangeListener(
-                (androidx.core.widget.NestedScrollView.OnScrollChangeListener) (v, x, y, antesX, antesY) ->
-                        sepCabecera.setVisibility(y > 0 ? View.VISIBLE : View.GONE));
+        // Las filas se recortan a la forma de su tarjeta de cristal: la capa al pulsar y el rojo
+        // de quitar no asoman por las esquinas.
+        findViewById(R.id.marcoAlimentos).setClipToOutline(true);
+        findViewById(R.id.listaSueles).setClipToOutline(true);
+        ((FilaQueBaja) findViewById(R.id.filaCuantos)).setCentrados(true);
         configurarLista();
         configurarQuitar();
 
@@ -196,10 +213,12 @@ public class ComidaActivity extends BaseActivity {
             String a = r.getData() != null ? r.getData().getStringExtra(AnadirAlimentoActivity.EXTRA_ANADIDO_A) : null;
             if (a != null) UIHelper.mostrarToastExito(this, getString(ElegirComida.anadidoA(a)));
         });
-        findViewById(R.id.btnAnadirComida).setOnClickListener(v -> volverYRecargar.launch(
+        View.OnClickListener anadirOBuscar = v -> volverYRecargar.launch(
                 new Intent(this, AnadirAlimentoActivity.class)
                         .putExtra(AnadirAlimentoActivity.EXTRA_TIPO, tipoComida)
-                        .putExtra(AnadirAlimentoActivity.EXTRA_FECHA, fecha)));
+                        .putExtra(AnadirAlimentoActivity.EXTRA_FECHA, fecha));
+        findViewById(R.id.btnAnadirComida).setOnClickListener(anadirOBuscar);
+        findViewById(R.id.btnBuscarComida).setOnClickListener(anadirOBuscar);
         findViewById(R.id.btnEscanearComida).setOnClickListener(v -> volverYRecargar.launch(
                 new Intent(this, EscanerActivity.class)
                         .putExtra(AnadirAlimentoActivity.EXTRA_TIPO, tipoComida)
@@ -298,23 +317,6 @@ public class ComidaActivity extends BaseActivity {
         }
     }
 
-    // Con letra grande, los tres macros no caben en fila sin recortar «Carbohidratos»: se apilan
-    // a todo el ancho, cada uno con sus gramos y su nombre.
-    private void apilarConLetraGrande() {
-        if (getResources().getConfiguration().fontScale < 1.3f) return;
-        android.widget.LinearLayout columna = findViewById(R.id.columnaMacros);
-        columna.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int hueco = getResources().getDimensionPixelSize(R.dimen.espacio_12);
-        for (int i = 0; i < columna.getChildCount(); i++) {
-            android.widget.LinearLayout.LayoutParams lp =
-                    (android.widget.LinearLayout.LayoutParams) columna.getChildAt(i).getLayoutParams();
-            lp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
-            lp.weight = 0;
-            lp.topMargin = i == 0 ? 0 : hueco;
-            columna.getChildAt(i).setLayoutParams(lp);
-        }
-    }
-
     // ── Cargar ──────────────────────────────────────────────────────────────
 
     private void cargar() {
@@ -410,11 +412,7 @@ public class ComidaActivity extends BaseActivity {
         View pista = findViewById(R.id.tvPistaAlimentos);
         View cardAlimentos = findViewById(R.id.cardAlimentos);
         View vacia = findViewById(R.id.bloqueVacia);
-        // Vacía, la barra de abajo busca otro alimento (tablero 24); con algo, añade.
-        com.google.android.material.button.MaterialButton anadir = findViewById(R.id.btnAnadirComida);
-        anadir.setText(r.vacia ? R.string.comida_buscar_otro : R.string.comida_anadir_alimento);
-        anadir.setIconResource(r.vacia ? R.drawable.ic_ms_search : R.drawable.ic_ms_add);
-        pintarBotonAnadir(anadir, r.vacia);
+        pintarBarra(findViewById(R.id.raizComida), r.vacia);
         if (r.vacia) {
             findViewById(R.id.btnGuardarComoPlato).setVisibility(View.GONE);
             boolean yaVacia = vacia.getVisibility() == View.VISIBLE;
@@ -446,25 +444,18 @@ public class ComidaActivity extends BaseActivity {
         pintarResumen(r, entraResumen);
     }
 
-    // Vacía, «Buscar otro alimento» va en superficie 2: el naranja es para copiar la de ayer
-    // (tablero 24, una sola voz). Con algo apuntado vuelve a ser el botón principal.
-    private void pintarBotonAnadir(com.google.android.material.button.MaterialButton boton, boolean vacia) {
-        if (fondoAnadir == null) {
-            fondoAnadir = boton.getBackgroundTintList();
-            textoAnadir = boton.getTextColors();
-            iconoAnadir = boton.getIconTint();
-        }
-        if (vacia) {
-            ColorStateList sobre = ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(
-                    boton, com.google.android.material.R.attr.colorOnSurface));
-            boton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.gp_surface_2)));
-            boton.setTextColor(sobre);
-            boton.setIconTint(sobre);
-        } else {
-            boton.setBackgroundTintList(fondoAnadir);
-            boton.setTextColor(textoAnadir);
-            boton.setIconTint(iconoAnadir);
-        }
+    /**
+     * La barra de abajo: vacía, la comida busca otro alimento, en secundario, porque el principal
+     * es copiar la de ayer (tablero 24, una sola voz); con algo apuntado, «Añadir alimento» es el
+     * principal. Nunca se ven los dos (DEC-070).
+     *
+     * @param raiz  la raíz de la pantalla.
+     * @param vacia si la comida no tiene alimentos.
+     */
+    @VisibleForTesting
+    static void pintarBarra(@NonNull View raiz, boolean vacia) {
+        raiz.findViewById(R.id.btnAnadirComida).setVisibility(vacia ? View.GONE : View.VISIBLE);
+        raiz.findViewById(R.id.btnBuscarComida).setVisibility(vacia ? View.VISIBLE : View.GONE);
     }
 
     private void pintarResumen(ResumenComida r, boolean entrada) {
@@ -474,7 +465,7 @@ public class ComidaActivity extends BaseActivity {
 
         int[] filas = {R.id.filaProteina, R.id.filaCarbos, R.id.filaGrasa};
         int[] nombres = {R.string.comida_proteina, R.string.comida_carbohidratos, R.string.comida_grasa};
-        int[] colores = {R.color.gp_hero_macro_proteinas, R.color.gp_hero_macro_carbos, R.color.gp_hero_macro_grasas};
+        int[] colores = {R.color.gp_cristal_proteinas, R.color.gp_cristal_carbos, R.color.gp_cristal_grasas};
         StringBuilder macros = new StringBuilder();
         for (int i = 0; i < 3; i++) {
             View fila = findViewById(filas[i]);
@@ -696,7 +687,9 @@ public class ComidaActivity extends BaseActivity {
                 bloque.getPaddingEnd(), conCabecera ? res.getDimensionPixelSize(R.dimen.espacio_8) : 0);
         View sugerencias = findViewById(R.id.bloqueSugerencias);
         android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) sugerencias.getLayoutParams();
-        lp.topMargin = res.getDimensionPixelSize(conCabecera ? R.dimen.espacio_16 : R.dimen.espacio_4);
+        // Con «Hoy no» encima, 12: el botón de cristal no trae aire propio y casi tocaba a Profi.
+        lp.topMargin = res.getDimensionPixelSize(conCabecera ? R.dimen.espacio_16
+                : hoyNoDisponible ? R.dimen.espacio_12 : R.dimen.espacio_4);
         sugerencias.setLayoutParams(lp);
         findViewById(R.id.marcoIconoVacia).setVisibility(conCabecera ? View.VISIBLE : View.GONE);
         titulo.setVisibility(conCabecera ? View.VISIBLE : View.GONE);
@@ -771,7 +764,8 @@ public class ComidaActivity extends BaseActivity {
         ranura.setVisibility(conCopia ? View.VISIBLE : View.GONE);
         if (conCopia) {
             ranura.removeAllViews();
-            View tarjeta = getLayoutInflater().inflate(R.layout.view_profi_copiar, ranura, false);
+            // Con el contexto de su padre, que es el que lleva el tema de cristal.
+            View tarjeta = LayoutInflater.from(ranura.getContext()).inflate(R.layout.view_profi_copiar, ranura, false);
             ComidaReciente ayer = copiaAyer;
             pintarProfi(tarjeta, ayer);
             tarjeta.findViewById(R.id.btnSiCopiar).setOnClickListener(v -> copiarAyer(tarjeta, ayer));
@@ -818,7 +812,7 @@ public class ComidaActivity extends BaseActivity {
         for (int i = 0; i < deEsta.size(); i++) {
             LoQueTeEncaja.Sugerencia sg = deEsta.get(i);
             Alimento a = sg.alimento;
-            View fila = getLayoutInflater().inflate(R.layout.item_sueles, lista, false);
+            View fila = LayoutInflater.from(lista.getContext()).inflate(R.layout.item_sueles, lista, false);
             String cantidad = AnadirRapido.texto(Cantidades.Formatos.de(this), FechaUtils.localeDeLaApp(this), sg.cantidad);
             String detalle = getString(R.string.ideas_detalle, cantidad, nf.format(sg.kcal),
                     nf.format(Math.round(sg.proteina)));
@@ -832,7 +826,7 @@ public class ComidaActivity extends BaseActivity {
             es.pmdm.gymprofit.utils.RolBoton.aplicar(mas);
             ImageView iconoMas = fila.findViewById(R.id.ivMasSueles);
             boolean viaja = anadiendo.contains(a.getId());
-            BusquedaAlimentoAdapter.pintarMas(mas, iconoMas, viaja);
+            pintarMasIdea(mas, iconoMas, viaja);
             mas.setContentDescription(viaja ? getString(R.string.fila_check_a11y, a.getNombre())
                     : getString(R.string.fila_mas_a11y, a.getNombre(), cantidad,
                     getString(AnadirAlimentoActivity.aLa(tipoComida))));
@@ -842,14 +836,23 @@ public class ComidaActivity extends BaseActivity {
         }
     }
 
+    // El «+» o el ✓ de una idea, como en Añadir y con los colores sobre cristal.
+    private void pintarMasIdea(@NonNull View mas, @NonNull ImageView iconoMas, boolean marcado) {
+        BusquedaAlimentoAdapter.pintarMas(mas, iconoMas, marcado);
+        mas.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this,
+                marcado ? R.color.gp_cristal_exito_fondo : R.color.gp_cristal_boton)));
+        iconoMas.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this,
+                marcado ? R.color.gp_cristal_exito : R.color.gp_cristal_texto)));
+    }
+
     // El «+» de una idea: se vuelve ✓ al momento (momento 15) y, al llegar la línea,
     // la pantalla pasa a la de la comida con ese alimento. Si falla, vuelve a «+» y se dice.
     private void anadirSueles(@NonNull Alimento a, @NonNull View mas, @NonNull ImageView iconoMas) {
         if (anadiendo.contains(a.getId())) return;
         anadiendo.add(a.getId());
-        BusquedaAlimentoAdapter.pintarMas(mas, iconoMas, true);
-        Movimiento.volverMas(mas, iconoMas, ContextCompat.getColor(this, R.color.gp_surface_2),
-                ContextCompat.getColor(this, R.color.gp_success_container));
+        pintarMasIdea(mas, iconoMas, true);
+        Movimiento.volverMas(mas, iconoMas, ContextCompat.getColor(this, R.color.gp_cristal_boton),
+                ContextCompat.getColor(this, R.color.gp_cristal_exito_fondo));
         Movimiento.vibrar(mas, Movimiento.Vibracion.LIGERA);
         ApiClient.service(ComidaApi.class).anadir(PedidoCantidad.anadir(a, AnadirRapido.cantidad(a), dia(), tipoComida))
                 .enqueue(new ApiCallback<AnadirRespuesta>() {

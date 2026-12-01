@@ -231,4 +231,33 @@
     <color name="gp_cristal_boton">#1FFFFFFF</color>
     <!-- En oscuro el botón secundario lleva el borde del cristal (se ve: 3,8:1). -->
     <color name="gp_cristal_boton_borde">#00000000</color>
+    <!-- ── Nutrición y una comida (GP-285, lote 3a) ───────────────────────────
+         Fondo de su maqueta: naranja arriba a la izquierda, azul a la derecha a media altura y
+         verde abajo a la izquierda. La maqueta los pone al 45 %, 45 % y 30 %: así, sobre una
+         tarjeta que pasa por el naranja, el texto secundario quedaba en 3,80:1 y el aro del
+         anillo en 2,11:1. Naranja al 26 % (como en Inicio), azul al 38 % y verde al 22 %. -->
+    <color name="gp_ambiente_nutricion_1">#42FF6A00</color>
+    <color name="gp_ambiente_nutricion_2">#612E6CCB</color>
+    <color name="gp_ambiente_nutricion_3">#384CC3A0</color>
+    <!-- Datos sobre cristal: en oscuro, los de siempre; el texto azul de la proteína, más claro. -->
+    <color name="gp_cristal_carbos">@color/gp_macro_carbos</color>
+    <color name="gp_cristal_grasas">@color/gp_macro_grasas</color>
+    <color name="gp_cristal_proteinas_texto">#A9C9F8</color>
+    <!-- El anillo del día: el naranja de la maqueta, y el disco de dentro con su brillo. -->
+    <color name="gp_cristal_anillo">#FF6A00</color>
+    <color name="gp_cristal_disco">#D10E0F12</color>
+    <color name="gp_cristal_disco_brillo">#26FFFFFF</color>
+    <!-- La fila de la comida que toca: tinte naranja y su línea de luz. -->
+    <color name="gp_cristal_toca">#24FF6A00</color>
+    <color name="gp_cristal_toca_brillo">#59FFB27A</color>
+    <!-- La raya entre las filas de una tarjeta de cristal. -->
+    <color name="gp_cristal_divisor">#1AFFFFFF</color>
+    <!-- El círculo del icono de un alimento: en oscuro, el surco. -->
+    <color name="gp_cristal_icono_fondo">@color/gp_cristal_pista</color>
+    <!-- El canto del «+» de una fila (una comida pendiente, una idea): en claro, tinta al 20 %, el
+         del botón secundario; con el blanco del cristal su forma quedaba a 1,05:1. -->
+    <color name="gp_cristal_mas_canto">@color/gp_cristal_borde</color>
+    <!-- La barra y el trofeo de «Proteína conseguida»: un dorado que no se confunda con la barra
+         de los carbohidratos (quedaban a ΔE76 de 10 o menos). -->
+    <color name="gp_cristal_oro_barra">@color/gp_cristal_oro_fila</color>
 </resources>

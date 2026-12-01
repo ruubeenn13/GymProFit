@@ -344,4 +344,12 @@
          (RellenoCristal). Solo en oscuro; a cero, el relleno es el degradado de la GPU: sobre un
          fondo casi blanco el grano del alfa no llega a mover el color, y ahí no se ven franjas. -->
     <item name="gp_cristal_grano" format="float" type="dimen">0</item>
+    <!-- ── Nutrición en cristal (GP-285, lote 3a) ─────────────────────────────
+         El anillo del día mide 132 al lado de los macros y, apilado (letra grande o móvil
+         estrecho), 160 como poco; crece lo que pida lo que lleva dentro (FilaAnillo). -->
+    <dimen name="anillo_dia">132dp</dimen>
+    <dimen name="anillo_dia_apilado">160dp</dimen>
+    <dimen name="anillo_dia_grosor">11dp</dimen>
+    <dimen name="anillo_dia_hueco">14dp</dimen>
+    <dimen name="text_anillo_cifra">32sp</dimen>
 </resources>

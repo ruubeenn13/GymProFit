@@ -35,7 +35,9 @@ import androidx.annotation.Nullable;
 //     desvanece hacia el fondo que hay, no hacia otro.
 //
 // Al cambiar de pestaña, el fondo ambiental aparece y se va con un fundido: mezcla() lleva el
-// mismo paso aquí, para que el borde no cambie de golpe mientras el fondo aún se está yendo.
+// mismo paso aquí, para que el borde no cambie de golpe mientras el fondo aún se está yendo. Entre
+// dos pestañas con fondo ambiental propio, uno se cruza con el otro: ponerDebajo() da el que queda
+// debajo mientras el de arriba aparece o se va.
 //
 // No es un degradado de la GPU a propósito: la curva (el alfa al cuadrado) pedía ocho
 // paradas, y ese sombreador, con tramado, tiraba el emulador del CI (SwiftShader) en cuanto
@@ -51,12 +53,18 @@ public class BordeSistema extends Drawable {
     // Cuánto del macizo, por su extremo, vuelve a transparente (un velo a media pantalla), en px.
     private int entrada;
     @Nullable private Bitmap fondo;
+    // El otro fondo ambiental mientras dos se cruzan: lo que se ve bajo el de arriba.
+    @Nullable private Bitmap debajo;
     private float mezcla = 1f;
     // Dónde está el canto de arriba de la vista dentro del fondo, en px; -1, pegada a su canto
     // (el de arriba o el de abajo, según sea).
     private int origen = -1;
-    // La rampa en el color liso (1 px de ancho) y la del fondo ambiental (a todo el ancho).
-    @Nullable private Bitmap rampa, rampaFondo;
+    // Y su canto izquierdo; -1, la vista mide lo que el fondo de ancho.
+    private int origenX = -1;
+    // La rampa en línea recta de un velo suelto (VeloAmbiente) y no la de un borde del sistema.
+    private boolean recto;
+    // La rampa en el color liso (1 px de ancho) y las de los fondos ambientales (a todo el ancho).
+    @Nullable private Bitmap rampa, rampaFondo, rampaDebajo;
 
     /** @param arriba true para el de la barra de estado (macizo arriba); false, el de abajo. */
     public BordeSistema(boolean arriba) {
@@ -90,6 +98,14 @@ public class BordeSistema extends Drawable {
         invalidateSelf();
     }
 
+    /** La rampa de un velo bajo una cabecera suelta ({@link BordesSistema#alfasRectas}). */
+    void ponerRecto() {
+        if (recto) return;
+        recto = true;
+        montar();
+        invalidateSelf();
+    }
+
     /**
      * El fondo ambiental de la pantalla, para desvanecer hacia él y no hacia un color liso.
      *
@@ -104,15 +120,40 @@ public class BordeSistema extends Drawable {
     }
 
     /**
+     * El fondo ambiental que queda debajo del de {@link #ponerFondo} mientras los dos se cruzan:
+     * lo que no enseña la {@link #mezcla} del de arriba es este y no el color liso.
+     *
+     * @param otro la imagen del otro fondo; null, el color liso.
+     */
+    public void ponerDebajo(@Nullable Bitmap otro) {
+        if (otro == debajo) return;
+        debajo = otro;
+        montar();
+        invalidateSelf();
+    }
+
+    /**
      * Dónde está la vista dentro del lienzo, cuando no va pegada a su canto de arriba o de abajo
      * (el velo de un cristal vivo): de ahí salen los píxeles del fondo ambiental que enseña.
      *
      * @param y la y de su canto de arriba dentro del fondo, en px; negativo, pegada al canto.
      */
     public void ponerOrigen(int y) {
-        int o = y < 0 ? -1 : y;
-        if (o == origen) return;
-        origen = o;
+        ponerOrigen(-1, y);
+    }
+
+    /**
+     * Lo mismo para una vista que además puede no medir lo que el fondo de ancho (con los
+     * márgenes de los lados de un móvil tumbado).
+     *
+     * @param x la x de su canto izquierdo dentro del fondo, en px; negativo, de lado a lado.
+     * @param y la y de su canto de arriba, como en {@link #ponerOrigen(int)}.
+     */
+    public void ponerOrigen(int x, int y) {
+        int nuevaX = x < 0 ? -1 : x, nuevaY = y < 0 ? -1 : y;
+        if (nuevaX == origenX && nuevaY == origen) return;
+        origenX = nuevaX;
+        origen = nuevaY;
         montar();
         invalidateSelf();
     }
@@ -138,8 +179,9 @@ public class BordeSistema extends Drawable {
         int ancho = getBounds().width(), alto = getBounds().height();
         rampa = null;
         rampaFondo = null;
+        rampaDebajo = null;
         if (alto <= 0) return;
-        int[] alfas = BordesSistema.alfas(alto, macizo, entrada);
+        int[] alfas = recto ? BordesSistema.alfasRectas(alto) : BordesSistema.alfas(alto, macizo, entrada);
         int rgb = color & 0x00FFFFFF;
         int[] filas = new int[alto];
         for (int y = 0; y < alto; y++) {
@@ -147,25 +189,35 @@ public class BordeSistema extends Drawable {
             filas[arriba ? alto - 1 - y : y] = (alfas[y] << 24) | rgb;
         }
         rampa = Bitmap.createBitmap(filas, 1, alto, Bitmap.Config.ARGB_8888);
+        rampaFondo = rampaDe(fondo, ancho, filas);
+        rampaDebajo = rampaDe(debajo, ancho, filas);
+    }
 
-        // Con fondo ambiental: sus propios píxeles en este sitio, con el alfa de cada fila.
-        if (fondo == null || ancho <= 0 || fondo.getWidth() != ancho || fondo.getHeight() < alto) return;
-        int desde = origen >= 0 ? origen : arriba ? 0 : fondo.getHeight() - alto;
+    // Con fondo ambiental: sus propios píxeles en este sitio, con el alfa de cada fila.
+    @Nullable
+    private Bitmap rampaDe(@Nullable Bitmap imagen, int ancho, int[] filas) {
+        int alto = filas.length;
+        if (imagen == null || ancho <= 0 || imagen.getHeight() < alto) return null;
+        if (origenX < 0 ? imagen.getWidth() != ancho : origenX + ancho > imagen.getWidth()) return null;
+        int desde = origen >= 0 ? origen : arriba ? 0 : imagen.getHeight() - alto;
         // Fuera del fondo (un velo a medio colocar) no hay píxeles que coger: el color liso.
-        if (desde + alto > fondo.getHeight()) return;
+        if (desde + alto > imagen.getHeight()) return null;
         int[] px = new int[ancho * alto];
-        fondo.getPixels(px, 0, ancho, 0, desde, ancho, alto);
+        imagen.getPixels(px, 0, ancho, Math.max(0, origenX), desde, ancho, alto);
         for (int y = 0; y < alto; y++) {
             int alfa = filas[y] & 0xFF000000;
             for (int i = y * ancho, fin = i + ancho; i < fin; i++) px[i] = alfa | (px[i] & 0x00FFFFFF);
         }
-        rampaFondo = Bitmap.createBitmap(px, ancho, alto, Bitmap.Config.ARGB_8888);
+        return Bitmap.createBitmap(px, ancho, alto, Bitmap.Config.ARGB_8888);
     }
 
     @Override
     public void draw(@NonNull Canvas canvas) {
         boolean conFondo = rampaFondo != null && mezcla > 0f;
-        if (rampa != null && !(conFondo && mezcla >= 1f)) canvas.drawBitmap(rampa, null, getBounds(), null);
+        if (!(conFondo && mezcla >= 1f)) {
+            if (rampaDebajo != null) canvas.drawBitmap(rampaDebajo, getBounds().left, getBounds().top, null);
+            else if (rampa != null) canvas.drawBitmap(rampa, null, getBounds(), null);
+        }
         if (conFondo) canvas.drawBitmap(rampaFondo, getBounds().left, getBounds().top, pinturaFondo);
     }
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_dia — la «lente» del día elegido en la tira de Nutrición (GP-285, lote 3a). Sin
+     sombra: la onda que la envuelve (bg_dia_elegido) la recortaba en recto a la celda. -->
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    class="es.pmdm.gymprofit.ui.cristal.Cristal"
+    app:cristalTipo="lente"
+    app:cristalRadio="@dimen/radio_miniatura"
+    app:cristalSombra="false" />

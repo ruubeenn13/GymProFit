@@ -180,6 +180,30 @@ public class BordesSistemaTest {
         assertFalse(borde.contains("new LinearGradient") || borde.contains("import android.graphics.LinearGradient"));
     }
 
+    // El velo bajo una cabecera suelta (GP-285, lote 3a) cae como el borde difuminado de Android al
+    // que sustituye: en línea recta, de casi opaco junto a la cabecera a casi nada al otro lado.
+    @Test
+    public void el_velo_recto_cae_en_linea_recta() {
+        int[] a = BordesSistema.alfasRectas(80);
+        assertEquals(80, a.length);
+        assertEquals(2, a[0]);
+        assertEquals(129, a[40]);
+        assertEquals(253, a[79]);
+        for (int i = 1; i < a.length; i++) assertTrue(a[i] > a[i - 1]);
+    }
+
+    // Y se enseña según lo que quede por desplazar de ese lado: en reposo nada; con un velo
+    // entero de contenido pasado, entero.
+    @Test
+    public void el_velo_se_enseña_segun_lo_desplazado() {
+        assertEquals(0f, BordesSistema.parte(0, 80), 0f);
+        assertEquals(0f, BordesSistema.parte(-12, 80), 0f);
+        assertEquals(0.5f, BordesSistema.parte(40, 80), 0f);
+        assertEquals(1f, BordesSistema.parte(80, 80), 0f);
+        assertEquals(1f, BordesSistema.parte(900, 80), 0f);
+        assertEquals(0f, BordesSistema.parte(10, 0), 0f);
+    }
+
     @Test
     public void el_margen_de_la_barra_flotante_sale_del_token() throws IOException {
         String dimens = leer(RES.resolve("values/dimens.xml"));

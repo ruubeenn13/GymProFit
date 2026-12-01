@@ -28,8 +28,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- Un fondo por pestaña que lo lleva: el de Inicio y, encima, el de Nutrición. MainActivity
+             enseña el de la pestaña activa y los cruza al cambiar entre ellas. -->
         <View
             android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:visibility="invisible" />
+
+        <View
+            android:id="@+id/fondoNutricion"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"

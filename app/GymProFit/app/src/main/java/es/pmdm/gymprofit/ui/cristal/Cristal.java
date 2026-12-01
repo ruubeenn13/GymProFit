@@ -124,9 +124,12 @@ public class Cristal extends Drawable {
     private final Paint reflejo = new Paint(Paint.ANTI_ALIAS_FLAG);
     // El botón de marca: su brillo radial.
     private final Paint brilloRadial = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path forma = new Path(), bordeForma = new Path(), luzForma = new Path();
-    private final Path luzBajaForma = new Path(), filoForma = new Path(), reflejoForma = new Path();
-    private final RectF caja = new RectF();
+    // Los trazados son solo del botón de marca: un cristal se pinta con rectángulos redondeados y
+    // el brillo de LuzDeCanto, que a la GPU no le cuestan casi nada (lote 3a).
+    private final Path forma = new Path(), bordeForma = new Path(), reflejoForma = new Path();
+    private final RectF caja = new RectF(), cajaBorde = new RectF(), cajaFilo = new RectF();
+    private float radioCaja, radioBorde, radioFilo;
+    @Nullable private LuzDeCanto luzArriba, luzAbajo;
 
     private int tipo = TARJETA;
     // Radio de las esquinas en px; negativo, la mitad del alto (píldora).
@@ -187,8 +190,10 @@ public class Cristal extends Drawable {
                 : r.obtainAttributes(attrs, R.styleable.Cristal);
         tipo = a.getInt(R.styleable.Cristal_cristalTipo, TARJETA);
         radio = a.getDimension(R.styleable.Cristal_cristalRadio, -1f);
+        boolean conSombra = a.getBoolean(R.styleable.Cristal_cristalSombra, true);
         a.recycle();
         leerColores(r, theme);
+        if (!conSombra) sombraColor = 0;
     }
 
     private void leerColores(@NonNull Resources r, @Nullable Resources.Theme theme) {
@@ -317,22 +322,16 @@ public class Cristal extends Drawable {
         forma.rewind();
         forma.addRoundRect(caja, r, r, Path.Direction.CW);
 
+        radioCaja = r;
         // El borde va por dentro del canto: medio grosor hacia dentro.
+        radioBorde = meter(cajaBorde, r, grosor / 2f);
         anillo(bordeForma, r, grosor / 2f);
         // El filo, en el mismo canto: medio dp, por fuera del borde claro.
-        anillo(filoForma, r, grosorFilo / 2f);
+        radioFilo = meter(cajaFilo, r, grosorFilo / 2f);
 
-        // El brillo de arriba: lo que queda de la forma al quitarle ella misma un grosor más
-        // abajo (el «inset 0 1px 0» de la maqueta), así sigue las esquinas. La línea de abajo,
-        // lo mismo hacia arriba.
-        Path corrida = new Path(forma);
-        corrida.offset(0, grosor);
-        luzForma.rewind();
-        luzForma.op(forma, corrida, Path.Op.DIFFERENCE);
-        corrida.set(forma);
-        corrida.offset(0, -grosor);
-        luzBajaForma.rewind();
-        luzBajaForma.op(forma, corrida, Path.Op.DIFFERENCE);
+        // El brillo de arriba y la línea de abajo (LuzDeCanto): solo los que tienen color.
+        luzArriba = luz.getColor() == 0 || caja.isEmpty() ? null : LuzDeCanto.de(caja, r, grosor, false);
+        luzAbajo = luzBaja.getColor() == 0 || caja.isEmpty() ? null : LuzDeCanto.de(caja, r, grosor, true);
 
         prepararReflejo(r);
         prepararMarca();
@@ -341,11 +340,19 @@ public class Cristal extends Drawable {
                 ? SombraCristal.de(r, sombraDifuminado, sombraBaja) : null;
     }
 
-    // La forma metida hacia dentro: por donde pasa el centro de un trazo que no se sale del canto.
+    // La caja metida hacia dentro: por donde pasa el centro de un trazo que no se sale del canto.
+    // Devuelve el radio que le toca.
+    private float meter(@NonNull RectF destino, float r, float dentro) {
+        destino.set(caja.left + dentro, caja.top + dentro, caja.right - dentro, caja.bottom - dentro);
+        return Math.max(0, r - dentro);
+    }
+
+    // La misma, como trazado (el botón de marca).
     private void anillo(@NonNull Path destino, float r, float dentro) {
+        RectF metida = new RectF();
+        float suyo = meter(metida, r, dentro);
         destino.rewind();
-        destino.addRoundRect(new RectF(caja.left + dentro, caja.top + dentro, caja.right - dentro, caja.bottom - dentro),
-                Math.max(0, r - dentro), Math.max(0, r - dentro), Path.Direction.CW);
+        destino.addRoundRect(metida, suyo, suyo, Path.Direction.CW);
     }
 
     // La media luna del reflejo de un botón de marca: la forma metida reflejoDentro, menos ella misma bajada
@@ -501,12 +508,12 @@ public class Cristal extends Drawable {
             pintarMarca(canvas);
             return;
         }
-        if (surco.getColor() >>> 24 != 0) canvas.drawPath(forma, surco);
-        canvas.drawPath(forma, relleno);
-        if (trazo.getColor() != 0) canvas.drawPath(bordeForma, trazo);
-        if (filo.getColor() != 0) canvas.drawPath(filoForma, filo);
-        if (luz.getColor() != 0) canvas.drawPath(luzForma, luz);
-        if (luzBaja.getColor() != 0) canvas.drawPath(luzBajaForma, luzBaja);
+        if (surco.getColor() >>> 24 != 0) canvas.drawRoundRect(caja, radioCaja, radioCaja, surco);
+        canvas.drawRoundRect(caja, radioCaja, radioCaja, relleno);
+        if (trazo.getColor() != 0) canvas.drawRoundRect(cajaBorde, radioBorde, radioBorde, trazo);
+        if (filo.getColor() != 0) canvas.drawRoundRect(cajaFilo, radioFilo, radioFilo, filo);
+        if (luzArriba != null) luzArriba.pintar(canvas, caja, luz);
+        if (luzAbajo != null) luzAbajo.pintar(canvas, caja, luzBaja);
     }
 
     // Un botón de marca, de abajo arriba (la sombra ya está): relleno, brillo radial, borde y

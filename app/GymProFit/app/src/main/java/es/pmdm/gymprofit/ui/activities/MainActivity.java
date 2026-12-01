@@ -60,7 +60,8 @@ import es.pmdm.gymprofit.utils.TiempoRelativo;
 // y de la barra de la sesión, que son cristal vivo y desenfocan lo que el lienzo
 // (LienzoCristal) tiene detrás. Esta pantalla reparte los márgenes: arriba, el de la barra de
 // estado a las pestañas (el fondo ambiental sigue por debajo de ella); abajo, a cada pestaña,
-// el alto del pie como relleno. Inicio lleva el fondo ambiental; las demás, el de siempre.
+// el alto del pie como relleno. Inicio y Nutrición llevan cada una su fondo ambiental; las demás,
+// el de siempre.
 //
 // Atrás, como en la 1.0.2 (GP-097): desde cualquier pestaña vuelve a Inicio y desde
 // Inicio sale; con la hoja abierta, la cierra.
@@ -81,10 +82,13 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
     private ViewPager2 pager;
     private BarraNavegacion barra;
     private View velo, hoja;
-    // Liquid Glass (GP-285): el fondo ambiental de Inicio, el pie flotante y quien vigila el
-    // rendimiento del cristal vivo.
-    private View fondoAmbiental, pie;
-    private es.pmdm.gymprofit.ui.cristal.FondoAmbiental fondo;
+    // Liquid Glass (GP-285): los fondos ambientales de las pestañas que lo llevan (de abajo arriba,
+    // como en el layout), el pie flotante y quien vigila el rendimiento del cristal vivo.
+    private final List<Ambiental> ambientales = new java.util.ArrayList<>();
+    private View pie;
+    // Lo que enseñan los bordes del sistema ahora: el fondo de arriba, el que tiene debajo mientras
+    // se cruzan dos, y cuánto del de arriba se ve.
+    @Nullable private Ambiental bordesDe, bordesDebajo;
     private float mezclaFondo;
     private es.pmdm.gymprofit.ui.cristal.LienzoCristal lienzo;
     private es.pmdm.gymprofit.ui.cristal.VigiaCristal vigiaCristal;
@@ -145,17 +149,18 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         hoja  = findViewById(R.id.hojaAcciones);
         pie   = findViewById(R.id.pieMain);
         lienzo = findViewById(R.id.lienzoCristal);
-        fondoAmbiental = findViewById(R.id.fondoAmbiental);
-        fondo = new es.pmdm.gymprofit.ui.cristal.FondoAmbiental(this);
+        ambientales.clear();
+        ambientales.add(new Ambiental(NavTabs.INICIO, findViewById(R.id.fondoAmbiental),
+                new es.pmdm.gymprofit.ui.cristal.FondoAmbiental(this)));
+        ambientales.add(new Ambiental(NavTabs.NUTRICION, findViewById(R.id.fondoNutricion),
+                es.pmdm.gymprofit.ui.cristal.FondoAmbiental.nutricion(this)));
         // Los bordes del sistema desvanecen hacia el fondo ambiental: cuando hay imagen nueva
         // (se calcula en un hilo aparte tras la primera medida o un giro) la cogen, y siguen el
         // fundido con el que aparece.
-        fondo.alCambiar(() -> {
-            bordeArriba.ponerFondo(fondo.imagen());
-            bordeAbajo.ponerFondo(fondo.imagen());
-            mezclarBordes(mezclaFondo);
-        });
-        fondoAmbiental.setBackground(fondo);
+        for (Ambiental a : ambientales) {
+            a.fondo.alCambiar(this::pintarMezcla);
+            a.vista.setBackground(a.fondo);
+        }
         bordeSuperior = findViewById(R.id.bordeSuperior);
         bordeInferior = findViewById(R.id.bordeInferior);
         bordeSuperior.setBackground(bordeArriba);
@@ -242,6 +247,7 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
                                                       @Nullable Bundle estado) {
                         pager.post(() -> ocultarPestanasNoVisibles(pager.getCurrentItem()));
                         aplicarHuecoInferior();
+                        ponerVelo(v);
                     }
                 }, false);
 
@@ -250,7 +256,7 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
                 ? savedInstanceState.getInt(KEY_TAB, tabPorDefecto) : tabPorDefecto;
         pager.setCurrentItem(tab, false);
         // El fondo de la primera pestaña, ya puesto: sin fundido al entrar.
-        fondoAmbiental.setVisibility(tab == NavTabs.INICIO ? View.VISIBLE : View.INVISIBLE);
+        for (Ambiental a : ambientales) a.vista.setVisibility(a.pestana == tab ? View.VISIBLE : View.INVISIBLE);
         pintarPestana(tab);
 
         if (savedInstanceState == null) aplicarDestino(getIntent());
@@ -510,23 +516,36 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
     }
 
     // Los bordes llevan el fondo de la pestaña que hay detrás: el fondo ambiental, con sus
-    // brillos, en las que ya están en Liquid Glass (cuánto se enseña lo lleva mezclarBordes, al
-    // paso del fundido del fondo) y el color de siempre en las demás. El color base liso solo se
-    // ve en Inicio mientras el fondo ambiental aún no tiene imagen.
+    // brillos, en las que ya están en Liquid Glass (cuál y cuánto se enseña lo lleva
+    // mezclarBordes, al paso del fundido del fondo) y el color de siempre en las demás. El color
+    // base liso solo se ve en ellas mientras su fondo ambiental aún no tiene imagen.
     private void pintarBordes(int index) {
         int base = androidx.core.content.ContextCompat.getColor(this,
-                index == NavTabs.INICIO ? R.color.gp_ambiente_base : R.color.gp_background);
+                NavTabs.conFondoAmbiental(index) ? R.color.gp_ambiente_base : R.color.gp_background);
         bordeArriba.poner(base, macizoArriba);
         bordeAbajo.poner(base, macizoAbajo);
     }
 
-    // Cuánto del fondo ambiental enseñan los bordes: lo que se ve de su vista (el fundido entre
-    // pestañas) por lo que se ve ya de su imagen (el fundido con el que aparece al calcularse).
-    private void mezclarBordes(float parte) {
+    // Qué fondo ambiental enseñan los bordes y cuánto de él: lo que se ve de su vista (el fundido
+    // entre pestañas) sobre el que tenga debajo mientras se cruzan dos.
+    private void mezclarBordes(@Nullable Ambiental arriba, @Nullable Ambiental debajo, float parte) {
+        bordesDe = arriba;
+        bordesDebajo = debajo;
         mezclaFondo = parte;
-        float visible = parte * (fondo == null ? 0f : fondo.aparicion());
-        bordeArriba.mezcla(visible);
-        bordeAbajo.mezcla(visible);
+        pintarMezcla();
+    }
+
+    // Y por lo que se ve ya de su imagen (el fundido con el que aparece al calcularse).
+    private void pintarMezcla() {
+        android.graphics.Bitmap arriba = bordesDe == null ? null : bordesDe.fondo.imagen();
+        android.graphics.Bitmap debajo = bordesDebajo == null ? null : bordesDebajo.fondo.imagen();
+        float visible = bordesDe == null ? 0f : mezclaFondo * bordesDe.fondo.aparicion();
+        for (es.pmdm.gymprofit.ui.cristal.BordeSistema borde
+                : new es.pmdm.gymprofit.ui.cristal.BordeSistema[]{ bordeArriba, bordeAbajo }) {
+            borde.ponerDebajo(debajo);
+            borde.ponerFondo(arriba);
+            borde.mezcla(visible);
+        }
     }
 
     // El fondo ambiental llega bajo la barra de estado y el contenido bajo la de navegación: las
@@ -545,6 +564,18 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         return pie == null ? 0 : pie.getHeight();
     }
 
+    // El velo bajo la cabecera suelta de una pestaña (Nutrición): desvanece hacia el fondo
+    // ambiental de esa pestaña, el trozo que cae bajo él.
+    private void ponerVelo(@NonNull View raiz) {
+        es.pmdm.gymprofit.ui.cristal.VeloAmbiente velo = raiz.findViewById(R.id.veloCabecera);
+        if (velo == null) return;
+        for (Ambiental a : ambientales) {
+            if (a.pestana == NavTabs.NUTRICION) {
+                velo.seguir(raiz.findViewById(R.id.scrollPestana), a.fondo, a.vista, true);
+            }
+        }
+    }
+
     // El contenido de cada pestaña pasa por debajo del pie (la barra y, si hay sesión, la suya):
     // su scroll lleva de relleno inferior el alto del pie más el margen de la barra flotante
     // (barra_margen_boton) y no lo recorta, así que lo último se puede subir por encima de la
@@ -554,7 +585,11 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         int hueco = pie.getHeight() + getResources().getDimensionPixelSize(R.dimen.barra_margen_boton);
         for (int i = 0; i < NavTabs.TOTAL; i++) {
             Fragment f = getSupportFragmentManager().findFragmentByTag("f" + i);
-            View v = f != null ? f.getView() : null;
+            View raiz = f != null ? f.getView() : null;
+            if (raiz == null) continue;
+            // Con la cabecera suelta (Nutrición), lo que se desplaza está dentro de la pestaña.
+            View dentro = raiz.findViewById(R.id.scrollPestana);
+            View v = dentro != null ? dentro : raiz;
             if (!(v instanceof android.view.ViewGroup)) continue;
             // El relleno que traía el layout, guardado la primera vez para no acumular.
             Object original = v.getTag(R.id.tag_hueco_barra_reservado);
@@ -605,31 +640,80 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         });
     }
 
-    // El fondo ambiental es de las pestañas que ya están en Liquid Glass (GP-285): hoy, Inicio.
-    // Aparece y se va con el mismo fundido corto que la pestaña.
+    // El fondo ambiental es de las pestañas que ya están en Liquid Glass (GP-285): Inicio y
+    // Nutrición, cada una el suyo. Aparece, se va o se cruza con el de la otra con el mismo fundido
+    // corto que la pestaña. Al cruzarse, el de debajo se queda entero y se mueve solo el de arriba:
+    // así a medio camino no se transparenta el fondo de la ventana.
     private void pintarFondo(int index) {
         pintarBordes(index);
-        boolean conFondo = index == NavTabs.INICIO;
-        fondoAmbiental.animate().cancel();
-        if (conFondo == (fondoAmbiental.getVisibility() == View.VISIBLE)) {
-            fondoAmbiental.setAlpha(1f);
-            mezclarBordes(conFondo ? 1f : 0f);
+        for (Ambiental a : ambientales) a.vista.animate().cancel();
+        Ambiental nuevo = null, viejo = null;
+        for (Ambiental a : ambientales) {
+            if (a.pestana == index) nuevo = a;
+        }
+        // De arriba abajo: el que se está viendo y no es el nuevo; los demás, fuera.
+        for (int i = ambientales.size() - 1; i >= 0; i--) {
+            Ambiental a = ambientales.get(i);
+            if (a == nuevo) continue;
+            if (viejo == null && a.vista.getVisibility() == View.VISIBLE) viejo = a;
+            else a.vista.setVisibility(View.INVISIBLE);
+        }
+        if (nuevo == null) {
+            if (viejo == null) {
+                mezclarBordes(null, null, 0f);
+                return;
+            }
+            fundir(viejo, 0f, viejo, null, null);
             return;
         }
-        // Los bordes siguen el fundido: desvanecen hacia el fondo que se ve en cada momento.
-        long dur = getResources().getInteger(android.R.integer.config_shortAnimTime);
-        if (conFondo) {
-            fondoAmbiental.setAlpha(0f);
-            fondoAmbiental.setVisibility(View.VISIBLE);
-            fondoAmbiental.animate().alpha(1f).setDuration(dur)
-                    .setUpdateListener(a -> mezclarBordes(fondoAmbiental.getAlpha())).start();
+        boolean seVeia = nuevo.vista.getVisibility() == View.VISIBLE;
+        nuevo.vista.setVisibility(View.VISIBLE);
+        if (viejo == null) {
+            if (seVeia) {
+                nuevo.vista.setAlpha(1f);
+                mezclarBordes(nuevo, null, 1f);
+                return;
+            }
+            nuevo.vista.setAlpha(0f);
+            fundir(nuevo, 1f, nuevo, null, nuevo);
+        } else if (ambientales.indexOf(nuevo) > ambientales.indexOf(viejo)) {
+            viejo.vista.setAlpha(1f);
+            if (!seVeia) nuevo.vista.setAlpha(0f);
+            fundir(nuevo, 1f, nuevo, viejo, nuevo);
         } else {
-            fondoAmbiental.animate().alpha(0f).setDuration(dur)
-                    .setUpdateListener(a -> mezclarBordes(fondoAmbiental.getAlpha()))
-                    .withEndAction(() -> {
-                        fondoAmbiental.setVisibility(View.INVISIBLE);
-                        mezclarBordes(0f);
-                    }).start();
+            nuevo.vista.setAlpha(1f);
+            fundir(viejo, 0f, viejo, nuevo, nuevo);
+        }
+    }
+
+    // Lleva el alfa de un fondo a su destino, con los bordes al mismo paso; al acabar solo queda
+    // el que se queda (null: ninguno).
+    private void fundir(@NonNull Ambiental movido, float hasta, @NonNull Ambiental arriba,
+                        @Nullable Ambiental debajo, @Nullable Ambiental queda) {
+        mezclarBordes(arriba, debajo, movido.vista.getAlpha());
+        movido.vista.animate().alpha(hasta)
+                .setDuration(getResources().getInteger(android.R.integer.config_shortAnimTime))
+                .setUpdateListener(a -> mezclarBordes(arriba, debajo, movido.vista.getAlpha()))
+                .withEndAction(() -> {
+                    for (Ambiental a : ambientales) {
+                        if (a == queda) continue;
+                        a.vista.setVisibility(View.INVISIBLE);
+                        a.vista.setAlpha(1f);
+                    }
+                    mezclarBordes(queda, null, queda == null ? 0f : 1f);
+                }).start();
+    }
+
+    /** El fondo ambiental de una pestaña: su vista, dentro del lienzo, y su dibujo. */
+    private static final class Ambiental {
+        private final int pestana;
+        private final View vista;
+        private final es.pmdm.gymprofit.ui.cristal.FondoAmbiental fondo;
+
+        private Ambiental(int pestana, View vista, es.pmdm.gymprofit.ui.cristal.FondoAmbiental fondo) {
+            this.pestana = pestana;
+            this.vista = vista;
+            this.fondo = fondo;
         }
     }
 

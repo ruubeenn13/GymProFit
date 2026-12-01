@@ -26,7 +26,8 @@ import es.pmdm.gymprofit.R;
 // FondoAmbiental — el fondo de las pantallas Liquid Glass (GP-285, DEC-070).
 //
 // La base (#08090B en oscuro, #F2EDE8 en claro) con los brillos radiales difusos encima (los
-// de Inicio o, con sesion(), los de la Sesión en vivo: naranja, dorado y azul). Es
+// de Inicio; con sesion(), los de la Sesión en vivo: naranja, dorado y azul; con nutricion(),
+// los de Nutrición y una comida: naranja, azul y verde). Es
 // estático: se calcula una vez por tamaño, a resolución completa y con tramado propio
 // (Ambiente.pintar), y dibujarlo es pegar una imagen opaca; no se mueve con el scroll ni se
 // recalcula. El contenido, que sí se mueve, pasa por encima.
@@ -92,6 +93,15 @@ public class FondoAmbiental extends Drawable {
                 ContextCompat.getColor(context, R.color.gp_ambiente_sesion_1),
                 ContextCompat.getColor(context, R.color.gp_ambiente_sesion_2),
                 ContextCompat.getColor(context, R.color.gp_ambiente_sesion_3)));
+    }
+
+    /** El fondo de Nutrición y de una comida: naranja, azul y verde (Ambiente.nutricion). */
+    @NonNull
+    public static FondoAmbiental nutricion(@NonNull Context context) {
+        return new FondoAmbiental(context, Ambiente.nutricion(
+                ContextCompat.getColor(context, R.color.gp_ambiente_nutricion_1),
+                ContextCompat.getColor(context, R.color.gp_ambiente_nutricion_2),
+                ContextCompat.getColor(context, R.color.gp_ambiente_nutricion_3)));
     }
 
     private FondoAmbiental(@NonNull Context context, @NonNull Ambiente.Brillo[] brillos) {

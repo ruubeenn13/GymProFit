@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- item_macro_comida — un macro en el resumen de una comida (tablero 28): los gramos en grande y,
-     debajo, el punto de su color y el nombre. ComidaActivity lo rellena. -->
+     debajo, el punto de su color y el nombre. Sobre cristal (GP-285, lote 3a); los dos textos son
+     TextoSinPartir: con letra grande encogen antes que partir «Carbohidratos». ComidaActivity lo
+     rellena. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <TextView
+    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
         android:id="@+id/tvGramosMacro"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFeatureSettings="tnum"
-        android:textAppearance="@style/TextAppearance.GymProFit.Hero.Titulo"
+        android:textAppearance="@style/TextAppearance.GymProFit.Headline"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="@dimen/text_display" />
 
     <LinearLayout
@@ -28,15 +31,14 @@
             android:background="@drawable/bg_punto_macro"
             android:importantForAccessibility="no" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvNombreMacro"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.GymProFit.Hero.Apoyo"
+            android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="@dimen/text_label" />
     </LinearLayout>
 </LinearLayout>

@@ -119,6 +119,31 @@ public final class BordesSistema {
         return alfas;
     }
 
+    /**
+     * El alfa de cada fila de un velo bajo una cabecera suelta (VeloAmbiente), de la punta
+     * transparente (fila 0) a la que va junto a la cabecera: en línea recta, como el borde
+     * difuminado de Android al que sustituye.
+     *
+     * @param largo alto del velo, en px.
+     */
+    static int[] alfasRectas(int largo) {
+        int[] alfas = new int[Math.max(0, largo)];
+        for (int y = 0; y < alfas.length; y++) alfas[y] = Math.round(255f * (y + 0.5f) / alfas.length);
+        return alfas;
+    }
+
+    /**
+     * Cuánto de su alto enseña ese velo, de 0 a 1: nada en reposo y entero en cuanto lo
+     * desplazado de su lado llega a su alto.
+     *
+     * @param resto lo que hay desplazado (arriba) o por desplazar (abajo), en px.
+     * @param largo alto del velo, en px.
+     */
+    static float parte(int resto, int largo) {
+        if (resto <= 0 || largo <= 0) return 0f;
+        return resto >= largo ? 1f : resto / (float) largo;
+    }
+
     // De 0 a 255 con la curva 3t² − 2t³: plana al empezar y al acabar.
     private static int suave(float t) {
         return Math.round(255f * t * t * (3f - 2f * t));
