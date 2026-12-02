@@ -17,5 +17,8 @@
              con menos, el segundo baja (Añadir alimento, lote 3b-1). Sin él, baja en cuanto los dos
              juntos no caben con el primero a su ancho natural. -->
         <attr name="filaMinimoPrimero" format="dimension" />
+        <!-- Lo que se mete a la izquierda el segundo hijo cuando baja bajo el primero: para que quede
+             alineado con el texto y no con el borde de la fila (Añadir alimento, lote 3b-1). -->
+        <attr name="filaSangriaAbajo" format="dimension" />
     </declare-styleable>
 </resources>

@@ -624,7 +624,7 @@
         <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
             android:id="@+id/veloCabecera"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/borde_sistema_desvanecido"
+            android:layout_height="@dimen/ficha_velo_cabecera"
             android:importantForAccessibility="no" />
 
         <es.pmdm.gymprofit.ui.cristal.VeloAmbiente

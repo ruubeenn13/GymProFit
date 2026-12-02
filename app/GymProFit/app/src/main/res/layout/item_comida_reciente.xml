@@ -27,7 +27,8 @@
         android:paddingEnd="8dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        app:filaMinimoPrimero="230dp">
+        app:filaMinimoPrimero="230dp"
+        app:filaSangriaAbajo="54dp">
 
         <LinearLayout
             android:layout_width="wrap_content"

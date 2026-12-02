@@ -120,7 +120,9 @@ public class AnadirFichaCristalTest {
             Element velo = porId(ficha, id);
             assertEquals(id, VELO, velo.getTagName());
             assertTrue(id + ": junto al scroll", velo.getParentNode() == scroll.getParentNode());
-            assertEquals(id, "@dimen/borde_sistema_desvanecido", velo.getAttributeNS(ANDROID, "layout_height"));
+            // Arriba de la ficha, el doble: el tile del icono asomaba cortado bajo la cabecera (revisor).
+            assertEquals(id, id.equals("veloCabecera") ? "@dimen/ficha_velo_cabecera"
+                    : "@dimen/borde_sistema_desvanecido", velo.getAttributeNS(ANDROID, "layout_height"));
         }
         assertFalse("la cabecera de la ficha no se desplaza", dentro(porId(ficha, "btnAtrasFicha"), scroll));
         assertFalse("el pie de la ficha no se desplaza", dentro(porId(ficha, "pieFicha"), scroll));

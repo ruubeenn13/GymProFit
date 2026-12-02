@@ -272,6 +272,9 @@
     <dimen name="radio_cristal_tile">22dp</dimen>
     <!-- Cada cifra de la ficha del alimento sobre cristal (lote 3b-1). -->
     <dimen name="radio_cifra_ficha">16dp</dimen>
+    <!-- El desvanecido de arriba de la ficha: el doble que el de las otras pantallas, porque su primer
+         bloque (el icono en su tile) quedaba cortado bajo la cabecera al desplazar (lote 3b-1). -->
+    <dimen name="ficha_velo_cabecera">48dp</dimen>
     <!-- Borde y brillo superior del cristal. -->
     <dimen name="cristal_borde">1dp</dimen>
     <!-- Solo en claro: el filo oscuro del canto y la sombra del cristal estático (28 dp de

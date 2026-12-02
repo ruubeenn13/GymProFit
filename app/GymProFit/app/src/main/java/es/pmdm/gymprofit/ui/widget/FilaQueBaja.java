@@ -32,6 +32,8 @@ public class FilaQueBaja extends ViewGroup {
     // Si no es 0, el primero se queda junto al segundo mientras le quede al menos este ancho
     // (app:filaMinimoPrimero), y se estrecha para caber: un bloque de texto que se parte en líneas.
     private final int minimoPrimero;
+    // Lo que se mete a la izquierda el segundo cuando baja (app:filaSangriaAbajo); 0, a ras del primero.
+    private final int sangriaAbajo;
     // Dónde cae esa línea base dentro de la fila (sin el relleno), calculada al medir; -1, no aplica.
     private int lineaBase = -1;
 
@@ -44,6 +46,7 @@ public class FilaQueBaja extends ViewGroup {
         android.content.res.TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.FilaQueBaja);
         porLineaBase = a.getBoolean(R.styleable.FilaQueBaja_filaPorLineaBase, false);
         minimoPrimero = a.getDimensionPixelSize(R.styleable.FilaQueBaja_filaMinimoPrimero, 0);
+        sangriaAbajo = a.getDimensionPixelSize(R.styleable.FilaQueBaja_filaSangriaAbajo, 0);
         a.recycle();
     }
 
@@ -107,7 +110,8 @@ public class FilaQueBaja extends ViewGroup {
         if (abajo) {
             kilos.layout(izq, arriba, izq + kilos.getMeasuredWidth(), arriba + kilos.getMeasuredHeight());
             int y = arriba + kilos.getMeasuredHeight() + separacion;
-            barras.layout(izq, y, izq + barras.getMeasuredWidth(), y + barras.getMeasuredHeight());
+            barras.layout(izq + sangriaAbajo, y, izq + sangriaAbajo + barras.getMeasuredWidth(),
+                    y + barras.getMeasuredHeight());
             return;
         }
         if (lineaBase >= 0 && hayBarras) {
