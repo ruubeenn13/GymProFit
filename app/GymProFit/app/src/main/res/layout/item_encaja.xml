@@ -7,124 +7,133 @@
   cubre de la proteína que falta, con su texto (sin proteína pendiente no sale). Mide 220 dp
   de ancho y la altura la pone el carrusel: todas como la más alta, con la barra al pie.
   Tocar la tarjeta abre la ficha.
+  Un tile de cristal estático (GP-285, lote 3b-1), como los del carrusel de Inicio: su textos son
+  TextoSinPartir y la barra de la proteína, la de las barras del cristal.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/tarjetaEncaja"
+    style="@style/Widget.GymProFit.Card.Cristal.Tile"
     android:layout_width="@dimen/tarjeta_carrusel"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_tarjeta_filas"
-    android:foreground="?attr/selectableItemBackground"
     android:clickable="true"
-    android:focusable="true"
-    android:orientation="vertical"
-    android:padding="@dimen/espacio_16">
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_cristal_tile"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_16">
 
-        <ImageView
-            android:id="@+id/ivIconoEncaja"
-            style="@style/Widget.GymProFit.Fila.Icono"
-            android:src="@drawable/ic_ms_restaurant" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
+            <ImageView
+                android:id="@+id/ivIconoEncaja"
+                style="@style/Widget.GymProFit.Fila.Icono"
+                android:background="@drawable/bg_icono_cristal"
+                android:src="@drawable/ic_ms_restaurant" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- El «+» (o el ✓), igual que en item_alimento_busqueda. -->
+            <FrameLayout
+                android:id="@+id/btnMasEncaja"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_mas_fila"
+                android:backgroundTint="@color/gp_cristal_boton"
+                android:foreground="@drawable/bg_mas_canto"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivMasEncaja"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_ms_add"
+                    app:tint="?attr/colorOnSurface" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="vertical">
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvNombreEncaja"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="4"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="@dimen/text_fila"
+                android:textStyle="bold" />
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvDetalleEncaja"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:maxLines="3"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="@dimen/text_caption" />
+        </LinearLayout>
+
+        <!-- Empuja la barra al pie: las tarjetas miden lo que la más alta. -->
         <Space
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- El «+» (o el ✓), igual que en item_alimento_busqueda. -->
-        <FrameLayout
-            android:id="@+id/btnMasEncaja"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_mas_fila"
-            android:backgroundTint="@color/gp_surface_2"
-            android:clickable="true"
-            android:focusable="true">
-
-            <ImageView
-                android:id="@+id/ivMasEncaja"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_ms_add"
-                app:tint="?attr/colorOnSurface" />
-        </FrameLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/espacio_12"
-        android:importantForAccessibility="noHideDescendants"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tvNombreEncaja"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/text_fila"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvDetalleEncaja"
+        <!-- Lo que cubre de la proteína que falta: una imagen para TalkBack, con su texto debajo. -->
+        <LinearLayout
+            android:id="@+id/barraEncaja"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/espacio_4"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/text_caption" />
-    </LinearLayout>
+            android:layout_marginStart="@dimen/aire_anillo_fuera"
+            android:layout_marginEnd="@dimen/aire_anillo_fuera"
+            android:layout_marginBottom="@dimen/aire_anillo_fuera"
+            android:padding="@dimen/aire_anillo"
+            android:focusable="true"
+            android:orientation="vertical">
 
-    <!-- Empuja la barra al pie: las tarjetas miden lo que la más alta. -->
-    <Space
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <!-- Lo que cubre de la proteína que falta: una imagen para TalkBack, con su texto debajo. -->
-    <LinearLayout
-        android:id="@+id/barraEncaja"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/espacio_4"
-        android:layout_marginStart="@dimen/aire_anillo_fuera"
-        android:layout_marginEnd="@dimen/aire_anillo_fuera"
-        android:layout_marginBottom="@dimen/aire_anillo_fuera"
-        android:padding="@dimen/aire_anillo"
-        android:focusable="true"
-        android:orientation="vertical">
-
-        <FrameLayout
-            android:id="@+id/pistaEncaja"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:background="@drawable/bg_barra_redonda"
-            android:backgroundTint="@color/gp_meter_track"
-            android:importantForAccessibility="no">
-
-            <View
-                android:id="@+id/rellenoEncaja"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
+            <FrameLayout
+                android:id="@+id/pistaEncaja"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
                 android:background="@drawable/bg_barra_redonda"
-                android:backgroundTint="@color/gp_macro_proteinas" />
-        </FrameLayout>
+                android:backgroundTint="@color/gp_cristal_pista"
+                android:importantForAccessibility="no">
 
-        <TextView
-            android:id="@+id/tvCubreEncaja"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/espacio_4"
-            android:fontFeatureSettings="tnum"
-            android:importantForAccessibility="no"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/text_caption" />
+                <View
+                    android:id="@+id/rellenoEncaja"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_barra_redonda"
+                    android:backgroundTint="@color/gp_cristal_proteinas" />
+            </FrameLayout>
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvCubreEncaja"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:fontFeatureSettings="tnum"
+                android:importantForAccessibility="no"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="@dimen/text_caption" />
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

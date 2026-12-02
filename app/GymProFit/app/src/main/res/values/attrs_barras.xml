@@ -13,5 +13,9 @@
     <!-- FilaQueBaja: en la misma línea, el segundo hijo sobre la línea base del primero. -->
     <declare-styleable name="FilaQueBaja">
         <attr name="filaPorLineaBase" format="boolean" />
+        <!-- Lo que el primer hijo (un bloque de texto) necesita de ancho junto al segundo (un botón):
+             con menos, el segundo baja (Añadir alimento, lote 3b-1). Sin él, baja en cuanto los dos
+             juntos no caben con el primero a su ancho natural. -->
+        <attr name="filaMinimoPrimero" format="dimension" />
     </declare-styleable>
 </resources>

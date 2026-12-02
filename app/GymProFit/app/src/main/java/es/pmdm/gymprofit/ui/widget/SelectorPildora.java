@@ -85,7 +85,11 @@ public class SelectorPildora extends FrameLayout {
         setPadding(relleno, 0, relleno, 0);
         setMinimumHeight(r.getDimensionPixelSize(R.dimen.zona_tactil));
         GradientDrawable pista = new GradientDrawable();
-        pista.setColor(color(context, com.google.android.material.R.attr.colorSurfaceVariant, R.color.gp_surface_2));
+        // La pista: la del tema de cristal si la tiene (gpSelectorPista), si no, la superficie 2 de siempre.
+        android.util.TypedValue propia = new android.util.TypedValue();
+        pista.setColor(context.getTheme().resolveAttribute(R.attr.gpSelectorPista, propia, true)
+                ? (propia.resourceId != 0 ? ContextCompat.getColor(context, propia.resourceId) : propia.data)
+                : color(context, com.google.android.material.R.attr.colorSurfaceVariant, R.color.gp_surface_2));
         setBackground(pista);
 
         GradientDrawable fondo = new GradientDrawable();

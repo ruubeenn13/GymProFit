@@ -2,9 +2,9 @@
 <!--
   item_seccion_busqueda — el rótulo de un grupo en Añadir y en Buscar (lote 1.6.1):
   «Recientes», «Habituales», «Tuyo», «Básicos» o «Productos». Es un encabezado para
-  TalkBack.
+  TalkBack. Sobre el fondo ambiental, en el texto secundario del cristal.
 -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.widget.TextoSinPartir xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/tvSeccion"
     style="@style/Widget.GymProFit.Seccion"
     android:textAppearance="@style/TextAppearance.GymProFit.Label"

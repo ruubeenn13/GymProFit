@@ -391,6 +391,91 @@ public class ContrasteCristalTest {
         if (!fallos.isEmpty()) fail(String.join("\n", fallos));
     }
 
+    // ── Añadir alimento y la ficha del alimento (lote 3b-1) ───────────────────
+
+    // «Añadir alimento» y la ficha usan el fondo de Nutrición y las mismas superficies que el
+    // diario, más tres nuevas: el buscador (un campo de cristal directamente sobre el fondo, no
+    // sobre una tarjeta), el selector de pestañas (su pista) y los botones sueltos de la ficha (− y +,
+    // los atajos y el corazón), que también van sobre el fondo. Cada texto pasa 4,5:1 sobre el peor
+    // punto de lo que puede tener debajo y cada gráfico 3:1.
+    @Test
+    public void anadir_y_la_ficha_se_leen_en_los_dos_temas() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            Set<Integer> fondo = t.fondoNutricion();
+            // Sobre el fondo, sin tarjeta: rótulos de sección, «Ver todos», «Reportar», el texto de un vacío.
+            for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_enlace" }) {
+                t.medir("añadir, sobre el fondo", texto, fondo, TEXTO, fallos);
+            }
+            t.medir("añadir, cargando", "gp_primary", fondo, GRANDE, fallos);
+            // El buscador: lo escrito, la pista y la lupa dentro del campo; su canto contra el fondo
+            // (3:1, sin pasar del tope) y contra lo de dentro.
+            Set<Integer> campo = t.capas(fondo, CAMPO);
+            t.medir("buscador, lo escrito", "gp_cristal_texto", campo, TEXTO, fallos);
+            t.medir("buscador, la pista y la lupa", "gp_cristal_texto_2", campo, TEXTO, fallos);
+            t.medirCompuesto("buscador, canto contra el fondo", "gp_cristal_campo_borde", fondo, GRANDE, TOPE_CANTO, fallos);
+            t.medirCompuesto("buscador, canto por dentro", "gp_cristal_campo_borde", campo, GRANDE, fallos);
+            // Las pestañas: su pista (el surco) sobre el fondo, el texto de las que no están elegidas
+            // y la píldora de la elegida con su texto.
+            Set<Integer> pista = t.capas(fondo, new String[]{ "gp_cristal_selector_pista" });
+            t.medir("pestañas, las no elegidas", "gp_cristal_texto_2", pista, TEXTO, fallos);
+            Set<Integer> elegida = new LinkedHashSet<>();
+            elegida.add(t.color("gp_primary"));
+            t.medir("pestañas, la elegida", "gp_on_primary", elegida, TEXTO, fallos);
+            t.medir("pestañas, la píldora contra su pista", "gp_primary", pista, GRANDE, fallos);
+            // La lista: cada grupo es una tarjeta de cristal estático sobre ese fondo.
+            Set<Integer> tarjeta = t.capas(fondo, CRISTAL);
+            for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_acento",
+                    "gp_cristal_exito", "gp_cristal_proteinas_texto" }) {
+                t.medir("añadir, fila", texto, tarjeta, TEXTO, fallos);
+            }
+            // La insignia de «datos revisados» (un gráfico dentro del nombre), el icono de un alimento
+            // en su círculo y el corazón de la propuesta.
+            t.medir("añadir, insignia de datos revisados", "gp_cristal_proteinas_texto", tarjeta, GRANDE, fallos);
+            Set<Integer> circulo = t.capas(tarjeta, new String[]{ "gp_cristal_icono_fondo" });
+            t.medir("añadir, insignia sobre el círculo del icono", "gp_cristal_proteinas_texto", circulo, GRANDE, fallos);
+            t.medir("añadir, corazón de la propuesta", "gp_cristal_acento",
+                    t.capas(tarjeta, new String[]{ "gp_cristal_boton" }), GRANDE, fallos);
+            // «Copiar» y «Copiada»: el botón secundario sobre la tarjeta; ya copiada, en el verde.
+            Set<Integer> boton = t.capas(tarjeta, new String[]{ "gp_cristal_boton" });
+            t.medir("añadir, «Copiar»", "gp_cristal_texto", boton, TEXTO, fallos);
+            // Ya copiada, el texto sigue en el principal y solo el ✓ va en verde (un gráfico: 3:1).
+            t.medir("añadir, «Copiada», el ✓", "gp_cristal_exito", boton, GRANDE, fallos);
+            // «Hecho»: la tarjeta con lo añadido, su barra y su falta de proteína.
+            for (String relleno : new String[]{ "gp_cristal_proteinas" }) {
+                t.medir("añadir, barra de lo añadido contra su pista", relleno,
+                        t.capas(tarjeta, new String[]{ "gp_cristal_pista" }), GRANDE, fallos);
+            }
+            // La ficha: las cifras de cada macro en su color sobre su tarjeta, y el reparto.
+            for (String texto : new String[]{ "gp_cristal_proteinas_texto", "gp_cristal_carbos_texto",
+                    "gp_cristal_grasas_texto" }) {
+                t.medir("ficha, cifra de un macro", texto, tarjeta, TEXTO, fallos);
+            }
+            for (String barra : new String[]{ "gp_cristal_proteinas", "gp_cristal_carbos", "gp_cristal_grasas" }) {
+                t.medir("ficha, barra del reparto en su tarjeta", barra, tarjeta, GRANDE, fallos);
+            }
+            // Los atajos de la cantidad: botón secundario sobre el fondo; el elegido, la lente.
+            t.medir("ficha, atajo", "gp_cristal_texto", tarjeta, TEXTO, fallos);
+            t.medir("ficha, atajo elegido", "gp_cristal_lente_acento", t.capas(fondo, new String[]{ "gp_lente" }),
+                    TEXTO, fallos);
+            // − y +, y el corazón (relleno de rojo al marcarlo): círculos de cristal sobre el fondo.
+            Set<Integer> mas = t.capas(fondo, new String[]{ "gp_cristal_boton" });
+            t.medir("ficha, − y +", "gp_cristal_texto", mas, GRANDE, fallos);
+            t.medir("ficha, corazón marcado", "gp_cristal_error", mas, GRANDE, fallos);
+            // El canto de esos círculos se ve sobre el fondo (1,4:1, como el de una fila).
+            double peor = Double.MAX_VALUE;
+            for (int c : fondo) {
+                int relleno = Ambiente.sobre(t.color("gp_cristal_boton"), c);
+                peor = Math.min(peor, contraste(Ambiente.sobre(t.color("gp_cristal_mas_canto"), relleno), c));
+            }
+            INFORME.append(String.format(Locale.ROOT, "%s · canto de − y + sobre el fondo · %.2f:1%n", t.nombre, peor));
+            if (peor < 1.4) fallos.add(String.format(Locale.ROOT, "%s: el canto de − y + queda a %.2f:1 del fondo",
+                    t.nombre, peor));
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
     // ── La Sesión en vivo (lote 2) ───────────────────────────────────────────
 
     // La Sesión en vivo tiene su propio fondo (naranja, dorado y azul: Ambiente.sesion) y sus

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   item_no_lo_encuentras — al final de la búsqueda, y cuando no hay nada (tablero 5,
-  lote 1.6.1): «¿No lo encuentras?», con «Escanéalo» y «Créalo».
+  lote 1.6.1): «¿No lo encuentras?», con «Escanéalo» y «Créalo». Sobre cristal desde GP-285, lote
+  3b-1: una tarjeta (la pinta la lista por detrás) con dos botones secundarios de cristal; ninguno
+  es principal. «Escanéalo» es solo el punto de entrada del escáner (lote 3b-2). Con letra grande
+  los botones pasan de dos en fila a uno bajo otro (FilaBotones) y su texto crece a tres líneas.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -13,10 +16,9 @@
     android:layout_marginTop="16dp"
     android:layout_marginBottom="24dp"
     android:padding="16dp"
-    android:orientation="vertical"
-    android:background="@drawable/bg_boton_discontinuo">
+    android:orientation="vertical">
 
-    <TextView
+    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
         android:id="@+id/tvNoLoEncuentras"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -27,29 +29,31 @@
         android:textStyle="bold"
         android:textColor="?attr/colorOnSurface" />
 
-    <LinearLayout
+    <es.pmdm.gymprofit.ui.widget.FilaBotones
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
+        <es.pmdm.gymprofit.ui.widget.BotonCristal
             android:id="@+id/btnEscanealo"
-            style="@style/Widget.GymProFit.BotonPildora.Contorno"
+            style="@style/Widget.GymProFit.Boton.Cristal"
             android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="8dp"
+            android:maxLines="3"
+            android:minHeight="48dp"
             android:text="@string/buscar_escanealo"
-            app:icon="@drawable/ic_ms_barcode_scanner"
-            app:iconTint="?attr/colorOnSurface" />
+            app:icon="@drawable/ic_ms_barcode_scanner" />
 
-        <com.google.android.material.button.MaterialButton
+        <es.pmdm.gymprofit.ui.widget.BotonCristal
             android:id="@+id/btnCrealo"
-            style="@style/Widget.GymProFit.BotonPildora.Contorno"
-            android:layout_width="0dp"
-            android:layout_weight="1"
+            style="@style/Widget.GymProFit.Boton.Cristal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="3"
+            android:minHeight="48dp"
             android:text="@string/buscar_crealo"
-            app:icon="@drawable/ic_ms_add_circle"
-            app:iconTint="?attr/colorOnSurface" />
-    </LinearLayout>
+            app:icon="@drawable/ic_ms_add_circle" />
+    </es.pmdm.gymprofit.ui.widget.FilaBotones>
 </LinearLayout>

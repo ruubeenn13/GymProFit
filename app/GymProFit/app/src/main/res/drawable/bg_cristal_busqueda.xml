@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_busqueda — el buscador de Añadir alimento sobre cristal (GP-285, lote 3b-1). Lo dibuja
+     Cristal (tipo «campo»): el relleno de un campo y el canto de un control, que pasa 3:1 contra el
+     fondo ambiental (ContrasteCristalTest). Con foco, el canto de 2 dp en el naranja de los gráficos.
+     En píldora, como el buscador de antes (buscador_radio). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:state_focused="true">
+        <drawable
+            class="es.pmdm.gymprofit.ui.cristal.Cristal"
+            app:cristalRadio="@dimen/buscador_radio"
+            app:cristalTipo="campo_foco" />
+    </item>
+    <item>
+        <drawable
+            class="es.pmdm.gymprofit.ui.cristal.Cristal"
+            app:cristalRadio="@dimen/buscador_radio"
+            app:cristalTipo="campo" />
+    </item>
+</selector>

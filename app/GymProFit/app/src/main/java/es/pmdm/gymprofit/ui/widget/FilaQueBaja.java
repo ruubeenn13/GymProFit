@@ -29,6 +29,9 @@ public class FilaQueBaja extends ViewGroup {
     // En la misma línea, alineados por la línea base de su texto y no por abajo
     // (app:filaPorLineaBase): una cifra grande y el apoyo de su lado.
     private final boolean porLineaBase;
+    // Si no es 0, el primero se queda junto al segundo mientras le quede al menos este ancho
+    // (app:filaMinimoPrimero), y se estrecha para caber: un bloque de texto que se parte en líneas.
+    private final int minimoPrimero;
     // Dónde cae esa línea base dentro de la fila (sin el relleno), calculada al medir; -1, no aplica.
     private int lineaBase = -1;
 
@@ -40,6 +43,7 @@ public class FilaQueBaja extends ViewGroup {
         separacion = getResources().getDimensionPixelSize(R.dimen.espacio_8);
         android.content.res.TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.FilaQueBaja);
         porLineaBase = a.getBoolean(R.styleable.FilaQueBaja_filaPorLineaBase, false);
+        minimoPrimero = a.getDimensionPixelSize(R.styleable.FilaQueBaja_filaMinimoPrimero, 0);
         a.recycle();
     }
 
@@ -62,13 +66,22 @@ public class FilaQueBaja extends ViewGroup {
         View barras = getChildCount() > 1 ? getChildAt(1) : null;
         int mide = sinLimite ? MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
                 : MeasureSpec.makeMeasureSpec(Math.max(0, disponible), MeasureSpec.AT_MOST);
-        measureChild(kilos, mide, heightMeasureSpec);
         boolean hayBarras = barras != null && barras.getVisibility() != GONE;
         if (hayBarras) measureChild(barras, mide, heightMeasureSpec);
-
         int anchoBarras = hayBarras ? barras.getMeasuredWidth() : 0;
         int altoBarras = hayBarras ? barras.getMeasuredHeight() : 0;
-        abajo = hayBarras && !sinLimite && kilos.getMeasuredWidth() + hueco + anchoBarras > disponible;
+        if (minimoPrimero > 0 && hayBarras && !sinLimite) {
+            // El primero se estrecha hasta lo que deja el segundo; si queda menos que su mínimo,
+            // se mide a todo el ancho y el segundo baja.
+            int resto = disponible - hueco - anchoBarras;
+            boolean junto = resto >= minimoPrimero;
+            measureChild(kilos, MeasureSpec.makeMeasureSpec(Math.max(0, junto ? resto : disponible),
+                    MeasureSpec.AT_MOST), heightMeasureSpec);
+            abajo = !junto;
+        } else {
+            measureChild(kilos, mide, heightMeasureSpec);
+            abajo = hayBarras && !sinLimite && kilos.getMeasuredWidth() + hueco + anchoBarras > disponible;
+        }
         int alto = abajo ? kilos.getMeasuredHeight() + separacion + altoBarras
                 : Math.max(kilos.getMeasuredHeight(), altoBarras);
         lineaBase = -1;

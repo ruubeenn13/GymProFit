@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  item_comida_reciente — una comida reciente en Añadir (tablero 4, lote 1.6.4).
-  El icono de la comida, «Merienda de ayer» y, debajo, sus alimentos y sus kcal en una
-  línea. A la derecha, «Copiar», que añade todos sus alimentos a la comida de la
-  etiqueta y pasa a «Copiada» con su ✓, sin poder tocarse ya. Las filas del grupo hacen
-  su tarjeta con bg_grupo_*, como las de los alimentos; lo pone el adaptador.
+  item_comida_reciente — una comida reciente en Añadir (tablero 4, lote 1.6.4); sobre cristal desde
+  GP-285, lote 3b-1.
+  El icono de la comida, «Merienda de ayer» y, debajo, sus alimentos y sus kcal. A la derecha,
+  «Copiar» (un botón secundario de cristal), que añade todos sus alimentos a la comida de la
+  etiqueta y pasa a «Copiada» con su ✓, sin poder tocarse ya. Las filas del grupo hacen una sola
+  tarjeta de cristal que pinta la lista por detrás (TarjetaGrupoCristal); la fila lleva solo su
+  capa de pulsar con la forma de su lado (bg_cristal_fila_*, que pone el adaptador). Con letra
+  grande o en un móvil estrecho el botón baja bajo los textos (FilaQueBaja): nada se parte ni se corta.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -12,74 +15,80 @@
     android:layout_height="wrap_content"
     android:layout_marginStart="@dimen/margen_pantalla"
     android:layout_marginEnd="@dimen/margen_pantalla"
-    android:background="@drawable/bg_grupo_solo"
+    android:background="@drawable/bg_cristal_fila_solo"
     android:orientation="vertical">
 
-    <LinearLayout
+    <es.pmdm.gymprofit.ui.widget.FilaQueBaja
+        android:id="@+id/filaReciente"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
         android:minHeight="64dp"
-        android:orientation="horizontal"
         android:paddingStart="@dimen/espacio_16"
         android:paddingEnd="8dp"
         android:paddingTop="8dp"
-        android:paddingBottom="8dp">
-
-        <!-- El icono en su círculo de 40 dp sobre superficie 2 (DESIGN.md «Fila de lista»). -->
-        <ImageView
-            android:id="@+id/ivIconoReciente"
-            style="@style/Widget.GymProFit.Fila.Icono"
-            android:src="@drawable/ic_ms_restaurant" />
+        android:paddingBottom="8dp"
+        app:filaMinimoPrimero="200dp">
 
         <LinearLayout
-            android:id="@+id/textosReciente"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/fila_icono_a_texto"
-            android:layout_weight="1"
-            android:focusable="true"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvNombreReciente"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:importantForAccessibility="no"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="@dimen/text_fila" />
+            <!-- El icono en su círculo de 40 dp sobre cristal (DESIGN.md «Fila de lista»). -->
+            <ImageView
+                android:id="@+id/ivIconoReciente"
+                style="@style/Widget.GymProFit.Fila.Icono"
+                android:background="@drawable/bg_icono_cristal"
+                android:src="@drawable/ic_ms_restaurant" />
 
-            <TextView
-                android:id="@+id/tvDetalleReciente"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:id="@+id/textosReciente"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:importantForAccessibility="no"
-                android:maxLines="2"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="@dimen/text_caption" />
+                android:layout_marginStart="@dimen/fila_icono_a_texto"
+                android:layout_weight="1"
+                android:focusable="true"
+                android:orientation="vertical">
+
+                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                    android:id="@+id/tvNombreReciente"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="@dimen/text_fila" />
+
+                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                    android:id="@+id/tvDetalleReciente"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:importantForAccessibility="no"
+                    android:maxLines="3"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="@dimen/text_caption" />
+            </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
+        <es.pmdm.gymprofit.ui.widget.BotonCristal
             android:id="@+id/btnCopiarReciente"
-            style="@style/Widget.GymProFit.BotonPildora"
+            style="@style/Widget.GymProFit.Boton.Cristal"
             android:layout_width="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:text="@string/reciente_copiar"
-            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/text_body"
             android:textStyle="bold"
-            app:backgroundTint="@color/gp_surface_2"
             app:icon="@drawable/ic_ms_content_copy"
-            app:iconSize="18dp"
-            app:iconTint="?attr/colorOnSurface" />
-    </LinearLayout>
+            app:iconSize="18dp" />
+    </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
 
-    <!-- Hasta el texto, 70 dp (GP-225). -->
+    <!-- Hasta el texto, 70 dp (GP-225), en el color de las rayas del cristal. -->
     <View
         android:id="@+id/rayaReciente"
-        style="@style/Widget.GymProFit.Separador" />
+        style="@style/Widget.GymProFit.Separador"
+        android:background="@color/gp_cristal_divisor" />
 </LinearLayout>

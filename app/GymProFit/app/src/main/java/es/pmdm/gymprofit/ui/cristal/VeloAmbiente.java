@@ -11,7 +11,7 @@ import android.view.ViewTreeObserver;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.widget.NestedScrollView;
+import androidx.recyclerview.widget.RecyclerView;
 
 import es.pmdm.gymprofit.R;
 
@@ -37,7 +37,7 @@ public class VeloAmbiente extends View {
         ponerAlDia();
         return true;
     };
-    @Nullable private NestedScrollView scroll;
+    @Nullable private View scroll;
     @Nullable private FondoAmbiental fondo;
     @Nullable private View lienzo;
     @Nullable private BordeSistema velo;
@@ -56,12 +56,13 @@ public class VeloAmbiente extends View {
     /**
      * Lo que desvanece y de qué fondo.
      *
-     * @param scroll lo que se desplaza bajo este velo.
+     * @param scroll lo que se desplaza bajo este velo: un NestedScrollView o, en una lista larga
+     *               (la de Añadir alimento, lote 3b-1), un RecyclerView.
      * @param fondo  el fondo ambiental que hay detrás de la pantalla.
      * @param lienzo la vista que lo pinta: de ella sale qué trozo del fondo cae aquí.
      * @param arriba true si va en el canto de arriba del scroll; false, en el de abajo.
      */
-    public void seguir(@NonNull NestedScrollView scroll, @NonNull FondoAmbiental fondo, @NonNull View lienzo,
+    public void seguir(@NonNull View scroll, @NonNull FondoAmbiental fondo, @NonNull View lienzo,
                        boolean arriba) {
         this.scroll = scroll;
         this.fondo = fondo;
@@ -79,7 +80,7 @@ public class VeloAmbiente extends View {
     // nada (BordeSistema no se rehace ni pide pintarse).
     private void ponerAlDia() {
         if (velo == null || scroll == null || fondo == null || lienzo == null) return;
-        float nueva = BordesSistema.parte(arriba ? scroll.getScrollY() : porDebajo(scroll), getHeight());
+        float nueva = BordesSistema.parte(arriba ? desplazado(scroll) : porDebajo(scroll), getHeight());
         if (nueva != parte) {
             parte = nueva;
             invalidate();
@@ -92,9 +93,21 @@ public class VeloAmbiente extends View {
         velo.mezcla(fondo.aparicion());
     }
 
+    // Lo que se ha desplazado desde arriba, en px.
+    private static int desplazado(@NonNull View scroll) {
+        if (scroll instanceof RecyclerView) return ((RecyclerView) scroll).computeVerticalScrollOffset();
+        return scroll.getScrollY();
+    }
+
     // Lo que queda por desplazar hacia abajo, en px.
-    private static int porDebajo(@NonNull NestedScrollView scroll) {
-        View hijo = scroll.getChildAt(0);
+    private static int porDebajo(@NonNull View scroll) {
+        if (scroll instanceof RecyclerView) {
+            RecyclerView lista = (RecyclerView) scroll;
+            return lista.computeVerticalScrollRange() - lista.computeVerticalScrollOffset()
+                    - lista.computeVerticalScrollExtent();
+        }
+        ViewGroup columna = (ViewGroup) scroll;
+        View hijo = columna.getChildAt(0);
         if (hijo == null) return 0;
         int margen = ((ViewGroup.MarginLayoutParams) hijo.getLayoutParams()).bottomMargin;
         return hijo.getBottom() + margen - scroll.getScrollY() - (scroll.getHeight() - scroll.getPaddingBottom());

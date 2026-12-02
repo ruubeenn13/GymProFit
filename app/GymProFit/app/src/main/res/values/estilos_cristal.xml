@@ -29,6 +29,7 @@
         <item name="colorSurfaceVariant">@color/gp_cristal_pista</item>
         <item name="colorOutline">@color/gp_cristal_texto_2</item>
         <item name="colorOutlineVariant">@color/gp_cristal_borde</item>
+        <item name="gpSelectorPista">@color/gp_cristal_selector_pista</item>
         <item name="gpGraficoMarca">@color/gp_cristal_grafico</item>
         <item name="gpGraficoTenue">@color/gp_cristal_barra_tenue</item>
         <item name="gpGraficoOro">@color/gp_cristal_oro</item>

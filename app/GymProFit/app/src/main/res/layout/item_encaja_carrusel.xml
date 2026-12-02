@@ -6,7 +6,8 @@
   dentro para que la primera se alinee y la última no se corte). Lo rellena
   BusquedaAlimentoAdapter y, al tocar un «+», solo repinta las tarjetas: no se recrea.
   Sin recortar a los hijos: en la cascada (momento 16) las tarjetas suben desde 16 dp más
-  abajo y la fila las rebanaba por el pie.
+  abajo y la fila las rebanaba por el pie. Con relleno arriba y abajo para la sombra de las
+  tarjetas en claro (28 dp de difuminado y 10 hacia abajo: un carrusel recorta a su caja).
 -->
 <HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/scrollEncaja"
@@ -17,7 +18,8 @@
     android:overScrollMode="never"
     android:paddingStart="@dimen/margen_pantalla"
     android:paddingEnd="@dimen/margen_pantalla"
-    android:paddingBottom="@dimen/espacio_12"
+    android:paddingTop="@dimen/espacio_12"
+    android:paddingBottom="@dimen/espacio_24"
     android:scrollbars="none">
 
     <LinearLayout

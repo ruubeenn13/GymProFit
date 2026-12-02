@@ -270,6 +270,8 @@
     <dimen name="radio_cristal_heroe">30dp</dimen>
     <dimen name="radio_cristal">26dp</dimen>
     <dimen name="radio_cristal_tile">22dp</dimen>
+    <!-- Cada cifra de la ficha del alimento sobre cristal (lote 3b-1). -->
+    <dimen name="radio_cifra_ficha">16dp</dimen>
     <!-- Borde y brillo superior del cristal. -->
     <dimen name="cristal_borde">1dp</dimen>
     <!-- Solo en claro: el filo oscuro del canto y la sombra del cristal estático (28 dp de
