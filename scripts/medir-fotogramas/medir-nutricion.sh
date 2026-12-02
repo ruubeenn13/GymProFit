@@ -10,7 +10,7 @@
 # Cifra principal: jankyFrames / totalTimelineFrames de la capa de la actividad en
 # `dumpsys SurfaceFlinger --timestats` (timestats.py).
 export MSYS_NO_PATHCONV=1
-: "${ANDROID_SERIAL:?pon ANDROID_SERIAL con el serial USB del móvil (adb devices -l)}"
+: "${ANDROID_SERIAL:?pon ANDROID_SERIAL con el serial del móvil: el de USB o, por depuración inalámbrica, IP:puerto (adb devices -l)}"
 PKG=com.gymprofit.app.medida
 ETQ=$1; OUT=$2; shift 2
 DIRW=$(cd "$(dirname "$0")" && pwd -W)     # aquí viven los guiones

@@ -11,7 +11,7 @@
 # frecuencia real de la pantalla, 120 Hz). gfxinfo se apunta de referencia: en este Xiaomi
 # su FrameDeadline sale ~1,2 s por delante y su «Janky frames» no detecta nada.
 export MSYS_NO_PATHCONV=1
-: "${ANDROID_SERIAL:?pon ANDROID_SERIAL con el serial USB del móvil (adb devices -l)}"
+: "${ANDROID_SERIAL:?pon ANDROID_SERIAL con el serial del móvil: el de USB o, por depuración inalámbrica, IP:puerto (adb devices -l)}"
 PKG=com.gymprofit.app.medida
 ETQ=$1; OUT=$2; shift 2
 [ $# -gt 0 ] || set -- 1 2

@@ -230,6 +230,7 @@ El backlog vive fuera del repositorio (proyecto de planificación): aquí queda 
 - **Qué:** medir en el 17T el diario, la comida, Inicio y la Sesión en vivo, `main` frente a rama, con el método de DEC-070. Como la rama se borra al fusionar, «`main`» es el de antes del lote (`47d92455`) y la «rama», el código del lote (último cambio de la app, `51a4f432`; lo que se añada después en la rama es solo documentación).
 - **Cuándo:** antes de Play y antes del lote 3b.
 - **Criterio:** si el diario pasa de +0,3 puntos, se corrige antes de Play.
+- **Estado (02-12-2026): parcialmente cerrada.** Diario medido en el 17T por Wi-Fi, sin modo avión ni «No molestar», y cumple con una reserva: rama 0,23 % frente a `main` 0,24 % (−0,01 puntos; tope +0,3), pero descartando una ronda de la rama (1,58 %) sin causa hallada; contándola saldría +0,65. La GPU mediana de `gfxinfo` (1 ms de resolución) no sirve para comparar versiones. Faltan la comida, Inicio y la Sesión en vivo. Detalle en `2026-12-02-gp296-diario-17t.md`.
 - **Bloquea:** el lote 3b no empieza hasta cerrarla o hasta que el propietario lo apruebe expresamente.
 - **A mirar de paso:** en la Sesión en vivo, la media de GPU de la rama salió 0,27 ms por encima en el emulador (no es evidencia de nada en el 17T).
 
