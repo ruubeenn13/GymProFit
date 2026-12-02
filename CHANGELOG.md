@@ -8,6 +8,8 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `639228fe` | fix(android): enfocar con teclado, D-pad o Enter un botón de cristal (el secundario) o de marca (el principal) ya no cierra la app: el anillo de foco pedía su forma a Material, que la da por perdida cuando el botón tiene el fondo sustituido; ahora la da su propio fondo (GP-298). Sin cambios visuales. |
+| `5a61b41f` | fix(android): en «Añadir alimento», con letra grande el botón «Copiar» de una comida reciente baja alineado con el texto y no a ras del borde; en la ficha del alimento, el icono y la insignia ya no asoman cortados bajo la cabecera al desplazar (el desvanecido de arriba es el doble) (GP-285). |
 | `712cc988` | fix(android): en «Añadir alimento» y en la ficha, lo que halló el revisor de UI: el canto del buscador en claro llega a 3:1 sobre el brillo naranja, los atajos ½ y 2 miden 48 dp, con letra grande el botón «Copiar» de una comida reciente baja bajo el texto en vez de dejarle una columna estrecha, y el detalle de «Lo que te encaja» llega a cinco líneas antes de cortarse (GP-285). |
 | `1288bc5b` | fix(android): en la ficha del alimento, la cantidad con su unidad («1 ración», «1.250 raciones») no se parte con letra grande en un móvil estrecho: la unidad baja si no caben juntas; en «Añadir», «Los que más usas» y «2 favoritos» no salen pegados (GP-285). |
 | `48323489` | build(scripts): guion de fotogramas para «Añadir alimento» y su búsqueda en el móvil, preparado y sin ejecutar (GP-285). La app no cambia. |

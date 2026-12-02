@@ -24,6 +24,7 @@ import com.google.android.material.color.MaterialColors;
 import com.google.android.material.imageview.ShapeableImageView;
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.cristal.Cristal;
 
 // ============================================================
 // FocoVisible — el foco del teclado o del DPAD se ve igual en toda la app (GP-227): un anillo de
@@ -243,6 +244,10 @@ public final class FocoVisible implements ViewTreeObserver.OnGlobalFocusChangeLi
         int w = v.getWidth(), h = v.getHeight();
         if (v instanceof MaterialCardView) return ((MaterialCardView) v).getRadius();
         if (v instanceof MaterialButton) {
+            // BotonCristal y BotonMarca sustituyen el fondo de Material por su Cristal, y entonces
+            // MaterialButton no sabe decir su forma (getShapeAppearanceModel lanza
+            // IllegalStateException: «overwritten background»): el radio lo dice el propio Cristal.
+            if (v.getBackground() instanceof Cristal) return ((Cristal) v.getBackground()).radioPara(h);
             float r = ((MaterialButton) v).getShapeAppearanceModel().getTopLeftCornerSize()
                     .getCornerSize(new RectF(0, 0, w, h));
             return Math.min(r, Math.min(w, h) / 2f);

@@ -293,7 +293,7 @@ public class Cristal extends Drawable {
     }
 
     /** El radio de las esquinas para un alto dado: el pedido o, sin él, la mitad del alto. */
-    float radioPara(float altoPx) {
+    public float radioPara(float altoPx) {
         return radio < 0 ? altoPx / 2f : Math.min(radio, altoPx / 2f);
     }
 
