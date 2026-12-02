@@ -34,6 +34,10 @@ import java.util.Locale;
 import java.util.Map;
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal;
+import es.pmdm.gymprofit.ui.cristal.FondoAmbiental;
+import es.pmdm.gymprofit.ui.cristal.VeloAmbiente;
+import es.pmdm.gymprofit.ui.cristal.VentanaCristal;
 import es.pmdm.gymprofit.ui.widget.SelectorPildora;
 import es.pmdm.gymprofit.model.PageDTO;
 import es.pmdm.gymprofit.model.alimento.Alimento;
@@ -233,6 +237,11 @@ public class AnadirAlimentoActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_anadir_alimento);
+        // Liquid Glass (GP-285, lote 3b-1): el fondo ambiental de Nutrición sigue bajo las barras
+        // del sistema, y va en la ventana porque InsetsUtils separa de ellas el contenido entero.
+        FondoAmbiental fondo = FondoAmbiental.nutricion(this);
+        getWindow().setBackgroundDrawable(fondo);
+        VentanaCristal.barrasTransparentes(this);
         nf = NumberFormat.getIntegerInstance(FechaUtils.localeDeLaApp(this));
 
         tipoComida = getIntent().getStringExtra(EXTRA_TIPO);
@@ -309,6 +318,13 @@ public class AnadirAlimentoActivity extends BaseActivity {
         rv.setLayoutManager(lm);
         adapter = new BusquedaAlimentoAdapter(acciones());
         rv.setAdapter(adapter);
+        // Cada grupo de filas es una tarjeta de cristal estático pintada de una pieza por detrás, y
+        // la lista se desvanece antes de las pestañas y de lo de abajo (VeloAmbiente): nada pasa
+        // por detrás de ellas, así que sin cristal vivo.
+        rv.addItemDecoration(adapter.decoracionCristal(this));
+        View ventana = getWindow().getDecorView();
+        ((VeloAmbiente) findViewById(R.id.veloCabecera)).seguir(rv, fondo, ventana, true);
+        ((VeloAmbiente) findViewById(R.id.veloBarra)).seguir(rv, fondo, ventana, false);
         rv.addOnScrollListener(new PaginacionScrollListener(lm) {
             @Override protected void cargarMas() { siguientePagina(); }
             @Override protected boolean isCargando() { return cargando; }
@@ -338,10 +354,13 @@ public class AnadirAlimentoActivity extends BaseActivity {
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
             @Override
             public void afterTextChanged(Editable s) {
+                // «Borrar la búsqueda» solo con algo escrito (lo que hacía el icono del campo de Material).
+                findViewById(R.id.btnBorrarBusqueda).setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
                 espera.removeCallbacks(buscarAhora);
                 espera.postDelayed(buscarAhora, ESPERA_MS);
             }
         });
+        findViewById(R.id.btnBorrarBusqueda).setOnClickListener(v -> etBuscar.setText(""));
         etBuscar.setOnEditorActionListener((v, accion, ev) -> {
             if (accion != EditorInfo.IME_ACTION_SEARCH) return false;
             espera.removeCallbacks(buscarAhora);
@@ -697,8 +716,8 @@ public class AnadirAlimentoActivity extends BaseActivity {
             ingredientes.alternar(a, AnadirRapido.cantidad(a));
             BusquedaAlimentoAdapter.pintarMas(boton, icono, !antes);
             Movimiento.volverMas(boton, icono,
-                    ContextCompat.getColor(this, antes ? R.color.gp_success_container : R.color.gp_surface_2),
-                    ContextCompat.getColor(this, antes ? R.color.gp_surface_2 : R.color.gp_success_container));
+                    ContextCompat.getColor(this, antes ? R.color.gp_cristal_exito_fondo : R.color.gp_cristal_boton),
+                    ContextCompat.getColor(this, antes ? R.color.gp_cristal_boton : R.color.gp_cristal_exito_fondo));
             adapter.cambioMas(clave(a));
             pintarBarra();
             return;
@@ -710,8 +729,8 @@ public class AnadirAlimentoActivity extends BaseActivity {
         // Al momento, sin esperar a la API (momento 15).
         BusquedaAlimentoAdapter.pintarMas(boton, icono, !antes);
         Movimiento.volverMas(boton, icono,
-                ContextCompat.getColor(this, antes ? R.color.gp_success_container : R.color.gp_surface_2),
-                ContextCompat.getColor(this, antes ? R.color.gp_surface_2 : R.color.gp_success_container));
+                ContextCompat.getColor(this, antes ? R.color.gp_cristal_exito_fondo : R.color.gp_cristal_boton),
+                ContextCompat.getColor(this, antes ? R.color.gp_cristal_boton : R.color.gp_cristal_exito_fondo));
     }
 
     private Anadidos.Servidor servidor() {
@@ -784,7 +803,6 @@ public class AnadirAlimentoActivity extends BaseActivity {
         Anadidos.Resumen r = anadidos.resumen();
         if (r.cuantos == 0) {
             barra.setVisibility(View.GONE);
-            rv.setPadding(rv.getPaddingLeft(), rv.getPaddingTop(), rv.getPaddingRight(), dp(24));
             return;
         }
         String texto = r.comidas.size() == 1
@@ -796,19 +814,19 @@ public class AnadirAlimentoActivity extends BaseActivity {
         ((TextView) findViewById(R.id.tvKcalHecho)).setText(kcal);
         // «Te faltan 21 g de proteína» o «¡Proteína de hoy cubierta!», con una barra fina (tablero 25).
         TextView falta = findViewById(R.id.tvFaltaHecho);
-        View progreso = findViewById(R.id.progresoProteinaHecho);
+        BarraProgresoCristal progreso = findViewById(R.id.progresoProteinaHecho);
         String linea = null;
         if (faltaProteinaAlAbrir != null && faltaProteinaAlAbrir > 0.5) {
             double resta = Math.max(0, faltaProteinaAlAbrir - r.proteina);
             boolean cubierta = resta < 0.5;
             linea = cubierta ? getString(R.string.barra_proteina_cubierta)
                     : getString(R.string.barra_proteina_falta, nf.format(Math.round(resta)));
-            falta.setTextColor(ContextCompat.getColor(this, cubierta ? R.color.gp_success : R.color.gp_text_secondary));
-            ((View) progreso.getParent()).setVisibility(View.VISIBLE);
-            progreso.setPivotX(0f);
-            progreso.setScaleX((float) Math.min(1.0, r.proteina / faltaProteinaAlAbrir));
+            falta.setTextColor(ContextCompat.getColor(this, cubierta ? R.color.gp_cristal_exito : R.color.gp_cristal_texto_2));
+            progreso.setVisibility(View.VISIBLE);
+            progreso.setColorRelleno(ContextCompat.getColor(this, R.color.gp_cristal_proteinas));
+            progreso.setFraccion((float) Math.min(1.0, r.proteina / faltaProteinaAlAbrir));
         } else {
-            ((View) progreso.getParent()).setVisibility(View.GONE);
+            progreso.setVisibility(View.GONE);
         }
         falta.setVisibility(linea == null ? View.GONE : View.VISIBLE);
         if (linea != null) falta.setText(linea);
@@ -819,8 +837,6 @@ public class AnadirAlimentoActivity extends BaseActivity {
             // Sube con el primer añadido (ENTRA, 40 dp, como el tablero).
             Movimiento.entrarUna(barra, 0, Movimiento.ENTRA, 40);
         }
-        barra.post(() -> rv.setPadding(rv.getPaddingLeft(), rv.getPaddingTop(), rv.getPaddingRight(),
-                barra.getHeight() + dp(24)));
     }
 
     // En modo ingredientes: «3 ingredientes», lo que suman y «Hecho».
@@ -828,7 +844,6 @@ public class AnadirAlimentoActivity extends BaseActivity {
         int n = ingredientes.cuantos();
         if (n == 0) {
             barra.setVisibility(View.GONE);
-            rv.setPadding(rv.getPaddingLeft(), rv.getPaddingTop(), rv.getPaddingRight(), dp(24));
             return;
         }
         String texto = getResources().getQuantityString(R.plurals.plato_ingredientes, n, n);
@@ -836,18 +851,12 @@ public class AnadirAlimentoActivity extends BaseActivity {
         String kcal = getString(R.string.plato_kcal_en_total, nf.format(ingredientes.total().kcal));
         ((TextView) findViewById(R.id.tvKcalHecho)).setText(kcal);
         findViewById(R.id.tvFaltaHecho).setVisibility(View.GONE);
-        ((View) findViewById(R.id.progresoProteinaHecho).getParent()).setVisibility(View.GONE);
+        findViewById(R.id.progresoProteinaHecho).setVisibility(View.GONE);
         findViewById(R.id.textosBarraHecho).setContentDescription(texto + ", " + kcal);
         if (barra.getVisibility() != View.VISIBLE) {
             barra.setVisibility(View.VISIBLE);
             Movimiento.entrarUna(barra, 0, Movimiento.ENTRA, 40);
         }
-        barra.post(() -> rv.setPadding(rv.getPaddingLeft(), rv.getPaddingTop(), rv.getPaddingRight(),
-                barra.getHeight() + dp(24)));
-    }
-
-    private int dp(int v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
     // ── Comidas recientes (1.6.4, B1) ───────────────────────────────────────

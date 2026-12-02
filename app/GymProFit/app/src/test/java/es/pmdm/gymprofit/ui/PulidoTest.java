@@ -61,7 +61,9 @@ public class PulidoTest {
     public void elBuscadorUsaSusMedidas() throws IOException {
         String a = leer(RES.resolve("layout/activity_anadir_alimento.xml"));
         assertFalse("sin el radio a mano", a.contains("boxCornerRadiusTopStart=\"26dp\""));
-        assertEquals(4, cuenta(a, "=\"@dimen/buscador_radio\""));
+        // Desde GP-285 (lote 3b-1) el buscador de Añadir es una píldora de cristal: el radio sale de
+        // su dibujo (campo y campo con foco), no de un TextInputLayout.
+        assertEquals(2, cuenta(leer(RES.resolve("drawable/bg_cristal_busqueda.xml")), "=\"@dimen/buscador_radio\""));
         assertTrue(a.contains("android:minHeight=\"@dimen/buscador_alto\""));
         assertTrue(leer(RES.resolve("layout/activity_ejercicios.xml")).contains("android:layout_height=\"@dimen/buscador_alto\""));
         assertTrue(leer(RES.resolve("drawable/bg_buscador_pildora.xml")).contains("@dimen/buscador_radio"));
@@ -70,7 +72,9 @@ public class PulidoTest {
     @Test
     public void laInsigniaTieneSuToken() throws IOException {
         assertTrue(leer(RES.resolve("values/colors.xml")).contains("<color name=\"gp_revisado\">"));
-        assertTrue(leer(RES.resolve("layout/activity_ficha_alimento.xml")).contains("app:tint=\"@color/gp_revisado\""));
+        assertTrue(leer(RES.resolve("layout/activity_ficha_alimento.xml")).contains("app:tint=\"@color/gp_cristal_proteinas_texto\""));
+        // Sobre cristal (lote 3b-1) la insignia de la ficha lleva el azul del texto de la proteína
+        // sobre cristal, medido en el peor punto; Insignia sigue con gp_revisado por defecto.
         assertTrue(leer(JAVA.resolve("ui/nutricion/Insignia.java")).contains("R.color.gp_revisado"));
     }
 
@@ -109,9 +113,12 @@ public class PulidoTest {
             assertEquals(t + ": las tres cifras de macros dicen sus gramos", 3,
                     cuenta(m.group(1), t.equals("values") ? "gramos" : "grams"));
         }
-        assertTrue("el corazón con su margen", Pattern.compile(
-                "android:id=\"@\\+id/btnFavoritoFicha\"[^>]*android:layout_marginEnd=\"@dimen/espacio_16\"",
-                Pattern.DOTALL).matcher(leer(RES.resolve("layout/activity_ficha_alimento.xml"))).find());
+        // Sobre cristal (lote 3b-1) la cabecera lleva su propio margen de 16 dp y el corazón es el
+        // círculo de cristal de las filas.
+        String ficha = leer(RES.resolve("layout/activity_ficha_alimento.xml"));
+        assertTrue("el corazón con su margen", ficha.contains("android:paddingEnd=\"16dp\"")
+                && Pattern.compile("android:id=\"@\\+id/btnFavoritoFicha\"[^>]*android:background=\"@drawable/bg_circulo_cristal\"",
+                Pattern.DOTALL).matcher(ficha).find());
     }
 
     // La capa de foco de Material cambiaba el naranja del botón; el anillo ya lo pone FocoVisible.

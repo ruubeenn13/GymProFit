@@ -189,6 +189,15 @@ Reversión pedida por el propietario antes de fusionar el lote.
 | «+» relleno de marca en la fila, además del «+» de la barra | dos principales a la vez, contra «Botones de acción» (nunca dos en la misma vista) | el «+» de la fila que toca es el de cualquier pendiente: secundario, de contorno, 48 dp (DEC-019). En el diario no queda otro botón relleno que el «+» de la barra |
 | 8 dp de margen delante del botón de historial | a 320 dp el título se cortaba («Nutrició»), visto al probar ese ancho | sin ese margen, como antes del lote |
 
+## Lote 3b-1: Añadir alimento y la ficha del alimento (02-12-2026)
+
+No hay maqueta de estas dos pantallas: siguen el sistema y toman como referencia el diario y una comida del lote 3a. Es la primera mitad del lote 3b (el escáner, crear alimento y plato, la semana y las estadísticas van en el 3b-2; las hojas, en el lote 5). Detalle y cifras, en `app/GymProFit/DESIGN.md` («Añadir alimento y la ficha del alimento») y DEC-070.
+
+- Fondo ambiental de Nutrición en la ventana, cabecera y pie sueltos, lo que se desplaza desvanecido antes de llegar a ellos. Ningún cristal vivo.
+- La lista de resultados: cada grupo de filas, una tarjeta de cristal estático pintada de una pieza por detrás (como los ejercicios de la Sesión en vivo).
+- El buscador, un campo de cristal; las pestañas, el selector de siempre con su pista de cristal; «Hecho» y «Añadir a la merienda», los únicos principales.
+- La ficha: cuatro cifras al mismo tamaño, el reparto y «Cómo encaja en tu día» en tarjetas de cristal, los atajos y − y + de cristal.
+
 ## Ajustes al implementar (GP-285, lote 1, 26-11-2026)
 
 Donde un valor de arriba chocaba con una regla de legibilidad, manda la regla (DEC-070). Los valores que valen son los de `app/GymProFit/DESIGN.md` («Liquid Glass») y `colors.xml`; cada uno está medido en `ContrasteCristalTest`. Para los lotes siguientes:

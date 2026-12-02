@@ -190,6 +190,7 @@
          la pista se mide contra su relleno). Y las barras apagadas de una gráfica: blanco al
          45 % y no al 20 %, para que cada barra dé 3:1 contra el cristal. -->
     <color name="gp_cristal_pista">#66000000</color>
+    <color name="gp_cristal_busqueda_borde">@color/gp_cristal_campo_borde</color>
     <color name="gp_cristal_barra_tenue">#73FFFFFF</color>
     <!-- Cristal vivo (barra, barra de sesión, hoja del «+»): el tinte sobre el desenfoque
          (niveles 1 y 2) y la superficie opaca del nivel 3. El tinte va al 72–62 % y no al
@@ -243,6 +244,11 @@
     <color name="gp_cristal_carbos">@color/gp_macro_carbos</color>
     <color name="gp_cristal_grasas">@color/gp_macro_grasas</color>
     <color name="gp_cristal_proteinas_texto">#A9C9F8</color>
+    <!-- Carbohidratos y grasa como texto sobre una tarjeta de cristal oscura (GP-285, lote 3b-1): los
+         del dato (#E8A94B y #B295E8) se quedaban en 3,98:1 y 3,26:1 en su peor punto. -->
+    <color name="gp_cristal_carbos_texto">#F5CE85</color>
+    <color name="gp_cristal_grasas_texto">#D6C6FA</color>
+    <color name="gp_cristal_selector_pista">@color/gp_cristal_pista</color>
     <!-- El anillo del día: el naranja de la maqueta, y el disco de dentro con su brillo. -->
     <color name="gp_cristal_anillo">#FF6A00</color>
     <color name="gp_cristal_disco">#D10E0F12</color>

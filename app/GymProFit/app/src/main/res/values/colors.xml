@@ -270,6 +270,9 @@
     <color name="gp_cristal_campo_medio">@color/gp_cristal_medio</color>
     <color name="gp_cristal_campo_bajo">@color/gp_cristal_bajo</color>
     <color name="gp_cristal_campo_borde">#8C15171B</color>
+    <!-- El canto del buscador de Añadir, sobre el fondo y no sobre una tarjeta (lote 3b-1): el del campo
+         se quedaba en 2,56:1 sobre el brillo naranja con el relleno de cristal debajo (revisor de UI). -->
+    <color name="gp_cristal_busqueda_borde">#B315171B</color>
     <!-- El canto del campo en una fila resaltada (la dorada de un récord, la lente de la serie
          en curso): en claro, el mismo (esas filas y la tarjeta tienen casi la misma luz); en
          oscuro, el suyo. -->
@@ -384,6 +387,13 @@
     <color name="gp_cristal_carbos">#874500</color>
     <color name="gp_cristal_grasas">#6A45B4</color>
     <color name="gp_cristal_proteinas_texto">#1F55A3</color>
+    <!-- Las cifras de carbohidratos y de grasa de la ficha del alimento, como texto sobre una tarjeta
+         (GP-285, lote 3b-1): en claro, los de siempre. -->
+    <color name="gp_cristal_carbos_texto">@color/gp_cristal_carbos</color>
+    <color name="gp_cristal_grasas_texto">@color/gp_cristal_grasas</color>
+    <!-- La pista del selector de opciones (las pestañas de Añadir) sobre el fondo ambiental: en claro,
+         cristal blanco, que aclara el fondo; el surco oscuro bajaba el texto a 3,76:1 sobre el brillo naranja. -->
+    <color name="gp_cristal_selector_pista">#99FFFFFF</color>
     <color name="gp_cristal_anillo">@color/gp_cristal_grafico</color>
     <color name="gp_cristal_disco">#B8FFFFFF</color>
     <color name="gp_cristal_disco_brillo">#FFFFFFFF</color>

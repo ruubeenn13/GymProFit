@@ -30,6 +30,12 @@ import java.util.Map;
 
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.ui.widget.SelectorPildora;
+import es.pmdm.gymprofit.ui.cristal.Cristal;
+import es.pmdm.gymprofit.ui.cristal.FondoAmbiental;
+import es.pmdm.gymprofit.ui.cristal.VeloAmbiente;
+import es.pmdm.gymprofit.ui.cristal.VentanaCristal;
+import es.pmdm.gymprofit.ui.widget.BotonCristal;
+import es.pmdm.gymprofit.ui.widget.FilaCifras;
 import es.pmdm.gymprofit.model.alimento.Alimento;
 import es.pmdm.gymprofit.model.comida.AlimentoComida;
 import es.pmdm.gymprofit.model.comida.AnadirRespuesta;
@@ -190,6 +196,16 @@ public class FichaAlimentoActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ficha_alimento);
+        // Liquid Glass (GP-285, lote 3b-1): el fondo ambiental de Nutrición sigue bajo las barras del
+        // sistema, y va en la ventana porque InsetsUtils separa de ellas el contenido entero. Lo que
+        // se desplaza se desvanece antes de la cabecera y del pie (VeloAmbiente).
+        FondoAmbiental fondo = FondoAmbiental.nutricion(this);
+        getWindow().setBackgroundDrawable(fondo);
+        VentanaCristal.barrasTransparentes(this);
+        View scrollFicha = findViewById(R.id.scrollFicha);
+        View ventana = getWindow().getDecorView();
+        ((VeloAmbiente) findViewById(R.id.veloCabecera)).seguir(scrollFicha, fondo, ventana, true);
+        ((VeloAmbiente) findViewById(R.id.veloBarra)).seguir(scrollFicha, fondo, ventana, false);
         nf = NumberFormat.getNumberInstance(FechaUtils.localeDeLaApp(this));
         nf.setMaximumFractionDigits(1);
         estadoGuardado = savedInstanceState;
@@ -486,11 +502,14 @@ public class FichaAlimentoActivity extends BaseActivity {
                 getString(R.string.ficha_boton_kcal, textoBoton, nf.format(kcal)));
         cifra(R.id.cifraKcal, nf.format(kcal), R.string.ficha_kcal, 0);
         cifra(R.id.cifraProteina, getString(R.string.ficha_gramos_valor, nf.format(p)), etiquetaProteina(),
-                ContextCompat.getColor(this, R.color.gp_macro_proteinas));
+                ContextCompat.getColor(this, R.color.gp_cristal_proteinas_texto));
         cifra(R.id.cifraCarb, getString(R.string.ficha_gramos_valor, nf.format(c)), R.string.ficha_carb,
-                ContextCompat.getColor(this, R.color.gp_macro_carbos));
+                ContextCompat.getColor(this, R.color.gp_cristal_carbos_texto));
         cifra(R.id.cifraGrasa, getString(R.string.ficha_gramos_valor, nf.format(gr)), R.string.ficha_grasa,
-                ContextCompat.getColor(this, R.color.gp_macro_grasas));
+                ContextCompat.getColor(this, R.color.gp_cristal_grasas_texto));
+        // Los cuatro números a un tamaño y los cuatro rótulos a otro (FilaCifras): con los textos
+        // nuevos, se vuelve a decidir.
+        ((FilaCifras) findViewById(R.id.cifrasFicha)).releer();
         findViewById(R.id.cifrasFicha).setContentDescription(getString(R.string.ficha_cifras_a11y,
                 nf.format(kcal), nf.format(p), nf.format(c), nf.format(gr)));
         pintarEncaje();
@@ -509,24 +528,18 @@ public class FichaAlimentoActivity extends BaseActivity {
         if (!clave.equals(fila.getTag()) || fila.getChildCount() != atajos.length) {
             fila.removeAllViews();
             fila.setTag(clave);
-            int alto = getResources().getDimensionPixelSize(R.dimen.zona_tactil);
             int margen = getResources().getDimensionPixelSize(R.dimen.espacio_4);
             for (double valor : atajos) {
-                MaterialButton chip = new MaterialButton(this);
+                // Un botón secundario de cristal, inflado con el contexto de su padre (el tema de cristal).
+                BotonCristal chip = (BotonCristal) LayoutInflater.from(fila.getContext())
+                        .inflate(R.layout.item_atajo_cristal, fila, false);
                 String texto = valor == 0.5 ? getString(R.string.ficha_atajo_media)
                         : gramos ? getString(R.string.ficha_atajo_gramos, nf.format(valor)) : nf.format(valor);
                 chip.setText(texto);
-                chip.setMinWidth(0);
-                chip.setMinimumWidth(0);
-                chip.setMinHeight(0);
-                chip.setMinimumHeight(0);
-                chip.setInsetTop(0);
-                chip.setInsetBottom(0);
-                chip.setStrokeWidth(0);
-                chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_body));
+                // El fondo de cristal del botón, para devolvérselo cuando deje de ser el elegido.
+                chip.setTag(chip.getBackground());
                 chip.setContentDescription(atajoA11y(valor));
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, alto);
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) chip.getLayoutParams();
                 lp.setMarginStart(margen);
                 lp.setMarginEnd(margen);
                 chip.setLayoutParams(lp);
@@ -536,16 +549,20 @@ public class FichaAlimentoActivity extends BaseActivity {
                 fila.addView(chip);
             }
         }
-        int fondoElegido = ContextCompat.getColor(this, R.color.gp_primary_container);
-        int textoElegido = ContextCompat.getColor(this, R.color.gp_on_primary_container);
-        int fondo = ContextCompat.getColor(this, R.color.gp_surface_2);
         int texto = com.google.android.material.color.MaterialColors.getColor(fila,
                 com.google.android.material.R.attr.colorOnSurface);
+        int textoElegido = ContextCompat.getColor(this, R.color.gp_cristal_lente_acento);
         for (int i = 0; i < atajos.length; i++) {
-            MaterialButton chip = (MaterialButton) fila.getChildAt(i);
+            BotonCristal chip = (BotonCristal) fila.getChildAt(i);
             boolean elegido = Math.abs(cantidad.valor() - atajos[i]) < 0.001;
-            chip.setBackgroundTintList(ColorStateList.valueOf(elegido ? fondoElegido : fondo));
+            // El elegido, con su ✓ delante, en negrita y en el acento sobre la lente: la forma lo
+            // dice, no solo el color (DEC-019).
             chip.setTextColor(elegido ? textoElegido : texto);
+            chip.setTypeface(null, elegido ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            chip.setIcon(elegido ? ContextCompat.getDrawable(this, R.drawable.ic_ms_check) : null);
+            chip.setIconTint(ColorStateList.valueOf(elegido ? textoElegido : texto));
+            chip.setBackground(elegido ? new Cristal(chip.getContext(), Cristal.LENTE, -1f)
+                    : (android.graphics.drawable.Drawable) chip.getTag());
             chip.setSelected(elegido);
             chip.setContentDescription(atajoA11y(atajos[i]));
         }
@@ -568,7 +585,7 @@ public class FichaAlimentoActivity extends BaseActivity {
             return;
         }
         int[] tramos = {R.id.tramoProteina, R.id.tramoCarb, R.id.tramoGrasa};
-        int[] colores = {R.color.gp_macro_proteinas, R.color.gp_macro_carbos, R.color.gp_macro_grasas};
+        int[] colores = {R.color.gp_cristal_proteinas, R.color.gp_cristal_carbos, R.color.gp_cristal_grasas};
         int[] textos = {R.string.ficha_reparto_proteina, R.string.ficha_reparto_carb, R.string.ficha_reparto_grasa};
         boolean animar = estadoGuardado == null && !Movimiento.quieto(this);
         for (int i = 0; i < 3; i++) {
@@ -900,7 +917,7 @@ public class FichaAlimentoActivity extends BaseActivity {
         ImageButton b = findViewById(R.id.btnFavoritoFicha);
         b.setImageResource(favoritoQuiere ? R.drawable.ic_ms_favorite_fill : R.drawable.ic_ms_favorite);
         b.setImageTintList(android.content.res.ColorStateList.valueOf(favoritoQuiere
-                ? ContextCompat.getColor(this, R.color.gp_error) : color(com.google.android.material.R.attr.colorOnSurface)));
+                ? ContextCompat.getColor(this, R.color.gp_cristal_error) : color(com.google.android.material.R.attr.colorOnSurface)));
         b.setContentDescription(getString(favoritoQuiere ? R.string.favorito_quitar_a11y : R.string.favorito_marcar_a11y));
         androidx.core.view.ViewCompat.setStateDescription(b,
                 getString(favoritoQuiere ? R.string.favorito_marcado : R.string.favorito_no_marcado));
