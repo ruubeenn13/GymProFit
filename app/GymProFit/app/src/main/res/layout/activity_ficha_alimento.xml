@@ -231,19 +231,20 @@
                             android:orientation="vertical"
                             android:accessibilityLiveRegion="polite">
 
-                            <LinearLayout
+                            <!-- La cifra y su unidad sobre la misma línea base; si no caben juntas con
+                                 letra grande, la unidad baja (CifraConUnidad). -->
+                            <es.pmdm.gymprofit.ui.widget.CifraConUnidad
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:baselineAligned="true"
-                                android:importantForAccessibility="noHideDescendants"
-                                android:orientation="horizontal">
+                                android:importantForAccessibility="noHideDescendants">
 
-                                <TextView
+                                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                     android:id="@+id/tvCifraCantidad"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFeatureSettings="tnum"
                                     android:includeFontPadding="false"
+                                    android:maxLines="1"
                                     android:textAppearance="@style/TextAppearance.GymProFit.Number"
                                     android:textColor="?attr/colorOnSurface"
                                     android:textSize="@dimen/text_cifra_grande" />
@@ -252,10 +253,9 @@
                                     android:id="@+id/tvUnidadCantidad"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="6dp"
                                     android:textColor="?attr/colorOnSurfaceVariant"
                                     android:textSize="@dimen/text_body" />
-                            </LinearLayout>
+                            </es.pmdm.gymprofit.ui.widget.CifraConUnidad>
 
                             <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                 android:id="@+id/tvGramosCantidad"

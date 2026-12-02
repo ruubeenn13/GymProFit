@@ -52,7 +52,7 @@
                 android:id="@+id/tvNombreFila"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:maxLines="3"
+                android:maxLines="4"
                 android:textSize="@dimen/text_fila"
                 android:textColor="?attr/colorOnSurface" />
 

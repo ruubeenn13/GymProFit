@@ -308,7 +308,7 @@ public class AnadirFichaSinPartirTest {
         TextView t = (TextView) v;
         Layout l = t.getLayout();
         CharSequence s = l == null ? t.getText() : l.getText();
-        String que = donde + " «" + s + "»";
+        String que = donde + " «" + s + "» (ancho " + t.getWidth() + " px, letra " + t.getTextSize() + " px, líneas " + (l == null ? -1 : l.getLineCount()) + ")";
         assertTrue(que + ": sin colocar o sin sitio", l != null && t.getWidth() > 0);
         int lineas = l.getLineCount();
         assertTrue(que + ": " + lineas + " líneas y solo enseña " + t.getMaxLines(),
