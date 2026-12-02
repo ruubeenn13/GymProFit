@@ -30,7 +30,7 @@ public class FilaCifras extends android.widget.LinearLayout {
 
     // Los mínimos, a letra 1,0 (no crecen con la letra: el suelo de la regla de GP-288 es el tamaño
     // a letra 1,0; a letra 2,0 un mínimo de 13 sp eran 26 dp y «104,5 g» no cabía a 320 dp).
-    private static final float MINIMO_VALOR_DP = 13f, MINIMO_ETIQUETA_DP = 9f;
+    private static final float MINIMO_VALOR_DP = 13f, MINIMO_ETIQUETA_DP = 13f;
 
     private final TextPaint medidor = new TextPaint();
 

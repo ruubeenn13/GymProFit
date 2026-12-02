@@ -612,6 +612,7 @@
                     android:layout_marginTop="8dp"
                     android:minHeight="48dp"
                     android:text="@string/ficha_reportar"
+                    android:textAlignment="viewStart"
                     android:textSize="@dimen/text_body"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     app:icon="@drawable/ic_ms_flag"

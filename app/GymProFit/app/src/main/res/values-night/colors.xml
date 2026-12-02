@@ -190,6 +190,7 @@
          la pista se mide contra su relleno). Y las barras apagadas de una gráfica: blanco al
          45 % y no al 20 %, para que cada barra dé 3:1 contra el cristal. -->
     <color name="gp_cristal_pista">#66000000</color>
+    <color name="gp_cristal_busqueda_borde">@color/gp_cristal_campo_borde</color>
     <color name="gp_cristal_barra_tenue">#73FFFFFF</color>
     <!-- Cristal vivo (barra, barra de sesión, hoja del «+»): el tinte sobre el desenfoque
          (niveles 1 y 2) y la superficie opaca del nivel 3. El tinte va al 72–62 % y no al

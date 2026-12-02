@@ -15,6 +15,6 @@
         <drawable
             class="es.pmdm.gymprofit.ui.cristal.Cristal"
             app:cristalRadio="@dimen/buscador_radio"
-            app:cristalTipo="campo" />
+            app:cristalTipo="busqueda" />
     </item>
 </selector>

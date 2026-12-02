@@ -66,6 +66,8 @@ public class ContrasteCristalTest {
     private static final String[] MARCA_RELLENO = { "gp_marca_alto", "gp_marca_bajo" };
 
     private static final double TEXTO = 4.5, GRANDE = 3.0;
+    // El token del canto del buscador de Añadir (lote 3b-1).
+    private static final String BORDE_BUSCADOR = "gp_cristal_busqueda_borde";
     // El canto de un campo, contra lo de fuera y en su peor punto: de 3:1 a esto, no más.
     private static final double TOPE_CANTO = 4.5;
 
@@ -414,8 +416,25 @@ public class ContrasteCristalTest {
             Set<Integer> campo = t.capas(fondo, CAMPO);
             t.medir("buscador, lo escrito", "gp_cristal_texto", campo, TEXTO, fallos);
             t.medir("buscador, la pista y la lupa", "gp_cristal_texto_2", campo, TEXTO, fallos);
-            t.medirCompuesto("buscador, canto contra el fondo", "gp_cristal_campo_borde", fondo, GRANDE, TOPE_CANTO, fallos);
-            t.medirCompuesto("buscador, canto por dentro", "gp_cristal_campo_borde", campo, GRANDE, fallos);
+            // El canto va sobre el relleno del campo, que va sobre el fondo: se compone en ese orden
+            // y se mide contra lo de fuera (el fondo, hasta su punto más cálido) y contra lo de dentro.
+            // Medirlo solo sobre el fondo daba 3,29:1 y en captura salía 2,56:1 (revisor de UI).
+            double fuera = Double.MAX_VALUE, dentroDelCampo = Double.MAX_VALUE;
+            int peorFuera = 0;
+            for (int f : fondo) {
+                for (String relleno : CAMPO) {
+                    int interior = Ambiente.sobre(t.color(relleno), f);
+                    int canto = Ambiente.sobre(t.color(BORDE_BUSCADOR), interior);
+                    double cf = contraste(canto, f), cd = contraste(canto, interior);
+                    if (cf < fuera) { fuera = cf; peorFuera = f; }
+                    dentroDelCampo = Math.min(dentroDelCampo, cd);
+                }
+            }
+            INFORME.append(String.format(Locale.ROOT, "%s · buscador, canto %s: contra el fondo %.2f:1 (sobre #%06X), por dentro %.2f:1%n",
+                    t.nombre, BORDE_BUSCADOR, fuera, peorFuera & 0xFFFFFF, dentroDelCampo));
+            if (fuera < GRANDE) fallos.add(String.format(Locale.ROOT, "%s buscador, canto contra el fondo: %.2f:1 (mínimo 3,0)", t.nombre, fuera));
+            if (fuera > TOPE_CANTO) fallos.add(String.format(Locale.ROOT, "%s buscador, canto contra el fondo: %.2f:1 (tope %.1f)", t.nombre, fuera, TOPE_CANTO));
+            if (dentroDelCampo < GRANDE) fallos.add(String.format(Locale.ROOT, "%s buscador, canto por dentro: %.2f:1 (mínimo 3,0)", t.nombre, dentroDelCampo));
             // Las pestañas: su pista (el surco) sobre el fondo, el texto de las que no están elegidas
             // y la píldora de la elegida con su texto.
             Set<Integer> pista = t.capas(fondo, new String[]{ "gp_cristal_selector_pista" });

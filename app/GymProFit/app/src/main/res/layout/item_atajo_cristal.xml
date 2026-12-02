@@ -10,7 +10,7 @@
     style="@style/Widget.GymProFit.Boton.Cristal"
     android:layout_width="wrap_content"
     android:layout_height="@dimen/zona_tactil"
-    android:minWidth="0dp"
+    android:minWidth="@dimen/zona_tactil"
     android:minHeight="0dp"
     android:insetTop="0dp"
     android:insetBottom="0dp"

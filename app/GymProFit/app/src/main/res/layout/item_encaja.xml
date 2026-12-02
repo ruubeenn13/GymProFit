@@ -75,7 +75,7 @@
                 android:id="@+id/tvNombreEncaja"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:maxLines="4"
+                android:maxLines="5"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_fila"
                 android:textStyle="bold" />
@@ -85,7 +85,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/espacio_4"
-                android:maxLines="3"
+                android:maxLines="5"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="@dimen/text_caption" />
         </LinearLayout>
