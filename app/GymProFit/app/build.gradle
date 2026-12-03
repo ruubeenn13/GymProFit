@@ -289,7 +289,7 @@ dependencies {
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
 
-    implementation platform('com.google.firebase:firebase-bom:34.19.0')
+    implementation platform('com.google.firebase:firebase-bom:35.2.0')
     // Sin firebase-analytics (GP-019, DEC-064): la medición del alta es propia y anónima, y
     // así la app no lleva el ID de publicidad. Crashlytics y FCM no lo necesitan.
     // Cloud Messaging: recepción de notificaciones push (versión fijada por el BOM)
