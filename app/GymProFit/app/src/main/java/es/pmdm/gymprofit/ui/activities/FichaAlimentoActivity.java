@@ -521,14 +521,13 @@ public class FichaAlimentoActivity extends BaseActivity {
     // recrean, para que TalkBack no pierda el foco del que se acaba de pulsar.
     private void pintarAtajos() {
         if (cantidad == null) return;
-        LinearLayout fila = findViewById(R.id.atajosCantidad);
+        ViewGroup fila = findViewById(R.id.atajosCantidad);
         boolean gramos = cantidad.unidad().esGramos();
         double[] atajos = cantidad.atajos();
         String clave = (gramos ? "g" : "r") + java.util.Arrays.toString(atajos);
         if (!clave.equals(fila.getTag()) || fila.getChildCount() != atajos.length) {
             fila.removeAllViews();
             fila.setTag(clave);
-            int margen = getResources().getDimensionPixelSize(R.dimen.espacio_4);
             for (double valor : atajos) {
                 // Un botón secundario de cristal, inflado con el contexto de su padre (el tema de cristal).
                 BotonCristal chip = (BotonCristal) LayoutInflater.from(fila.getContext())
@@ -539,10 +538,6 @@ public class FichaAlimentoActivity extends BaseActivity {
                 // El fondo de cristal del botón, para devolvérselo cuando deje de ser el elegido.
                 chip.setTag(chip.getBackground());
                 chip.setContentDescription(atajoA11y(valor));
-                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) chip.getLayoutParams();
-                lp.setMarginStart(margen);
-                lp.setMarginEnd(margen);
-                chip.setLayoutParams(lp);
                 chip.setOnClickListener(v -> {
                     if (cantidad != null && cantidad.escribir(valor)) pintarCantidad();
                 });

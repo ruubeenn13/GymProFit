@@ -280,16 +280,15 @@
                             app:tint="?attr/colorOnSurface" />
                     </LinearLayout>
 
-                    <!-- ½, 1, 2 o 100, 150, 200 g: los pone FichaAlimentoActivity (botones de cristal). La lente
+                    <!-- ½, 1, 2 o 100, 150, 200 g: los pone FichaAlimentoActivity (botones de cristal). Los que no
+                         caben en una línea bajan (FilaAtajos). La lente
                          del elegido lleva sombra en claro: ni la fila ni lo que la contiene la recortan. -->
-                    <LinearLayout
+                    <es.pmdm.gymprofit.ui.widget.FilaAtajos
                         android:id="@+id/atajosCantidad"
                         android:clipChildren="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center_horizontal"
-                        android:orientation="horizontal" />
+                        android:layout_marginTop="12dp" />
                 </LinearLayout>
 
                 <es.pmdm.gymprofit.ui.widget.TextoSinPartir

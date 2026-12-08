@@ -94,6 +94,45 @@ public class AnadirFichaSinPartirTest {
         }
     }
 
+    // El tercer atajo de la ficha salía cortado en pantalla estrecha con letra grande («200 g» se
+    // leía «20», y a 320 dp se quedaba en 35 dp de ancho): si no caben en una línea, bajan.
+    @Test
+    public void los_atajos_de_la_ficha_se_leen_enteros_y_miden_48dp() {
+        recorrer(this::atajos);
+    }
+
+    private void atajos(Context c, LayoutInflater inflador, int anchoDp, String donde) {
+        View raiz = inflador.inflate(R.layout.activity_ficha_alimento, new FrameLayout(c), false);
+        ver(raiz, R.id.scrollFicha);
+        ViewGroup fila = raiz.findViewById(R.id.atajosCantidad);
+        for (String valor : new String[]{ "100", "150", "200" }) {
+            com.google.android.material.button.MaterialButton chip = (com.google.android.material.button.MaterialButton)
+                    inflador.inflate(R.layout.item_atajo_cristal, fila, false);
+            chip.setText(c.getString(R.string.ficha_atajo_gramos, valor));
+            if (fila.getChildCount() == 0) {
+                chip.setIcon(androidx.core.content.ContextCompat.getDrawable(c, R.drawable.ic_ms_check));
+                chip.setTypeface(null, android.graphics.Typeface.BOLD);
+            }
+            fila.addView(chip);
+        }
+        medir(raiz, anchoDp);
+        comprobarTextos(fila, donde);
+        int minimo = Math.round(48 * c.getResources().getDisplayMetrics().density) - 1;
+        for (int i = 0; i < fila.getChildCount(); i++) {
+            TextView chip = (TextView) fila.getChildAt(i);
+            String que = donde + " «" + chip.getText() + "»";
+            assertEquals(que + ": en una línea", 1, chip.getLineCount());
+            assertTrue(que + ": menos de 48 dp", chip.getWidth() >= minimo && chip.getHeight() >= minimo);
+            assertTrue(que + ": se sale de su fila " + chip.getLeft() + "," + chip.getTop() + "," + chip.getRight() + "," + chip.getBottom() + " en " + fila.getWidth() + "x" + fila.getHeight(), chip.getLeft() >= 0 && chip.getRight() <= fila.getWidth()
+                    && chip.getTop() >= 0 && chip.getBottom() <= fila.getHeight());
+            for (int j = 0; j < i; j++) {
+                View otro = fila.getChildAt(j);
+                assertTrue(que + ": pisa a otro atajo", chip.getLeft() >= otro.getRight()
+                        || chip.getTop() >= otro.getBottom());
+            }
+        }
+    }
+
     private void anadir(Context c, LayoutInflater inflador, int anchoDp, String donde) {
         View raiz = inflador.inflate(R.layout.activity_anadir_alimento, new FrameLayout(c), false);
         // Con algo añadido: la barra de «Hecho» a la vista, con su proteína y lo que falta.
