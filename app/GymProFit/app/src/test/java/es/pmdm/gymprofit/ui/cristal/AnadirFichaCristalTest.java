@@ -131,6 +131,16 @@ public class AnadirFichaCristalTest {
         assertEquals("false", porId(anadir, "rvAnadir").getAttributeNS(ANDROID, "clipToPadding"));
     }
 
+    // La lente del atajo elegido lleva sombra en claro y salía recortada en rectángulo (revisor de
+    // UI): la fila de atajos y lo que la contiene no recortan a sus hijos.
+    @Test
+    public void la_sombra_del_atajo_elegido_no_se_recorta() throws Exception {
+        Document ficha = xml("activity_ficha_alimento");
+        for (String id : new String[]{ "atajosCantidad", "seccionCantidad", "contenidoFicha" }) {
+            assertEquals(id, "false", porId(ficha, id).getAttributeNS(ANDROID, "clipChildren"));
+        }
+    }
+
     @Test
     public void las_dos_ponen_el_fondo_ambiental_de_nutricion_en_la_ventana() throws Exception {
         for (String clase : new String[]{ "AnadirAlimentoActivity", "FichaAlimentoActivity" }) {

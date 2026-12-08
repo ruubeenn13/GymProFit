@@ -21,7 +21,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.textfield.TextInputEditText;
+import android.widget.EditText;
 import com.google.gson.Gson;
 
 import java.math.BigDecimal;
@@ -159,7 +159,7 @@ public class AnadirAlimentoActivity extends BaseActivity {
     private BusquedaAlimentoAdapter adapter;
     private VistaEstado estado;
     private View etiqueta;
-    private TextInputEditText etBuscar;
+    private EditText etBuscar;
     private SelectorPildora pestanas;
     // El orden de las pestañas en el selector.
     private static final int PESTANA_TODO = 0;

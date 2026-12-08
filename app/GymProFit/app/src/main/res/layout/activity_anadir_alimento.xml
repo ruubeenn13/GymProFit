@@ -104,8 +104,10 @@
                 android:src="@drawable/ic_ms_search"
                 app:tint="?attr/colorOnSurfaceVariant" />
 
-            <com.google.android.material.textfield.TextInputEditText
+            <!-- La pista no se corta: encoge lo justo con letra grande o pantalla estrecha. -->
+            <es.pmdm.gymprofit.ui.widget.CampoQueEncoge
                 android:id="@+id/etBuscarAnadir"
+                app:campoSoloPista="true"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"

@@ -69,6 +69,31 @@ public class AnadirFichaSinPartirTest {
         recorrer(this::cifrasIguales);
     }
 
+    // La pista del buscador salía cortada («Alimento o p») a 320 dp con letra 2,0 (revisor de UI):
+    // vacío, el campo encoge la letra lo justo (CampoQueEncoge); con algo escrito vuelve a su tamaño
+    // y se desplaza en una línea, que una búsqueda larga no se hace más pequeña ni se parte.
+    @Test
+    public void la_pista_del_buscador_cabe_y_lo_escrito_no_encoge() {
+        recorrer(this::buscador);
+    }
+
+    private void buscador(Context c, LayoutInflater inflador, int anchoDp, String donde) {
+        for (int pista : new int[]{ R.string.anadir_buscar_hint, R.string.ingredientes_buscar_hint }) {
+            View raiz = inflador.inflate(R.layout.activity_anadir_alimento, new FrameLayout(c), false);
+            android.widget.EditText campo = raiz.findViewById(R.id.etBuscarAnadir);
+            float pedido = campo.getTextSize();
+            campo.setHint(pista);
+            medir(raiz, anchoDp);
+            float sitio = campo.getWidth() - campo.getCompoundPaddingLeft() - campo.getCompoundPaddingRight();
+            float ocupa = campo.getPaint().measureText(campo.getHint().toString());
+            assertTrue(donde + " «" + campo.getHint() + "» cortada: " + ocupa + " px en " + sitio, ocupa <= sitio + 1);
+            campo.setText("pechuga de pollo a la plancha con arroz integral");
+            medir(raiz, anchoDp);
+            assertEquals(donde + " lo escrito no encoge", pedido, campo.getTextSize(), 0.5f);
+            assertEquals(donde + " lo escrito va en una línea", 1, campo.getLineCount());
+        }
+    }
+
     private void anadir(Context c, LayoutInflater inflador, int anchoDp, String donde) {
         View raiz = inflador.inflate(R.layout.activity_anadir_alimento, new FrameLayout(c), false);
         // Con algo añadido: la barra de «Hecho» a la vista, con su proteína y lo que falta.

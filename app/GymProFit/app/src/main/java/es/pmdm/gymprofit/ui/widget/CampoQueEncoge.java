@@ -10,6 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatEditText;
 
+import es.pmdm.gymprofit.R;
+
 // ============================================================
 // CampoQueEncoge — un campo corto de una línea (los kilos, las repeticiones o el tiempo de una
 // serie) cuyo contenido nunca se corta ni se parte (GP-288; revisor de UI, lote 2 de GP-285).
@@ -21,6 +23,10 @@ import androidx.appcompat.widget.AppCompatEditText;
 // por debajo del tamaño que tiene a letra 1,0: la misma regla, y la misma cuenta, que
 // TextoSinPartir.
 //
+// Un buscador (app:campoSoloPista, lote 3b-1) solo encoge la pista, y hasta 13 dp: «Search for an
+// ingredient» no cabía a 320 dp ni a letra 1,0. Lo escrito va a su tamaño y se desplaza en su línea,
+// que una búsqueda larga no se hace pequeña ni se parte.
+//
 // Se decide en onMeasure, con el ancho que le dan, y se vuelve a decidir con cada cambio de lo
 // escrito: al borrar, la letra recupera su tamaño.
 // ============================================================
@@ -29,6 +35,9 @@ public class CampoQueEncoge extends AppCompatEditText {
     // El tamaño del estilo, a la letra de ahora, y el de letra 1,0, en px.
     private float pedidoPx, minimoPx;
     private final TextPaint medidor = new TextPaint();
+    // El suelo de la pista de un buscador, en dp: el de las cifras de la ficha.
+    private static final float SUELO_PISTA_DP = 13f;
+    private final boolean soloPista;
 
     public CampoQueEncoge(@NonNull Context context) {
         this(context, null);
@@ -40,8 +49,11 @@ public class CampoQueEncoge extends AppCompatEditText {
 
     public CampoQueEncoge(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
+        android.content.res.TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.CampoQueEncoge);
+        soloPista = a.getBoolean(R.styleable.CampoQueEncoge_campoSoloPista, false);
+        a.recycle();
         setMaxLines(1);
-        setHorizontallyScrolling(false);
+        setHorizontallyScrolling(soloPista);
         recordarTamano();
     }
 
@@ -56,6 +68,7 @@ public class CampoQueEncoge extends AppCompatEditText {
         pedidoPx = getTextSize();
         float escala = getResources().getConfiguration().fontScale;
         minimoPx = escala > 1f ? pedidoPx / escala : pedidoPx;
+        if (soloPista) minimoPx = Math.min(minimoPx, SUELO_PISTA_DP * getResources().getDisplayMetrics().density);
     }
 
     @Override
@@ -73,9 +86,16 @@ public class CampoQueEncoge extends AppCompatEditText {
             medidor.set(getPaint());
             // Lo que se ve es lo escrito o, vacío, la pista; caben los dos y así no baila al
             // escribir el primer carácter.
-            float tamano = Math.min(
-                    TextoSinPartir.tamanoQueCabe(unaPieza(getText()), ancho, pedidoPx, minimoPx, medidor),
-                    TextoSinPartir.tamanoQueCabe(unaPieza(getHint()), ancho, pedidoPx, minimoPx, medidor));
+            // En un buscador, lo escrito no cuenta: va a su tamaño.
+            float tamano;
+            if (soloPista) {
+                tamano = length() > 0 ? pedidoPx
+                        : TextoSinPartir.tamanoQueCabe(unaPieza(getHint()), ancho, pedidoPx, minimoPx, medidor);
+            } else {
+                tamano = Math.min(
+                        TextoSinPartir.tamanoQueCabe(unaPieza(getText()), ancho, pedidoPx, minimoPx, medidor),
+                        TextoSinPartir.tamanoQueCabe(unaPieza(getHint()), ancho, pedidoPx, minimoPx, medidor));
+            }
             if (tamano != getTextSize()) super.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamano);
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);

@@ -90,6 +90,7 @@
             <!-- Sin recortar al relleno: ahí cae la sombra de las tarjetas, en claro. -->
             <LinearLayout
                 android:id="@+id/contenidoFicha"
+                android:clipChildren="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clipToPadding="false"
@@ -163,6 +164,7 @@
                 <!-- La cantidad arriba (tablero 26): la unidad, − y + con la cifra grande y los atajos. -->
                 <LinearLayout
                     android:id="@+id/seccionCantidad"
+                    android:clipChildren="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -278,9 +280,11 @@
                             app:tint="?attr/colorOnSurface" />
                     </LinearLayout>
 
-                    <!-- ½, 1, 2 o 100, 150, 200 g: los pone FichaAlimentoActivity (botones de cristal). -->
+                    <!-- ½, 1, 2 o 100, 150, 200 g: los pone FichaAlimentoActivity (botones de cristal). La lente
+                         del elegido lleva sombra en claro: ni la fila ni lo que la contiene la recortan. -->
                     <LinearLayout
                         android:id="@+id/atajosCantidad"
+                        android:clipChildren="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
