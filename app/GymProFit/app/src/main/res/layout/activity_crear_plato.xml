@@ -187,12 +187,13 @@
                                 android:nestedScrollingEnabled="false"
                                 android:overScrollMode="never" />
 
-                            <!-- Secundarios: «Añadir ingrediente» y el escáner. El principal es «Guardar plato». -->
+                            <!-- Secundarios, uno bajo el otro y a todo el ancho: en una fila, con letra grande
+                                 «ingrediente» no cabía junto al botón del escáner y se partía (visto en la API 24 a
+                                 320 dp con letra 2,0). El principal es «Guardar plato». -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal"
+                                android:orientation="vertical"
                                 android:paddingStart="12dp"
                                 android:paddingEnd="12dp"
                                 android:paddingTop="8dp"
@@ -201,9 +202,8 @@
                                 <es.pmdm.gymprofit.ui.widget.BotonCristal
                                     android:id="@+id/btnAnadirIngrediente"
                                     style="@style/Widget.GymProFit.Boton.Cristal"
-                                    android:layout_width="0dp"
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_weight="1"
                                     android:maxLines="3"
                                     android:minHeight="@dimen/zona_tactil"
                                     android:text="@string/plato_anadir_ingrediente"
@@ -214,16 +214,15 @@
                                 <es.pmdm.gymprofit.ui.widget.BotonCristal
                                     android:id="@+id/btnEscanearIngrediente"
                                     style="@style/Widget.GymProFit.Boton.Cristal"
-                                    android:layout_width="@dimen/zona_tactil"
-                                    android:layout_height="@dimen/zona_tactil"
-                                    android:layout_marginStart="8dp"
-                                    android:contentDescription="@string/plato_escanear_a11y"
-                                    android:minWidth="0dp"
-                                    android:padding="0dp"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:maxLines="3"
+                                    android:minHeight="@dimen/zona_tactil"
+                                    android:text="@string/plato_escanear_a11y"
+                                    android:textSize="@dimen/text_body"
                                     app:icon="@drawable/ic_ms_barcode_scanner"
-                                    app:iconGravity="textStart"
-                                    app:iconPadding="0dp"
-                                    app:iconSize="24dp" />
+                                    app:iconSize="20dp" />
                             </LinearLayout>
 
                             <!-- «Guardar como plato»: los platos de la comida no entran, y se dice. -->
