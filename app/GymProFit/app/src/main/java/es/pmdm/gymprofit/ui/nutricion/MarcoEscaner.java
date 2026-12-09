@@ -83,6 +83,14 @@ public class MarcoEscaner extends View {
         invalidate();
     }
 
+    /** Código leído pero sin producto (no existe, sin cupo, sin red): esquinas blancas y quietas, sin el verde del acierto. */
+    public void fallar() {
+        leido = true;
+        pararBarrido();
+        esquinas.setColor(blanco);
+        invalidate();
+    }
+
     private void empezarBarrido() {
         pararBarrido();
         if (Movimiento.quieto(getContext())) {

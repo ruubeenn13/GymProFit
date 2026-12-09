@@ -313,14 +313,18 @@ public class EscanerActivity extends BaseActivity {
         analizar = false;
         Movimiento.vibrar(marco, Movimiento.Vibracion.EXITO);
         marco.leer();
-        // «Leído»: la palabra y el ✓ lo dicen, y el verde acompaña (DEC-019). El verde del cristal, medido
-        // sobre la superficie opaca de la pantalla, no el de la cámara.
+        avisoLeido();
+        consultar();
+    }
+
+    // «Leído»: la palabra y el ✓ lo dicen, y el verde acompaña (DEC-019). El verde del cristal, medido
+    // sobre la superficie opaca de la pantalla, no el de la cámara. Vale igual para el código escrito a mano.
+    private void avisoLeido() {
         aviso.setText(R.string.escaner_leido);
         int exito = ContextCompat.getColor(this, R.color.gp_cristal_exito);
         aviso.setTextColor(exito);
         aviso.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_ms_check_circle_fill, 0, 0, 0);
         androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(aviso, android.content.res.ColorStateList.valueOf(exito));
-        consultar();
     }
 
     private void escribirCodigo() {
@@ -356,6 +360,7 @@ public class EscanerActivity extends BaseActivity {
             if (!estado.escrito(codigo)) return;
             analizar = false;
             marco.leer();
+            avisoLeido();
             consultar();
         }));
         d.show();
@@ -423,6 +428,10 @@ public class EscanerActivity extends BaseActivity {
         tile.setVisibility(e == EstadoEscaner.Estado.PRODUCTO ? View.VISIBLE : View.GONE);
         secundario.setVisibility(e == EstadoEscaner.Estado.PRODUCTO ? View.VISIBLE : View.GONE);
 
+        // Esquinas verdes solo con producto: en un fallo se leyó el código, pero no hay acierto que celebrar.
+        if (e == EstadoEscaner.Estado.NO_EXISTE || e == EstadoEscaner.Estado.SIN_CUPO || e == EstadoEscaner.Estado.SIN_RED) {
+            marco.fallar();
+        }
         switch (e) {
             case CONSULTANDO:
                 hoja.setContentDescription(getString(R.string.escaner_consultando));

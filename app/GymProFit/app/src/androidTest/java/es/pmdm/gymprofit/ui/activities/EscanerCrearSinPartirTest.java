@@ -77,6 +77,14 @@ public class EscanerCrearSinPartirTest {
             ver(raiz, id);
         }
         ViewGroup lista = raiz.findViewById(R.id.grupoCifras);
+        // La actividad las construye en código: aquí, las filas de verdad con el nombre más largo y una cifra de cuatro dígitos.
+        for (int i = 0; i < 6; i++) {
+            View fila = inflador.inflate(R.layout.item_campo_etiqueta, lista, false);
+            texto(fila, R.id.tvNombreCampo, i == 3 ? "Hidratos de carbono" : "Energía");
+            texto(fila, R.id.etCifra, "1250");
+            texto(fila, R.id.tvUnidadCampo, i == 0 ? "kcal" : "g");
+            lista.addView(fila);
+        }
         for (int i = 0; i < lista.getChildCount(); i++) {
             View fila = lista.getChildAt(i);
             View error = fila.findViewById(R.id.tvErrorCampo);
@@ -87,6 +95,18 @@ public class EscanerCrearSinPartirTest {
         }
         medir(raiz, anchoDp);
         comprobarTextos(raiz, donde, true);
+        // La cifra escrita cabe en su campo sin partirse en vertical (con letra 2,0 el campo medía 30 dp y «250» salía en tres líneas).
+        for (int i = 0; i < lista.getChildCount(); i++) {
+            android.widget.EditText et = lista.getChildAt(i).findViewById(R.id.etCifra);
+            float ancho = et.getPaint().measureText("1250");
+            assertTrue(donde + " campo de la cifra de " + ancho + " px en " + et.getWidth() + " px",
+                    et.getWidth() >= ancho && et.getLineCount() <= 1);
+        }
+        float dp = c.getResources().getDisplayMetrics().density;
+        for (int id : new int[]{ R.id.btnBaseCien, R.id.btnBaseRacion }) {
+            assertTrue(donde + " " + c.getResources().getResourceEntryName(id) + " a menos de 48 dp",
+                    raiz.findViewById(id).getHeight() >= Math.round(48 * dp) - 1);
+        }
         // El pie no se pierde: el principal y el secundario enteros y a 48 dp por lo menos.
         int minimo = Math.round(48 * c.getResources().getDisplayMetrics().density) - 1;
         for (int id : new int[]{ R.id.btnSoloGuardar, R.id.btnCerrarCrear }) {

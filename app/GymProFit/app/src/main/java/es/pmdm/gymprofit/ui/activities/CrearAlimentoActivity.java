@@ -672,12 +672,14 @@ public class CrearAlimentoActivity extends BaseActivity {
         }
         EtiquetaAlimento.Resultado r = EtiquetaAlimento.comprobar(escritas(), porRacion ? gramosBase : 100);
         for (Map.Entry<Campo, EtiquetaAlimento.Error> e : r.errores.entrySet()) {
+            // Un error ya visible sigue siendo un error: sin esto, pulsar otra vez guardaba lo inválido.
+            bien = false;
             if (errores.get(e.getKey()).getVisibility() == View.VISIBLE) continue;
             error(e.getKey(), getString(textoError(e.getValue())));
-            bien = false;
         }
         if (!bien) {
             Movimiento.vibrar(findViewById(R.id.btnGuardarAnadir), Movimiento.Vibracion.ERROR);
+            verPrimerError();
             return;
         }
 
@@ -795,6 +797,27 @@ public class CrearAlimentoActivity extends BaseActivity {
     }
 
     // ── Errores en su campo ─────────────────────────────────────────────────
+
+    // Lleva a la vista el primer error de arriba abajo: con el teclado abierto el botón fijo lo tapaba y
+    // pulsar otra vez no cambiaba nada que se viera (revisor de UI, lote 3b-2a).
+    private void verPrimerError() {
+        androidx.core.widget.NestedScrollView scroll = findViewById(R.id.scrollCrear);
+        List<View> candidatos = new ArrayList<>(errores.values());
+        candidatos.add(findViewById(R.id.tvErrorNombre));
+        candidatos.add(findViewById(R.id.tvErrorRacion));
+        int mejor = Integer.MAX_VALUE;
+        android.graphics.Rect r = new android.graphics.Rect();
+        for (View v : candidatos) {
+            if (v.getVisibility() != View.VISIBLE) continue;
+            v.getDrawingRect(r);
+            scroll.offsetDescendantRectToMyCoords(v, r);
+            mejor = Math.min(mejor, r.top);
+        }
+        if (mejor == Integer.MAX_VALUE) return;
+        // Un margen para que quede bajo la cabecera y se vea también el campo al que pertenece.
+        int margen = Math.round(120 * getResources().getDisplayMetrics().density);
+        scroll.smoothScrollTo(0, Math.max(0, mejor - margen));
+    }
 
     private void error(Campo c, String texto) {
         TextView tv = errores.get(c);
