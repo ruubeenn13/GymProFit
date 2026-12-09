@@ -814,8 +814,10 @@ public class CrearAlimentoActivity extends BaseActivity {
             mejor = Math.min(mejor, r.top);
         }
         if (mejor == Integer.MAX_VALUE) return;
-        // Un margen para que quede bajo la cabecera y se vea también el campo al que pertenece.
-        int margen = Math.round(120 * getResources().getDisplayMetrics().density);
+        // Un margen para que quede bajo la cabecera y se vea también el campo al que pertenece; con el teclado
+        // abierto y letra grande el área es corta y un mensaje de dos líneas se iba bajo el botón fijo: el
+        // margen nunca pasa de un cuarto del alto visible.
+        int margen = Math.min(Math.round(120 * getResources().getDisplayMetrics().density), scroll.getHeight() / 4);
         scroll.smoothScrollTo(0, Math.max(0, mejor - margen));
     }
 
