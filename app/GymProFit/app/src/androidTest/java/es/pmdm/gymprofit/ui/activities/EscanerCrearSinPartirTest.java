@@ -103,6 +103,24 @@ public class EscanerCrearSinPartirTest {
                     et.getWidth() >= ancho && et.getLineCount() <= 1);
         }
         float dp = c.getResources().getDisplayMetrics().density;
+        // La fila de la cifra: cuando nombre y campo van en la misma línea quedan centrados uno con otro, y el campo
+        // no se sale de la fila (FilaQueBaja no cuenta márgenes: con los de antes las cajas se pisaban con la raya).
+        for (int i = 0; i < lista.getChildCount(); i++) {
+            ViewGroup fila = (ViewGroup) lista.getChildAt(i);
+            View caja = (View) fila.findViewById(R.id.etCifra).getParent();
+            View nombre = fila.findViewById(R.id.tvNombreCampo);
+            View bloque = (View) nombre.getParent();
+            View filaQueBaja = (View) bloque.getParent();
+            assertTrue(donde + " la caja de la cifra se sale de su fila", caja.getBottom() <= filaQueBaja.getHeight() - Math.round(5 * dp)
+                    && caja.getTop() >= Math.round(5 * dp));
+            if (bloque.getTop() == caja.getTop() || Math.abs(bloque.getBottom() - caja.getBottom()) > 1) {
+                // En la misma línea (no ha bajado): centros a menos de 2 dp.
+                if (bloque.getBottom() <= caja.getTop()) continue; // ha bajado bajo el nombre
+                assertTrue(donde + " nombre y campo sin centrar (" + bloque.getTop() + "-" + bloque.getBottom() + " frente a "
+                        + caja.getTop() + "-" + caja.getBottom() + ")",
+                        Math.abs((bloque.getTop() + bloque.getBottom()) - (caja.getTop() + caja.getBottom())) <= Math.round(4 * dp));
+            }
+        }
         for (int id : new int[]{ R.id.btnBaseCien, R.id.btnBaseRacion }) {
             assertTrue(donde + " " + c.getResources().getResourceEntryName(id) + " a menos de 48 dp",
                     raiz.findViewById(id).getHeight() >= Math.round(48 * dp) - 1);

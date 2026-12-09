@@ -25,5 +25,8 @@
         <!-- Lo que se mete a la izquierda el segundo hijo cuando baja bajo el primero: para que quede
              alineado con el texto y no con el borde de la fila (Añadir alimento, lote 3b-1). -->
         <attr name="filaSangriaAbajo" format="dimension" />
+        <!-- En la misma línea, los dos hijos centrados en vertical y no por abajo (la fila de una cifra de crear
+             alimento: el nombre al centro de su campo). Lo mismo que setCentrados(true). -->
+        <attr name="filaCentrados" format="boolean" />
     </declare-styleable>
 </resources>

@@ -47,6 +47,7 @@ public class FilaQueBaja extends ViewGroup {
         porLineaBase = a.getBoolean(R.styleable.FilaQueBaja_filaPorLineaBase, false);
         minimoPrimero = a.getDimensionPixelSize(R.styleable.FilaQueBaja_filaMinimoPrimero, 0);
         sangriaAbajo = a.getDimensionPixelSize(R.styleable.FilaQueBaja_filaSangriaAbajo, 0);
+        centrados = a.getBoolean(R.styleable.FilaQueBaja_filaCentrados, false);
         a.recycle();
     }
 
