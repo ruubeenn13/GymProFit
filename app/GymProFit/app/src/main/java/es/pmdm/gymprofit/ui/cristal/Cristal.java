@@ -92,6 +92,9 @@ public class Cristal extends Drawable {
     public static final int TARJETA = 0, LENTE = 1, ORO = 2, ORO_FILA = 3, VIVO = 4, VIVO_OPACO = 5, VIVO_GRUESO = 6;
     public static final int MARCA = 7;
     public static final int CAMPO = 8, CAMPO_FOCO = 9, CAMPO_RESALTADO = 10;
+    // El buscador de Añadir (lote 3b-1): el relleno de un campo con un canto propio, medido contra el
+    // fondo ambiental y no contra una tarjeta.
+    public static final int BUSQUEDA = 11;
 
     /** El ángulo del degradado del relleno, como en CSS: 0 hacia arriba, 90 hacia la derecha. */
     static final float ANGULO = 160f;
@@ -265,12 +268,14 @@ public class Cristal extends Drawable {
                 trazo.setStrokeWidth(grosor);
                 // Sigue: el relleno es el del campo.
             case CAMPO_RESALTADO:
+            case BUSQUEDA:
             case CAMPO:
                 a = R.color.gp_cristal_campo_alto;
                 m = R.color.gp_cristal_campo_medio;
                 b = R.color.gp_cristal_campo_bajo;
                 if (tipo == CAMPO) borde = R.color.gp_cristal_campo_borde;
                 else if (tipo == CAMPO_RESALTADO) borde = R.color.gp_cristal_campo_borde_resaltado;
+                else if (tipo == BUSQUEDA) borde = R.color.gp_cristal_busqueda_borde;
                 // Un canto de tinta y nada más: el brillo blanco de arriba lo taparía.
                 brillo = brilloBajo = canto = 0;
                 break;

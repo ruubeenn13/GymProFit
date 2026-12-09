@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_cifra — cada cifra de la ficha del alimento sobre cristal (GP-285, lote 3b-1): cristal
+     estático de radio 16, como el de antes (bg_cifra_ficha). Lo dibuja Cristal. -->
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    class="es.pmdm.gymprofit.ui.cristal.Cristal"
+    app:cristalRadio="@dimen/radio_cifra_ficha" />

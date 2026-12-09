@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Atributos de SelectorPildora (GP-224): las opciones y el nombre del grupo desde el layout. -->
 <resources>
+    <!-- La pista del selector, si el tema la pide distinta de colorSurfaceVariant (el tema de cristal,
+         GP-285 lote 3b-1: en claro, la pista oscura no deja leer las opciones sobre el brillo naranja). -->
+    <attr name="gpSelectorPista" format="color|reference" />
+
     <declare-styleable name="SelectorPildora">
         <!-- Lo que se ve en cada opción («Semana», «Mes»). -->
         <attr name="selectorOpciones" format="reference" />
