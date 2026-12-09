@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  item_campo_etiqueta — una cifra de «Como en la etiqueta» (lote 1.6.2): el punto del macro,
+  item_campo_etiqueta — una cifra de «Como en la etiqueta» (lote 1.6.2; campo de cristal desde GP-285,
+  lote 3b-2a, 48 dp de alto y el error con su icono): el punto del macro,
   su nombre (y «opcional» si lo es) y la caja con la cifra y su unidad. El error, debajo, en
   el mismo campo. Con letra grande, el nombre baja de línea; la caja no se encoge.
 -->
@@ -24,7 +25,7 @@
             android:background="@drawable/bg_punto_macro"
             android:importantForAccessibility="no" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvNombreCampo"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -39,9 +40,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:layout_marginBottom="6dp"
-            android:background="@drawable/bg_campo_cifra"
+            android:background="@drawable/bg_cristal_campo"
             android:gravity="center_vertical|end"
-            android:minHeight="44dp"
+            android:minHeight="48dp"
             android:orientation="horizontal"
             android:paddingStart="10dp"
             android:paddingEnd="12dp">
@@ -59,7 +60,7 @@
                 android:inputType="numberDecimal"
                 android:digits="0123456789.,"
                 android:maxLength="7"
-                android:minHeight="44dp"
+                android:minHeight="48dp"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_subtitle"
                 android:textStyle="bold" />
@@ -75,14 +76,10 @@
         </LinearLayout>
     </LinearLayout>
 
-    <TextView
+    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
         android:id="@+id/tvErrorCampo"
+        style="@style/Widget.GymProFit.ErrorCampo.Cristal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:accessibilityLiveRegion="polite"
-        android:gravity="end"
-        android:textColor="?attr/colorError"
-        android:textSize="@dimen/text_eyebrow"
-        android:visibility="gone" />
+        android:layout_marginBottom="8dp" />
 </LinearLayout>

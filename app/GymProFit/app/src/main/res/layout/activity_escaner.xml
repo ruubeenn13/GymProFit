@@ -1,19 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  activity_escaner — escanear un código de barras (tablero 6, lote 1.6.1).
-  La imagen de la cámara a pantalla completa, el marco con sus esquinas y la línea,
-  arriba cerrar, «Escanear» y la linterna, y el aviso de qué pasa. Abajo, «Escribir el
-  código». Al leer, sube la hoja: el producto con sus cifras, «Cambiar cantidad»,
-  «Añadir a la merienda» y «Escanear otro»; o «No lo tenemos todavía», o sin cupo o sin
-  red, con reintentar. Sin permiso de cámara, lo explica y deja escribir el código o ir
-  a los ajustes.
+  activity_escaner — escanear un código de barras (tablero 6, lote 1.6.1); en Liquid Glass desde GP-285,
+  lote 3b-2a. La imagen de la cámara a pantalla completa, el marco con sus esquinas y la línea, arriba
+  cerrar, «Escanear» y la linterna, y el aviso de qué pasa. Abajo, «Escribir el código». Al leer, sube
+  la hoja: el producto con sus cifras, «Cambiar cantidad», «Añadir a la merienda» y «Escanear otro»; o
+  «No lo tenemos todavía», o sin cupo o sin red, con reintentar. Sin permiso de cámara, lo explica y
+  deja escribir el código o ir a los ajustes.
+
+  La cámara es contenido en movimiento: NADA de lo que va encima es cristal vivo ni desenfoca. Todo
+  (los botones redondos, el título, el aviso, «Escribir el código», la hoja y el panel sin permiso) es
+  la superficie opaca del cristal, la del nivel 3 (Cristal.VIVO_OPACO), de modo que su texto se lee sobre
+  cualquier imagen sin depender de ella. Los botones son BotonCristal con app:cristalOpaco. En cada
+  estado se ve un solo principal (BotonMarca): «Añadir…» con el producto, «Crear con este código» o
+  «Reintentar» con el resto de la hoja, «Abrir los ajustes» sin permiso; la cámara sola no tiene.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black">
+    android:background="@android:color/black"
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
     <androidx.camera.view.PreviewView
         android:id="@+id/previewEscaner"
@@ -42,71 +49,102 @@
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <ImageButton
+            <es.pmdm.gymprofit.ui.widget.BotonCristal
                 android:id="@+id/btnCerrarEscaner"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_velo_escaner"
+                style="@style/Widget.GymProFit.Boton.Cristal"
+                android:layout_width="@dimen/zona_tactil"
+                android:layout_height="@dimen/zona_tactil"
                 android:contentDescription="@string/escaner_cerrar"
-                android:src="@drawable/ic_ms_close"
-                app:tint="@color/gp_escaner_texto" />
+                android:minWidth="0dp"
+                android:padding="0dp"
+                app:cristalOpaco="true"
+                app:icon="@drawable/ic_ms_close"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="24dp" />
 
-            <TextView
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:accessibilityHeading="true"
-                android:text="@string/escaner_titulo"
-                android:textAppearance="@style/TextAppearance.GymProFit.Headline"
-                android:textSize="@dimen/text_headline"
-                android:textColor="@color/gp_escaner_texto"
-                tools:targetApi="28" />
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp">
 
-            <ImageButton
+                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:accessibilityHeading="true"
+                    android:background="@drawable/bg_cristal_opaco"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:minHeight="40dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:text="@string/escaner_titulo"
+                    android:textAppearance="@style/TextAppearance.GymProFit.Headline"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="@dimen/text_headline"
+                    tools:targetApi="28" />
+            </FrameLayout>
+
+            <es.pmdm.gymprofit.ui.widget.BotonCristal
                 android:id="@+id/btnLinterna"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_velo_escaner"
+                style="@style/Widget.GymProFit.Boton.Cristal"
+                android:layout_width="@dimen/zona_tactil"
+                android:layout_height="@dimen/zona_tactil"
                 android:contentDescription="@string/escaner_linterna_encender"
-                android:src="@drawable/ic_ms_flashlight_off"
-                app:tint="@color/gp_escaner_texto" />
+                android:minWidth="0dp"
+                android:padding="0dp"
+                app:cristalOpaco="true"
+                app:icon="@drawable/ic_ms_flashlight_off"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="24dp" />
         </LinearLayout>
 
-        <TextView
+        <!-- El aviso de qué pasa: la superficie opaca, con su icono cuando es un resultado (leído). -->
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvAvisoEscaner"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="36dp"
-            android:minHeight="40dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:gravity="center_vertical"
-            android:drawablePadding="8dp"
+            android:layout_marginTop="28dp"
             android:accessibilityLiveRegion="polite"
-            android:background="@drawable/bg_velo_escaner"
+            android:background="@drawable/bg_cristal_opaco"
+            android:drawablePadding="8dp"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:text="@string/escaner_apunta"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/text_body"
-            android:textStyle="bold"
-            android:textColor="@color/gp_escaner_texto" />
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <com.google.android.material.button.MaterialButton
+    <es.pmdm.gymprofit.ui.widget.BotonCristal
         android:id="@+id/btnEscribirCodigo"
-        style="@style/Widget.Material3.Button.TextButton.Icon"
+        style="@style/Widget.GymProFit.Boton.Cristal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginBottom="40dp"
-        android:minHeight="48dp"
+        android:maxLines="3"
+        android:minHeight="@dimen/zona_tactil"
         android:text="@string/escaner_escribir"
         android:textSize="@dimen/text_body"
-        android:textColor="@color/gp_escaner_texto"
-        app:icon="@drawable/ic_ms_keyboard"
-        app:iconTint="@color/gp_escaner_texto" />
+        app:cristalOpaco="true"
+        app:icon="@drawable/ic_ms_keyboard" />
 
-    <!-- Sin permiso de cámara: qué pasa y qué se puede hacer. -->
+    <!-- Sin permiso de cámara: qué pasa y qué se puede hacer. «Abrir los ajustes» es el principal; escribir
+         el código, el secundario de abajo. -->
     <LinearLayout
         android:id="@+id/panelSinPermiso"
         android:layout_width="match_parent"
@@ -114,211 +152,200 @@
         android:layout_gravity="center"
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
-        android:orientation="vertical"
+        android:background="@drawable/bg_hoja_cristal"
         android:gravity="center_horizontal"
+        android:orientation="vertical"
         android:padding="20dp"
-        android:background="@drawable/bg_velo_escaner"
         android:visibility="gone">
 
-        <TextView
+        <ImageView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_ms_photo_camera"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvSinPermisoTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:accessibilityHeading="true"
             android:gravity="center"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/text_subtitle"
             android:textStyle="bold"
-            android:textColor="@color/gp_escaner_texto" />
+            tools:targetApi="28" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvSinPermisoTexto"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:textSize="@dimen/text_body"
-            android:textColor="@color/gp_escaner_texto" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="@dimen/text_body" />
 
-        <com.google.android.material.button.MaterialButton
+        <es.pmdm.gymprofit.ui.widget.BotonMarca
             android:id="@+id/btnAjustesCamara"
-            style="@style/Widget.GymProFit.BotonPildora"
+            style="@style/Widget.GymProFit.Boton.Marca"
             android:layout_width="match_parent"
             android:layout_marginTop="16dp"
-            android:text="@string/escaner_abrir_ajustes" />
+            android:maxLines="3"
+            android:minHeight="52dp"
+            android:text="@string/escaner_abrir_ajustes"
+            android:textSize="@dimen/text_subtitle"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- La hoja: producto, no existe, sin cupo o sin red. -->
-    <LinearLayout
+    <!-- La hoja: producto, no existe, sin cupo o sin red. Una tarjeta flotante en la superficie opaca;
+         si el contenido no cabe (letra grande), se desplaza dentro. -->
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/hojaEscaner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="18dp"
-        android:paddingBottom="24dp"
-        android:background="@drawable/bg_hoja_escaner"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_hoja_cristal"
         android:clickable="true"
         android:focusable="false"
         android:visibility="gone">
 
-        <ProgressBar
-            android:id="@+id/pbEscaner"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_gravity="center_horizontal"
-            android:indeterminateTint="?attr/colorPrimary"
-            android:contentDescription="@string/escaner_consultando" />
-
-        <!-- «¡Encontrado!» (tablero 27): el aviso de que el código se ha leído, sobre el alimento. -->
         <LinearLayout
-            android:id="@+id/pildoraEncontrado"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/bg_pildora_encontrado"
-            android:gravity="center_vertical"
-            android:minHeight="32dp"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="14dp"
-            android:visibility="gone"
-            android:accessibilityLiveRegion="polite">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_ms_check_circle_fill"
-                app:tint="@color/gp_success" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="@string/escaner_encontrado"
-                android:textColor="@color/gp_success"
-                android:textSize="@dimen/text_label"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/cabezaHoja"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:focusable="true">
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="16dp">
 
-            <FrameLayout
-                android:id="@+id/tileHoja"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:background="@drawable/bg_cifra_progreso">
-
-                <ImageView
-                    android:id="@+id/ivIconoHoja"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_ms_inventory_2"
-                    app:tint="?attr/colorOnSurfaceVariant" />
-            </FrameLayout>
+            <ProgressBar
+                android:id="@+id/pbEscaner"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center_horizontal"
+                android:contentDescription="@string/escaner_consultando"
+                android:indeterminateTint="?attr/colorPrimary" />
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/cabezaHoja"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:orientation="vertical">
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/tileHoja"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_icono_cristal">
+
+                    <ImageView
+                        android:id="@+id/ivIconoHoja"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_ms_inventory_2"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </FrameLayout>
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:id="@+id/tvTituloHoja"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:maxLines="2"
-                        android:ellipsize="end"
+                        android:maxLines="3"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="@dimen/text_subtitle"
-                        android:textStyle="bold"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textStyle="bold" />
+
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                        android:id="@+id/tvTextoHoja"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/text_caption" />
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tvTextoHoja"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textSize="@dimen/text_caption"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
+
+            <es.pmdm.gymprofit.ui.widget.FilaCifras
+                android:id="@+id/cifrasHoja"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:focusable="true"
+                android:orientation="horizontal">
+
+                <include android:id="@+id/cifraHojaKcal" layout="@layout/item_cifra_plana" />
+
+                <Space android:layout_width="8dp" android:layout_height="1dp" />
+
+                <include android:id="@+id/cifraHojaProteina" layout="@layout/item_cifra_plana" />
+
+                <Space android:layout_width="8dp" android:layout_height="1dp" />
+
+                <include android:id="@+id/cifraHojaCarb" layout="@layout/item_cifra_plana" />
+
+                <Space android:layout_width="8dp" android:layout_height="1dp" />
+
+                <include android:id="@+id/cifraHojaGrasa" layout="@layout/item_cifra_plana" />
+            </es.pmdm.gymprofit.ui.widget.FilaCifras>
+
+            <!-- El principal primero y el secundario después: en fila o, si no caben, uno sobre otro. -->
+            <es.pmdm.gymprofit.ui.widget.FilaBotones
+                android:id="@+id/botonesHoja"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <es.pmdm.gymprofit.ui.widget.BotonMarca
+                    android:id="@+id/btnHojaPrincipal"
+                    style="@style/Widget.GymProFit.Boton.Marca"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:maxLines="3"
+                    android:minHeight="52dp"
+                    android:textSize="@dimen/text_subtitle"
+                    android:textStyle="bold" />
+
+                <es.pmdm.gymprofit.ui.widget.BotonCristal
+                    android:id="@+id/btnHojaSecundario"
+                    style="@style/Widget.GymProFit.Boton.Cristal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:maxLines="3"
+                    android:minHeight="52dp"
+                    android:textSize="@dimen/text_body"
+                    app:cristalSobreVivo="true" />
+            </es.pmdm.gymprofit.ui.widget.FilaBotones>
+
+            <es.pmdm.gymprofit.ui.widget.BotonCristal
+                android:id="@+id/btnOtroMas"
+                style="@style/Widget.GymProFit.Boton.Cristal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:maxLines="3"
+                android:minHeight="@dimen/zona_tactil"
+                android:text="@string/escaner_otro"
+                android:textSize="@dimen/text_body"
+                app:cristalSobreVivo="true"
+                app:icon="@drawable/ic_ms_barcode_scanner"
+                app:iconSize="20dp" />
         </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/cifrasHoja"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="horizontal"
-            android:focusable="true">
-
-            <include android:id="@+id/cifraHojaKcal" layout="@layout/item_cifra_ficha" />
-
-            <Space android:layout_width="8dp" android:layout_height="1dp" />
-
-            <include android:id="@+id/cifraHojaProteina" layout="@layout/item_cifra_ficha" />
-
-            <Space android:layout_width="8dp" android:layout_height="1dp" />
-
-            <include android:id="@+id/cifraHojaCarb" layout="@layout/item_cifra_ficha" />
-
-            <Space android:layout_width="8dp" android:layout_height="1dp" />
-
-            <include android:id="@+id/cifraHojaGrasa" layout="@layout/item_cifra_ficha" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/botonesHoja"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnHojaSecundario"
-                style="@style/Widget.GymProFit.BotonPildora.Contorno"
-                android:layout_width="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:minHeight="52dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnHojaPrincipal"
-                style="@style/Widget.GymProFit.BotonPildora"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:minHeight="52dp"
-                android:textSize="@dimen/text_subtitle" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnOtroMas"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="6dp"
-            android:minHeight="48dp"
-            android:text="@string/escaner_otro"
-            android:textSize="@dimen/text_body"
-            app:icon="@drawable/ic_ms_barcode_scanner"
-            app:iconSize="20dp" />
-    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </FrameLayout>

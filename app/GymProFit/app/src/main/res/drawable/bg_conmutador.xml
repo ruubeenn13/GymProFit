@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- bg_conmutador — el carril de «100 g | 1 unidad» (lote 1.6.2): radio 20, fondo de la pantalla. -->
+<!-- bg_conmutador — el carril de «100 g | 1 unidad» (lote 1.6.2; GP-285, lote 3b-2a): radio 20, la pista
+     del selector de cristal (gpSelectorPista, la misma de las pestañas de Añadir alimento). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="20dp" />
-    <solid android:color="?android:attr/colorBackground" />
+    <solid android:color="?attr/gpSelectorPista" />
 </shape>

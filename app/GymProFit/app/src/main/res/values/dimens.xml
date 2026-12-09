@@ -283,6 +283,8 @@
     <!-- El canto de un campo con foco (bg_cristal_campo). -->
     <dimen name="cristal_campo_foco">2dp</dimen>
     <dimen name="radio_campo_serie">10dp</dimen>
+    <!-- El campo de texto o de cifra de crear un alimento o un plato (lote 3b-2a): el de antes, 16. -->
+    <dimen name="radio_campo_texto">16dp</dimen>
     <!-- El velo que desvanece la lista junto al canto de un cristal vivo bajo el que pasa (el
          resumen y el descanso de la Sesión en vivo; CantoVivo): opaco desde un cuarto de radio
          por dentro del cristal hasta envivo_velo_margen por fuera, y de ahí una rampa que da para

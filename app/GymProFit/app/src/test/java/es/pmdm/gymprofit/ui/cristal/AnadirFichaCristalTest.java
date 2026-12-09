@@ -173,22 +173,22 @@ public class AnadirFichaCristalTest {
         }
     }
 
-    // No tocar lo que es de otros lotes: el escáner, crear alimento y plato y la hoja de comida.
+    // No tocar lo que es de otros lotes: la hoja de elegir comida (el escáner y crear alimento y plato
+    // pasaron a cristal en el lote 3b-2a: EscanerCrearBotonesTest y ContrasteCristalTest los guardan).
     @Test
     public void lo_de_otros_lotes_sigue_como_estaba() throws Exception {
-        for (String ajeno : new String[]{ "activity_escaner", "activity_crear_alimento", "activity_crear_plato" }) {
-            assertFalse(ajeno + " no es de este lote", texto("res/layout/" + ajeno + ".xml").contains("ThemeOverlay.GymProFit.Cristal"));
-        }
-        // Las cifras que comparten siguen siendo las opacas; la ficha tiene las suyas de cristal.
-        assertTrue(texto("res/layout/activity_escaner.xml").contains("@layout/item_cifra_ficha"));
         String ficha = texto("res/layout/activity_ficha_alimento.xml");
         assertFalse(ficha.contains("@layout/item_cifra_ficha"));
         assertEquals(4, ficha.split("@layout/item_cifra_cristal", -1).length - 1);
-        for (String clase : new String[]{ "nutricion/ElegirComida", "activities/EscanerActivity",
-                "activities/CrearAlimentoActivity", "activities/CrearPlatoActivity" }) {
+        for (String clase : new String[]{ "nutricion/ElegirComida" }) {
             assertFalse(clase + " no es de este lote",
                     texto("java/es/pmdm/gymprofit/ui/" + clase + ".java").contains("FondoAmbiental.nutricion("));
         }
+        // El escáner y crear alimento y plato, ya en cristal (lote 3b-2a): tema, fondo y sin cifras opacas.
+        for (String propio : new String[]{ "activity_escaner", "activity_crear_alimento", "activity_crear_plato" }) {
+            assertTrue(propio + " lleva el tema de cristal", texto("res/layout/" + propio + ".xml").contains("ThemeOverlay.GymProFit.Cristal"));
+        }
+        assertFalse(texto("res/layout/activity_escaner.xml").contains("@layout/item_cifra_ficha"));
     }
 
     // El código de las dos pantallas no vuelve a los colores de la tarjeta opaca.
