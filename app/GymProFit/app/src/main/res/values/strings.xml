@@ -1892,8 +1892,8 @@
     <string name="plato_nombre">Nombre</string>
     <string name="plato_seccion_ingredientes">Ingredientes</string>
     <plurals name="plato_total_ingredientes">
-        <item quantity="one">%1$d · %2$s kcal en total</item>
-        <item quantity="other">%1$d · %2$s kcal en total</item>
+        <item quantity="one">%1$d ingrediente · %2$s kcal</item>
+        <item quantity="other">%1$d ingredientes · %2$s kcal</item>
     </plurals>
     <string name="plato_anadir_ingrediente">Añadir ingrediente</string>
     <string name="plato_escanear_a11y">Escanear un ingrediente</string>
