@@ -91,7 +91,7 @@ Todo cambio funcional se anota en `CHANGELOG.md` con su hash.
 Reglas fijas: no hace falta repetirlas en cada encargo.
 
 - **Flujo.** Rama por tarea → CI en verde → fusión en `main` → esperar a que Render despliegue la API (`/actuator/info` da el commit) → comprobar en producción con cuentas de prueba, que luego se borran → borrar la rama. Un lote **no cambia `versionName` ni crea etiqueta** (DEC-056).
-- **Ramas.** GitHub Flow: `main` es la única rama permanente; no hay `develop` ni `release/*`.
+- **Ramas.** GitHub Flow: `main` es la única rama permanente; no hay `develop` ni `release/*`. Detalle y revisión de Dependabot: `documentacion/CONVENCION_RAMAS.md`.
   - Nombre `<tipo>/<id>-<descripcion-corta>`, en minúsculas, ASCII y con guiones. Tipos: `feature/`, `fix/`, `hotfix/` (solo con producción rota), `refactor/`, `chore/` y `docs/`. Son tipos de rama, no de commit: el `chore` que se excluye en *Commits* sigue excluido en los mensajes.
   - El nombre exacto lo da el encargo. Si no lo da, se pregunta antes de crear la rama.
   - Las ramas `dependabot/...` no se renombran. Las anteriores a esta regla terminan con el nombre que tienen.
