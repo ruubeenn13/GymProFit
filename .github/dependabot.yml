@@ -16,12 +16,15 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     # Agrupa los minor/patch en un solo PR (menos ruido); los major van sueltos.
-    # Spring Boot y Flyway suben de versión mayor juntos, en GP-137 (migración a
-    # Spring Boot 4): sueltos rompen la compatibilidad entre ellos.
+    # Spring Boot, Flyway y springdoc suben de versión mayor juntos, en GP-137
+    # (migración a Spring Boot 4): sueltos rompen la compatibilidad entre ellos
+    # (springdoc 3.x exige Spring Boot 4).
     ignore:
       - dependency-name: "org.springframework.boot:*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "org.flywaydb:*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "org.springdoc:*"
         update-types: ["version-update:semver-major"]
     groups:
       maven-minor-patch:
