@@ -126,6 +126,9 @@
     <color name="gp_ambiente_sesion_3">#663C5AC8</color>
     <!-- «Descartar la sesión», texto sobre el fondo, sin cristal debajo. -->
     <color name="gp_cristal_error">@color/gp_error</color>
+    <!-- El mensaje de error dentro de una tarjeta (lote 3b-2a): el rojo claro de Material, que pasa 4,5:1 sobre
+         el punto más azul de la tarjeta (el gp_error se quedaba en 2,96:1). -->
+    <color name="gp_cristal_error_texto">#FFB4AB</color>
     <!-- La fila dorada de un récord en la Sesión en vivo: un surco oscuro bajo el tinte dorado y
          el dorado claro de la maqueta para lo que se escribe encima. -->
     <color name="gp_cristal_oro_surco">#40000000</color>
@@ -145,7 +148,9 @@
     <color name="gp_cristal_campo_alto">@color/gp_cristal_pista</color>
     <color name="gp_cristal_campo_medio">@color/gp_cristal_pista</color>
     <color name="gp_cristal_campo_bajo">@color/gp_cristal_pista</color>
-    <color name="gp_cristal_campo_borde">#7CFFFFFF</color>
+    <color name="gp_cristal_campo_borde">#96FFFFFF</color>
+    <!-- Más marcado que antes (lote 3b-2a): sobre una tarjeta de cristal, el de #7C se quedaba en 2,71:1. El del
+         buscador y el de una fila resaltada se quedan donde estaban (sus topes de 4,5:1 miden contra otro fondo). -->
     <color name="gp_cristal_campo_borde_resaltado">#94FFFFFF</color>
     <!-- Cristal estático: relleno a 160° blanco 16 % → 5 % (al 55 %) → 9 %, borde 18 % y brillo
          superior 35 %. -->
@@ -190,7 +195,7 @@
          la pista se mide contra su relleno). Y las barras apagadas de una gráfica: blanco al
          45 % y no al 20 %, para que cada barra dé 3:1 contra el cristal. -->
     <color name="gp_cristal_pista">#66000000</color>
-    <color name="gp_cristal_busqueda_borde">@color/gp_cristal_campo_borde</color>
+    <color name="gp_cristal_busqueda_borde">#7CFFFFFF</color>
     <color name="gp_cristal_barra_tenue">#73FFFFFF</color>
     <!-- Cristal vivo (barra, barra de sesión, hoja del «+»): el tinte sobre el desenfoque
          (niveles 1 y 2) y la superficie opaca del nivel 3. El tinte va al 72–62 % y no al

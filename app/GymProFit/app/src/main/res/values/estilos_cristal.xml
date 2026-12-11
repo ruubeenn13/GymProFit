@@ -117,6 +117,20 @@
         <item name="android:textColor">@color/gp_cristal_acento</item>
     </style>
 
+    <!-- El error de un campo de un formulario sobre cristal (crear un alimento o un plato; GP-285,
+         lote 3b-2a): el icono y el texto lo dicen, y el color acompaña, nunca solo (DEC-019). Va en
+         gp_cristal_error_texto, medido sobre la tarjeta en el peor punto. Se pone visible cuando hay error. -->
+    <style name="Widget.GymProFit.ErrorCampo.Cristal" parent="">
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:drawableTint">@color/gp_cristal_error_texto</item>
+        <item name="android:drawableStart">@drawable/ic_ms_error</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/gp_cristal_error_texto</item>
+        <item name="android:textSize">@dimen/text_eyebrow</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
     <!-- ══ Lo de dentro de un cristal vivo (la hoja del «+», la barra de la sesión) ══ -->
     <style name="ThemeOverlay.GymProFit.CristalVivo" parent="">
         <item name="colorOnSurface">@color/gp_cristal_texto</item>

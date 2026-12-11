@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_opaco — una píldora de la superficie opaca del cristal, para lo que va sobre la cámara
+     del escáner (GP-285, lote 3b-2a): el título y el aviso. Detrás hay una imagen que se mueve, así que
+     no es translúcida ni desenfoca (DEC-070: sin cristal vivo sobre la cámara): es la superficie del
+     nivel 3, medida contra el peor fondo posible. Lo dibuja Cristal (tipo «vivo_opaco»). Sin radio, la
+     mitad del alto. -->
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    class="es.pmdm.gymprofit.ui.cristal.Cristal"
+    app:cristalTipo="vivo_opaco" />

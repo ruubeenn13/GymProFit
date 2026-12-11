@@ -25,6 +25,9 @@ import es.pmdm.gymprofit.ui.cristal.NivelCristal;
 // claro que pueda quedar detrás (ContrasteCristalTest). En claro su borde es tinta al 20 %
 // (gp_cristal_boton_borde): con el blanco del cristal, sobre una tarjeta clara no se veía.
 //
+// Con app:cristalOpaco (el escáner: detrás hay la imagen de la cámara, que se mueve) lleva esa
+// superficie opaca en todos los niveles: así su texto se lee sobre cualquier imagen.
+//
 // No cambia de forma al pulsarlo: se hunde (Hundir). El nivel se mira al crearlo: si cambia
 // el alto contraste con la pantalla abierta, se ve al volver a crearla.
 // ============================================================
@@ -38,10 +41,12 @@ public class BotonCristal extends BotonExpresivo {
         super(context, attrs);
         android.content.res.TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.BotonCristal);
         boolean sobreVivo = a.getBoolean(R.styleable.BotonCristal_cristalSobreVivo, false);
+        // Sobre la cámara (GP-285, lote 3b-2a): la superficie opaca en todos los niveles.
+        boolean opacoSiempre = a.getBoolean(R.styleable.BotonCristal_cristalOpaco, false);
         a.recycle();
         // Encima de un cristal vivo (el panel del descanso) no cambia con el nivel: en el 3 el
         // panel ya es la superficie opaca, y un botón opaco encima no se distinguiría de él.
-        boolean opaco = !sobreVivo && NivelCristal.actual(context) == NivelCristal.OPACO;
+        boolean opaco = opacoSiempre || (!sobreVivo && NivelCristal.actual(context) == NivelCristal.OPACO);
         setBackgroundTintList(null);
         Cristal fondo = new Cristal(context, opaco ? Cristal.VIVO_OPACO : Cristal.TARJETA, -1f);
         // En claro, un canto que se vea sobre una tarjeta clara (en oscuro, el del cristal).

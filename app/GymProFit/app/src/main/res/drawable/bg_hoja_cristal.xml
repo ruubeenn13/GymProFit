@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_hoja_cristal — la hoja que sube sobre la cámara del escáner y la que sale al guardar un plato
+     (GP-285, lote 3b-2a): una tarjeta flotante de radio 28 en la superficie opaca del cristal. No es
+     cristal vivo ni desenfoca: detrás hay una imagen que se mueve (escáner) o la pantalla oscurecida con
+     su velo (plato), y el texto de dentro no puede depender de ello. Lo dibuja Cristal. -->
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    class="es.pmdm.gymprofit.ui.cristal.Cristal"
+    app:cristalRadio="@dimen/radio_protagonista"
+    app:cristalTipo="vivo_opaco" />

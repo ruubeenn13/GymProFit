@@ -1,56 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  item_campo_etiqueta — una cifra de «Como en la etiqueta» (lote 1.6.2): el punto del macro,
+  item_campo_etiqueta — una cifra de «Como en la etiqueta» (lote 1.6.2; campo de cristal desde GP-285,
+  lote 3b-2a, 48 dp de alto y el error con su icono): el punto del macro,
   su nombre (y «opcional» si lo es) y la caja con la cifra y su unidad. El error, debajo, en
   el mismo campo. Con letra grande, el nombre baja de línea; la caja no se encoge.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_raya_arriba"
     android:orientation="vertical">
 
-    <LinearLayout
+    <!-- Con letra grande el campo (que crece con ella) y el nombre no caben en una línea: si al nombre le quedan
+         menos de 96 dp, el campo baja bajo él y ninguna cifra ni palabra se parte (revisor de UI, lote 3b-2a). -->
+    <es.pmdm.gymprofit.ui.widget.FilaQueBaja
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
         android:minHeight="52dp"
-        android:orientation="horizontal">
-
-        <View
-            android:id="@+id/vPuntoCampo"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/bg_punto_macro"
-            android:importantForAccessibility="no" />
-
-        <TextView
-            android:id="@+id/tvNombreCampo"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="10dp"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/text_fila" />
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        app:filaCentrados="true"
+        app:filaMinimoPrimero="96dp">
 
         <LinearLayout
-            android:layout_width="104dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="6dp"
-            android:background="@drawable/bg_campo_cifra"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/vPuntoCampo"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_punto_macro"
+                android:importantForAccessibility="no" />
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvNombreCampo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="10dp"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="@dimen/text_fila" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_cristal_campo"
             android:gravity="center_vertical|end"
-            android:minHeight="44dp"
+            android:minHeight="48dp"
+            android:minWidth="104dp"
             android:orientation="horizontal"
             android:paddingStart="10dp"
             android:paddingEnd="12dp">
 
             <EditText
                 android:id="@+id/etCifra"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:background="@null"
                 android:fontFeatureSettings="tnum"
                 android:gravity="end|center_vertical"
@@ -59,7 +70,8 @@
                 android:inputType="numberDecimal"
                 android:digits="0123456789.,"
                 android:maxLength="7"
-                android:minHeight="44dp"
+                android:minEms="4"
+                android:minHeight="48dp"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_subtitle"
                 android:textStyle="bold" />
@@ -73,16 +85,12 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="@dimen/text_label" />
         </LinearLayout>
-    </LinearLayout>
+    </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
 
-    <TextView
+    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
         android:id="@+id/tvErrorCampo"
+        style="@style/Widget.GymProFit.ErrorCampo.Cristal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:accessibilityLiveRegion="polite"
-        android:gravity="end"
-        android:textColor="?attr/colorError"
-        android:textSize="@dimen/text_eyebrow"
-        android:visibility="gone" />
+        android:layout_marginBottom="8dp" />
 </LinearLayout>

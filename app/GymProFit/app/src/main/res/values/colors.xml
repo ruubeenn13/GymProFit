@@ -186,7 +186,9 @@
     esquinas y el verde de «leído» son los del lienzo en los dos temas, no los del tema. -->
     <color name="gp_escaner_texto">#F2F2F3</color>
     <color name="gp_escaner_leido">#4ADE80</color>
-    <color name="gp_escaner_velo">#C70B0C0E</color>
+    <!-- El contorno oscuro de las esquinas del marco (lote 3b-2a): sobre una pared blanca, las esquinas
+         blancas no se verían; con su halo, sí en cualquier imagen. -->
+    <color name="gp_escaner_contorno">#B3000000</color>
 
     <color name="ic_launcher_fondo">#0B0C0E</color>
     <!-- La G del arranque (GP-223): los colores del logo, medidos en documentacion/marca/logo.png (la
@@ -252,6 +254,9 @@
     <color name="gp_ambiente_sesion_3">#5C507DFF</color>
     <!-- «Descartar la sesión», texto sobre el fondo, sin cristal debajo. -->
     <color name="gp_cristal_error">#9A1010</color>
+    <!-- El mensaje de error dentro de una tarjeta (crear un alimento o un plato, lote 3b-2a): texto, 4,5:1 sobre
+         el peor punto de la tarjeta. En claro es el mismo rojo. -->
+    <color name="gp_cristal_error_texto">@color/gp_cristal_error</color>
     <!-- La fila dorada de un récord en la Sesión en vivo: en claro no lleva surco, y lo que se
          escribe encima va en un dorado más oscuro que el de la tarjeta. -->
     <color name="gp_cristal_oro_surco">#00000000</color>
@@ -269,14 +274,14 @@
     <color name="gp_cristal_campo_alto">@color/gp_cristal_alto</color>
     <color name="gp_cristal_campo_medio">@color/gp_cristal_medio</color>
     <color name="gp_cristal_campo_bajo">@color/gp_cristal_bajo</color>
-    <color name="gp_cristal_campo_borde">#8C15171B</color>
+    <color name="gp_cristal_campo_borde">#9C15171B</color>
     <!-- El canto del buscador de Añadir, sobre el fondo y no sobre una tarjeta (lote 3b-1): el del campo
          se quedaba en 2,56:1 sobre el brillo naranja con el relleno de cristal debajo (revisor de UI). -->
     <color name="gp_cristal_busqueda_borde">#B315171B</color>
     <!-- El canto del campo en una fila resaltada (la dorada de un récord, la lente de la serie
          en curso): en claro, el mismo (esas filas y la tarjeta tienen casi la misma luz); en
          oscuro, el suyo. -->
-    <color name="gp_cristal_campo_borde_resaltado">@color/gp_cristal_campo_borde</color>
+    <color name="gp_cristal_campo_borde_resaltado">#8C15171B</color>
     <!-- Cristal estático: relleno a 160° blanco 62 % → 34 % (al 55 %) → 48 %, borde blanco 80 %,
          brillo superior blanco 100 %, línea inferior blanca 40 %, filo exterior de 0,5 dp y
          sombra suave (28 dp de difuminado, 10 hacia abajo), que en oscuro no hay. -->

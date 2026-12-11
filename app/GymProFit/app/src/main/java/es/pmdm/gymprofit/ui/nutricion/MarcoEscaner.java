@@ -29,6 +29,7 @@ import es.pmdm.gymprofit.utils.Movimiento;
 public class MarcoEscaner extends View {
 
     private final Paint esquinas = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint contorno = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint linea = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path camino = new Path();
     private final RectF caja = new RectF();
@@ -49,6 +50,11 @@ public class MarcoEscaner extends View {
         esquinas.setStrokeWidth(4 * dp);
         esquinas.setStrokeCap(Paint.Cap.ROUND);
         esquinas.setColor(blanco);
+        // El halo oscuro de las esquinas: se ven sobre cualquier imagen, también sobre una pared blanca.
+        contorno.setStyle(Paint.Style.STROKE);
+        contorno.setStrokeWidth(8 * dp);
+        contorno.setStrokeCap(Paint.Cap.ROUND);
+        contorno.setColor(ContextCompat.getColor(context, R.color.gp_escaner_contorno));
         linea.setStyle(Paint.Style.FILL);
         linea.setColor(ContextCompat.getColor(context, R.color.gp_primary));
         linea.setShadowLayer(10 * dp, 0, 0, ContextCompat.getColor(context, R.color.gp_primary));
@@ -74,6 +80,14 @@ public class MarcoEscaner extends View {
             setScaleY(1.08f);
             animate().scaleX(1f).scaleY(1f).setDuration(Movimiento.ENCAJA).setInterpolator(Movimiento.ESTANDAR).start();
         }
+        invalidate();
+    }
+
+    /** Código leído pero sin producto (no existe, sin cupo, sin red): esquinas blancas y quietas, sin el verde del acierto. */
+    public void fallar() {
+        leido = true;
+        pararBarrido();
+        esquinas.setColor(blanco);
         invalidate();
     }
 
@@ -139,6 +153,7 @@ public class MarcoEscaner extends View {
         camino.lineTo(caja.left + r, caja.bottom);
         camino.quadTo(caja.left, caja.bottom, caja.left, caja.bottom - r);
         camino.lineTo(caja.left, caja.bottom - largo);
+        canvas.drawPath(camino, contorno);
         canvas.drawPath(camino, esquinas);
 
         if (!leido) {

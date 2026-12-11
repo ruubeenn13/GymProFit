@@ -495,6 +495,106 @@ public class ContrasteCristalTest {
         if (!fallos.isEmpty()) fail(String.join("\n", fallos));
     }
 
+    // ── El escáner y crear un alimento o un plato (lote 3b-2a) ────────────────
+
+    // Crear un alimento o un plato: tarjetas de cristal sobre el fondo de Nutrición con campos de
+    // texto y de cifra (el canto de un campo editable, 3:1 contra fuera y contra dentro sin pasar
+    // de 4,5:1), el error con su icono, las fichas elegibles (cristal; la elegida, la lente), el
+    // conmutador por 100 g, − y + de las raciones y las cifras de «Así queda».
+    @Test
+    public void crear_un_alimento_o_un_plato_se_lee_en_los_dos_temas() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            Set<Integer> fondo = t.fondoNutricion();
+            Set<Integer> tarjeta = t.capas(fondo, CRISTAL);
+            // Lo que se lee dentro de una tarjeta: rótulos, títulos, ayudas y el texto de los datos.
+            for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_acento",
+                    "gp_cristal_exito", "gp_cristal_error_texto", "gp_cristal_proteinas_texto",
+                    "gp_cristal_carbos_texto", "gp_cristal_grasas_texto" }) {
+                t.medir("crear, en una tarjeta", texto, tarjeta, TEXTO, fallos);
+            }
+            // El campo de texto o de cifra: lo escrito y la pista dentro del campo.
+            Set<Integer> campo = t.capas(tarjeta, CAMPO);
+            t.medir("crear, lo escrito en un campo", "gp_cristal_texto", campo, TEXTO, fallos);
+            t.medir("crear, la pista de un campo", "gp_cristal_texto_2", campo, TEXTO, fallos);
+            // Su canto: contra la tarjeta de fuera y contra el relleno de dentro, 3:1 sin pasar de 4,5:1.
+            double fuera = Double.MAX_VALUE, dentro = Double.MAX_VALUE;
+            for (int f : tarjeta) {
+                for (String relleno : CAMPO) {
+                    int interior = Ambiente.sobre(t.color(relleno), f);
+                    int canto = Ambiente.sobre(t.color("gp_cristal_campo_borde"), interior);
+                    fuera = Math.min(fuera, contraste(canto, f));
+                    dentro = Math.min(dentro, contraste(canto, interior));
+                }
+            }
+            INFORME.append(String.format(Locale.ROOT, "%s · crear, canto de un campo: contra la tarjeta %.2f:1, por dentro %.2f:1%n",
+                    t.nombre, fuera, dentro));
+            if (fuera < GRANDE) fallos.add(String.format(Locale.ROOT, "%s crear, canto de un campo contra su tarjeta: %.2f:1 (mínimo 3,0)", t.nombre, fuera));
+            if (fuera > TOPE_CANTO) fallos.add(String.format(Locale.ROOT, "%s crear, canto de un campo contra su tarjeta: %.2f:1 (tope %.1f)", t.nombre, fuera, TOPE_CANTO));
+            if (dentro < GRANDE) fallos.add(String.format(Locale.ROOT, "%s crear, canto de un campo por dentro: %.2f:1 (mínimo 3,0)", t.nombre, dentro));
+            // Las fichas de categoría y de ración: sin elegir, cristal; la elegida, la lente con el acento.
+            t.medir("crear, una ficha sin elegir", "gp_cristal_texto", t.capas(tarjeta, new String[]{ "gp_cristal_boton" }),
+                    TEXTO, fallos);
+            t.medir("crear, la ficha elegida", "gp_cristal_lente_acento", t.capas(tarjeta, new String[]{ "gp_lente" }),
+                    TEXTO, fallos);
+            // El conmutador «100 g | 1 ración»: su pista sobre la tarjeta, el lado sin elegir y el elegido.
+            Set<Integer> pista = t.capas(tarjeta, new String[]{ "gp_cristal_selector_pista" });
+            t.medir("crear, el lado sin elegir del conmutador", "gp_cristal_texto_2", pista, TEXTO, fallos);
+            Set<Integer> elegido = new LinkedHashSet<>();
+            elegido.add(t.color("gp_primary"));
+            t.medir("crear, el lado elegido del conmutador", "gp_on_primary", elegido, TEXTO, fallos);
+            t.medir("crear, el lado elegido contra su pista", "gp_primary", pista, GRANDE, fallos);
+            // − y + de las raciones y los botones de cristal de dentro de una tarjeta.
+            Set<Integer> boton = t.capas(tarjeta, new String[]{ "gp_cristal_boton" });
+            t.medir("crear, − y + y los botones de cristal", "gp_cristal_texto", boton, TEXTO, fallos);
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
+    // El escáner: detrás hay la imagen de la cámara, que se mueve y puede ser blanca. Lo que va encima
+    // (los botones, el título, el aviso, «Escribir el código», la hoja y el panel sin permiso) es la
+    // superficie opaca del cristal: NO translúcida, y por eso su texto se lee 4,5:1 sobre cualquier
+    // imagen, también la más clara. Las esquinas del marco, que sí van sobre la imagen, llevan un halo
+    // oscuro que las separa 3:1 de lo más claro que pueda haber detrás.
+    @Test
+    public void el_escaner_se_lee_sobre_cualquier_imagen_de_la_camara() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            // La superficie no deja pasar nada de la imagen: sus dos extremos son opacos del todo.
+            Set<Integer> opaca = new LinkedHashSet<>();
+            for (String token : VIVO_OPACO) {
+                int c = t.color(token);
+                if (c >>> 24 != 0xFF) fallos.add(String.format(Locale.ROOT, "%s %s no es opaco (alfa %d): dejaría pasar la cámara",
+                        t.nombre, token, c >>> 24));
+                opaca.add(c);
+            }
+            for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_acento",
+                    "gp_cristal_exito", "gp_cristal_proteinas_texto", "gp_cristal_carbos_texto",
+                    "gp_cristal_grasas_texto" }) {
+                t.medir("escáner, sobre la superficie opaca", texto, opaca, TEXTO, fallos);
+            }
+            // El secundario de la hoja (cristal estático sobre la superficie opaca, cristalSobreVivo).
+            t.medir("escáner, botón de cristal en la hoja", "gp_cristal_texto",
+                    t.capas(opaca, new String[]{ "gp_cristal_boton" }), TEXTO, fallos);
+            // El principal de la hoja sobre su relleno: el de siempre (el_boton_de_marca…).
+            // Los iconos de los botones redondos (cerrar, linterna) y el del panel sin permiso: 3:1.
+            t.medir("escáner, iconos de los botones redondos", "gp_cristal_texto", opaca, GRANDE, fallos);
+            t.medir("escáner, icono del panel sin permiso", "gp_cristal_texto_2", opaca, GRANDE, fallos);
+        }
+        // Las esquinas del marco, sobre lo más claro posible (blanco) con su halo oscuro.
+        Tema escaner = new Tema("values");
+        int halo = Ambiente.sobre(escaner.color("gp_escaner_contorno"), 0xFFFFFFFF);
+        for (String esquina : new String[]{ "gp_escaner_texto", "gp_escaner_leido" }) {
+            double c = contraste(escaner.color(esquina), halo);
+            INFORME.append(String.format(Locale.ROOT, "escáner · esquina %s contra su halo sobre una imagen blanca: %.2f:1%n", esquina, c));
+            if (c < GRANDE) fallos.add(String.format(Locale.ROOT, "escáner: la esquina %s queda a %.2f:1 de su halo sobre blanco (mínimo 3,0)",
+                    esquina, c));
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
     // ── La Sesión en vivo (lote 2) ───────────────────────────────────────────
 
     // La Sesión en vivo tiene su propio fondo (naranja, dorado y azul: Ambiente.sesion) y sus

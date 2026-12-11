@@ -19,6 +19,7 @@
             <enum name="lente" value="1" />
             <enum name="oro" value="2" />
             <enum name="oro_fila" value="3" />
+            <enum name="vivo_opaco" value="5" />
             <enum name="marca" value="7" />
             <enum name="campo" value="8" />
             <enum name="campo_foco" value="9" />
@@ -46,6 +47,10 @@
          en el nivel 3, donde el panel ya es opaco y un botón opaco no se distinguiría de él. -->
     <declare-styleable name="BotonCristal">
         <attr name="cristalSobreVivo" format="boolean" />
+        <!-- BotonCristal sobre la cámara (el escáner, GP-285 lote 3b-2a): siempre la superficie opaca
+             del cristal (la del nivel 3), porque detrás hay una imagen en movimiento y el texto tiene
+             que leerse sin depender de ella. Sin desenfoque. -->
+        <attr name="cristalOpaco" format="boolean" />
     </declare-styleable>
 
     <!-- BotonMarca que no parte palabras (la regla de TextoSinPartir): si la palabra más ancha no

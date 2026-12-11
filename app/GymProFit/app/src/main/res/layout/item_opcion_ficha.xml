@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   item_opcion_ficha — una ficha elegible (lote 1.6.2): categoría (con icono) o nombre de la
-  ración. 40 de alto dentro de 48 de toque. Elegida, el acento; para TalkBack, un botón de opción.
+  ración. 40 de alto dentro de 48 de toque. Elegida, la lente con su ✓ y el acento (cristal, GP-285
+  lote 3b-2a); para TalkBack, un botón de opción.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -36,6 +37,7 @@
             android:importantForAccessibility="no"
             android:visibility="gone"
             app:tint="@color/texto_opcion_ficha" />
+
 
         <TextView
             android:id="@+id/tvOpcion"

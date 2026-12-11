@@ -45,6 +45,10 @@ import es.pmdm.gymprofit.model.alimento.Racion;
 import es.pmdm.gymprofit.network.AlimentoApi;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
+import es.pmdm.gymprofit.ui.cristal.FondoAmbiental;
+import es.pmdm.gymprofit.ui.cristal.VeloAmbiente;
+import es.pmdm.gymprofit.ui.cristal.VentanaCristal;
+import es.pmdm.gymprofit.ui.widget.FilaQueBaja;
 import es.pmdm.gymprofit.utils.AvisoDescartar;
 import es.pmdm.gymprofit.utils.Categorias;
 import es.pmdm.gymprofit.utils.EncajeDia;
@@ -115,6 +119,17 @@ public class CrearAlimentoActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_crear_alimento);
+        // Liquid Glass (GP-285, lote 3b-2a): el fondo ambiental de Nutrición sigue bajo las barras del
+        // sistema, y va en la ventana porque InsetsUtils separa de ellas el contenido entero. Lo que
+        // se desplaza se desvanece antes de la cabecera y del pie (VeloAmbiente).
+        FondoAmbiental fondo = FondoAmbiental.nutricion(this);
+        getWindow().setBackgroundDrawable(fondo);
+        VentanaCristal.barrasTransparentes(this);
+        View scrollCrear = findViewById(R.id.scrollCrear);
+        View ventana = getWindow().getDecorView();
+        ((VeloAmbiente) findViewById(R.id.veloCabecera)).seguir(scrollCrear, fondo, ventana, true);
+        ((VeloAmbiente) findViewById(R.id.veloBarra)).seguir(scrollCrear, fondo, ventana, false);
+        ((FilaQueBaja) findViewById(R.id.filaEtiqueta)).setCentrados(true);
 
         codigo = getIntent().getStringExtra(EXTRA_CODIGO);
         editarId = getIntent().getIntExtra(EXTRA_EDITAR, -1);
@@ -194,13 +209,11 @@ public class CrearAlimentoActivity extends BaseActivity {
     }
 
     private View ficha(ViewGroup grupo, @Nullable Integer icono, String texto) {
-        View v = LayoutInflater.from(this).inflate(R.layout.item_opcion_ficha, grupo, false);
+        // Con el contexto del padre: lleva el tema de cristal (el de la actividad no).
+        View v = LayoutInflater.from(grupo.getContext()).inflate(R.layout.item_opcion_ficha, grupo, false);
         ((TextView) v.findViewById(R.id.tvOpcion)).setText(texto);
-        if (icono != null) {
-            ImageView iv = v.findViewById(R.id.ivIconoOpcion);
-            iv.setImageResource(icono);
-            iv.setVisibility(View.VISIBLE);
-        }
+        v.findViewById(R.id.ivIconoOpcion).setTag(icono);
+        pintarFicha(v);
         v.setContentDescription(texto);
         ViewCompat.setAccessibilityDelegate(v, new AccessibilityDelegateCompat() {
             @Override
@@ -212,6 +225,22 @@ public class CrearAlimentoActivity extends BaseActivity {
             }
         });
         return v;
+    }
+
+    // El icono de una ficha: su categoría; elegida, el ✓ (no solo el color, DEC-019). Las de ración no
+    // tienen icono: sin elegir, nada.
+    private void pintarFicha(View ficha) {
+        ImageView iv = ficha.findViewById(R.id.ivIconoOpcion);
+        Integer icono = (Integer) iv.getTag();
+        if (ficha.isSelected()) {
+            iv.setImageResource(R.drawable.ic_ms_check);
+            iv.setVisibility(View.VISIBLE);
+        } else if (icono != null) {
+            iv.setImageResource(icono);
+            iv.setVisibility(View.VISIBLE);
+        } else {
+            iv.setVisibility(View.GONE);
+        }
     }
 
     private void construirCategorias() {
@@ -239,6 +268,7 @@ public class CrearAlimentoActivity extends BaseActivity {
             boolean sel = f.getTag().equals(clave);
             if (sel && conMovimiento && !f.isSelected()) Movimiento.vibrar(f, Movimiento.Vibracion.LIGERA);
             f.setSelected(sel);
+            pintarFicha(f);
         }
         pintar();
     }
@@ -253,7 +283,7 @@ public class CrearAlimentoActivity extends BaseActivity {
                 color(com.google.android.material.R.attr.colorOutline), ContextCompat.getColor(this, R.color.gp_macro_proteinas)};
         for (int i = 0; i < orden.length; i++) {
             Campo c = orden[i];
-            View fila = LayoutInflater.from(this).inflate(R.layout.item_campo_etiqueta, grupo, false);
+            View fila = LayoutInflater.from(grupo.getContext()).inflate(R.layout.item_campo_etiqueta, grupo, false);
             fila.findViewById(R.id.vPuntoCampo).setBackgroundTintList(ColorStateList.valueOf(puntos[i]));
             TextView nombre = fila.findViewById(R.id.tvNombreCampo);
             if (c == Campo.FIBRA) {
@@ -302,6 +332,7 @@ public class CrearAlimentoActivity extends BaseActivity {
             boolean sel = f.getTag().equals(clave);
             if (sel && conMovimiento && !f.isSelected()) Movimiento.vibrar(f, Movimiento.Vibracion.LIGERA);
             f.setSelected(sel);
+            pintarFicha(f);
         }
         findViewById(R.id.filaGramosRacion).setVisibility(clave == null ? View.GONE : View.VISIBLE);
         ocultar(R.id.tvErrorRacion);
@@ -448,7 +479,7 @@ public class CrearAlimentoActivity extends BaseActivity {
         }
         // Se compara por 100 g, se escriba por 100 g o por la ración (GP-178).
         boolean cuadra = Boolean.TRUE.equals(EtiquetaAlimento.cuadra(escritas(), porRacion ? gramosBase : 100));
-        int col = cuadra ? ContextCompat.getColor(this, R.color.gp_success)
+        int col = cuadra ? ContextCompat.getColor(this, R.color.gp_cristal_exito)
                 : color(com.google.android.material.R.attr.colorOnSurfaceVariant);
         aviso.setText(cuadra ? getString(R.string.crear_cuadra)
                 : getString(R.string.crear_no_cuadra, formato(EtiquetaAlimento.redondeoAviso(segun))));
@@ -641,12 +672,14 @@ public class CrearAlimentoActivity extends BaseActivity {
         }
         EtiquetaAlimento.Resultado r = EtiquetaAlimento.comprobar(escritas(), porRacion ? gramosBase : 100);
         for (Map.Entry<Campo, EtiquetaAlimento.Error> e : r.errores.entrySet()) {
+            // Un error ya visible sigue siendo un error: sin esto, pulsar otra vez guardaba lo inválido.
+            bien = false;
             if (errores.get(e.getKey()).getVisibility() == View.VISIBLE) continue;
             error(e.getKey(), getString(textoError(e.getValue())));
-            bien = false;
         }
         if (!bien) {
             Movimiento.vibrar(findViewById(R.id.btnGuardarAnadir), Movimiento.Vibracion.ERROR);
+            verPrimerError();
             return;
         }
 
@@ -765,6 +798,29 @@ public class CrearAlimentoActivity extends BaseActivity {
 
     // ── Errores en su campo ─────────────────────────────────────────────────
 
+    // Lleva a la vista el primer error de arriba abajo: con el teclado abierto el botón fijo lo tapaba y
+    // pulsar otra vez no cambiaba nada que se viera (revisor de UI, lote 3b-2a).
+    private void verPrimerError() {
+        androidx.core.widget.NestedScrollView scroll = findViewById(R.id.scrollCrear);
+        List<View> candidatos = new ArrayList<>(errores.values());
+        candidatos.add(findViewById(R.id.tvErrorNombre));
+        candidatos.add(findViewById(R.id.tvErrorRacion));
+        int mejor = Integer.MAX_VALUE;
+        android.graphics.Rect r = new android.graphics.Rect();
+        for (View v : candidatos) {
+            if (v.getVisibility() != View.VISIBLE) continue;
+            v.getDrawingRect(r);
+            scroll.offsetDescendantRectToMyCoords(v, r);
+            mejor = Math.min(mejor, r.top);
+        }
+        if (mejor == Integer.MAX_VALUE) return;
+        // Un margen para que quede bajo la cabecera y se vea también el campo al que pertenece; con el teclado
+        // abierto y letra grande el área es corta y un mensaje de dos líneas se iba bajo el botón fijo: el
+        // margen nunca pasa de un cuarto del alto visible.
+        int margen = Math.min(Math.round(120 * getResources().getDisplayMetrics().density), scroll.getHeight() / 4);
+        scroll.smoothScrollTo(0, Math.max(0, mejor - margen));
+    }
+
     private void error(Campo c, String texto) {
         TextView tv = errores.get(c);
         tv.setText(texto);
@@ -809,9 +865,8 @@ public class CrearAlimentoActivity extends BaseActivity {
     }
 
     private int color(int attr) {
-        android.util.TypedValue tv = new android.util.TypedValue();
-        getTheme().resolveAttribute(attr, tv, true);
-        return tv.data;
+        // Del tema de la pantalla de cristal (el de la actividad no lo lleva).
+        return com.google.android.material.color.MaterialColors.getColor(findViewById(R.id.contenidoCrear), attr);
     }
 
     /** Un TextWatcher que solo avisa después de cada cambio. */
