@@ -217,6 +217,14 @@ public class SemanaEstadisticasSinPartirTest {
         String que = donde + " «" + s + "» (ancho " + t.getWidth() + " px, letra " + t.getTextSize() + " px, líneas "
                 + (l == null ? -1 : l.getLineCount()) + ")";
         assertTrue(que + ": sin colocar o sin sitio", l != null && t.getWidth() > 0);
+        // Ni lo recorta por abajo una caja de las de fuera (una fila que se quedó corta de alto).
+        int abajo = t.getTop() + t.getHeight();
+        for (android.view.ViewParent p = t.getParent(); p instanceof ViewGroup; p = p.getParent()) {
+            ViewGroup caja = (ViewGroup) p;
+            assertTrue(que + ": lo recorta " + caja.getClass().getSimpleName() + " (" + abajo + " de "
+                    + caja.getHeight() + " px)", abajo <= caja.getHeight() + 1);
+            abajo += caja.getTop();
+        }
         int lineas = l.getLineCount();
         assertTrue(que + ": " + lineas + " líneas y solo enseña " + t.getMaxLines(),
                 t.getMaxLines() < 0 || lineas <= t.getMaxLines());

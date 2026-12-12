@@ -261,10 +261,11 @@
                                     android:textAllCaps="true"
                                     android:textAppearance="@style/TextAppearance.GymProFit.Label" />
 
-                                <LinearLayout
+                                <es.pmdm.gymprofit.ui.widget.FilaQueBaja
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:orientation="horizontal">
+                                    app:filaAjustada="true"
+                                    app:filaPorLineaBase="true">
 
                                     <TextView
                                         android:id="@+id/tvCompletosDias"
@@ -279,11 +280,10 @@
                                     <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginStart="8dp"
                                         android:text="@string/sn_completos_unidad"
                                         android:textColor="?attr/colorOnSurfaceVariant"
                                         android:textSize="@dimen/text_caption" />
-                                </LinearLayout>
+                                </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
                             </LinearLayout>
 
                             <LinearLayout
@@ -326,10 +326,11 @@
                                         android:textAllCaps="true"
                                         android:textAppearance="@style/TextAppearance.GymProFit.Label" />
 
-                                    <LinearLayout
+                                    <es.pmdm.gymprofit.ui.widget.FilaQueBaja
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:orientation="horizontal">
+                                        app:filaAjustada="true"
+                                        app:filaPorLineaBase="true">
 
                                         <TextView
                                             android:id="@+id/tvKcalMedia"
@@ -344,11 +345,10 @@
                                         <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:layout_marginStart="8dp"
                                             android:text="@string/sn_kcal_unidad"
                                             android:textColor="?attr/colorOnSurfaceVariant"
                                             android:textSize="@dimen/text_caption" />
-                                    </LinearLayout>
+                                    </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
                                 </LinearLayout>
 
                                 <es.pmdm.gymprofit.ui.widget.TextoSinPartir
@@ -399,10 +399,11 @@
                                         android:textAllCaps="true"
                                         android:textAppearance="@style/TextAppearance.GymProFit.Label" />
 
-                                    <LinearLayout
+                                    <es.pmdm.gymprofit.ui.widget.FilaQueBaja
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:orientation="horizontal">
+                                        app:filaAjustada="true"
+                                        app:filaPorLineaBase="true">
 
                                         <TextView
                                             android:id="@+id/tvAguaMedia"
@@ -418,10 +419,9 @@
                                             android:id="@+id/tvAguaUnidad"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:layout_marginStart="8dp"
                                             android:textColor="?attr/colorOnSurfaceVariant"
                                             android:textSize="@dimen/text_caption" />
-                                    </LinearLayout>
+                                    </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
                                 </LinearLayout>
 
                                 <es.pmdm.gymprofit.ui.widget.TextoSinPartir

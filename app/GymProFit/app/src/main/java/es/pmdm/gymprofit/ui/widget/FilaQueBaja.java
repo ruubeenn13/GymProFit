@@ -34,6 +34,9 @@ public class FilaQueBaja extends ViewGroup {
     private final int minimoPrimero;
     // Lo que se mete a la izquierda el segundo cuando baja (app:filaSangriaAbajo); 0, a ras del primero.
     private final int sangriaAbajo;
+    // Con ancho «lo que ocupe», mide lo que ocupan sus hijos y no todo el que le dan
+    // (app:filaAjustada): para ir dentro de otra fila sin echar abajo a su vecino (GP-285).
+    private final boolean ajustada;
     // Dónde cae esa línea base dentro de la fila (sin el relleno), calculada al medir; -1, no aplica.
     private int lineaBase = -1;
 
@@ -48,6 +51,7 @@ public class FilaQueBaja extends ViewGroup {
         minimoPrimero = a.getDimensionPixelSize(R.styleable.FilaQueBaja_filaMinimoPrimero, 0);
         sangriaAbajo = a.getDimensionPixelSize(R.styleable.FilaQueBaja_filaSangriaAbajo, 0);
         centrados = a.getBoolean(R.styleable.FilaQueBaja_filaCentrados, false);
+        ajustada = a.getBoolean(R.styleable.FilaQueBaja_filaAjustada, false);
         a.recycle();
     }
 
@@ -96,6 +100,12 @@ public class FilaQueBaja extends ViewGroup {
         }
         int ancho = sinLimite ? kilos.getMeasuredWidth() + (hayBarras ? hueco + anchoBarras : 0)
                 : MeasureSpec.getSize(widthMeasureSpec);
+        if (ajustada && MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.AT_MOST) {
+            int ocupa = !hayBarras ? kilos.getMeasuredWidth()
+                    : abajo ? Math.max(kilos.getMeasuredWidth(), sangriaAbajo + anchoBarras)
+                    : kilos.getMeasuredWidth() + hueco + anchoBarras;
+            ancho = Math.min(ancho, ocupa + getPaddingLeft() + getPaddingRight());
+        }
         setMeasuredDimension(resolveSize(ancho + (sinLimite ? getPaddingLeft() + getPaddingRight() : 0), widthMeasureSpec),
                 resolveSize(alto + getPaddingTop() + getPaddingBottom(), heightMeasureSpec));
     }
