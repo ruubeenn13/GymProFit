@@ -82,15 +82,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- La tira de la semana, en una cápsula de cristal. Va 12 dp hacia dentro y no 16:
-                 así cada día sigue midiendo 51 dp de ancho (DEC-019). -->
+            <!-- La tira de la semana, en una cápsula de cristal. Va 11,5 dp hacia dentro y no 16:
+                 así cada día mide 48 dp o más desde 360 dp de ancho (DEC-019, GP-297). -->
             <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
                 style="@style/Widget.GymProFit.Card.Cristal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/espacio_12"
+                android:layout_marginStart="@dimen/tira_margen"
                 android:layout_marginTop="6dp"
-                android:layout_marginEnd="@dimen/espacio_12"
+                android:layout_marginEnd="@dimen/tira_margen"
                 app:cardCornerRadius="@dimen/radio_tarjeta">
 
                 <LinearLayout

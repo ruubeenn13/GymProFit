@@ -128,6 +128,9 @@
 
     <!-- Zona táctil mínima (DEC-019): 48 dp. -->
     <dimen name="zona_tactil">48dp</dimen>
+    <!-- El margen de la tira de la semana de Nutrición (GP-297). Con 12 dp, a 360 dp de ancho y
+         densidad 2,625 el reparto de píxeles dejaba días de 125 px (47,6 dp). -->
+    <dimen name="tira_margen">11.5dp</dimen>
     <!-- Hueco entre los tramos de la barra de reparto de una comida. -->
     <dimen name="reparto_hueco">2dp</dimen>
 

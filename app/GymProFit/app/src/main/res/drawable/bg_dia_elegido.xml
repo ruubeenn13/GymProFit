@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- bg_dia_elegido — el día elegido en la tira de Nutrición (GP-105). En Liquid Glass (GP-285, lote
      3a), la selección «lente» (bg_cristal_dia), radio 16. Pulsado, la capa del 10 % de las demás
-     celdas; con el foco, el anillo de FocoVisible (GP-225). Va 2 dp hacia dentro por los lados: el
+     celdas; con el foco, el anillo de FocoVisible (GP-225). Va 4 dp hacia dentro por los lados (GP-297: la celda ya no lleva margen): el
      anillo del día de al lado (2 dp por fuera de su celda) no toca la lente. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="@color/tarjeta_capa">
-    <item android:drawable="@drawable/bg_cristal_dia" android:left="2dp" android:right="2dp" />
+    <item android:drawable="@drawable/bg_cristal_dia" android:left="4dp" android:right="4dp" />
 </ripple>

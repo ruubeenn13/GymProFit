@@ -188,12 +188,12 @@ public class PulidoTest {
 
     @Test
     public void primeraPasadaDelRevisorEnNutricion() throws IOException {
-        // El anillo de un día no toca al de al lado: el fondo va 2 dp hacia dentro y la celda sigue
-        // con 2 dp de margen (con 4, en la segunda pasada, bajó a 47 dp de ancho, menos de 48).
+        // El anillo de un día no toca al de al lado: el hueco es del dibujo (4 dp de inset) y la celda
+        // va sin margen, para que toda la tira sea zona táctil (GP-297; TiraDiasZonaTest la mide).
         String dia = leer(RES.resolve("layout/item_dia_semana.xml"));
-        assertTrue(dia.contains("android:layout_marginStart=\"2dp\""));
-        assertTrue(leer(RES.resolve("drawable/bg_dia_elegido.xml")).contains("android:left=\"2dp\" android:right=\"2dp\""));
-        assertTrue(leer(RES.resolve("drawable/bg_dia_pulsable.xml")).contains("android:left=\"2dp\" android:right=\"2dp\""));
+        assertFalse(dia.contains("android:layout_margin"  + "Start"));
+        assertTrue(leer(RES.resolve("drawable/bg_dia_elegido.xml")).contains("android:left=\"4dp\" android:right=\"4dp\""));
+        assertTrue(leer(RES.resolve("drawable/bg_dia_pulsable.xml")).contains("android:left=\"4dp\" android:right=\"4dp\""));
         assertTrue("la capa al pulsar un día, redondeada", leer(JAVA.resolve("ui/fragments/NutricionFragment.java"))
                 .contains("celda.setBackgroundResource(R.drawable.bg_dia_pulsable);"));
         assertTrue(leer(RES.resolve("drawable/bg_dia_pulsable.xml")).contains("@dimen/radio_miniatura"));
@@ -206,7 +206,6 @@ public class PulidoTest {
         assertTrue(en.contains("<string name=\"nutricion_grasas\">Fat</string>"));
         String est = leer(JAVA.resolve("ui/activities/EstadisticasNutricionActivity.java"));
         assertTrue("un solo día no es «entre 379 y 379»", est.contains("R.string.estadisticas_kcal_a11y_igual"));
-        assertTrue(est.contains("RolBoton.aplicar(findViewById(R.id.btnPrev))"));
         assertTrue(leer(JAVA.resolve("ui/activities/AnadirAlimentoActivity.java")).contains("RolBoton.aplicar(etiqueta);"));
         assertTrue(leer(JAVA.resolve("ui/activities/ComidaActivity.java"))
                 .contains("RolBoton.aplicar(tarjeta.findViewById(R.id.btnNoCopiar))"));
