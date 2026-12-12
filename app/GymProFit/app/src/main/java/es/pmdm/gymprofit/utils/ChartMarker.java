@@ -37,6 +37,12 @@ public class ChartMarker extends MarkerView {
 
         int surface = attr(ctx, com.google.android.material.R.attr.colorSurface, Color.DKGRAY);
         int marca   = attr(ctx, androidx.appcompat.R.attr.colorPrimary, Color.parseColor("#FF6A00"));
+        // Sobre cristal la superficie del tema es translúcida y la burbuja va encima de las barras:
+        // la opaca del cristal, con el borde del color de la gráfica (GP-285).
+        if (Color.alpha(surface) < 255) {
+            surface = androidx.core.content.ContextCompat.getColor(ctx, R.color.gp_vivo_opaco_alto);
+            marca = attr(ctx, R.attr.gpGraficoMarca, marca);
+        }
 
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(surface);
