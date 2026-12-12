@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -743,6 +744,61 @@ public class ContrasteCristalTest {
     private static final int MARCA = 0xFFFF6A00;
 
     // ΔE76: la distancia en CIELAB (D65) entre dos colores opacos.
+    // ── La semana y las estadísticas (GP-285, lote 3b-2b) ────────────────────
+
+    // Cada color que las dos pantallas piden por nombre, con lo que tiene que pasar. Si el código o el
+    // layout piden uno que no está aquí (uno de la tarjeta opaca, por ejemplo), el test falla.
+    @Test
+    public void la_semana_y_las_estadisticas_se_leen_en_los_dos_temas() throws IOException {
+        Map<String, Double> texto = new HashMap<>();
+        for (String t : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_acento", "gp_cristal_exito",
+                "gp_cristal_oro" }) {
+            texto.put(t, TEXTO);
+        }
+        // El agua va en la media (26 sp) y en su barra: letra grande y gráfico.
+        String[] graficos = { "gp_cristal_agua", "gp_cristal_proteinas", "gp_cristal_carbos", "gp_cristal_grasas",
+                "gp_cristal_exito", "gp_cristal_oro", "gp_cristal_grafico" };
+        // Los que no se miden contra la tarjeta: rayas, el check sobre el verde y la burbuja opaca.
+        List<String> aparte = Arrays.asList("gp_cristal_divisor", "gp_cristal_barra_tenue", "gp_ambiente_base",
+                "gp_vivo_opaco_alto");
+
+        Set<String> pedidos = new LinkedHashSet<>();
+        for (String fichero : new String[]{ "java/es/pmdm/gymprofit/ui/activities/SemanaNutricionActivity.java",
+                "java/es/pmdm/gymprofit/ui/activities/EstadisticasNutricionActivity.java",
+                "res/layout/activity_semana_nutricion.xml", "res/layout/activity_estadisticas_nutricion.xml",
+                "res/layout/item_semana_observacion.xml", "res/layout/item_semana_comido.xml" }) {
+            String codigo = new String(Files.readAllBytes(Paths.get("src", "main").resolve(fichero)), StandardCharsets.UTF_8);
+            Matcher m = Pattern.compile("(?:R\\.color\\.|@color/)(\\w+)").matcher(codigo);
+            while (m.find()) pedidos.add(m.group(1));
+        }
+        for (String p : pedidos) {
+            assertTrue("color sin medir sobre cristal: " + p,
+                    texto.containsKey(p) || Arrays.asList(graficos).contains(p) || aparte.contains(p));
+        }
+
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            Set<Integer> cristal = t.capas(t.fondo(), CRISTAL);
+            for (Map.Entry<String, Double> e : texto.entrySet()) {
+                t.medir("semana y estadísticas", e.getKey(), cristal, e.getValue(), fallos);
+            }
+            for (String g : graficos) t.medir("barras, tarta y puntos", g, cristal, GRANDE, fallos);
+            // La raya del objetivo, el aro de un día que no ha llegado, «fuera» y «sin datos» del mapa.
+            t.medirCompuesto("gris de las gráficas", "gp_cristal_barra_tenue", cristal, GRANDE, fallos);
+            // El check de «en objetivo», sobre su verde.
+            Set<Integer> verde = new LinkedHashSet<>();
+            verde.add(t.color("gp_cristal_exito"));
+            t.medir("check sobre el verde", "gp_ambiente_base", verde, GRANDE, fallos);
+            // La burbuja al tocar una barra, opaca: su texto y su borde.
+            Set<Integer> burbuja = new LinkedHashSet<>();
+            burbuja.add(t.color("gp_vivo_opaco_alto"));
+            t.medir("burbuja de la gráfica", "gp_cristal_texto", burbuja, TEXTO, fallos);
+            t.medir("borde de la burbuja", "gp_cristal_grafico", burbuja, GRANDE, fallos);
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
     static double deltaE(int a, int b) {
         double[] la = lab(a), lb = lab(b);
         return Math.sqrt(Math.pow(la[0] - lb[0], 2) + Math.pow(la[1] - lb[1], 2) + Math.pow(la[2] - lb[2], 2));

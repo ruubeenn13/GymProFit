@@ -8,6 +8,11 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `17785bc7` | fix(android): en «Tu semana», «días conseguida» vuelve junto a su cifra; en Estadísticas, con letra grande, el rango de fechas ya no parte el día de su mes (GP-285, lote 3b-2b). |
+| `03ab1727` | fix(android): en «Tu semana de nutrición», la unidad bajo una cifra («con todo apuntado», «de media al día», «de 2 L») ya no sale cortada con letra grande en un móvil estrecho (GP-285, lote 3b-2b). |
+| `fae03d99` | build(scripts): guion de fotogramas para «Tu semana» y «Estadísticas de nutrición» en el móvil, preparado y sin ejecutar (GP-285). La app no cambia. |
+| `2b56bfed` | feat(android): «Tu semana de nutrición» y «Estadísticas de nutrición» pasan a Liquid Glass, en claro y en oscuro (GP-285, lote 3b-2b): fondo de Nutrición, cabecera suelta, tarjetas de cristal estático, las cuatro cifras en una sola tarjeta, gráficas con los colores del cristal y ningún botón principal; sin cristal vivo ni desenfoque. Con letra grande, las iniciales de los días ya no se cortan, «kcal/día» no se parte y la tarta no se queda diminuta. La lógica no cambia. **Sin medir en el móvil** (con GP-296). |
+| `152b3e88` | fix(android): los días de la tira del diario se pulsan en todo su hueco: 48 dp o más desde 360 dp de ancho (antes 44) y unos 42 a 320 (antes 38), sin que cambie lo que se ve (GP-297). |
 | `6500a422` | fix(android): la cabecera de ingredientes de «Nuevo plato» dice «3 ingredientes · 632 kcal» (singular con uno) en lugar de «3 · 632 kcal en total», que se leía como 3.632 kcal (GP-285, lote 3b-2a). |
 | `c10066b4` | fix(android): en «Nuevo plato», «Añadir ingrediente» y el escáner de ingredientes van uno bajo el otro y a todo el ancho: en Android 7 a 320 dp con letra 2,0 «ingrediente» no cabía junto al botón del escáner y se partía a media palabra (GP-285, lote 3b-2a). |
 | `239335ff` | fix(android): en «Nuevo alimento», con el teclado abierto, 320 dp y letra 2,0, el mensaje de error de dos líneas ya no queda bajo el botón fijo: el desplazamiento al primer error deja como mucho un cuarto del alto visible por encima (GP-285, lote 3b-2a). |

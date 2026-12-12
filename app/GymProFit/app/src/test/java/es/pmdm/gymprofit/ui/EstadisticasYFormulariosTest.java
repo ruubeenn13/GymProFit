@@ -39,8 +39,8 @@ public class EstadisticasYFormulariosTest {
         assertTrue(a.contains("chartMacros.setContentDescription("));
         assertTrue(a.contains("gridHeatmap.setContentDescription("));
         assertTrue("sin colores a fuego", !a.contains("Color.parseColor("));
-        assertTrue(a.contains("R.color.gp_macro_proteinas") && a.contains("R.color.gp_macro_carbos")
-                && a.contains("R.color.gp_macro_grasas"));
+        assertTrue(a.contains("R.color.gp_cristal_proteinas") && a.contains("R.color.gp_cristal_carbos")
+                && a.contains("R.color.gp_cristal_grasas"));
         assertTrue("un período vacío no dice «aún no has registrado»",
                 a.contains("tvVacia.setText(R.string.estadisticas_periodo_vacio);")
                         && a.contains("tvMacrosVacia.setText(R.string.estadisticas_periodo_vacio);"));
@@ -73,23 +73,6 @@ public class EstadisticasYFormulariosTest {
             assertTrue(idioma, leer(RES.resolve(idioma + "/strings.xml"))
                     .contains("<string name=\"estadisticas_macro_leyenda\">%1$s · %2$s</string>"));
         }
-        // Las tarjetas de las cifras, a la altura de su fila: en código, porque un match_parent en
-        // la fila de pesos las aplastaba a 3 px.
-        String l = leer(RES.resolve("layout/activity_estadisticas_nutricion.xml"));
-        assertFalse(l.contains("android:layout_height=\"match_parent\" android:layout_weight=\"1\""));
-        assertTrue(a.contains("AltoIgual.fila(findViewById(R.id.cardKpiMedia), findViewById(R.id.cardKpiDias))"));
-    }
-
-    @Test
-    public void lasCeldasDelMapaPasanTresAUnoContraLaTarjeta() throws IOException {
-        List<String> fallos = new ArrayList<>();
-        for (String tema : TEMAS) {
-            for (String c : new String[]{ "gp_success", "gp_stroke" }) {
-                double r = MedidorNivelTest.contraste(color(tema, c), color(tema, "gp_surface"));
-                if (r < 3.0) fallos.add(String.format("%s: %s sobre la tarjeta = %.2f", tema, c, r));
-            }
-        }
-        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
     }
 
     @Test

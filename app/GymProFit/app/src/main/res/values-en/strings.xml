@@ -233,7 +233,7 @@
     <string name="detalle_progresion_a11y">%1$s, best of each day: from %2$s on %3$s to %4$s on %5$s</string>
     <string name="stats_periodo_semana">Week</string>
     <string name="stats_periodo_mes">Month</string>
-    <string name="stats_kpi_media">Avg kcal/day</string>
+    <string name="stats_kpi_media">Avg kcal/\u2060day</string>
     <string name="stats_kpi_dias">Days logged</string>
     <string name="stats_kpi_objetivo">On target</string>
     <string name="stats_kpi_adherencia">Adherence</string>
