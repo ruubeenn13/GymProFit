@@ -176,8 +176,9 @@
                                         android:textAppearance="@style/TextAppearance.GymProFit.Label" />
 
                                     <es.pmdm.gymprofit.ui.widget.FilaQueBaja
-                                        android:layout_width="match_parent"
+                                        android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
+                                        app:filaAjustada="true"
                                         app:filaPorLineaBase="true">
 
                                         <es.pmdm.gymprofit.ui.widget.TextoSinPartir

@@ -223,7 +223,10 @@ public class EstadisticasNutricionActivity extends BaseActivity {
         String inicioCorta = corta.format(cal.getTime());
         windowStartMillis = cal.getTimeInMillis();
 
-        tvPeriodo.setText(getString(R.string.fecha_rango, inicioCorta, finCorta));
+        // Cada fecha, de una pieza: con letra grande el rango baja por la raya y no entre el día y
+        // su mes.
+        tvPeriodo.setText(getString(R.string.fecha_rango, inicioCorta.replace(' ', '\u00a0'),
+                finCorta.replace(' ', '\u00a0')));
         inicioIso = inicio;
         inicioPeriodo = inicioCorta;
         finPeriodo = finCorta;
