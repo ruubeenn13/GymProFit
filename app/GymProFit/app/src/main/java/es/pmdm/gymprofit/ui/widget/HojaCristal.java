@@ -3,6 +3,7 @@ package es.pmdm.gymprofit.ui.widget;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.graphics.Rect;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -31,6 +32,7 @@ import java.util.List;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.ui.cristal.CristalVivo;
 import es.pmdm.gymprofit.ui.cristal.LienzoCristal;
+import es.pmdm.gymprofit.ui.cristal.VeloHoja;
 import es.pmdm.gymprofit.utils.AtrasHoja;
 import es.pmdm.gymprofit.utils.AvisoDescartar;
 import es.pmdm.gymprofit.utils.Movimiento;
@@ -55,7 +57,8 @@ import es.pmdm.gymprofit.utils.Movimiento;
 // El velo va DENTRO del lienzo: así el cristal desenfoca la pantalla ya oscurecida. Los cristales
 // vivos que flotan fuera (el pie, el buscador, volver) no quedan bajo él: se velan ellos y dejan
 // de desenfocar mientras la hoja está abierta (LienzoCristal.velar). El pie de la navegación
-// principal, que quedaría justo debajo de la hoja, se aparta.
+// principal, que quedaría justo debajo de la hoja, se aparta. Junto a la hoja, el contenido de
+// detrás se desvanece: no sale nítido y partido contra su canto (VeloHoja).
 //
 // En una pantalla que aún no es de cristal (Perfil, lote 5) no hay lienzo: la hoja sale con la
 // superficie opaca del nivel 3 y el velo, sobre el contenido. Se ve bien en los dos sitios.
@@ -108,8 +111,8 @@ public final class HojaCristal {
         lienzo = candidato instanceof LienzoCristal ? (LienzoCristal) candidato : null;
         pieNavegacion = ventana.findViewById(R.id.pieMain);
 
-        velo = new View(actividad);
-        velo.setBackgroundResource(R.color.gp_velo_cristal);
+        velo = lienzo != null ? new VeloHoja(actividad) : new View(actividad);
+        if (lienzo == null) velo.setBackgroundResource(R.color.gp_velo_cristal);
         velo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         capa = (CoordinatorLayout) LayoutInflater.from(contexto).inflate(R.layout.view_hoja_cristal, ventana, false);
@@ -124,6 +127,17 @@ public final class HojaCristal {
             }
         };
         prepararArrastre();
+        // El teclado o un contenido que crece la cambian de sitio: lo que la rodea la sigue.
+        marco.addOnLayoutChangeListener((v, l, t, r, b, l0, t0, r0, b0) -> v.post(this::rodear));
+    }
+
+    // Solo con la hoja en su sitio: a medio arrastrar, no (VeloHoja).
+    private void rodear() {
+        if (!abierta() || lienzo == null || arrastre.getState() != BottomSheetBehavior.STATE_EXPANDED) return;
+        Rect donde = new Rect(0, 0, cristal.getWidth(), cristal.getHeight());
+        ventana.offsetDescendantRectToMyCoords(cristal, donde);
+        ventana.offsetRectIntoDescendantCoords(lienzo, donde);
+        ((VeloHoja) velo).colocar(lienzo, donde, cristal.radioEsquinas());
     }
 
     /** El contexto con el que inflar lo que va dentro: los colores medidos sobre este cristal. */

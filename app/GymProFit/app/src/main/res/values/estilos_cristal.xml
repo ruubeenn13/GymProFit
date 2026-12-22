@@ -24,6 +24,10 @@
         <item name="colorOnSurfaceVariant">@color/gp_cristal_texto_2</item>
         <item name="android:textColorPrimary">@color/gp_cristal_texto</item>
         <item name="android:textColorSecondary">@color/gp_cristal_texto_2</item>
+        <!-- El cursor y el tirador de un campo: Material los saca de colorSecondary, que aquí es el
+             dorado, y el dorado es solo para lo conseguido (DEC-018). -->
+        <item name="colorControlActivated">@color/gp_cristal_acento</item>
+        <item name="android:colorControlActivated">@color/gp_cristal_acento</item>
         <!-- La superficie suelta (el bocadillo de Profi) y el contorno de un botón. -->
         <item name="colorSurface">@color/gp_cristal_boton</item>
         <item name="colorSurfaceVariant">@color/gp_cristal_pista</item>
