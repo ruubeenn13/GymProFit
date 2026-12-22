@@ -39,8 +39,6 @@
                 android:id="@+id/tvMasHacesNombre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="2"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_enlace_seccion"
                 android:textStyle="bold" />
