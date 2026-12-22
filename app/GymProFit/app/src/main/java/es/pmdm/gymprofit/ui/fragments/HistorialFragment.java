@@ -286,6 +286,8 @@ public class HistorialFragment extends BaseFragment {
         private final float d = getResources().getDisplayMetrics().density;
         private final float radio = getResources().getDimension(R.dimen.radio_cristal);
         private final float separacion = getResources().getDimension(R.dimen.espacio_8);
+        private final String borrar = getString(R.string.historial_borrar_fondo);
+        private final float anchoTexto;
 
         Deslizar() {
             super(0, ItemTouchHelper.LEFT);
@@ -295,6 +297,7 @@ public class HistorialFragment extends BaseFragment {
             texto.setTextSize(getResources().getDimension(R.dimen.text_eyebrow));
             texto.setFakeBoldText(true);
             texto.setTextAlign(Paint.Align.CENTER);
+            anchoTexto = texto.measureText(borrar);
             icono = ContextCompat.getDrawable(requireContext(), R.drawable.ic_ms_delete);
             if (icono != null) icono.setTintList(ColorStateList.valueOf(rojo));
         }
@@ -330,19 +333,24 @@ public class HistorialFragment extends BaseFragment {
             if (dx < 0 && rect.width() > 0) {
                 float r2 = Math.min(radio, rect.width() / 2f);
                 c.drawRoundRect(rect, r2, r2, fondo);
-                int guardado = c.save();
-                c.clipRect(rect);
-                float cx = f.getRight() - 48 * d;
-                float cy = f.getTop() + f.getHeight() / 2f;
-                if (icono != null) {
-                    int m = Math.round(12 * d);
-                    icono.setBounds(Math.round(cx - m), Math.round(cy - 2 * m), Math.round(cx + m), Math.round(cy));
-                    icono.draw(c);
+                // El rótulo, centrado en el hueco, cuando ya cabe con su aire: antes salía cortado.
+                float sobra = rect.width() - anchoTexto - 2 * separacion;
+                if (sobra > 0) {
+                    int alfa = Math.round(255 * Math.min(1f, sobra / (24 * d)));
+                    float cx = Math.max(rect.centerX(), f.getRight() - 48 * d);
+                    float cy = f.getTop() + f.getHeight() / 2f;
+                    if (icono != null) {
+                        int m = Math.round(12 * d);
+                        icono.setBounds(Math.round(cx - m), Math.round(cy - 2 * m), Math.round(cx + m), Math.round(cy));
+                        icono.setAlpha(alfa);
+                        icono.draw(c);
+                    }
+                    texto.setAlpha(alfa);
+                    c.drawText(borrar, cx, cy + 16 * d, texto);
                 }
-                c.drawText(getString(R.string.historial_borrar_fondo), cx, cy + 16 * d, texto);
-                c.restoreToCount(guardado);
             }
-            super.onChildDraw(c, r, h, dx, dy, accion, activo);
+            // Sin super: mientras se arrastra le pone elevación, y su sombra se veía a través del cristal.
+            f.setTranslationX(dx);
         }
     }
 }
