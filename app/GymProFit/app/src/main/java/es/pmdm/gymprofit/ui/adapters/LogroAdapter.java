@@ -29,10 +29,10 @@ import es.pmdm.gymprofit.utils.FechaUtils;
 // LogroAdapter — lista de logros con su estado y su progreso (GP-079).
 //
 // Cada fila lleva un medallón de 48 dp con un Material Symbol:
-//   · bloqueado  → medallón gp_surface_2, glifo en CONTORNO con gp_text_secondary,
+//   · bloqueado  → medallón de cristal, glifo en CONTORNO en el texto principal,
 //                  y debajo la barra y «3 de 7 sesiones» si el logro tiene pasos;
-//   · conseguido → medallón gp_gold_container, glifo RELLENO con gp_gold, y
-//                  debajo «Conseguido · 23 sept 2026» en gp_gold_text.
+//   · conseguido → medallón dorado (bg_circulo_oro), glifo RELLENO claro, y
+//                  debajo «Conseguido · 23 sept 2026» en gp_cristal_oro.
 // Lo conseguido es ORO y lo que está en curso es MARCA (DEC-018): por eso la
 // barra de progreso sigue en naranja. La primera versión de GP-079 puso el
 // conseguido en naranja y chocaba con esa decisión.
@@ -96,10 +96,9 @@ public class LogroAdapter extends RecyclerView.Adapter<LogroAdapter.ViewHolder> 
 
         String estado;
         if (logro.isConseguido()) {
-            h.medallon.setBackgroundTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(ctx, R.color.gp_gold_container)));
+            h.medallon.setBackgroundResource(R.drawable.bg_circulo_oro);
             h.ivIcono.setImageResource(glifos.relleno);
-            h.ivIcono.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.gp_gold)));
+            h.ivIcono.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.gp_gold_container)));
 
             String fecha = FechaUtils.formatearFechaMedia(logro.getFechaObtenido(), FechaUtils.localeDeLaApp(ctx));
             h.tvConseguido.setText(fecha != null
@@ -111,10 +110,9 @@ public class LogroAdapter extends RecyclerView.Adapter<LogroAdapter.ViewHolder> 
                     ? ctx.getString(R.string.logro_a11y_conseguido, fecha)
                     : ctx.getString(R.string.logro_conseguido);
         } else {
-            h.medallon.setBackgroundTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(ctx, R.color.gp_surface_2)));
+            h.medallon.setBackgroundResource(R.drawable.bg_icono_cristal);
             h.ivIcono.setImageResource(glifos.contorno);
-            h.ivIcono.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.gp_text_secondary)));
+            h.ivIcono.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.gp_cristal_texto)));
             h.tvConseguido.setVisibility(View.GONE);
 
             if (logro.tienePasos()) {

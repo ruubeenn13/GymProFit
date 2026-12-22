@@ -14,29 +14,30 @@
   descripción entera («Constancia. Completa 7 sesiones… Bloqueado, 3 de 7
   sesiones») y los hijos no se leen sueltos.
 -->
-<com.google.android.material.card.MaterialCardView
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
     android:focusable="true"
-    app:cardBackgroundColor="?attr/colorSurface">
+    style="@style/Widget.GymProFit.Card.Cristal">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
+        android:background="@drawable/bg_cristal"
         android:gravity="center_vertical"
         android:importantForAccessibility="noHideDescendants"
         android:padding="16dp">
 
-        <!-- Medallón de 48 dp: el fondo y el glifo los tiñe el adapter según el estado -->
+        <!-- Medallón de 48 dp: el fondo y el glifo los pone el adapter según el estado -->
         <FrameLayout
             android:id="@+id/medallonLogro"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="@drawable/bg_circle">
+            android:background="@drawable/bg_icono_cristal">
 
             <ImageView
                 android:id="@+id/ivIconoLogro"
@@ -56,7 +57,7 @@
 
             <TextView
                 android:id="@+id/tvNombreLogro"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="@dimen/text_body"
                 android:textStyle="bold"
@@ -68,7 +69,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textSize="@dimen/text_label"
-                android:textColor="@color/gp_text_secondary" />
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <!-- Bloqueado con más de un paso: barra y «3 de 7 sesiones» -->
             <LinearLayout
@@ -83,8 +84,8 @@
                     android:id="@+id/pbLogro"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:indicatorColor="?attr/colorPrimary"
-                    app:trackColor="@color/gp_meter_track"
+                    app:indicatorColor="@color/gp_cristal_grafico"
+                    app:trackColor="@color/gp_cristal_pista"
                     app:trackThickness="6dp"
                     app:trackCornerRadius="3dp"
                     app:trackStopIndicatorSize="0dp"
@@ -96,7 +97,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:textSize="@dimen/text_label"
-                    android:textColor="@color/gp_text_secondary" />
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
             </LinearLayout>
 
@@ -108,11 +109,11 @@
                 android:layout_marginTop="6dp"
                 android:textSize="@dimen/text_label"
                 android:textStyle="bold"
-                android:textColor="@color/gp_gold_text"
+                android:textColor="@color/gp_cristal_oro"
                 android:visibility="gone" />
 
         </LinearLayout>
 
     </LinearLayout>
 
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

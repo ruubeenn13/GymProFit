@@ -32,11 +32,13 @@ import es.pmdm.gymprofit.ui.activities.ResumenSesionActivity;
 import es.pmdm.gymprofit.ui.adapters.SesionAdapter;
 import es.pmdm.gymprofit.ui.tarjetas.EntradaTarjeta;
 import es.pmdm.gymprofit.ui.tarjetas.TextosTarjeta;
+import es.pmdm.gymprofit.ui.widget.FilaALaVista;
 import es.pmdm.gymprofit.utils.Movimiento;
 import es.pmdm.gymprofit.utils.QuitarConDeshacer;
 import es.pmdm.gymprofit.utils.Transiciones;
 import es.pmdm.gymprofit.utils.UiFeedback;
 import es.pmdm.gymprofit.utils.VistaEstado;
+import androidx.annotation.AttrRes;
 
 // ============================================================
 // HistorialFragment — el Historial completo de Progreso (GP-105; rehecho en GP-232).
@@ -84,11 +86,12 @@ public class HistorialFragment extends BaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        textos = new TextosTarjeta(requireContext());
+        textos = TextosTarjeta.sobreCristal(requireContext());
         estado = new VistaEstado(findViewById(R.id.estadoHistorial));
         rv = findViewById(R.id.rvSesiones);
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         rv.setLayoutManager(lm);
+        FilaALaVista.instalar(rv);
         adapter = new SesionAdapter(textos, entrada, new SesionAdapter.Acciones() {
             @Override public void abrir(@NonNull PaginaHistorial.Sesion s, @NonNull View tarjeta) { abrirResumen(s, tarjeta); }
             @Override public void borrar(@NonNull PaginaHistorial.Sesion s) { quitarSesion(s); }
@@ -242,9 +245,10 @@ public class HistorialFragment extends BaseFragment {
     private void mostrarAviso(@NonNull PaginaHistorial.Sesion s) {
         aviso = Snackbar.make(rv, getString(R.string.historial_borrada, textos.titulo(s)), DURACION_AVISO);
         aviso.setAction(R.string.envivo_deshacer, v -> deshacer());
-        // Invertido, como en Comida: fondo del color del texto y la acción en naranja.
-        aviso.setBackgroundTint(MaterialColors.getColor(rv, com.google.android.material.R.attr.colorOnSurface));
-        aviso.setTextColor(MaterialColors.getColor(rv, com.google.android.material.R.attr.colorSurface));
+        // Invertido, como en Comida: fondo del color del texto y la acción en naranja. Los dos, del
+        // tema de la pantalla: en el de cristal que lleva la lista, la superficie es translúcida.
+        aviso.setBackgroundTint(delTema(com.google.android.material.R.attr.colorOnSurface));
+        aviso.setTextColor(delTema(com.google.android.material.R.attr.colorSurface));
         aviso.setActionTextColor(ContextCompat.getColor(requireContext(), R.color.gp_accion_inversa));
         aviso.addCallback(new BaseTransientBottomBar.BaseCallback<Snackbar>() {
             @Override
@@ -258,6 +262,10 @@ public class HistorialFragment extends BaseFragment {
         aviso.show();
     }
 
+    private int delTema(@AttrRes int atributo) {
+        return MaterialColors.getColor(requireContext(), atributo, 0);
+    }
+
     private void deshacer() {
         QuitarConDeshacer.Pendiente<PaginaHistorial.Sesion> p = quitar.deshacer();
         if (p == null) return;
@@ -266,14 +274,18 @@ public class HistorialFragment extends BaseFragment {
         rv.setVisibility(View.VISIBLE);
     }
 
-    /** Deslizar una tarjeta hasta el final la quita; detrás, el rojo con «Borrar». */
+    /**
+     * Deslizar una tarjeta hasta el final la quita; en el hueco que deja sale el rojo con «Borrar».
+     * Va al lado de la tarjeta y no debajo: a través del cristal se veía el rojo (GP-285, lote 4b).
+     */
     private final class Deslizar extends ItemTouchHelper.SimpleCallback {
         private final Paint fondo = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint texto = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rect = new RectF();
         @Nullable private final Drawable icono;
         private final float d = getResources().getDisplayMetrics().density;
-        private final float radio = getResources().getDimension(R.dimen.radio_tarjeta);
+        private final float radio = getResources().getDimension(R.dimen.radio_cristal);
+        private final float separacion = getResources().getDimension(R.dimen.espacio_8);
 
         Deslizar() {
             super(0, ItemTouchHelper.LEFT);
@@ -313,9 +325,13 @@ public class HistorialFragment extends BaseFragment {
         public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder h,
                                 float dx, float dy, int accion, boolean activo) {
             View f = h.itemView;
-            if (dx < 0) {
-                rect.set(f.getLeft(), f.getTop(), f.getRight(), f.getBottom());
-                c.drawRoundRect(rect, radio, radio, fondo);
+            // El hueco entre el canto de la tarjeta, que se va con el dedo, y el de la lista.
+            rect.set(f.getRight() + dx + separacion, f.getTop(), f.getRight(), f.getBottom());
+            if (dx < 0 && rect.width() > 0) {
+                float r2 = Math.min(radio, rect.width() / 2f);
+                c.drawRoundRect(rect, r2, r2, fondo);
+                int guardado = c.save();
+                c.clipRect(rect);
                 float cx = f.getRight() - 48 * d;
                 float cy = f.getTop() + f.getHeight() / 2f;
                 if (icono != null) {
@@ -324,6 +340,7 @@ public class HistorialFragment extends BaseFragment {
                     icono.draw(c);
                 }
                 c.drawText(getString(R.string.historial_borrar_fondo), cx, cy + 16 * d, texto);
+                c.restoreToCount(guardado);
             }
             super.onChildDraw(c, r, h, dx, dy, accion, activo);
         }

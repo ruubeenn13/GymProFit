@@ -47,7 +47,9 @@ public final class InsetsUtils {
             // GP-285, lote 4a: las coloca PantallaCristal.
             "ProgramasActivity", "ProgramaDetalleActivity", "DetalleRutinaActivity",
             "TuRutinaActivity", "CrearRutinaActivity", "AnadirEjerciciosActivity", "EjerciciosActivity",
-            "DetalleEjercicioActivity", "RegistrarSesionActivity", "ResumenSesionActivity"));
+            "DetalleEjercicioActivity", "RegistrarSesionActivity", "ResumenSesionActivity",
+            // Y el lote 4b.
+            "SeccionProgresoActivity"));
 
     /**
      * Desactiva el ajuste automático de la ventana y reserva, en la raíz del
