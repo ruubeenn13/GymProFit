@@ -116,7 +116,7 @@
                                 </LinearLayout>
 
                                 <!-- La rutina en grande con «Cambiar». -->
-                                <LinearLayout
+                                <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                                     android:id="@+id/filaRutina"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
@@ -138,14 +138,15 @@
                                         style="@style/Widget.Material3.Button.TextButton"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginStart="@dimen/espacio_8"
+                                        android:layout_marginStart="20dp"
                                         android:layout_marginEnd="@dimen/aire_anillo_fuera"
                                         android:minHeight="@dimen/zona_tactil"
+                                        android:paddingStart="0dp"
                                         android:minWidth="@dimen/zona_tactil"
                                         android:text="@string/apuntar_cambiar"
                                         android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
                                         android:textColor="@color/gp_cristal_acento" />
-                                </LinearLayout>
+                                </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
                                 <TextView
                                     android:id="@+id/tvPorque"
@@ -321,6 +322,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/apuntar_como_ultima"
+                                android:maxLines="2"
                                 android:visibility="gone"
                                 app:icon="@drawable/ic_ms_done_all" />
                         </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
@@ -346,6 +348,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/espacio_12"
                             android:text="@string/apuntar_anadir_ejercicios"
+                            android:maxLines="2"
                             android:visibility="gone"
                             app:icon="@drawable/ic_ms_add"
                             app:iconGravity="textStart" />

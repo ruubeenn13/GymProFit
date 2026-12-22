@@ -260,6 +260,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/espacio_12"
                             android:text="@string/crear_anadir_ejercicios"
+                            android:maxLines="2"
                             app:icon="@drawable/ic_ms_add"
                             app:iconGravity="textStart" />
 

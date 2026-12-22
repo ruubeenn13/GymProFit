@@ -8,8 +8,8 @@
 
     <TextView
         android:id="@+id/tvPasoNumero"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:background="@drawable/bg_icono_cristal"
         android:gravity="center"
         android:importantForAccessibility="no"
@@ -25,7 +25,7 @@
         android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:lineSpacingMultiplier="1.15"
-        android:paddingTop="7dp"
+        android:paddingTop="9dp"
         android:textColor="?attr/colorOnSurface"
         android:textSize="@dimen/text_enlace_seccion" />
 </LinearLayout>

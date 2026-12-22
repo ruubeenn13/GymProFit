@@ -1116,18 +1116,14 @@ public class RegistrarSesionActivity extends AppCompatActivity {
     private static final int ANCHO_EN_FILA_DP = 360;
 
     /**
-     * En una pantalla estrecha (320 dp) la cabecera se apila: «Cambiar», bajo el nombre de la
-     * rutina, y los tres cuadros, uno sobre otro a todo el ancho. En fila se partían sus palabras.
+     * En una pantalla estrecha (320 dp) los tres cuadros de la cabecera van uno sobre otro a todo
+     * el ancho: en fila se partían sus palabras. «Cambiar» se apila solo (FilaQueSeApila).
      */
     static void apilarSiNoCabe(@NonNull View cabecera, int anchoDp) {
         if (anchoDp >= ANCHO_EN_FILA_DP) return;
-        LinearLayout rutina = cabecera.findViewById(R.id.filaRutina), cuadros = cabecera.findViewById(R.id.filaCuadros);
+        LinearLayout cuadros = cabecera.findViewById(R.id.filaCuadros);
         int hueco = cabecera.getResources().getDimensionPixelSize(R.dimen.espacio_8);
-        rutina.setOrientation(LinearLayout.VERTICAL);
         cuadros.setOrientation(LinearLayout.VERTICAL);
-        aTodoElAncho(rutina.getChildAt(0), 0);
-        LinearLayout.LayoutParams cambiar = (LinearLayout.LayoutParams) rutina.getChildAt(1).getLayoutParams();
-        cambiar.setMarginStart(-rutina.getChildAt(1).getPaddingStart());
         for (int i = 0; i < cuadros.getChildCount(); i++) aTodoElAncho(cuadros.getChildAt(i), i == 0 ? 0 : hueco);
     }
 

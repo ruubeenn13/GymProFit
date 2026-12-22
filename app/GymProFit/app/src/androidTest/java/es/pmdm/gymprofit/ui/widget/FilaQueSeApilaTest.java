@@ -1,0 +1,77 @@
+package es.pmdm.gymprofit.ui.widget;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.view.ContextThemeWrapper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.View.MeasureSpec;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import es.pmdm.gymprofit.R;
+
+/** FilaQueSeApila (GP-285, lote 4a): apila el nombre y su dato solo cuando no caben, y vuelve. */
+@RunWith(AndroidJUnit4.class)
+public class FilaQueSeApilaTest {
+
+    private View item;
+    private TextView nombre, cuando;
+    private FilaQueSeApila fila;
+
+    @Before
+    public void inflar() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            ContextThemeWrapper c = new ContextThemeWrapper(
+                    InstrumentationRegistry.getInstrumentation().getTargetContext(), R.style.Theme_GymProFit);
+            // «Día 1 de 4» y «2 hechas esta vuelta», de «Tu programa».
+            item = LayoutInflater.from(c).inflate(R.layout.view_tu_programa, new FrameLayout(c), false);
+            cuando = item.findViewById(R.id.tvProgramaHechas);
+            fila = (FilaQueSeApila) cuando.getParent();
+            nombre = (TextView) fila.getChildAt(0);
+            nombre.setText("Intermedio");
+            cuando.setText("2 hechas esta vuelta");
+        });
+    }
+
+    private void medir(int ancho) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            fila.measure(MeasureSpec.makeMeasureSpec(ancho, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            fila.layout(0, 0, ancho, fila.getMeasuredHeight());
+        });
+    }
+
+    @Test
+    public void con_sitio_va_en_fila_y_sin_el_se_apila_y_vuelve() {
+        medir(2000);
+        assertFalse(fila.apilada());
+        int margen = cuando.getLeft() - nombre.getRight();
+        assertTrue("el dato va detrás del nombre", margen >= 0);
+
+        medir(cuando.getMeasuredWidth() + 20);
+        assertTrue(fila.apilada());
+        assertTrue("el dato va debajo", cuando.getTop() >= nombre.getBottom());
+        assertEquals("y pegado al inicio, como el nombre", nombre.getLeft(), cuando.getLeft());
+
+        medir(2000);
+        assertFalse(fila.apilada());
+        assertEquals("al volver, el mismo hueco", margen, cuando.getLeft() - nombre.getRight());
+    }
+
+    @Test
+    public void un_dato_oculto_no_cuenta() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> cuando.setVisibility(View.GONE));
+        medir((int) Math.ceil(nombre.getPaint().measureText("Intermedio")) + 4);
+        assertFalse(fila.apilada());
+    }
+}
