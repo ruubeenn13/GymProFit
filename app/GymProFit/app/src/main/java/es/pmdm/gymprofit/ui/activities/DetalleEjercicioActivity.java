@@ -47,6 +47,7 @@ import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.RecordApi;
 import es.pmdm.gymprofit.network.SesionApi;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.utils.ChartMarker;
 import es.pmdm.gymprofit.utils.ChartStyler;
 import es.pmdm.gymprofit.utils.EjeFechas;
@@ -122,8 +123,7 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
         setContentView(R.layout.activity_detalle_ejercicio);
         estadoDatos = new VistaEstado(findViewById(R.id.estadoDatos));
 
-        findViewById(R.id.btnAtras).setOnClickListener(v -> finish());
-        es.pmdm.gymprofit.ui.widget.BarraSuperior.enlazar(findViewById(R.id.scrollDetalle), findViewById(R.id.barraSuperior));
+        PantallaCristal.montar(this, findViewById(R.id.scrollDetalle)).soloVolver().alVolver(this::finish);
 
         String nombre        = getIntent().getStringExtra("nombre");
         String descripcion   = getIntent().getStringExtra("descripcion");
@@ -171,11 +171,12 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
         tv.setTextSize(13);
         tv.setTypeface(tv.getTypeface(), android.graphics.Typeface.BOLD);
         float dp = getResources().getDisplayMetrics().density;
-        int h = Math.round(10 * dp), v = Math.round(6 * dp);
+        int h = Math.round(12 * dp), v = Math.round(6 * dp);
         tv.setPadding(h, v, h, v);
-        tv.setBackgroundResource(destacado ? R.drawable.bg_chip_dato_destacado : R.drawable.bg_chip_dato);
-        tv.setTextColor(color(destacado ? com.google.android.material.R.attr.colorOnPrimaryContainer
-                : com.google.android.material.R.attr.colorOnSurface));
+        tv.setBackgroundResource(R.drawable.bg_cristal_pildora);
+        // La zona se distingue por el color del texto, sin cápsula de color (GP-285, lote 4a).
+        tv.setTextColor(destacado ? ContextCompat.getColor(this, R.color.gp_cristal_acento)
+                : color(com.google.android.material.R.attr.colorOnSurface));
         return tv;
     }
 
@@ -245,7 +246,7 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
         }
         LinearLayout lista = findViewById(R.id.listaPasos);
         List<String> pasos = PasosEjercicio.de(instrucciones);
-        LayoutInflater inflater = LayoutInflater.from(this);
+        LayoutInflater inflater = LayoutInflater.from(lista.getContext());
         for (int i = 0; i < pasos.size(); i++) {
             View paso = inflater.inflate(R.layout.item_paso_ejercicio, lista, false);
             ((TextView) paso.findViewById(R.id.tvPasoNumero)).setText(String.valueOf(i + 1));
@@ -508,7 +509,7 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
         ChartStyler.styleLineDataSet(ds, this);
         // El/los punto(s) de récord en dorado (DEC-018: lo conseguido); el resto, el naranja de marca.
         int marca = ds.getColor();
-        int oro = ContextCompat.getColor(this, R.color.gp_gold);
+        int oro = ContextCompat.getColor(this, R.color.gp_cristal_oro);
         List<Integer> circulos = new ArrayList<>();
         for (Entry e : entradas) circulos.add(e.getY() >= pr ? oro : marca);
         ds.setCircleColors(circulos);
@@ -567,7 +568,7 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
         tv.setVisibility(View.VISIBLE);
         String n = numero(Math.abs(kilos));
         tv.setText(getString(kilos >= 0 ? R.string.detalle_kg_mas : R.string.detalle_kg_menos, n));
-        tv.setTextColor(kilos > 0 ? ContextCompat.getColor(this, R.color.gp_success)
+        tv.setTextColor(kilos > 0 ? ContextCompat.getColor(this, R.color.gp_cristal_exito)
                 : color(com.google.android.material.R.attr.colorOnSurfaceVariant));
     }
 
@@ -609,7 +610,7 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
         LinearLayout lista = findViewById(R.id.listaVeces);
         lista.removeAllViews();
         findViewById(R.id.bloqueVeces).setVisibility(tarjetas.isEmpty() ? View.GONE : View.VISIBLE);
-        LayoutInflater inflater = LayoutInflater.from(this);
+        LayoutInflater inflater = LayoutInflater.from(lista.getContext());
         for (UltimasVeces.Tarjeta t : tarjetas) lista.addView(tarjeta(inflater, lista, t, porTiempo));
 
         // La pista: solo con la regla de los programas y la última vez completa.
@@ -651,18 +652,13 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
             dif.setText(R.string.detalle_vez_igual);
             dif.setContentDescription(getString(R.string.detalle_vez_igual_a11y));
             dif.setTextColor(color(com.google.android.material.R.attr.colorOnSurfaceVariant));
-            dif.setBackgroundTintList(null);
         } else if (que != es.pmdm.gymprofit.utils.DiferenciaVez.Que.NADA) {
             boolean mas = que == es.pmdm.gymprofit.utils.DiferenciaVez.Que.MAS;
             dif.setVisibility(View.VISIBLE);
             dif.setText(getString(mas ? R.string.detalle_kg_mas : R.string.detalle_kg_menos, numero(Math.abs(t.diferenciaKg))));
             // Subir, en verde; bajar, neutro: una sesión más floja no es un fallo (DEC-055).
-            dif.setTextColor(mas ? ContextCompat.getColor(this, R.color.gp_success)
+            dif.setTextColor(mas ? ContextCompat.getColor(this, R.color.gp_cristal_exito)
                     : color(com.google.android.material.R.attr.colorOnSurfaceVariant));
-            // El verde va sobre su contenedor, como en el tablero 30: sobre la superficie 2 se
-            // quedaba en 4,27:1 en claro; sobre gp_success_container da 4,55:1.
-            dif.setBackgroundTintList(mas ? android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.gp_success_container)) : null);
         }
         pintarBarras(v.findViewById(R.id.barrasVez), t, porTiempo);
         return v;
@@ -679,11 +675,11 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
             maxValor = Math.max(maxValor, s.peso > 0 ? s.peso : s.repeticiones);
         }
         final boolean conPeso = maxPeso > 0 && !porTiempo;
-        @ColorInt int neutro = color(com.google.android.material.R.attr.colorOutline);
+        @ColorInt int neutro = ContextCompat.getColor(this, R.color.gp_cristal_barra_tenue);
         @ColorInt int texto = color(com.google.android.material.R.attr.colorOnSurface);
         @ColorInt int apoyo = color(com.google.android.material.R.attr.colorOnSurfaceVariant);
-        @ColorInt int oro = ContextCompat.getColor(this, R.color.gp_gold);
-        @ColorInt int oroTexto = ContextCompat.getColor(this, R.color.gp_gold_text);
+        @ColorInt int oro = ContextCompat.getColor(this, R.color.gp_cristal_oro);
+        @ColorInt int oroTexto = ContextCompat.getColor(this, R.color.gp_cristal_oro);
         StringBuilder voz = new StringBuilder();
 
         for (int i = 0; i < t.series.size(); i++) {
@@ -756,7 +752,7 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
 
     @ColorInt
     private int color(int attr) {
-        return MaterialColors.getColor(this, attr, 0);
+        return MaterialColors.getColor(findViewById(R.id.raizPantalla), attr);
     }
 
     private static boolean isEmpty(String s) {

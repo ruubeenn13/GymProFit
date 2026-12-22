@@ -7,11 +7,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clipChildren="false"
     android:orientation="vertical"
-    android:paddingTop="@dimen/espacio_24">
+    android:paddingTop="0dp">
 
     <LinearLayout
         android:id="@+id/bloqueMasHaces"
+        android:clipChildren="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -31,6 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/espacio_12"
+            android:clipChildren="false"
             android:clipToPadding="false"
             android:paddingStart="@dimen/margen_pantalla"
             android:paddingEnd="@dimen/margen_pantalla"
@@ -38,6 +41,7 @@
 
             <LinearLayout
                 android:id="@+id/listaMasHaces"
+                android:clipChildren="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />

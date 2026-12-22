@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- item_paso_ejercicio — un paso de «Cómo se hace» (GP-216, tablero 30): el número en círculo naranja y el texto. -->
+<!-- item_paso_ejercicio — un paso de «Cómo se hace» (GP-216, tablero 30): el número en un círculo, en el acento, y el texto. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,11 +10,11 @@
         android:id="@+id/tvPasoNumero"
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:background="@drawable/bg_circulo_contenedor"
+        android:background="@drawable/bg_icono_cristal"
         android:gravity="center"
         android:importantForAccessibility="no"
         android:textAppearance="@style/TextAppearance.GymProFit.Number"
-        android:textColor="?attr/colorOnPrimaryContainer"
+        android:textColor="@color/gp_cristal_acento"
         android:textSize="@dimen/text_fila" />
 
     <TextView
