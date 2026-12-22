@@ -220,7 +220,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/espacio_12"
-                    android:text="@string/elegir_ej_listo" />
+                    android:text="@string/elegir_ej_listo"
+                    android:maxLines="2"
+                    app:sinPartirPalabras="true" />
             </LinearLayout>
         </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </FrameLayout>

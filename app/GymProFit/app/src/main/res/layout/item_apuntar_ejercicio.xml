@@ -38,7 +38,7 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                     android:id="@+id/tvNombreEjercicio"
                     style="@style/Widget.GymProFit.Fila.Titulo"
                     android:layout_width="match_parent"

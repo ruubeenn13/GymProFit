@@ -176,7 +176,9 @@
                     android:layout_marginTop="@dimen/espacio_8"
                     android:text="@string/crear_elegir_ejercicios"
                     app:icon="@drawable/ic_ms_arrow_forward"
-                    app:iconGravity="textEnd" />
+                    app:iconGravity="textEnd"
+                    android:maxLines="2"
+                    app:sinPartirPalabras="true" />
             </LinearLayout>
         </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </FrameLayout>

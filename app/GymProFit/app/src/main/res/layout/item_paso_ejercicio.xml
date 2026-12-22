@@ -8,11 +8,12 @@
 
     <TextView
         android:id="@+id/tvPasoNumero"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
         android:background="@drawable/bg_icono_cristal"
         android:gravity="center"
         android:importantForAccessibility="no"
+        android:includeFontPadding="false"
         android:textAppearance="@style/TextAppearance.GymProFit.Number"
         android:textColor="@color/gp_cristal_acento"
         android:textSize="@dimen/text_fila" />
@@ -21,10 +22,10 @@
         android:id="@+id/tvPasoTexto"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:lineSpacingMultiplier="1.15"
-        android:paddingTop="5dp"
+        android:paddingTop="7dp"
         android:textColor="?attr/colorOnSurface"
         android:textSize="@dimen/text_enlace_seccion" />
 </LinearLayout>

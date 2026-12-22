@@ -172,6 +172,7 @@ public class RegistrarSesionActivity extends AppCompatActivity {
         tvPie = findViewById(R.id.tvPie);
         tvCaraElegida = findViewById(R.id.tvCaraElegida);
         btnFecha = findViewById(R.id.btnFecha);
+        apilarSiNoCabe(findViewById(R.id.cardResumen), getResources().getConfiguration().screenWidthDp);
         cuadroDuracion = findViewById(R.id.cuadroDuracion);
         cuadroKilos = findViewById(R.id.cuadroKilos);
         cuadroSeries = findViewById(R.id.cuadroSeries);
@@ -1109,5 +1110,31 @@ public class RegistrarSesionActivity extends AppCompatActivity {
         @Override public void updateDrawState(android.text.TextPaint p) { p.setTypeface(tf); }
 
         @Override public void updateMeasureState(@NonNull android.text.TextPaint p) { p.setTypeface(tf); }
+    }
+
+    // Por debajo de esto, en un tercio de la tarjeta no caben «Duración» con su lápiz ni «12.450 kg».
+    private static final int ANCHO_EN_FILA_DP = 360;
+
+    /**
+     * En una pantalla estrecha (320 dp) la cabecera se apila: «Cambiar», bajo el nombre de la
+     * rutina, y los tres cuadros, uno sobre otro a todo el ancho. En fila se partían sus palabras.
+     */
+    static void apilarSiNoCabe(@NonNull View cabecera, int anchoDp) {
+        if (anchoDp >= ANCHO_EN_FILA_DP) return;
+        LinearLayout rutina = cabecera.findViewById(R.id.filaRutina), cuadros = cabecera.findViewById(R.id.filaCuadros);
+        int hueco = cabecera.getResources().getDimensionPixelSize(R.dimen.espacio_8);
+        rutina.setOrientation(LinearLayout.VERTICAL);
+        cuadros.setOrientation(LinearLayout.VERTICAL);
+        aTodoElAncho(rutina.getChildAt(0), 0);
+        LinearLayout.LayoutParams cambiar = (LinearLayout.LayoutParams) rutina.getChildAt(1).getLayoutParams();
+        cambiar.setMarginStart(-rutina.getChildAt(1).getPaddingStart());
+        for (int i = 0; i < cuadros.getChildCount(); i++) aTodoElAncho(cuadros.getChildAt(i), i == 0 ? 0 : hueco);
+    }
+
+    private static void aTodoElAncho(View v, int arriba) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = arriba;
+        v.setLayoutParams(lp);
     }
 }

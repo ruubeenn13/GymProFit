@@ -258,7 +258,8 @@
                 android:maxLines="2"
                 android:text="@string/programa_seguir"
                 app:icon="@drawable/ic_ms_check"
-                android:layout_margin="@dimen/espacio_12" />
+                android:layout_margin="@dimen/espacio_12"
+                app:sinPartirPalabras="true" />
         </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </FrameLayout>
 </FrameLayout>

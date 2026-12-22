@@ -117,13 +117,14 @@
 
                                 <!-- La rutina en grande con «Cambiar». -->
                                 <LinearLayout
+                                    android:id="@+id/filaRutina"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="@dimen/espacio_12"
                                     android:gravity="bottom"
                                     android:orientation="horizontal">
 
-                                    <TextView
+                                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                         android:id="@+id/tvRutina"
                                         android:layout_width="0dp"
                                         android:layout_height="wrap_content"
@@ -155,7 +156,7 @@
 
                                 <!-- Los tres cuadros que suman al marcar. Sin peso, el de los kilos no sale y los
                                      otros dos se reparten el ancho. -->
-                                <LinearLayout
+                                <es.pmdm.gymprofit.ui.widget.FilaRotulos
                                     android:id="@+id/filaCuadros"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
@@ -175,7 +176,7 @@
                                         android:orientation="vertical"
                                         android:padding="@dimen/espacio_12">
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:id="@+id/tvDuracion"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
@@ -191,7 +192,8 @@
                                             android:importantForAccessibility="noHideDescendants"
                                             android:orientation="horizontal">
 
-                                            <TextView
+                                            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                                android:tag="rotulo"
                                                 android:layout_width="wrap_content"
                                                 android:layout_height="wrap_content"
                                                 android:text="@string/apuntar_duracion"
@@ -219,7 +221,7 @@
                                         android:orientation="vertical"
                                         android:padding="@dimen/espacio_12">
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:id="@+id/tvKilos"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
@@ -227,7 +229,8 @@
                                             android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
                                             android:textColor="?attr/colorOnSurface" />
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:tag="rotulo"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:layout_marginTop="@dimen/espacio_4"
@@ -249,7 +252,7 @@
                                         android:orientation="vertical"
                                         android:padding="@dimen/espacio_12">
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:id="@+id/tvSeries"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
@@ -257,7 +260,8 @@
                                             android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
                                             android:textColor="?attr/colorOnSurface" />
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:tag="rotulo"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:layout_marginTop="@dimen/espacio_4"
@@ -266,7 +270,7 @@
                                             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
                                             android:textColor="?attr/colorOnSurface" />
                                     </LinearLayout>
-                                </LinearLayout>
+                                </es.pmdm.gymprofit.ui.widget.FilaRotulos>
 
                                 <!-- La última vez de esa rutina, en cascada; la primera vez, nada. -->
                                 <TextView
@@ -490,7 +494,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/espacio_12"
-                    android:text="@string/apuntar_guardar" />
+                    android:text="@string/apuntar_guardar"
+                    android:maxLines="2"
+                    app:sinPartirPalabras="true" />
             </LinearLayout>
         </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </FrameLayout>

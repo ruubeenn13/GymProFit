@@ -240,7 +240,8 @@
                     android:layout_height="wrap_content"
                     android:maxLines="2"
                     app:icon="@drawable/ic_ms_play_arrow_fill"
-                    android:layout_weight="1" />
+                    android:layout_weight="1"
+                    app:sinPartirPalabras="true" />
             </LinearLayout>
         </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </FrameLayout>

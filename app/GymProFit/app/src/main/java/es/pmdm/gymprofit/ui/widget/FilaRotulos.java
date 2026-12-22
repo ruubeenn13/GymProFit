@@ -33,7 +33,11 @@ public class FilaRotulos extends LinearLayout {
 
     // El tope puesto ahora a los rótulos, en px; 0, ninguno.
     private float tope;
-    // El id del rótulo dentro de cada hijo (app:rotulo); 0, el rótulo es el propio hijo.
+    /** El android:tag del rótulo cuando cada hijo es un grupo y no comparten id. */
+    static final String ETIQUETA = "rotulo";
+
+    // El id del rótulo dentro de cada hijo (app:rotulo); 0, el rótulo es el propio hijo o, si el
+    // hijo es un grupo, el que lleva la etiqueta.
     private final int rotulo;
 
     public FilaRotulos(@NonNull Context context) {
@@ -86,7 +90,8 @@ public class FilaRotulos extends LinearLayout {
     @Nullable
     private TextoSinPartir rotuloDe(@NonNull View hijo) {
         if (hijo.getVisibility() == GONE) return null;
-        View v = rotulo == 0 ? hijo : hijo.findViewById(rotulo);
+        View v = rotulo != 0 ? hijo.findViewById(rotulo)
+                : hijo instanceof android.view.ViewGroup ? hijo.findViewWithTag(ETIQUETA) : hijo;
         return v instanceof TextoSinPartir && v.getVisibility() != GONE ? (TextoSinPartir) v : null;
     }
 }

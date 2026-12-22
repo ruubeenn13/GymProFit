@@ -107,7 +107,7 @@
                                 android:paddingBottom="@dimen/espacio_8"
                                 android:background="@drawable/bg_cristal">
 
-                                <LinearLayout
+                                <es.pmdm.gymprofit.ui.widget.FilaRotulos
                                     android:id="@+id/filaCifras"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
@@ -121,13 +121,14 @@
                                         android:importantForAccessibility="noHideDescendants"
                                         android:orientation="vertical">
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:id="@+id/tvCifraEjercicios"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:textAppearance="@style/TextAppearance.GymProFit.Display" />
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:tag="rotulo"
                                             android:id="@+id/tvRotuloEjercicios"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
@@ -141,13 +142,14 @@
                                         android:importantForAccessibility="noHideDescendants"
                                         android:orientation="vertical">
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:id="@+id/tvCifraSeries"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:textAppearance="@style/TextAppearance.GymProFit.Display" />
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:tag="rotulo"
                                             android:id="@+id/tvRotuloSeries"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
@@ -161,19 +163,20 @@
                                         android:importantForAccessibility="noHideDescendants"
                                         android:orientation="vertical">
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:id="@+id/tvCifraMinutos"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:textAppearance="@style/TextAppearance.GymProFit.Display" />
 
-                                        <TextView
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:tag="rotulo"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="@string/crear_cifra_minutos"
                                             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno" />
                                     </LinearLayout>
-                                </LinearLayout>
+                                </es.pmdm.gymprofit.ui.widget.FilaRotulos>
 
                                 <com.google.android.material.progressindicator.LinearProgressIndicator
                                     android:id="@+id/barraTiempo"
@@ -211,7 +214,7 @@
                                     android:gravity="center_vertical"
                                     android:orientation="horizontal">
 
-                                    <TextView
+                                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                         android:id="@+id/tvNivelRutina"
                                         android:layout_width="0dp"
                                         android:layout_height="wrap_content"
@@ -360,7 +363,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/espacio_8"
-                    android:text="@string/crear_guardar" />
+                    android:text="@string/crear_guardar"
+                    android:maxLines="2"
+                    app:sinPartirPalabras="true" />
             </LinearLayout>
         </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </FrameLayout>

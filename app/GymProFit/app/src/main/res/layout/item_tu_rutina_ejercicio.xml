@@ -36,7 +36,7 @@
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical">
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvTuNombre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
