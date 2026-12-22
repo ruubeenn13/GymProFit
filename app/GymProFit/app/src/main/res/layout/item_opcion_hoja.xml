@@ -40,7 +40,7 @@
             android:src="@drawable/ic_ms_radio_button_unchecked"
             app:tint="?attr/colorOutline" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvTextoOpcion"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

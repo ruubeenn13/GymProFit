@@ -86,9 +86,10 @@ public final class HojaElegir {
         LinearLayout grid = contenido.findViewById(R.id.gridOpciones);
         LayoutInflater inflater = LayoutInflater.from(ctx);
         int separacion = ctx.getResources().getDimensionPixelSize(R.dimen.espacio_12);
+        int porFila = porFila(ctx, opciones);
         LinearLayout fila = null;
         for (int i = 0; i < opciones.size(); i++) {
-            if (i % 2 == 0) {
+            if (i % porFila == 0) {
                 fila = new LinearLayout(ctx);
                 fila.setOrientation(LinearLayout.HORIZONTAL);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -98,7 +99,7 @@ public final class HojaElegir {
             }
             View op = inflater.inflate(R.layout.item_opcion_hoja, fila, false);
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) op.getLayoutParams();
-            if (i % 2 == 1) lp.setMarginStart(separacion);
+            if (i % porFila == 1) lp.setMarginStart(separacion);
             prepararOpcion(ctx, op, opciones.get(i), i == elegida);
             final int indice = i;
             op.setOnClickListener(v -> {
@@ -109,7 +110,7 @@ public final class HojaElegir {
             fila.addView(op);
         }
         // Con un número impar, la última fila deja su hueco para que la opción no se estire a todo el ancho.
-        if (fila != null && opciones.size() % 2 == 1) {
+        if (fila != null && opciones.size() % porFila == 1) {
             View hueco = new View(ctx);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 0, 1f);
             lp.setMarginStart(separacion);
@@ -117,6 +118,29 @@ public final class HojaElegir {
         }
 
         hoja.mostrar();
+    }
+
+    /**
+     * Cuántas opciones van por fila: dos, o una si en media hoja alguna palabra no cabe entera (un
+     * móvil estrecho o la letra grande). Las que llevan miniatura, siempre de dos en dos.
+     */
+    public static int porFila(@NonNull Context ctx, @NonNull List<Opcion> opciones) {
+        android.content.res.Resources r = ctx.getResources();
+        float d = r.getDisplayMetrics().density;
+        // La hoja flota a 12 dp de cada lado y lleva el margen de pantalla; entre dos opciones, 12.
+        float media = (r.getConfiguration().screenWidthDp * d - 2 * r.getDimension(R.dimen.margen_pantalla)
+                - 3 * r.getDimension(R.dimen.espacio_12)) / 2;
+        // Dentro de la opción: su relleno, el radio de 24 dp y el hueco hasta el texto.
+        float texto = media - 2 * r.getDimension(R.dimen.espacio_12) - 24 * d - r.getDimension(R.dimen.espacio_8);
+        TextView muestra = LayoutInflater.from(ctx).inflate(R.layout.item_opcion_hoja, null, false)
+                .findViewById(R.id.tvTextoOpcion);
+        for (Opcion o : opciones) {
+            if (o.miniatura != null) return 2;
+            for (String palabra : o.texto.split(" ")) {
+                if (muestra.getPaint().measureText(palabra) > texto) return 1;
+            }
+        }
+        return 2;
     }
 
     private static void prepararOpcion(Context ctx, View op, Opcion o, boolean elegida) {

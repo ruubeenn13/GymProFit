@@ -381,7 +381,8 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvMarcaFecha)).setText(cuando != null
                 ? getString(R.string.detalle_ejercicio_mejor_marca, cuando)
                 : getString(R.string.detalle_ejercicio_mejor_marca_sola));
-        ((TextView) findViewById(R.id.tvMarcaValor)).setText(valor);
+        // De una pieza: «80 kg ×» en una línea y «10» en la otra no se lee. Si no cabe, baja entera.
+        ((TextView) findViewById(R.id.tvMarcaValor)).setText(valor.replace(' ', '\u00A0'));
         Double rm = r.getUnoRmEstimado();
         if (r.esDePeso() && rm != null && rm > 0) {
             findViewById(R.id.bloqueMaximo).setVisibility(View.VISIBLE);

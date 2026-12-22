@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.widget.HojaElegir;
 
 // ============================================================
 // EntrenarSinPartirTest — GP-285, lote 4a: en las pantallas y las hojas de Entrenar, con letra
@@ -125,6 +126,15 @@ public class EntrenarSinPartirTest {
                     R.id.tvAvisoTitulo, es ? "Ahora sigues «Cuerpo completo»" : "You are following “Full body”");
             ver(c, inflador, R.layout.item_hoja_menu, hueco, donde,
                     R.id.tvOpcionMenu, es ? "Cambiar de programa" : "Change programme");
+            // Dos opciones por fila, o una si no caben, con el relleno de la hoja a los lados.
+            for (int texto : new int[]{ R.string.nivel_principiante, R.string.nivel_avanzado, R.string.tiempo_ayer_mayuscula }) {
+                Configuration conf = new Configuration(c.getResources().getConfiguration());
+                conf.screenWidthDp = ancho;
+                Context estrecho = new ContextThemeWrapper(c.createConfigurationContext(conf), R.style.Theme_GymProFit);
+                int porFila = HojaElegir.porFila(estrecho, java.util.Collections.singletonList(HojaElegir.Opcion.de(c.getString(texto))));
+                ver(c, inflador, R.layout.item_opcion_hoja, porFila == 2 ? (hueco - 40 - 12) / 2 : hueco - 40, donde,
+                        R.id.tvTextoOpcion, c.getString(texto));
+            }
             ver(c, inflador, R.layout.item_elegir_rutina, hueco, donde,
                     R.id.tvTitulo, es ? "Torso y brazos para hipertrofia" : "Upper body and arms",
                     R.id.tvSub, es ? "Tu programa, toca hoy" : "Your programme, up today",
@@ -160,7 +170,7 @@ public class EntrenarSinPartirTest {
                     R.id.tvLogroNombreResumen, es ? "Constancia imparable" : "Unstoppable consistency",
                     R.id.tvLogroDetalleResumen, es ? "Diez entrenamientos en un mes" : "Ten workouts in one month");
             ver(c, inflador, R.layout.activity_detalle_ejercicio, ancho, donde,
-                    R.id.tvMarcaFecha, es ? "28 de septiembre" : "September 28", R.id.tvMarcaValor, "102,5 kg × 12",
+                    R.id.tvMarcaFecha, es ? "28 de septiembre" : "September 28", R.id.tvMarcaValor, "102,5\u00A0kg\u00A0×\u00A012",
                     R.id.tvMaximoValor, "142,5 kg", R.id.tvProgresionDelta, "+12,5 kg");
         });
     }
