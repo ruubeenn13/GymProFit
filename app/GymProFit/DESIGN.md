@@ -507,6 +507,7 @@ Sin maqueta: sigue el sistema, con Inicio, la Sesión en vivo y Nutrición de re
 | Programas | ninguno: nada flota |
 
 - **El pie**: un panel suelto a 12 dp de los lados (`pie_cristal_lado`) con la frase (secundario) y el botón de marca. El contenido pasa por debajo y se desvanece antes de su canto (`CantoVivo`). Sube con el teclado. El botón admite dos líneas y encoge antes de partir una palabra.
+- **Colocada desde el primer dibujo**: el alto de la cabecera y del pie no se sabe hasta medirlos, así que `PantallaCristal` retiene el primer dibujo hasta que el contenido tiene su sitio (`PantallaCristalPrimerDibujoTest`).
 - **Las hojas** (`HojaCristal`, y `HojaMenu` para los menús): dentro de la ventana de la pantalla, no en un `BottomSheetDialog`, que es otra ventana y no tiene nada que desenfocar. Cristal vivo grueso, como la del «+», sobre el velo del lienzo. Conservan arrastrar para cerrar, tocar fuera, atrás predictivo, foco encerrado (y devuelto al cerrar), anuncio del título y teclado. En una pantalla que aún no es de cristal (Perfil) salen con la superficie opaca del nivel 3. **Dentro de una hoja no hay otro cristal vivo**: opciones y bloques son `gp_cristal_boton` o tinte. Una hoja más alta que la pantalla funde lo que no cabe junto a sus cantos.
 - **Un principal por pantalla** (`EntrenarCristalTest`): `BotonMarca`. Desactivado pierde el naranja, el brillo y la sombra: cristal plano y texto secundario (DEC-019). En «Tu rutina», «Guardar»; en «Apuntar entreno», «Guardar entreno»; «Añadir ejercicios» y «Todo como la última vez», `BotonCristal`.
 - **Lo elegido** (una zona al crear, una cara, el ✓ de un ejercicio, un chip) va en `colorPrimary` con `colorOnPrimary`, como la píldora del selector: un solo naranja por tema.
@@ -526,6 +527,7 @@ Contraste, peor par (oscuro · claro): texto en la tarjeta 5,33 · 5,63 (secunda
 - Las filas de una misma lista que se comparan (las barras de las zonas) se apilan todas o ninguna (`FilaQueSeApila.igualar`).
 - `FilaRotulos`: los rótulos de una fila de cifras, todos al tamaño del que más encoge; un hijo grupo marca el suyo con `android:tag="rotulo"`.
 - `TextoSinPartir` encoge como mucho hasta su tamaño a letra 1,0.
+- La pista de un buscador encoge hasta caber entera (`CampoQueEncoge` con `campoSoloPista`); lo escrito va a su tamaño.
 
 ### Reglas de legibilidad (obligatorias, medidas en `ContrasteCristalTest`)
 

@@ -8,6 +8,10 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `8ce13dd9` | fix(android): en Entrenar y en claro, la sombra de «Más programas» ya no se corta (GP-285, lote 4a). |
+| `3f63cc26` | fix(android): la pista «Buscar ejercicio» se lee entera a 320 dp con letra 2,0 (GP-285, lote 4a). |
+| `1274ac92` | fix(android): las pantallas de Entrenar salen colocadas desde el primer dibujo; al abrir la Biblioteca, «De la A a la Z» asomaba un momento sobre la barra de estado (GP-285, lote 4a). |
+| `de79ae43` | fix(android): con letra 2,0 en un móvil de 320 dp, el logro nuevo del resumen y la mejor marca de un ejercicio ya no se parten (GP-285, lote 4a). |
 | `9fb0af9e` | fix(android): en Entrenar, un botón principal que no se puede pulsar se ve apagado; los chips, los carruseles y las hojas largas se funden en lugar de cortarse; los bloques de una rutina se ven bien en claro; con letra grande, las barras de las zonas se comparan, el lápiz de la duración no se corta y los kilos del resumen no se parten (GP-285, lote 4a). |
 | `e289e045` | fix(android): en Android 12, el número de un ejercicio de una rutina (del 10 en adelante) ya no sale en dos líneas con letra grande (GP-285, lote 4a). |
 | `cb2cecaf` | fix(android): al crear o editar una rutina, el botón principal queda sobre el teclado; al editar, mientras la rutina no ha cargado no sale una tarjeta sin cifras (GP-285, lote 4a). |
