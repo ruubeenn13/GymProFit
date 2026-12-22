@@ -31,6 +31,7 @@ import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.ui.cristal.CristalVivo;
 import es.pmdm.gymprofit.ui.cristal.LienzoCristal;
 import es.pmdm.gymprofit.utils.AtrasHoja;
+import es.pmdm.gymprofit.utils.AvisoDescartar;
 import es.pmdm.gymprofit.utils.Movimiento;
 
 // ============================================================
@@ -45,7 +46,10 @@ import es.pmdm.gymprofit.utils.Movimiento;
 //   · Atrás la cierra, y con el gesto predictivo sigue al dedo (AtrasHoja).
 //   · El foco se queda dentro: lo de detrás no existe para TalkBack ni para el teclado físico, y
 //     al cerrar vuelve a donde estaba. La hoja se anuncia con su título.
-//   · Sube con el teclado y no llega a la barra de estado.
+//   · Sube con el teclado y no llega a la barra de estado. Si lleva un campo, su pantalla declara
+//     adjustResize en el manifiesto: antes de Android 11 solo así dice la ventana cuánto mide el
+//     teclado, y ponerlo en marcha no vale (solo se lee al crear la ventana).
+//   · Con algo escrito sin guardar, salir pregunta antes (preguntarAlSalir).
 //
 // El velo va DENTRO del lienzo: así el cristal desenfoca la pantalla ya oscurecida. Los cristales
 // vivos que flotan fuera (el pie, el buscador, volver) no quedan bajo él: se velan ellos y dejan
@@ -79,6 +83,8 @@ public final class HojaCristal {
     @Nullable private View focoAntes;
     @Nullable private Runnable alCerrar;
     private boolean abierta, yendose;
+    // Si lleva algo escrito que se perdería: salir pregunta antes (GP-108).
+    private boolean pregunta;
 
     /** Lo que se le quita a una vista de detrás mientras la hoja está abierta. */
     private static final class Aparte {
@@ -113,7 +119,7 @@ public final class HojaCristal {
         atras = new AtrasHoja(cristal) {
             @Override
             protected void cerrar() {
-                HojaCristal.this.cerrar();
+                salir();
             }
         };
         prepararArrastre();
@@ -137,6 +143,21 @@ public final class HojaCristal {
     /** Se llama una vez, cuando la hoja ya se está yendo, se cierre como se cierre. */
     public void alCerrar(@Nullable Runnable accion) {
         alCerrar = accion;
+    }
+
+    /**
+     * Si lleva algo escrito sin guardar. Mientras sea así, atrás y tocar fuera preguntan antes de
+     * cerrarla y no se puede arrastrar; {@link #cerrar()} la sigue cerrando sin preguntar.
+     */
+    public void preguntarAlSalir(boolean preguntar) {
+        pregunta = preguntar;
+        arrastre.setDraggable(!preguntar);
+    }
+
+    // Atrás o tocar fuera.
+    private void salir() {
+        if (pregunta && abierta()) AvisoDescartar.preguntar(actividad, R.string.descartar_titulo, this::cerrar);
+        else cerrar();
     }
 
     /** Si está abierta (y no yéndose). */
@@ -178,7 +199,8 @@ public final class HojaCristal {
         marco.setVisibility(View.INVISIBLE);
         ViewCompat.setAccessibilityPaneTitle(marco, titulo() != null ? titulo().getText() : null);
         marco.post(() -> {
-            if (!abierta) return;
+            // También si ya se está yendo: subirla pisaría la bajada y no se quitaría nunca.
+            if (!abierta()) return;
             marco.setTranslationY(Movimiento.quieto(actividad) ? 0f : marco.getHeight());
             marco.setVisibility(View.VISIBLE);
             marco.animate().translationY(0f).setDuration(Movimiento.HOJA)
@@ -253,6 +275,7 @@ public final class HojaCristal {
     private void irse() {
         yendose = true;
         atras.remove();
+        new WindowInsetsControllerCompat(actividad.getWindow(), marco).hide(WindowInsetsCompat.Type.ime());
         capa.setClickable(false);
         capa.setOnClickListener(null);
         for (Aparte a : detras) {
@@ -311,7 +334,7 @@ public final class HojaCristal {
         CoordinatorLayout.LayoutParams lp = (CoordinatorLayout.LayoutParams) marco.getLayoutParams();
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         lp.setBehavior(arrastre);
-        capa.setOnClickListener(v -> cerrar());
+        capa.setOnClickListener(v -> salir());
 
         int margen = actividad.getResources().getDimensionPixelSize(R.dimen.espacio_12);
         ViewCompat.setOnApplyWindowInsetsListener(capa, (v, insets) -> {

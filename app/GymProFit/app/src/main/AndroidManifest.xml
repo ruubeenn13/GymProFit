@@ -174,7 +174,8 @@
         <activity
             android:name=".ui.activities.MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.GymProFit.Arranque">
+            android:theme="@style/Theme.GymProFit.Arranque"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -233,7 +234,9 @@
         <activity android:name=".ui.activities.VerificarCorreoActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.activities.LicenciasActivity" android:exported="false" />
-        <activity android:name=".ui.activities.SeccionProgresoActivity" android:exported="false" />
+        <!-- La hoja de anotar una medida (HojaCampo) sube con el teclado: aquí y en la principal. -->
+        <activity android:name=".ui.activities.SeccionProgresoActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.activities.EjerciciosActivity" android:exported="false" />
 
         <!-- FileProvider para compartir/capturar la foto de perfil con la cámara -->
