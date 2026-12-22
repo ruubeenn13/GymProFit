@@ -180,19 +180,11 @@
                                     </LinearLayout>
                                 </es.pmdm.gymprofit.ui.widget.FilaRotulos>
 
-                                <com.google.android.material.progressindicator.LinearProgressIndicator
+                                <es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal
                                     android:id="@+id/barraTiempo"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="@dimen/espacio_12"
-                                    android:importantForAccessibility="no"
-                                    android:max="100"
-                                    app:indicatorColor="@color/gp_cristal_grafico"
-                                    app:trackColor="@color/gp_cristal_pista"
-                                    app:trackCornerRadius="4dp"
-                                    app:indicatorTrackGapSize="0dp"
-                    app:trackStopIndicatorSize="0dp"
-                    app:trackThickness="8dp" />
+                                    android:layout_marginTop="@dimen/espacio_12" />
 
                                 <TextView
                                     android:id="@+id/tvFraseTiempo"
@@ -229,7 +221,8 @@
                                         android:id="@+id/btnCambiarNivel"
                                         style="@style/Widget.GymProFit.CabeceraSeccion.Enlace.Cristal"
                                         android:layout_height="@dimen/zona_tactil"
-                                        android:text="@string/btn_cambiar" />
+                                        android:text="@string/btn_cambiar"
+                                        android:textColor="@color/gp_cristal_acento" />
                                 </LinearLayout>
                             </LinearLayout>
                         </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

@@ -178,8 +178,15 @@ public class ContrasteCristalTest {
             t.medir("entrenar, cara de la valoración", "gp_cristal_texto", t.capas(fondo, new String[]{ "gp_cristal_boton" }),
                     GRANDE, fallos);
             // Lo elegido, en el naranja macizo: una zona al crear, una cara, el check de un ejercicio.
-            t.medir("entrenar, sobre lo elegido", "gp_cristal_sobre_principal",
-                    Collections.singleton(t.color("gp_cristal_principal")), TEXTO, fallos);
+            t.medir("entrenar, sobre lo elegido", "gp_on_primary",
+                    Collections.singleton(t.color("gp_primary")), TEXTO, fallos);
+            // Los bloques de la hoja del programa y sus rayas, al 55 % encima.
+            int bloque = t.color("gp_cristal_grafico");
+            double rayas = contraste(Ambiente.sobre((t.color("gp_on_primary") & 0xFFFFFF) | (140 << 24), bloque), bloque);
+            if (rayas < GRANDE) fallos.add(tema + " entrenar, rayas de un bloque: " + rayas);
+            assertTrue("los bloques van en el naranja medido como gráfico", new String(Files.readAllBytes(
+                    Paths.get("src/main/java/es/pmdm/gymprofit/ui/widget/BloquesRutinaView.java")),
+                    StandardCharsets.UTF_8).contains("lleno.setColor(ContextCompat.getColor(context, R.color.gp_cristal_grafico))"));
             // La fila elegida en Añadir ejercicios y su chip de zona: el velo naranja sobre el fondo.
             Set<Integer> elegida = t.capas(fondo, new String[]{ "gp_cristal_toca" });
             t.medir("entrenar, fila elegida", "gp_cristal_texto", elegida, TEXTO, fallos);

@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.View.MeasureSpec;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -101,6 +102,32 @@ public class FilaQueSeApilaTest {
                 assertTrue("a " + ancho + " px la unidad tiene " + unidad.getMeasuredWidth() + " de " + justo,
                         unidad.getMeasuredWidth() >= justo);
             }
+        });
+    }
+
+    /** Las barras de las zonas se comparan entre sí: con una apilada y otra no, medían distinto. */
+    @Test
+    public void una_lista_se_apila_entera_o_nada() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            ContextThemeWrapper c = new ContextThemeWrapper(
+                    InstrumentationRegistry.getInstrumentation().getTargetContext(), R.style.Theme_GymProFit);
+            LinearLayout lista = new LinearLayout(c);
+            lista.setOrientation(LinearLayout.VERTICAL);
+            FilaQueSeApila[] filas = new FilaQueSeApila[2];
+            // La que no cabe va la segunda: la primera tiene que enterarse igual.
+            String[] zonas = { "Pecho", "Electroestimulación" };
+            for (int i = 0; i < filas.length; i++) {
+                filas[i] = (FilaQueSeApila) LayoutInflater.from(c).inflate(R.layout.item_zona_rutina, lista, false);
+                ((TextView) filas[i].findViewById(R.id.tvZonaNombre)).setText(zonas[i]);
+                lista.addView(filas[i]);
+            }
+            FilaQueSeApila.igualar(filas);
+            lista.measure(MeasureSpec.makeMeasureSpec(1200, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            assertTrue(filas[1].apilada());
+            assertTrue("la otra también", filas[0].apilada());
+            assertEquals("y sus barras miden lo mismo", filas[1].findViewById(R.id.barraZona).getMeasuredWidth(),
+                    filas[0].findViewById(R.id.barraZona).getMeasuredWidth());
         });
     }
 }

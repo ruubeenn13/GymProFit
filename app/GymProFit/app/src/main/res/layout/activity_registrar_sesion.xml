@@ -175,7 +175,10 @@
                                         android:focusable="true"
                                         android:minHeight="@dimen/zona_tactil"
                                         android:orientation="vertical"
-                                        android:padding="@dimen/espacio_12">
+                                        android:paddingStart="10dp"
+                                        android:paddingTop="@dimen/espacio_12"
+                                        android:paddingEnd="@dimen/espacio_8"
+                                        android:paddingBottom="@dimen/espacio_12">
 
                                         <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:id="@+id/tvDuracion"
@@ -185,8 +188,10 @@
                                             android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
                                             android:textColor="?attr/colorOnSurface" />
 
+                                        <!-- El lápiz se queda con su sitio (por eso el cuadro lleva menos aire a ese lado) y el
+                                             rótulo encoge en lo que queda. -->
                                         <LinearLayout
-                                            android:layout_width="wrap_content"
+                                            android:layout_width="match_parent"
                                             android:layout_height="wrap_content"
                                             android:layout_marginTop="@dimen/espacio_4"
                                             android:gravity="center_vertical"
@@ -195,16 +200,17 @@
 
                                             <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                                 android:tag="rotulo"
-                                                android:layout_width="wrap_content"
+                                                android:layout_width="0dp"
                                                 android:layout_height="wrap_content"
+                                                android:layout_weight="1"
                                                 android:text="@string/apuntar_duracion"
                                                 android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
                                                 android:textColor="?attr/colorOnSurface" />
 
                                             <ImageView
-                                                android:layout_width="16dp"
-                                                android:layout_height="16dp"
-                                                android:layout_marginStart="@dimen/espacio_4"
+                                                android:layout_width="14dp"
+                                                android:layout_height="14dp"
+                                                android:layout_marginStart="2dp"
                                                 android:src="@drawable/ic_ms_edit"
                                                 app:tint="?attr/colorOnSurface" />
                                         </LinearLayout>
@@ -220,7 +226,10 @@
                                         android:focusable="true"
                                         android:importantForAccessibility="yes"
                                         android:orientation="vertical"
-                                        android:padding="@dimen/espacio_12">
+                                        android:paddingStart="10dp"
+                                        android:paddingTop="@dimen/espacio_12"
+                                        android:paddingEnd="10dp"
+                                        android:paddingBottom="@dimen/espacio_12">
 
                                         <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:id="@+id/tvKilos"
@@ -251,7 +260,10 @@
                                         android:focusable="true"
                                         android:importantForAccessibility="yes"
                                         android:orientation="vertical"
-                                        android:padding="@dimen/espacio_12">
+                                        android:paddingStart="10dp"
+                                        android:paddingTop="@dimen/espacio_12"
+                                        android:paddingEnd="10dp"
+                                        android:paddingBottom="@dimen/espacio_12">
 
                                         <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                                             android:id="@+id/tvSeries"

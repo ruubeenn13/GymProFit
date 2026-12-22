@@ -14,7 +14,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -44,6 +43,7 @@ import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.ComidaApi;
 import es.pmdm.gymprofit.network.PlatoApi;
 import es.pmdm.gymprofit.ui.adapters.BusquedaAlimentoAdapter;
+import es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal;
 import es.pmdm.gymprofit.ui.cristal.Cristal;
 import es.pmdm.gymprofit.utils.AnadirRapido;
 import es.pmdm.gymprofit.utils.Anadidos;
@@ -435,10 +435,10 @@ public final class ParaRecuperarSeccion {
         icono.setImageTintList(ColorStateList.valueOf(conseguida ? oro
                 : ContextCompat.getColor(activity, R.color.gp_cristal_acento)));
 
-        LinearProgressIndicator barra = card.findViewById(R.id.progresoRecuperar);
-        barra.setIndicatorColor(conseguida ? oro : ContextCompat.getColor(activity, R.color.gp_cristal_proteinas));
+        BarraProgresoCristal barra = card.findViewById(R.id.progresoRecuperar);
+        barra.setColorRelleno(conseguida ? oro : ContextCompat.getColor(activity, R.color.gp_cristal_proteinas));
         boolean mover = animar && !Movimiento.quieto(activity);
-        barra.setProgressCompat(DiaNutricion.porcentaje(total, objetivoProteinas), mover);
+        barra.setProgreso(DiaNutricion.porcentaje(total, objetivoProteinas), mover);
 
         TextView valor = card.findViewById(R.id.tvProteinaRecuperar);
         if (mover) {

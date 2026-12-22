@@ -52,7 +52,7 @@ public class BloquesRutinaView extends View {
         rayaAncho = 3 * d;
         rayaAlto = 12 * d;
         rayaHueco = 3 * d;
-        lleno.setColor(ContextCompat.getColor(context, R.color.gp_cristal_principal));
+        lleno.setColor(ContextCompat.getColor(context, R.color.gp_cristal_grafico));
         borde.setStyle(Paint.Style.STROKE);
         borde.setStrokeWidth(getResources().getDimension(R.dimen.bloque_rutina_borde));
         // El texto secundario y no gp_stroke: sobre la superficie 2 de la hoja, gp_stroke daba
@@ -60,7 +60,7 @@ public class BloquesRutinaView extends View {
         borde.setColor(ContextCompat.getColor(context, R.color.gp_cristal_texto_2));
         borde.setPathEffect(new DashPathEffect(new float[]{4 * d, 3 * d}, 0));
         // Las rayas, sobre el naranja: el texto sobre la marca al 55 %, como el tablero.
-        raya.setColor(ContextCompat.getColor(context, R.color.gp_cristal_sobre_principal));
+        raya.setColor(ContextCompat.getColor(context, R.color.gp_on_primary));
         raya.setAlpha(140);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }

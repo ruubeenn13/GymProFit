@@ -70,6 +70,7 @@ import es.pmdm.gymprofit.ui.viewmodels.RegistrarSesionViewModel.EstadoGuardado;
 import es.pmdm.gymprofit.ui.widget.ElegirRutinaHoja;
 import es.pmdm.gymprofit.ui.widget.HojaDuracion;
 import es.pmdm.gymprofit.ui.widget.HojaElegir;
+import es.pmdm.gymprofit.ui.widget.TextoSinPartir;
 import es.pmdm.gymprofit.utils.AvisoDescartar;
 import es.pmdm.gymprofit.utils.Caras;
 import es.pmdm.gymprofit.utils.CifraTarjeta;
@@ -167,6 +168,7 @@ public class RegistrarSesionActivity extends AppCompatActivity {
         tvDuracion = findViewById(R.id.tvDuracion);
         tvKilos = findViewById(R.id.tvKilos);
         tvSeries = findViewById(R.id.tvSeries);
+        TextoSinPartir.igualar((TextoSinPartir) tvDuracion, (TextoSinPartir) tvKilos, (TextoSinPartir) tvSeries);
         tvUltimaVez = findViewById(R.id.tvUltimaVez);
         tvRecordHoy = findViewById(R.id.tvRecordHoy);
         tvPie = findViewById(R.id.tvPie);
@@ -895,8 +897,8 @@ public class RegistrarSesionActivity extends AppCompatActivity {
             ImageButton cara = caras.get(i);
             boolean marcada = valor != null && valor == i + 1;
             cara.setBackgroundResource(marcada ? R.drawable.bg_cara_elegida : R.drawable.bg_cara);
-            cara.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, marcada
-                    ? R.color.gp_cristal_sobre_principal : R.color.gp_cristal_texto)));
+            cara.setImageTintList(ColorStateList.valueOf(MaterialColors.getColor(cara, marcada
+                    ? com.google.android.material.R.attr.colorOnPrimary : com.google.android.material.R.attr.colorOnSurface)));
             final int posicion = i;
             ViewCompat.setAccessibilityDelegate(cara, new AccessibilityDelegateCompat() {
                 @Override

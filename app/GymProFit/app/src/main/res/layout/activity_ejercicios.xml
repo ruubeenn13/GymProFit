@@ -141,14 +141,14 @@
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
-                <HorizontalScrollView
+                <es.pmdm.gymprofit.ui.widget.CarruselView
+                    android:focusable="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clipToPadding="false"
                     android:paddingStart="@dimen/espacio_12"
                     android:paddingTop="@dimen/espacio_4"
-                    android:paddingEnd="@dimen/espacio_12"
-                    android:scrollbars="none">
+                    android:paddingEnd="@dimen/espacio_12">
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/chipGroupFiltros"
@@ -202,7 +202,7 @@
                             android:text="@string/ejercicios_core"
                             app:chipIcon="@drawable/ic_ms_spa" />
                     </com.google.android.material.chip.ChipGroup>
-                </HorizontalScrollView>
+                </es.pmdm.gymprofit.ui.widget.CarruselView>
             </LinearLayout>
         </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </LinearLayout>

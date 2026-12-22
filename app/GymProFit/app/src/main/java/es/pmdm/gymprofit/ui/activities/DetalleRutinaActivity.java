@@ -46,6 +46,7 @@ import es.pmdm.gymprofit.network.RutinaApi;
 import es.pmdm.gymprofit.network.SesionApi;
 import es.pmdm.gymprofit.ui.adapters.EjercicioAdapter;
 import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
+import es.pmdm.gymprofit.ui.widget.FilaQueSeApila;
 import es.pmdm.gymprofit.utils.EjercicioNavHelper;
 import es.pmdm.gymprofit.utils.FechaUtils;
 import es.pmdm.gymprofit.utils.Marcas;
@@ -272,6 +273,7 @@ public class DetalleRutinaActivity extends AppCompatActivity {
         cont.setVisibility(orden.isEmpty() ? View.GONE : View.VISIBLE);
         LayoutInflater inflater = LayoutInflater.from(cont.getContext());
         StringBuilder voz = new StringBuilder();
+        List<FilaQueSeApila> filas = new ArrayList<>();
         for (Map.Entry<Zonas.Zona, Integer> e : orden) {
             View fila = inflater.inflate(R.layout.item_zona_rutina, cont, false);
             ((TextView) fila.findViewById(R.id.tvZonaNombre)).setText(e.getKey().titulo);
@@ -279,9 +281,11 @@ public class DetalleRutinaActivity extends AppCompatActivity {
             ((TextView) fila.findViewById(R.id.tvZonaSeries)).setText(series);
             ((LinearLayout.LayoutParams) fila.findViewById(R.id.rellenoZona).getLayoutParams()).weight = e.getValue() / (float) max;
             cont.addView(fila);
+            filas.add((FilaQueSeApila) fila);
             if (voz.length() > 0) voz.append(", ");
             voz.append(getString(e.getKey().titulo)).append(' ').append(series);
         }
+        FilaQueSeApila.igualar(filas.toArray(new FilaQueSeApila[0]));
         cont.setContentDescription(getString(R.string.detalle_rutina_zona_a11y, voz));
     }
 

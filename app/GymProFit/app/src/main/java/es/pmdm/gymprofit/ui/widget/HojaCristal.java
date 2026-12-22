@@ -21,6 +21,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.widget.NestedScrollView;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
@@ -137,7 +138,19 @@ public final class HojaCristal {
         View v = LayoutInflater.from(contexto).inflate(layout, hueco, false);
         hueco.removeAllViews();
         hueco.addView(v);
+        fundir(v);
         return v;
+    }
+
+    // Una hoja más alta que la pantalla se desplaza por dentro: lo que no cabe se desvanece junto a
+    // su canto y bajo el asa, en vez de salir cortado contra el cristal.
+    private void fundir(@NonNull View v) {
+        if (v instanceof NestedScrollView) {
+            v.setVerticalFadingEdgeEnabled(true);
+            v.setFadingEdgeLength(actividad.getResources().getDimensionPixelSize(R.dimen.carrusel_fundido));
+        } else if (v instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) fundir(((ViewGroup) v).getChildAt(i));
+        }
     }
 
     /** Se llama una vez, cuando la hoja ya se está yendo, se cierre como se cierre. */

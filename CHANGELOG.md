@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `9fb0af9e` | fix(android): en Entrenar, un botón principal que no se puede pulsar se ve apagado; los chips, los carruseles y las hojas largas se funden en lugar de cortarse; los bloques de una rutina se ven bien en claro; con letra grande, las barras de las zonas se comparan, el lápiz de la duración no se corta y los kilos del resumen no se parten (GP-285, lote 4a). |
 | `e289e045` | fix(android): en Android 12, el número de un ejercicio de una rutina (del 10 en adelante) ya no sale en dos líneas con letra grande (GP-285, lote 4a). |
 | `bfe9cb1c` | fix(android): al deslizar un entreno del Historial para borrarlo, ni sombra dentro de la tarjeta ni «Borrar» cortado (GP-285, lote 4b). |
 | `50ffc3fb` | feat(android): las listas de Récords, Logros, Medidas e Historial pasan a Liquid Glass (GP-285, lote 4b). |

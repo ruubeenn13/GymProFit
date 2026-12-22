@@ -121,17 +121,17 @@
                                 android:padding="@dimen/espacio_16"
                                 android:background="@drawable/bg_cristal">
 
-                                <HorizontalScrollView
+                                <es.pmdm.gymprofit.ui.widget.CarruselView
+                                    android:focusable="false"
                                     android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:scrollbars="none">
+                                    android:layout_height="wrap_content">
 
                                     <LinearLayout
                                         android:id="@+id/listaCiclo"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:orientation="horizontal" />
-                                </HorizontalScrollView>
+                                </es.pmdm.gymprofit.ui.widget.CarruselView>
 
                                 <TextView
                                     android:layout_width="match_parent"

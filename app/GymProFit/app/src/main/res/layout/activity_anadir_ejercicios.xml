@@ -127,13 +127,13 @@
                         android:textSize="@dimen/text_body" />
                 </LinearLayout>
 
-                <HorizontalScrollView
+                <es.pmdm.gymprofit.ui.widget.CarruselView
+                    android:focusable="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clipToPadding="false"
                     android:paddingStart="@dimen/espacio_12"
-                    android:paddingEnd="@dimen/espacio_12"
-                    android:scrollbars="none">
+                    android:paddingEnd="@dimen/espacio_12">
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/grupoZonas"
@@ -142,7 +142,7 @@
                         app:chipSpacingHorizontal="@dimen/espacio_8"
                         app:singleLine="true"
                         android:paddingTop="@dimen/espacio_4" />
-                </HorizontalScrollView>
+                </es.pmdm.gymprofit.ui.widget.CarruselView>
             </LinearLayout>
         </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </LinearLayout>
@@ -200,19 +200,11 @@
                         android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
                 </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
 
-                <com.google.android.material.progressindicator.LinearProgressIndicator
+                <es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal
                     android:id="@+id/barraTiempoElegir"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/espacio_8"
-                    android:importantForAccessibility="no"
-                    android:max="100"
-                    app:indicatorColor="@color/gp_cristal_grafico"
-                    app:trackColor="@color/gp_cristal_pista"
-                    app:trackCornerRadius="4dp"
-                    app:indicatorTrackGapSize="0dp"
-                    app:trackStopIndicatorSize="0dp"
-                    app:trackThickness="8dp" />
+                    android:layout_marginTop="@dimen/espacio_8" />
 
                 <es.pmdm.gymprofit.ui.widget.BotonMarca
                     android:id="@+id/btnContinuar"

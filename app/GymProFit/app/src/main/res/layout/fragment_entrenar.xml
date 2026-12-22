@@ -250,21 +250,23 @@
                     android:text="@string/entrenar_ver_todos" />
             </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
-            <HorizontalScrollView
+            <es.pmdm.gymprofit.ui.widget.CarruselView
+                android:focusable="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_12"
+                android:layout_marginBottom="@dimen/separacion_pestana_fuera"
+                android:paddingTop="@dimen/espacio_12"
+                android:paddingBottom="@dimen/separacion_pestana"
                 android:clipToPadding="false"
                 android:paddingStart="@dimen/margen_pantalla"
-                android:paddingEnd="@dimen/margen_pantalla"
-                android:scrollbars="none">
+                android:paddingEnd="@dimen/margen_pantalla">
 
                 <LinearLayout
                     android:id="@+id/listaMasProgramas"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal" />
-            </HorizontalScrollView>
+            </es.pmdm.gymprofit.ui.widget.CarruselView>
         </LinearLayout>
     </LinearLayout>
 </es.pmdm.gymprofit.ui.cristal.ScrollCristal>

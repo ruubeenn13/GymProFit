@@ -32,6 +32,8 @@ public class FilaQueSeApila extends LinearLayout {
     private float[] pesos;
     private int gravedad;
     private boolean apilada;
+    // Las demás filas de su lista: o se apilan todas o ninguna.
+    @Nullable private FilaQueSeApila[] hermanas;
 
     public FilaQueSeApila(@NonNull Context context) {
         this(context, null);
@@ -57,6 +59,15 @@ public class FilaQueSeApila extends LinearLayout {
         }
     }
 
+    /**
+     * Varias filas de una misma lista deciden juntas: si una no cabe, se apilan todas. Es lo que
+     * mantiene comparables las barras de las zonas. Las filas miden lo mismo de ancho, y sus
+     * hijos llevan ancho fijo o peso: así mirar a las hermanas no vuelve a medir nada suyo.
+     */
+    public static void igualar(@NonNull FilaQueSeApila... filas) {
+        for (FilaQueSeApila f : filas) f.hermanas = filas;
+    }
+
     /** Si ahora mismo van uno sobre otro (para pruebas). */
     public boolean apilada() {
         return apilada;
@@ -65,7 +76,9 @@ public class FilaQueSeApila extends LinearLayout {
     @Override
     protected void onMeasure(int anchoSpec, int altoSpec) {
         if (enFila != null && MeasureSpec.getMode(anchoSpec) != MeasureSpec.UNSPECIFIED) {
-            boolean apilar = pide() > MeasureSpec.getSize(anchoSpec) - getPaddingLeft() - getPaddingRight();
+            int cabe = MeasureSpec.getSize(anchoSpec) - getPaddingLeft() - getPaddingRight();
+            boolean apilar = pide() > cabe;
+            if (hermanas != null) for (FilaQueSeApila f : hermanas) apilar |= f != this && f.pide() > cabe;
             if (apilar != apilada) poner(apilar);
         }
         super.onMeasure(anchoSpec, altoSpec);
