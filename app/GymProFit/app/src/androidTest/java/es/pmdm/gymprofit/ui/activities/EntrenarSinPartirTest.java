@@ -175,6 +175,26 @@ public class EntrenarSinPartirTest {
         });
     }
 
+    // «Buscar ejercicio», la pista del buscador, a 320 dp y letra 2,0 perdía su última letra.
+    @Test
+    public void la_pista_del_buscador_se_lee_entera() {
+        recorrer((c, inflador, ancho, donde) -> {
+            int[][] buscadores = {{ R.layout.activity_ejercicios, R.id.etBuscar },
+                    { R.layout.activity_anadir_ejercicios, R.id.etBuscarEjercicio }};
+            for (int[] b : buscadores) {
+                View raiz = inflador.inflate(b[0], new FrameLayout(c), false);
+                float densidad = c.getResources().getDisplayMetrics().density;
+                raiz.measure(View.MeasureSpec.makeMeasureSpec(Math.round(ancho * densidad), View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(Math.round(700 * densidad), View.MeasureSpec.EXACTLY));
+                TextView campo = raiz.findViewById(b[1]);
+                float pide = campo.getPaint().measureText(campo.getHint().toString());
+                int cabe = campo.getMeasuredWidth() - campo.getCompoundPaddingLeft() - campo.getCompoundPaddingRight();
+                assertTrue(c.getResources().getResourceEntryName(b[0]) + " " + donde + ": la pista pide " + pide
+                        + " px y tiene " + cabe, pide <= cabe + 1);
+            }
+        });
+    }
+
     static boolean es(Context c) {
         return c.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("es");
     }
