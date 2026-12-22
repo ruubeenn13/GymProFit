@@ -346,7 +346,8 @@ public class ResumenSesionActivity extends AppCompatActivity {
         contenedor.setVisibility(records.isEmpty() ? View.GONE : View.VISIBLE);
         Locale idioma = FechaUtils.localeDeLaApp(this);
         int oro = ContextCompat.getColor(this, R.color.gp_cristal_oro);
-        int oroTexto = ContextCompat.getColor(this, R.color.gp_cristal_oro_cifra);
+        // La marca, a 16 sp, en el texto principal: ningún dorado llega ahí a 4,5:1 sobre el dorado.
+        int colorMarca = color(com.google.android.material.R.attr.colorOnSurface);
         int claro = ContextCompat.getColor(this, R.color.gp_cristal_oro_cifra);
         int orden = 0;
         for (int i = 0; i < records.size(); i++) {
@@ -363,7 +364,7 @@ public class ResumenSesionActivity extends AppCompatActivity {
             ((TextView) fila.findViewById(R.id.tvNombreRecord)).setText(nombre);
             TextView tvMarca = fila.findViewById(R.id.tvMarcaRecord);
             tvMarca.setText(marca);
-            tvMarca.setTextColor(oroTexto);
+            tvMarca.setTextColor(colorMarca);
             // Por tiempo (GP-125), el cronómetro delante de «1:05».
             Marcas.iconoTiempo(tvMarca, r);
             TextView tvDetalle = fila.findViewById(R.id.tvDetalleRecord);

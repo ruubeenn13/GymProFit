@@ -94,7 +94,7 @@
                                         android:layout_height="18dp"
                                         android:importantForAccessibility="no"
                                         android:src="@drawable/ic_ms_calendar_month"
-                                        app:tint="?attr/colorOnSurfaceVariant" />
+                                        app:tint="?attr/colorOnSurface" />
 
                                     <TextView
                                         android:id="@+id/tvFecha"
@@ -103,7 +103,7 @@
                                         android:layout_marginStart="@dimen/espacio_8"
                                         android:importantForAccessibility="no"
                                         android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
-                                        android:textColor="?attr/colorOnSurfaceVariant"
+                                        android:textColor="?attr/colorOnSurface"
                                         android:textSize="@dimen/text_caption" />
 
                                     <ImageView
@@ -112,7 +112,7 @@
                                         android:layout_marginStart="@dimen/espacio_4"
                                         android:importantForAccessibility="no"
                                         android:src="@drawable/ic_ms_keyboard_arrow_down"
-                                        app:tint="?attr/colorOnSurfaceVariant" />
+                                        app:tint="?attr/colorOnSurface" />
                                 </LinearLayout>
 
                                 <!-- La rutina en grande con «Cambiar». -->
@@ -196,14 +196,14 @@
                                                 android:layout_height="wrap_content"
                                                 android:text="@string/apuntar_duracion"
                                                 android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                                                android:textColor="?attr/colorOnSurfaceVariant" />
+                                                android:textColor="?attr/colorOnSurface" />
 
                                             <ImageView
                                                 android:layout_width="16dp"
                                                 android:layout_height="16dp"
                                                 android:layout_marginStart="@dimen/espacio_4"
                                                 android:src="@drawable/ic_ms_edit"
-                                                app:tint="?attr/colorOnSurfaceVariant" />
+                                                app:tint="?attr/colorOnSurface" />
                                         </LinearLayout>
                                     </LinearLayout>
 
@@ -234,7 +234,7 @@
                                             android:importantForAccessibility="no"
                                             android:text="@string/apuntar_volumen"
                                             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                                            android:textColor="?attr/colorOnSurfaceVariant" />
+                                            android:textColor="?attr/colorOnSurface" />
                                     </LinearLayout>
 
                                     <LinearLayout
@@ -264,7 +264,7 @@
                                             android:importantForAccessibility="no"
                                             android:text="@string/apuntar_series"
                                             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                                            android:textColor="?attr/colorOnSurfaceVariant" />
+                                            android:textColor="?attr/colorOnSurface" />
                                     </LinearLayout>
                                 </LinearLayout>
 

@@ -678,7 +678,7 @@ public class DetalleEjercicioActivity extends AppCompatActivity {
         @ColorInt int neutro = ContextCompat.getColor(this, R.color.gp_cristal_barra_tenue);
         @ColorInt int texto = color(com.google.android.material.R.attr.colorOnSurface);
         @ColorInt int apoyo = color(com.google.android.material.R.attr.colorOnSurfaceVariant);
-        @ColorInt int oro = ContextCompat.getColor(this, R.color.gp_cristal_oro);
+        @ColorInt int oro = ContextCompat.getColor(this, R.color.gp_cristal_oro_barra);
         @ColorInt int oroTexto = ContextCompat.getColor(this, R.color.gp_cristal_oro);
         StringBuilder voz = new StringBuilder();
 

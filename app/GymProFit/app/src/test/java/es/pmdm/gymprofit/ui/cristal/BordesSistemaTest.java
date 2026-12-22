@@ -180,6 +180,20 @@ public class BordesSistemaTest {
         assertFalse(borde.contains("new LinearGradient") || borde.contains("import android.graphics.LinearGradient"));
     }
 
+    // El velo tras un botón de volver suelto (GP-285, lote 4a): macizo donde está el botón y, de ahí
+    // a la punta, sin codos en ninguno de los dos extremos.
+    @Test
+    public void el_velo_suave_es_macizo_junto_al_canto_y_llano_en_los_extremos() {
+        int[] a = BordesSistema.alfasSuaves(120, 40);
+        assertEquals(120, a.length);
+        assertEquals(0, a[0]);
+        for (int y = 1; y < 120; y++) assertTrue("no baja (y=" + y + ")", a[y] >= a[y - 1]);
+        for (int y = 80; y < 120; y++) assertEquals("macizo (y=" + y + ")", 255, a[y]);
+        assertEquals("a media rampa, la mitad", 128, a[40], 1);
+        assertTrue("arranca llano", a[4] <= 3);
+        assertTrue("y llega llano al macizo", a[75] >= 252);
+    }
+
     // El velo bajo una cabecera suelta (GP-285, lote 3a) cae como el borde difuminado de Android al
     // que sustituye: en línea recta, de casi opaco junto a la cabecera a casi nada al otro lado.
     @Test

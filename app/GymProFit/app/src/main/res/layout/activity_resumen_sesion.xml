@@ -211,7 +211,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_marginStart="12dp"
                                         android:layout_weight="1"
-                                        android:textColor="@color/gp_cristal_oro_cifra" />
+                                        android:textColor="?attr/colorOnSurface" />
                                 </LinearLayout>
 
                                 <LinearLayout

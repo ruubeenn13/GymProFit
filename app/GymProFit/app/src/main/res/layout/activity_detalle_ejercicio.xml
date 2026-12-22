@@ -145,7 +145,7 @@
                                 android:id="@+id/tvMarcaFecha"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textColor="?attr/colorOnSurface"
                                 android:textSize="@dimen/text_eyebrow" />
 
                             <TextView
@@ -153,7 +153,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="@style/TextAppearance.GymProFit.Number"
-                                android:textColor="@color/gp_cristal_oro"
+                                android:textColor="@color/gp_cristal_oro_cifra"
                                 android:textSize="@dimen/text_cifra_pequena" />
                         </LinearLayout>
 
@@ -178,7 +178,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/detalle_ejercicio_maximo_estimado"
-                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textColor="?attr/colorOnSurface"
                                 android:textSize="@dimen/text_eyebrow" />
                         </LinearLayout>
                     </LinearLayout>

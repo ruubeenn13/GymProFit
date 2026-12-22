@@ -66,7 +66,7 @@ public class PulidoTest {
         assertEquals(2, cuenta(leer(RES.resolve("drawable/bg_cristal_busqueda.xml")), "=\"@dimen/buscador_radio\""));
         assertTrue(a.contains("android:minHeight=\"@dimen/buscador_alto\""));
         assertTrue(leer(RES.resolve("layout/activity_ejercicios.xml")).contains("android:layout_height=\"@dimen/buscador_alto\""));
-        assertTrue(leer(RES.resolve("drawable/bg_buscador_pildora.xml")).contains("@dimen/buscador_radio"));
+        assertTrue(leer(RES.resolve("drawable/bg_campo_en_cristal.xml")).contains("@dimen/buscador_radio"));
     }
 
     @Test
@@ -268,8 +268,8 @@ public class PulidoTest {
         // Los chips de Programas, los de la app y no el lavanda de Material.
         String prog = leer(RES.resolve("layout/activity_programas.xml"));
         assertFalse(prog.contains("Widget.Material3.Chip"));
-        // La hoja de seguir programa: el aviso en superficie 2 (su alto, en la segunda pasada).
-        assertTrue(leer(RES.resolve("layout/dialog_seguir_programa.xml")).contains("@drawable/bg_aviso_hoja"));
+        // La hoja de seguir programa: el aviso, en su bloque plano sobre el cristal (GP-285, lote 4a).
+        assertTrue(leer(RES.resolve("layout/dialog_seguir_programa.xml")).contains("@drawable/bg_cristal_en_hoja"));
         // La pista del selector se vuelve a medir con la píldora de ahora.
         assertTrue(leer(JAVA.resolve("ui/widget/SelectorPildora.java")).contains("post(this::requestLayout);"));
         assertTrue("la cola apunta a la cara en Tus datos", leer(RES.resolve("layout/activity_tus_datos.xml"))
@@ -291,9 +291,10 @@ public class PulidoTest {
         assertFalse("un solo entreno no es un récord: sin dorado", ficha.contains("ds.setCircleColor(oro);"));
         assertTrue("sin cambios, Tus datos enseña el objetivo guardado",
                 leer(JAVA.resolve("ui/activities/TusDatosActivity.java")).contains("plan.cifras(hayCambios(), hayAntes)"));
-        assertTrue("«Guardar entreno», en el pie fijo a margen_pantalla", Pattern.compile(
-                "bg_barra_inferior\"[^>]*android:paddingStart=\"@dimen/margen_pantalla\"", Pattern.DOTALL)
-                .matcher(leer(RES.resolve("layout/activity_registrar_sesion.xml"))).find());
+        // Desde GP-285 (lote 4a) el pie es un panel de cristal vivo que flota sobre la lista.
+        String apuntar = leer(RES.resolve("layout/activity_registrar_sesion.xml"));
+        assertTrue("«Guardar entreno», en el pie fijo", apuntar.indexOf("@id/piePantalla") > 0
+                && apuntar.indexOf("@id/piePantalla") < apuntar.indexOf("@+id/btnGuardar\""));
     }
 
     // Revisor en el grupo Progreso (primera pasada).

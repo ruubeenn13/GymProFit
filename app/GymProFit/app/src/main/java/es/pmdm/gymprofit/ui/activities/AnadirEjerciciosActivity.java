@@ -29,6 +29,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import org.json.JSONArray;
@@ -461,6 +462,9 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
             h.detalle.setText(TextosCrearRutina.detalle(AnadirEjerciciosActivity.this, e.getGrupoMuscular(),
                     e.getEquipoNecesario()));
             h.itemView.setSelected(elegido);
+            // Sobre el velo naranja el texto secundario no llega a 4,5:1 en claro.
+            h.detalle.setTextColor(MaterialColors.getColor(h.detalle, elegido
+                    ? com.google.android.material.R.attr.colorOnSurface : com.google.android.material.R.attr.colorOnSurfaceVariant));
             h.boton.setImageResource(elegido ? R.drawable.ic_ms_check : R.drawable.ic_ms_add);
             h.boton.setBackgroundResource(elegido ? R.drawable.bg_boton_elegir_si : R.drawable.bg_boton_elegir_no);
             h.boton.setImageTintList(ContextCompat.getColorStateList(AnadirEjerciciosActivity.this,

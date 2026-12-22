@@ -108,8 +108,8 @@ public class CimientosTest {
         assertTrue(p.contains("<item name=\"cardBackgroundColor\">@color/gp_hero</item>"));
         // «Hoy toca» dejó de serlo en GP-285 (ahora es la tarjeta héroe de cristal, CristalTest);
         // la protagonista sigue en las pantallas que aún no tienen el fondo ambiental.
-        assertTrue("la rutina del detalle sigue en la tarjeta protagonista",
-                leer(RES.resolve("layout/activity_detalle_rutina.xml"))
+        assertTrue("los avisos siguen en la tarjeta protagonista (lote 5)",
+                leer(RES.resolve("layout/activity_notificaciones.xml"))
                         .contains("style=\"@style/Widget.GymProFit.Card.Protagonista\""));
     }
 

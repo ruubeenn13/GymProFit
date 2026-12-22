@@ -743,33 +743,6 @@ public final class Movimiento {
     }
 
     /**
-     * 24 · Serie marcada con el círculo teñido (el del récord de Apuntar entreno, dorado): el botón
-     * se rellena del color nuevo (RELLENO) y su check salta (CHECK). Vibración ligera, salvo que
-     * la serie sea un récord y vibre con éxito. Con las animaciones quitadas, el botón ya queda
-     * del color final.
-     *
-     * @param boton        el botón redondo de marcar, teñido con su fondo.
-     * @param antes        el color de fondo de antes.
-     * @param ahora        el color de fondo nuevo.
-     * @param conVibracion si vibra: no cuando el récord ya vibra por su cuenta.
-     */
-    public static void marcarSerie(@NonNull View boton, @ColorInt int antes, @ColorInt int ahora, boolean conVibracion) {
-        if (conVibracion) vibrar(boton, Vibracion.LIGERA);
-        boton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ahora));
-        if (quieto(boton.getContext())) return;
-        ValueAnimator a = ValueAnimator.ofArgb(antes, ahora);
-        a.setDuration(RELLENO);
-        a.setInterpolator(ESTANDAR);
-        a.addUpdateListener(an -> boton.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf((int) an.getAnimatedValue())));
-        a.start();
-        boton.setScaleX(0.4f);
-        boton.setScaleY(0.4f);
-        boton.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(CHECK)
-                .setInterpolator(REBOTE).start();
-    }
-
-    /**
      * 24 · Una cifra de la cabecera que suma: cuenta de la de antes a la nueva con la curva
      * de las cifras (1 − (1 − t)³) en SUMA ms. Con las animaciones quitadas salta a la nueva.
      *
@@ -783,31 +756,9 @@ public final class Movimiento {
     public interface ValorPaso { void en(double valor); }
 
     /**
-     * 25 · La fila del récord pasa a dorado: un destello a {@code pico} al 25 % y se asienta
-     * en {@code fin} (los colores del lienzo, #3A2E12 y #2A2414), en ORO ms con la curva
-     * estándar. Con las animaciones quitadas queda en {@code fin}.
-     */
-    public static void dorarFila(@NonNull View fila, @ColorInt int desde, @ColorInt int pico, @ColorInt int fin) {
-        fila.setBackgroundColor(fin);
-        if (quieto(fila.getContext())) return;
-        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(ORO);
-        a.setInterpolator(LINEAL);
-        a.addUpdateListener(an -> {
-            float t = (float) an.getAnimatedValue();
-            // La curva estándar a cada tramo: del fondo al destello hasta el 25 %, y de ahí al fin.
-            int color = t < 0.25f
-                    ? mezclar(desde, pico, ESTANDAR.getInterpolation(t / 0.25f))
-                    : mezclar(pico, fin, ESTANDAR.getInterpolation((t - 0.25f) / 0.75f));
-            fila.setBackgroundColor(color);
-        });
-        a.start();
-    }
-
-    /**
      * 25 · La fila del récord pasa a dorado, sobre cristal (GP-285): el fondo dorado aparece y
      * un destello (el tinte otra vez encima) llega a su máximo al 25 % y se va, en ORO ms con
-     * la curva estándar en cada tramo, como {@link #dorarFila(View, int, int, int)}. Con las
+     * la curva estándar en cada tramo. Con las
      * animaciones quitadas queda el fondo dorado, sin destello.
      *
      * @param oro      el fondo dorado de la fila (bg_cristal_fila_oro).
@@ -845,13 +796,6 @@ public final class Movimiento {
         a.start();
     }
 
-    private static int mezclar(@ColorInt int a, @ColorInt int b, float f) {
-        return android.graphics.Color.argb(
-                Math.round(android.graphics.Color.alpha(a) + (android.graphics.Color.alpha(b) - android.graphics.Color.alpha(a)) * f),
-                Math.round(android.graphics.Color.red(a) + (android.graphics.Color.red(b) - android.graphics.Color.red(a)) * f),
-                Math.round(android.graphics.Color.green(a) + (android.graphics.Color.green(b) - android.graphics.Color.green(a)) * f),
-                Math.round(android.graphics.Color.blue(a) + (android.graphics.Color.blue(b) - android.graphics.Color.blue(a)) * f));
-    }
 
     /**
      * 25 · El aviso del récord baja desde 8 dp y aparece (ENTRA, enfatizada). Se puede tocar
