@@ -7,9 +7,9 @@
   hace 6 días», con sus récords en dorado. Toda la tarjeta abre el detalle; la pulsación larga,
   su menú. TalkBack la lee de una vez; ▶ es su propio botón. La pinta TarjetaRutina.
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.GymProFit.Card"
+    style="@style/Widget.GymProFit.Card.Cristal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clickable="true"
@@ -20,7 +20,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/espacio_16">
+        android:padding="@dimen/espacio_16"
+        android:background="@drawable/bg_cristal">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -51,10 +52,10 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="@dimen/espacio_8"
-                android:background="@drawable/bg_circulo_superficie"
+                android:background="@drawable/bg_circulo_cristal"
                 android:src="@drawable/ic_ms_play_arrow_fill"
                 android:visibility="gone"
-                app:tint="?attr/colorPrimary" />
+                app:tint="@color/gp_cristal_acento" />
         </LinearLayout>
 
         <TextView
@@ -64,7 +65,7 @@
             android:layout_marginTop="2dp"
             android:importantForAccessibility="no"
             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-            android:textColor="@color/gp_text_secondary" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <TextView
             android:id="@+id/tvResumen"
@@ -73,7 +74,7 @@
             android:layout_marginTop="2dp"
             android:importantForAccessibility="no"
             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-            android:textColor="@color/gp_text_secondary" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <es.pmdm.gymprofit.ui.widget.FilaQueBaja
             android:id="@+id/filaKilosRutina"
@@ -104,6 +105,6 @@
             android:layout_marginTop="6dp"
             android:importantForAccessibility="no"
             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-            android:textColor="@color/gp_text_secondary" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

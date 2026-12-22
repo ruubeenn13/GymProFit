@@ -37,7 +37,7 @@ public final class NavTabs {
      * navegación principal le pone el suyo y los bordes del sistema desvanecen hacia él.
      */
     public static boolean conFondoAmbiental(int tab) {
-        return tab == INICIO || tab == NUTRICION;
+        return tab == INICIO || tab == ENTRENAR || tab == NUTRICION;
     }
 
     private NavTabs() {}

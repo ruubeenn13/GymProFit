@@ -150,10 +150,12 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         pie   = findViewById(R.id.pieMain);
         lienzo = findViewById(R.id.lienzoCristal);
         ambientales.clear();
-        ambientales.add(new Ambiental(NavTabs.INICIO, findViewById(R.id.fondoAmbiental),
-                new es.pmdm.gymprofit.ui.cristal.FondoAmbiental(this)));
-        ambientales.add(new Ambiental(NavTabs.NUTRICION, findViewById(R.id.fondoNutricion),
-                es.pmdm.gymprofit.ui.cristal.FondoAmbiental.nutricion(this)));
+        ambientales.add(new Ambiental(findViewById(R.id.fondoAmbiental),
+                new es.pmdm.gymprofit.ui.cristal.FondoAmbiental(this), NavTabs.INICIO));
+        ambientales.add(new Ambiental(findViewById(R.id.fondoNutricion),
+                es.pmdm.gymprofit.ui.cristal.FondoAmbiental.nutricion(this), NavTabs.NUTRICION));
+        ambientales.add(new Ambiental(findViewById(R.id.fondoEntreno),
+                es.pmdm.gymprofit.ui.cristal.FondoAmbiental.sesion(this), NavTabs.ENTRENAR));
         // Los bordes del sistema desvanecen hacia el fondo ambiental: cuando hay imagen nueva
         // (se calcula en un hilo aparte tras la primera medida o un giro) la cogen, y siguen el
         // fundido con el que aparece.
@@ -256,7 +258,7 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
                 ? savedInstanceState.getInt(KEY_TAB, tabPorDefecto) : tabPorDefecto;
         pager.setCurrentItem(tab, false);
         // El fondo de la primera pestaña, ya puesto: sin fundido al entrar.
-        for (Ambiental a : ambientales) a.vista.setVisibility(a.pestana == tab ? View.VISIBLE : View.INVISIBLE);
+        for (Ambiental a : ambientales) a.vista.setVisibility(a.es(tab) ? View.VISIBLE : View.INVISIBLE);
         pintarPestana(tab);
 
         if (savedInstanceState == null) aplicarDestino(getIntent());
@@ -570,7 +572,7 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         es.pmdm.gymprofit.ui.cristal.VeloAmbiente velo = raiz.findViewById(R.id.veloCabecera);
         if (velo == null) return;
         for (Ambiental a : ambientales) {
-            if (a.pestana == NavTabs.NUTRICION) {
+            if (a.es(NavTabs.NUTRICION)) {
                 velo.seguir(raiz.findViewById(R.id.scrollPestana), a.fondo, a.vista, true);
             }
         }
@@ -640,8 +642,8 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         });
     }
 
-    // El fondo ambiental es de las pestañas que ya están en Liquid Glass (GP-285): Inicio y
-    // Nutrición, cada una el suyo. Aparece, se va o se cruza con el de la otra con el mismo fundido
+    // El fondo ambiental es de las pestañas que ya están en Liquid Glass (GP-285): Inicio,
+    // Nutrición y Entrenar, cada una el suyo. Aparece, se va o se cruza con el de la otra con el mismo fundido
     // corto que la pestaña. Al cruzarse, el de debajo se queda entero y se mueve solo el de arriba:
     // así a medio camino no se transparenta el fondo de la ventana.
     private void pintarFondo(int index) {
@@ -649,7 +651,7 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         for (Ambiental a : ambientales) a.vista.animate().cancel();
         Ambiental nuevo = null, viejo = null;
         for (Ambiental a : ambientales) {
-            if (a.pestana == index) nuevo = a;
+            if (a.es(index)) nuevo = a;
         }
         // De arriba abajo: el que se está viendo y no es el nuevo; los demás, fuera.
         for (int i = ambientales.size() - 1; i >= 0; i--) {
@@ -704,16 +706,21 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
                 }).start();
     }
 
-    /** El fondo ambiental de una pestaña: su vista, dentro del lienzo, y su dibujo. */
+    /** Un fondo ambiental: su vista, dentro del lienzo, su dibujo y las pestañas que lo enseñan. */
     private static final class Ambiental {
-        private final int pestana;
+        private final int[] pestanas;
         private final View vista;
         private final es.pmdm.gymprofit.ui.cristal.FondoAmbiental fondo;
 
-        private Ambiental(int pestana, View vista, es.pmdm.gymprofit.ui.cristal.FondoAmbiental fondo) {
-            this.pestana = pestana;
+        private Ambiental(View vista, es.pmdm.gymprofit.ui.cristal.FondoAmbiental fondo, int... pestanas) {
+            this.pestanas = pestanas;
             this.vista = vista;
             this.fondo = fondo;
+        }
+
+        private boolean es(int pestana) {
+            for (int p : pestanas) if (p == pestana) return true;
+            return false;
         }
     }
 

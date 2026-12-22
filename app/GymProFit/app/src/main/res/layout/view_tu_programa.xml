@@ -7,6 +7,8 @@
   «Hoy» con el botón de empezar y «Rutinas del programa» con los músculos y cuándo toca cada una; y
   si ha borrado todas sus rutinas, la tarjeta lo dice y ofrece volver a seguirlo o dejarlo. Mientras
   carga o si falla, el bloque de estado. Lo pinta TuProgramaVista.
+
+  Cristal estático desde GP-285, lote 4a; «Hoy», la tarjeta héroe con el botón de la marca.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -41,9 +43,9 @@
         android:layout_marginBottom="@dimen/estado_sin_aire_abajo" />
 
     <!-- Sin programa -->
-    <com.google.android.material.card.MaterialCardView
+    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
         android:id="@+id/cardElegirPrograma"
-        style="@style/Widget.GymProFit.Card"
+        style="@style/Widget.GymProFit.Card.Cristal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/margen_pantalla"
@@ -58,16 +60,17 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="@dimen/espacio_16">
+            android:padding="@dimen/espacio_16"
+            android:background="@drawable/bg_cristal">
 
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_circulo_superficie"
+                android:background="@drawable/bg_icono_cristal"
                 android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_ms_calendar_month"
-                app:tint="?attr/colorPrimary" />
+                app:tint="@color/gp_cristal_acento" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -100,12 +103,12 @@
                 android:src="@drawable/ic_ms_chevron_right"
                 app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
 
     <!-- Con programa: su tarjeta -->
-    <com.google.android.material.card.MaterialCardView
+    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
         android:id="@+id/cardPrograma"
-        style="@style/Widget.GymProFit.Card"
+        style="@style/Widget.GymProFit.Card.Cristal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/margen_pantalla"
@@ -117,7 +120,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/espacio_20">
+            android:padding="@dimen/espacio_20"
+            android:background="@drawable/bg_cristal">
 
             <LinearLayout
                 android:id="@+id/cabeceraPrograma"
@@ -189,12 +193,12 @@
                 android:layout_marginTop="@dimen/espacio_16"
                 android:orientation="horizontal" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
 
     <!-- Hoy: el bloque naranja con el botón de empezar -->
-    <com.google.android.material.card.MaterialCardView
+    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
         android:id="@+id/bloqueHoy"
-        style="@style/Widget.GymProFit.Card.Protagonista"
+        style="@style/Widget.GymProFit.Card.Cristal.Heroe"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/margen_pantalla"
@@ -209,7 +213,8 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="@dimen/espacio_20">
+            android:padding="@dimen/espacio_20"
+            android:background="@drawable/bg_cristal_heroe">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -244,9 +249,9 @@
                     android:textSize="@dimen/text_caption" />
             </LinearLayout>
 
-            <es.pmdm.gymprofit.ui.widget.BotonExpresivo
+            <es.pmdm.gymprofit.ui.widget.BotonMarca
                 android:id="@+id/btnEmpezarHoy"
-                style="@style/Widget.GymProFit.Button.Expresivo"
+                style="@style/Widget.GymProFit.Boton.Marca"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:layout_marginStart="@dimen/espacio_16"
@@ -260,12 +265,12 @@
                 app:iconPadding="0dp"
                 app:iconSize="32dp" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
 
     <!-- Todas las rutinas borradas -->
-    <com.google.android.material.card.MaterialCardView
+    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
         android:id="@+id/bloqueBorradas"
-        style="@style/Widget.GymProFit.Card"
+        style="@style/Widget.GymProFit.Card.Cristal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/margen_pantalla"
@@ -277,7 +282,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/espacio_16">
+            android:padding="@dimen/espacio_16"
+            android:background="@drawable/bg_cristal">
 
             <TextView
                 android:layout_width="match_parent"
@@ -286,21 +292,21 @@
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_body" />
 
-            <com.google.android.material.button.MaterialButton
+            <es.pmdm.gymprofit.ui.widget.BotonMarca
                 android:id="@+id/btnVolverASeguir"
-                style="@style/Widget.GymProFit.BotonPildora"
+                style="@style/Widget.GymProFit.Boton.Marca"
                 android:layout_width="match_parent"
                 android:layout_marginTop="@dimen/espacio_12"
                 android:text="@string/tu_programa_volver_a_seguir" />
 
-            <com.google.android.material.button.MaterialButton
+            <es.pmdm.gymprofit.ui.widget.BotonCristal
                 android:id="@+id/btnDejarPrograma"
-                style="@style/Widget.GymProFit.BotonPildora.Contorno"
+                style="@style/Widget.GymProFit.Boton.Cristal"
                 android:layout_width="match_parent"
                 android:layout_marginTop="@dimen/espacio_8"
                 android:text="@string/tu_programa_dejar" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
 
     <!-- Rutinas del programa -->
     <TextView
