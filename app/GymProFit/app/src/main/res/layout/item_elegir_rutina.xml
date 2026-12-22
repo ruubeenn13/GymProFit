@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   item_elegir_rutina — una fila de la hoja «¿Qué rutina hoy?» (GP-105; rehecha en GP-232): el
-  nombre con «Toca hoy» en la que elige HoyToca, las zonas en frase, «La última vez, …», las
+  nombre con «Toca hoy» en la que elige HoyToca (texto en el acento, sin cápsula; GP-285, lote 4a), las zonas en frase, «La última vez, …», las
   barras pequeñas de sus últimas veces y ▶. También es la fila de «Empezar sin rutina», con su
   icono delante y sin lo demás. Toda la fila empieza; TalkBack la lee de una vez.
 -->
@@ -52,18 +52,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/espacio_8"
-                android:background="@drawable/bg_chip_zona_hecha"
-                android:minHeight="22dp"
-                android:paddingStart="@dimen/espacio_8"
-                android:paddingEnd="@dimen/espacio_8"
-                android:gravity="center_vertical"
                 android:text="@string/toca_hoy"
                 android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textColor="@color/gp_cristal_acento"
                 android:textStyle="bold"
                 android:visibility="gone"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/tvTitulo"
@@ -76,7 +69,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-            android:textColor="@color/gp_text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />
 
         <TextView
@@ -85,7 +78,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-            android:textColor="@color/gp_text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -107,5 +100,5 @@
         android:importantForAccessibility="no"
         android:src="@drawable/ic_ms_play_arrow_fill"
         android:visibility="gone"
-        app:tint="?attr/colorPrimary" />
+        app:tint="@color/gp_cristal_acento" />
 </LinearLayout>

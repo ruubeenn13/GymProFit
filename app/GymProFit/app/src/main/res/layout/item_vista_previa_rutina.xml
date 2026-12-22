@@ -10,7 +10,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/espacio_12"
-    android:background="@drawable/bg_aviso_hoja"
+    android:background="@drawable/bg_cristal_en_hoja"
     android:orientation="vertical"
     android:paddingStart="@dimen/espacio_16"
     android:paddingEnd="@dimen/espacio_8"
@@ -87,7 +87,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/separador_alto"
             android:layout_marginBottom="@dimen/espacio_4"
-            android:background="@color/gp_meter_track"
+            android:background="@color/gp_cristal_divisor"
             android:importantForAccessibility="no" />
     </LinearLayout>
 </LinearLayout>

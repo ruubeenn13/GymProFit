@@ -19,8 +19,6 @@ import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.color.MaterialColors;
 
 import java.util.List;
@@ -75,10 +73,11 @@ public final class HojaElegir {
      * @param nota     la línea de debajo, o 0 si no hay.
      * @param alElegir lo que se hace al tocar una.
      */
-    public static void mostrar(@NonNull Context ctx, @StringRes int titulo, @NonNull List<Opcion> opciones,
+    public static void mostrar(@NonNull Context de, @StringRes int titulo, @NonNull List<Opcion> opciones,
                                int elegida, @StringRes int nota, @NonNull AlElegir alElegir) {
-        BottomSheetDialog hoja = new BottomSheetDialog(ctx);
-        View contenido = LayoutInflater.from(ctx).inflate(R.layout.dialog_hoja_elegir, null, false);
+        HojaCristal hoja = new HojaCristal(de);
+        Context ctx = hoja.contexto();
+        View contenido = hoja.ponerContenido(R.layout.dialog_hoja_elegir);
         ((TextView) contenido.findViewById(R.id.tvTituloHoja)).setText(titulo);
         TextView tvNota = contenido.findViewById(R.id.tvNotaHoja);
         if (nota == 0) tvNota.setVisibility(View.GONE);
@@ -104,7 +103,7 @@ public final class HojaElegir {
             final int indice = i;
             op.setOnClickListener(v -> {
                 Movimiento.vibrar(v, Movimiento.Vibracion.LIGERA);
-                hoja.dismiss();
+                hoja.cerrar();
                 alElegir.elegida(indice);
             });
             fila.addView(op);
@@ -117,18 +116,7 @@ public final class HojaElegir {
             fila.addView(hueco, lp);
         }
 
-        hoja.setContentView(contenido);
-        // La hoja lleva la superficie de la app (#1B1E24 / blanco) y no el lila por defecto de Material.
-        // El comportamiento de la hoja vuelve a poner su fondo de Material en su primer layout, y
-        // se queda el lila: se repone al mostrarla, ya con la hoja puesta en pantalla.
-        hoja.setOnShowListener(d -> {
-            View contenedor = hoja.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-            if (contenedor != null) contenedor.post(() -> contenedor.setBackgroundResource(R.drawable.bg_hoja_escaner));
-        });
-        BottomSheetBehavior<?> b = hoja.getBehavior();
-        b.setSkipCollapsed(true);
-        b.setState(BottomSheetBehavior.STATE_EXPANDED);
-        hoja.show();
+        hoja.mostrar();
     }
 
     private static void prepararOpcion(Context ctx, View op, Opcion o, boolean elegida) {
@@ -136,8 +124,8 @@ public final class HojaElegir {
         ImageView radio = op.findViewById(R.id.ivRadioOpcion);
         radio.setImageResource(elegida ? R.drawable.ic_ms_radio_button_checked : R.drawable.ic_ms_radio_button_unchecked);
         radio.setImageTintList(android.content.res.ColorStateList.valueOf(MaterialColors.getColor(op, elegida
-                ? androidx.appcompat.R.attr.colorPrimary : com.google.android.material.R.attr.colorOutline)));
-        op.setBackgroundResource(elegida ? R.drawable.bg_opcion_hoja_elegida : R.drawable.bg_opcion_hoja);
+                ? R.attr.gpGraficoMarca : com.google.android.material.R.attr.colorOutline)));
+        op.setSelected(elegida);
         op.setContentDescription(o.texto);
         ViewCompat.setAccessibilityDelegate(op, new AccessibilityDelegateCompat() {
             @Override
