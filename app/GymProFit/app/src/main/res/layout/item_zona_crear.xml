@@ -2,15 +2,16 @@
 <!--
   item_zona_crear — una zona del paso 1 de crear una rutina (GP-244, tablero Mezcla-1): el
   nombre en la condensada, el check si está elegida y dos ejemplos debajo. Elegida, en
-  naranja con el texto sobre la marca (6,61:1 y 5,63:1); sin elegir, la tarjeta de siempre.
+  naranja con el texto sobre la marca (6,61:1 y 5,63:1); sin elegir, un tile de
+  cristal (GP-285, lote 4a).
   Para TalkBack es una casilla: «Pecho: Press de banca y aperturas», marcada o no. Sin capa
   de primer plano: la de Material, marcada, pinta encima colorSecondary, que aquí es el dorado
   (el fondo pasaba a #B64906 y el texto bajaba de 4,5:1 en claro). Crece con la letra: 88 dp
   como mínimo.
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.GymProFit.Card.Pequena"
+    style="@style/Widget.GymProFit.Card.Cristal.Tile"
     android:layout_width="0dp"
     android:layout_height="match_parent"
     android:layout_weight="1"
@@ -22,6 +23,7 @@
     app:checkedIcon="@null">
 
     <LinearLayout
+        android:id="@+id/fondoZona"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:minHeight="88dp"
@@ -29,7 +31,8 @@
         android:paddingStart="@dimen/espacio_16"
         android:paddingTop="@dimen/espacio_12"
         android:paddingEnd="@dimen/espacio_12"
-        android:paddingBottom="@dimen/espacio_12">
+        android:paddingBottom="@dimen/espacio_12"
+        android:background="@drawable/bg_cristal_tile">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -67,4 +70,4 @@
             android:importantForAccessibility="no"
             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

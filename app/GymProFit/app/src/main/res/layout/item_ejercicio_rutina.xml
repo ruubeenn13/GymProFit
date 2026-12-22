@@ -25,17 +25,14 @@
         android:layout_height="wrap_content"
         android:importantForAccessibility="no"
         android:textAppearance="@style/TextAppearance.GymProFit.Number"
-        android:textColor="?attr/colorOutline"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="@dimen/text_fila" />
 
     <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.GymProFit.Card"
+        style="@style/Widget.GymProFit.Miniatura.Cristal"
         android:layout_width="52dp"
         android:layout_height="52dp"
-        android:layout_marginStart="@dimen/espacio_4"
-        app:cardBackgroundColor="?attr/colorSurfaceVariant"
-        app:cardCornerRadius="@dimen/radio_miniatura"
-        app:strokeWidth="0dp">
+        android:layout_marginStart="@dimen/espacio_4">
 
         <ImageView
             android:id="@+id/ivIconoEjercicio"
@@ -85,5 +82,5 @@
         android:layout_marginStart="@dimen/espacio_8"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_ms_chevron_right"
-        app:tint="?attr/colorOutline" />
+        app:tint="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

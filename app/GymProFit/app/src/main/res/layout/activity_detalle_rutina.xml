@@ -1,211 +1,247 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  activity_detalle_rutina — detalle de una rutina (GP-216, tablero 32). Cabecera protagonista en el
-  naranja de la marca con el nombre, las series por zona y la última vez; debajo, cada ejercicio con
+  activity_detalle_rutina — detalle de una rutina (GP-216, tablero 32). Cabecera con el nombre, las series por zona y la última vez; debajo, cada ejercicio con
   su pauta y tu última marca (dorada si fue récord); y «Empezar» fijo abajo. Editar solo en las
   rutinas propias.
+  En Liquid Glass desde GP-285, lote 4a: la cabecera en la tarjeta héroe de cristal y, de cristal vivo,
+  lo que flota: el botón de volver y el panel de «Empezar», con «Editar» al lado (así no hay un
+  tercer cristal vivo).
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/android:colorBackground">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scrollPantalla"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:paddingBottom="96dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="72dp">
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.GymProFit.Card.Protagonista"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginEnd="@dimen/margen_pantalla">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/espacio_20">
-
-                    <TextView
-                        android:id="@+id/tvEtiquetaRutina"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="@dimen/text_caption"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvNombreDetalle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:accessibilityHeading="true"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Display"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="@dimen/text_display_large" />
-
-                    <TextView
-                        android:id="@+id/tvResumenRutina"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="@dimen/text_enlace_seccion" />
-
-                    <TextView
-                        android:id="@+id/tvDescripcionDetalle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_8"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="@dimen/text_caption"
-                        android:visibility="gone" />
-
-                    <!-- Series por zona -->
-                    <LinearLayout
-                        android:id="@+id/listaZonas"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_16"
-                        android:orientation="vertical" />
-
-                    <!-- La última vez -->
-                    <LinearLayout
-                        android:id="@+id/bloqueUltimaVez"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_16"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:visibility="gone">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_ms_history"
-                            app:tint="?attr/colorOnSurface" />
-
-                        <TextView
-                            android:id="@+id/tvUltimaVezRutina"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/espacio_8"
-                            android:layout_weight="1"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="@dimen/text_caption" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Ejercicios -->
-            <TextView
-                android:id="@+id/tvEjerciciosTituloDetalle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginTop="@dimen/espacio_28"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:accessibilityHeading="true"
-                android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardEjerciciosRutina"
-                style="@style/Widget.GymProFit.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginTop="@dimen/espacio_12"
-                android:layout_marginEnd="@dimen/margen_pantalla">
-
-                <LinearLayout
-                    android:id="@+id/listaEjerciciosRutina"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingTop="@dimen/espacio_4"
-                    android:paddingBottom="@dimen/espacio_4" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Carga, vacío y error con «Reintentar» de los ejercicios (GP-064) -->
-            <include
-                android:id="@+id/estadoEjerciciosRutina"
-                layout="@layout/view_estado"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginEnd="@dimen/margen_pantalla" />
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-    <!-- Fondo tras el botón de volver al desplazar (BarraSuperior) -->
-    <View
-        android:id="@+id/barraSuperior"
-        android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:background="?android:attr/colorBackground"
-        android:importantForAccessibility="no"
-        android:visibility="invisible" />
-
-    <!-- Volver y editar, sobre el contenido -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/espacio_8"
-        android:layout_marginTop="@dimen/espacio_12"
-        android:layout_marginEnd="@dimen/espacio_8"
-        android:orientation="horizontal">
-
-
-        <ImageButton
-            android:id="@+id/btnAtras"
-            style="@style/Widget.GymProFit.BotonRedondo"
-            android:contentDescription="@string/ficha_atras"
-            android:src="@drawable/ic_ms_arrow_back" />
+        android:layout_height="match_parent">
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
-        <ImageButton
-            android:id="@+id/btnEditarRutina"
-            style="@style/Widget.GymProFit.BotonRedondo"
-            android:contentDescription="@string/rutinas_editar"
-            android:src="@drawable/ic_ms_edit"
-            android:visibility="gone" />
-    </LinearLayout>
+        <FrameLayout
+            android:id="@id/contenidoPantalla"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
-    <!-- Empezar, fijo abajo -->
+            <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+                android:id="@+id/scrollPantalla"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:orientation="vertical"
+                    android:paddingTop="@dimen/espacio_4">
+
+                    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                        style="@style/Widget.GymProFit.Card.Cristal.Heroe"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/margen_pantalla"
+                        android:layout_marginEnd="@dimen/margen_pantalla">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/espacio_20"
+                            android:background="@drawable/bg_cristal_heroe">
+
+                            <TextView
+                                android:id="@+id/tvEtiquetaRutina"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textSize="@dimen/text_caption"
+                                android:textStyle="bold" />
+
+                            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                android:id="@+id/tvNombreDetalle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:accessibilityHeading="true"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Display"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textSize="@dimen/text_display_large" />
+
+                            <TextView
+                                android:id="@+id/tvResumenRutina"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="@dimen/text_enlace_seccion" />
+
+                            <TextView
+                                android:id="@+id/tvDescripcionDetalle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_8"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="@dimen/text_caption"
+                                android:visibility="gone" />
+
+                            <!-- Series por zona -->
+                            <LinearLayout
+                                android:id="@+id/listaZonas"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_16"
+                                android:orientation="vertical" />
+
+                            <!-- La última vez -->
+                            <LinearLayout
+                                android:id="@+id/bloqueUltimaVez"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_16"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:visibility="gone">
+
+                                <ImageView
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_ms_history"
+                                    app:tint="?attr/colorOnSurface" />
+
+                                <TextView
+                                    android:id="@+id/tvUltimaVezRutina"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/espacio_8"
+                                    android:layout_weight="1"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="@dimen/text_caption" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                    <!-- Ejercicios -->
+                    <TextView
+                        android:id="@+id/tvEjerciciosTituloDetalle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/margen_pantalla"
+                        android:layout_marginTop="@dimen/espacio_28"
+                        android:layout_marginEnd="@dimen/margen_pantalla"
+                        android:accessibilityHeading="true"
+                        android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
+
+                    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                        android:id="@+id/cardEjerciciosRutina"
+                        style="@style/Widget.GymProFit.Card.Cristal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/margen_pantalla"
+                        android:layout_marginTop="@dimen/espacio_12"
+                        android:layout_marginEnd="@dimen/margen_pantalla">
+
+                        <LinearLayout
+                            android:id="@+id/listaEjerciciosRutina"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingTop="@dimen/espacio_4"
+                            android:paddingBottom="@dimen/espacio_4"
+                            android:background="@drawable/bg_cristal" />
+                    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                    <!-- Carga, vacío y error con «Reintentar» de los ejercicios (GP-064) -->
+                    <include
+                        android:id="@+id/estadoEjerciciosRutina"
+                        layout="@layout/view_estado"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/margen_pantalla"
+                        android:layout_marginEnd="@dimen/margen_pantalla" />
+                </LinearLayout>
+            </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
+
+            <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                android:id="@id/veloCabecera"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/borde_sistema_desvanecido"
+                android:layout_gravity="top"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+
+    <include
+        android:id="@+id/btnVolverPantalla"
+        layout="@layout/view_volver_cristal" />
+
+    <!-- El panel del botón principal: cristal vivo, con lo que se desplaza por detrás. -->
     <FrameLayout
+        android:id="@id/piePantalla"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="@drawable/bg_barra_inferior"
-        android:paddingStart="@dimen/margen_pantalla"
-        android:paddingTop="@dimen/espacio_12"
-        android:paddingEnd="@dimen/margen_pantalla"
-        android:paddingBottom="@dimen/espacio_16">
+        android:layout_marginStart="@dimen/pie_cristal_lado"
+        android:layout_marginEnd="@dimen/pie_cristal_lado"
+        android:clipChildren="false">
 
-        <es.pmdm.gymprofit.ui.widget.BotonExpresivo
-            android:id="@+id/btnEntrenarRutina"
-            style="@style/Widget.GymProFit.BotonPildora.Expresivo"
+        <es.pmdm.gymprofit.ui.cristal.CristalVivo
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:maxLines="2"
-            android:minHeight="56dp"
-            app:icon="@drawable/ic_ms_play_arrow_fill" />
+            android:clickable="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:theme="@style/ThemeOverlay.GymProFit.CristalVivo"
+            app:cristalRadio="@dimen/radio_cristal_heroe"
+            app:cristalSombra="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/espacio_12">
+
+                <es.pmdm.gymprofit.ui.widget.BotonCristal
+                    android:id="@+id/btnEditarRutina"
+                    style="@style/Widget.GymProFit.Boton.Cristal"
+                    android:layout_width="@dimen/zona_tactil"
+                    android:layout_height="@dimen/zona_tactil"
+                    android:layout_marginEnd="@dimen/espacio_8"
+                    android:contentDescription="@string/rutinas_editar"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    android:visibility="gone"
+                    app:cristalSobreVivo="true"
+                    app:icon="@drawable/ic_ms_edit"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="24dp" />
+
+                <es.pmdm.gymprofit.ui.widget.BotonMarca
+                    android:id="@+id/btnEntrenarRutina"
+                    style="@style/Widget.GymProFit.Boton.Marca"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:maxLines="2"
+                    app:icon="@drawable/ic_ms_play_arrow_fill"
+                    android:layout_weight="1" />
+            </LinearLayout>
+        </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </FrameLayout>
 </FrameLayout>

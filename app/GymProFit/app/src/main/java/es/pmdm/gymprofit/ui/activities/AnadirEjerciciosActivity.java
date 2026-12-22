@@ -20,7 +20,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
@@ -46,6 +45,7 @@ import es.pmdm.gymprofit.model.rutina.BorradorRutina;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.EjercicioApi;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.rutina.TextosCrearRutina;
 import es.pmdm.gymprofit.ui.widget.HojaElegir;
 import es.pmdm.gymprofit.utils.AvisoDescartar;
@@ -140,15 +140,15 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
         borrador = BorradorRutina.deJson(json);
         idsAlEntrar = BorradorRutina.deJson(getIntent().getStringExtra(EXTRA_BORRADOR)).ids();
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+        PantallaCristal.montar(this, findViewById(R.id.rvEjerciciosBusqueda)).titulo(getString(R.string.elegir_ej_titulo))
+                .alVolver(getOnBackPressedDispatcher()::onBackPressed);
         // Salir con algo elegido pregunta antes de tirarlo (GP-098). Desde el paso 3, solo si ha
         // cambiado algo en esta visita: lo de antes sigue allí.
         // La pregunta dice qué se pierde: la rutina al crearla, los cambios al volver del paso 3, los
         // ejercicios elegidos en una sesión.
         int pregunta = modoSesion ? R.string.descartar_elegidos_titulo
                 : devolver ? R.string.descartar_cambios_titulo : R.string.descartar_rutina_titulo;
-        AvisoDescartar.instalar(this, toolbar, pregunta, () -> devolver
+        AvisoDescartar.instalar(this, null, pregunta, () -> devolver
                 ? !borrador.ids().equals(idsAlEntrar) : !borrador.ejercicios.isEmpty());
 
         etBuscar = findViewById(R.id.etBuscarEjercicio);
@@ -228,7 +228,7 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
             if (!borrador.zonas.contains(g)) continue;
             String nombre = getString(TextosCrearRutina.zona(g));
             MaterialButton b = pildora(nombre, R.drawable.ic_ms_close, MaterialButton.ICON_GRAVITY_END,
-                    R.color.gp_primary_container, R.color.gp_on_primary_container, false);
+                    R.color.gp_cristal_toca, R.color.gp_cristal_texto, false);
             b.setContentDescription(getString(R.string.elegir_ej_quitar_zona_a11y, nombre.toLowerCase(idioma)));
             b.setOnClickListener(v -> {
                 borrador.zonas.remove(g);
@@ -239,7 +239,7 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
         }
         if (borrador.zonas.size() < BorradorRutina.ZONAS.size()) {
             MaterialButton mas = pildora(getString(R.string.elegir_ej_mas_zona), R.drawable.ic_ms_add,
-                    MaterialButton.ICON_GRAVITY_TEXT_START, android.R.color.transparent, R.color.gp_on_surface, true);
+                    MaterialButton.ICON_GRAVITY_TEXT_START, android.R.color.transparent, R.color.gp_cristal_texto, true);
             mas.setContentDescription(getString(R.string.elegir_ej_mas_zona_a11y));
             mas.setOnClickListener(v -> elegirZona());
             grupoZonas.addView(mas);
@@ -283,7 +283,7 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
         else b.setPaddingRelative(corto, 0, lados, 0);
         b.setCornerRadius(alto / 2);
         b.setStrokeWidth(borde ? getResources().getDimensionPixelSize(R.dimen.separador_alto) : 0);
-        b.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.gp_stroke)));
+        b.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.gp_cristal_busqueda_borde)));
         b.setElevation(0f);
         b.setStateListAnimator(android.animation.AnimatorInflater.loadStateListAnimator(this, R.animator.toque));
         return b;
@@ -464,7 +464,7 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
             h.boton.setImageResource(elegido ? R.drawable.ic_ms_check : R.drawable.ic_ms_add);
             h.boton.setBackgroundResource(elegido ? R.drawable.bg_boton_elegir_si : R.drawable.bg_boton_elegir_no);
             h.boton.setImageTintList(ContextCompat.getColorStateList(AnadirEjerciciosActivity.this,
-                    elegido ? R.color.gp_on_primary : R.color.gp_on_surface));
+                    elegido ? R.color.gp_cristal_sobre_principal : R.color.gp_cristal_texto));
             h.itemView.setContentDescription(e.getNombre() + ", " + h.detalle.getText());
             ViewCompat.setAccessibilityDelegate(h.itemView, new AccessibilityDelegateCompat() {
                 @Override

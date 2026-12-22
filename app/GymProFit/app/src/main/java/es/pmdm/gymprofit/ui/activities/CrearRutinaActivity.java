@@ -12,7 +12,6 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.card.MaterialCardView;
@@ -26,6 +25,7 @@ import es.pmdm.gymprofit.model.rutina.BorradorRutina;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.ProgramaApi;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.rutina.TextosCrearRutina;
 import es.pmdm.gymprofit.ui.widget.SelectorPildora;
 import es.pmdm.gymprofit.utils.AvisoDescartar;
@@ -67,14 +67,12 @@ public class CrearRutinaActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_crear_rutina);
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
         // Salir con algo elegido pregunta antes de tirarlo (GP-098).
-        AvisoDescartar.instalar(this, toolbar, R.string.descartar_rutina_titulo, () -> !zonas.isEmpty() || tiempoTocado);
+        AvisoDescartar.instalar(this, null, R.string.descartar_rutina_titulo, () -> !zonas.isEmpty() || tiempoTocado);
+        PantallaCristal.montar(this, findViewById(R.id.scrollCrear)).titulo(getString(R.string.crear_titulo))
+                .conAspa(R.string.crear_cerrar).alVolver(getOnBackPressedDispatcher()::onBackPressed);
 
         tvPie = findViewById(R.id.tvPieCrear);
-        // El temblor de la rejilla sin zonas cabe en el margen de la pantalla: sin recortarlo.
-        ((android.view.ViewGroup) findViewById(R.id.rejillaZonas).getParent()).setClipToPadding(false);
         montarZonas();
         montarTiempo();
 
@@ -103,13 +101,14 @@ public class CrearRutinaActivity extends AppCompatActivity {
     // Las seis tarjetas, de dos en dos.
     private void montarZonas() {
         LinearLayout rejilla = findViewById(R.id.rejillaZonas);
-        LayoutInflater inflater = LayoutInflater.from(this);
+        LayoutInflater inflater = LayoutInflater.from(rejilla.getContext());
         LinearLayout fila = null;
         for (int i = 0; i < BorradorRutina.ZONAS.size(); i++) {
             String grupo = BorradorRutina.ZONAS.get(i);
             if (i % 2 == 0) {
                 fila = new LinearLayout(this);
                 fila.setOrientation(LinearLayout.HORIZONTAL);
+                fila.setClipChildren(false);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 if (i > 0) lp.topMargin = getResources().getDimensionPixelSize(R.dimen.espacio_12);
@@ -137,19 +136,16 @@ public class CrearRutinaActivity extends AppCompatActivity {
         }
     }
 
-    // Elegida, en naranja con el texto sobre la marca y el check; sin elegir, la tarjeta de siempre.
+    // Elegida, en naranja con el texto sobre la marca y el check; sin elegir, un tile de cristal.
     private void pintarZona(MaterialCardView t, boolean elegida) {
         t.setChecked(elegida);
-        // Elegida, sin el borde gris de la tarjeta en claro: toda naranja, como el tablero.
-        t.setStrokeWidth(elegida ? 0 : getResources().getDimensionPixelSize(R.dimen.tarjeta_borde));
-        int fondo = elegida ? R.color.gp_primary : R.color.gp_surface;
-        int texto = elegida ? R.color.gp_on_primary : R.color.gp_on_surface;
-        int apoyo = elegida ? R.color.gp_on_primary : R.color.gp_text_secondary;
-        t.setCardBackgroundColor(ContextCompat.getColor(this, fondo));
+        t.findViewById(R.id.fondoZona).setBackgroundResource(elegida ? R.drawable.bg_tile_elegido : R.drawable.bg_cristal_tile);
+        int texto = elegida ? R.color.gp_cristal_sobre_principal : R.color.gp_cristal_texto;
+        int apoyo = elegida ? R.color.gp_cristal_sobre_principal : R.color.gp_cristal_texto_2;
         ((TextView) t.findViewById(R.id.tvZonaNombre)).setTextColor(ContextCompat.getColor(this, texto));
         ((TextView) t.findViewById(R.id.tvZonaEjemplos)).setTextColor(ContextCompat.getColor(this, apoyo));
         ImageView check = t.findViewById(R.id.ivZonaCheck);
-        check.setImageTintList(ContextCompat.getColorStateList(this, R.color.gp_on_primary));
+        check.setImageTintList(ContextCompat.getColorStateList(this, R.color.gp_cristal_sobre_principal));
         boolean antes = check.getVisibility() == View.VISIBLE;
         check.setVisibility(elegida ? View.VISIBLE : View.INVISIBLE);
         // Momento 1: el check salta al elegir; quieto con «Quitar animaciones».
