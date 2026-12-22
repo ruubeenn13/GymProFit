@@ -21,7 +21,8 @@
 
     <TextView
         android:id="@+id/tvNumeroEjercicio"
-        android:layout_width="22dp"
+        android:layout_width="wrap_content"
+        android:minWidth="22dp"
         android:layout_height="wrap_content"
         android:importantForAccessibility="no"
         android:textAppearance="@style/TextAppearance.GymProFit.Number"
