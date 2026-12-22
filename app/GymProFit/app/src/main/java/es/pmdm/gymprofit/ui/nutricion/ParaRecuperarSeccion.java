@@ -43,6 +43,8 @@ import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.ComidaApi;
 import es.pmdm.gymprofit.network.PlatoApi;
+import es.pmdm.gymprofit.ui.adapters.BusquedaAlimentoAdapter;
+import es.pmdm.gymprofit.ui.cristal.Cristal;
 import es.pmdm.gymprofit.utils.AnadirRapido;
 import es.pmdm.gymprofit.utils.Anadidos;
 import es.pmdm.gymprofit.utils.CantidadFicha;
@@ -273,7 +275,7 @@ public final class ParaRecuperarSeccion {
 
         LinearLayout lista = card.findViewById(R.id.listaRecuperar);
         lista.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(activity);
+        LayoutInflater inflater = LayoutInflater.from(lista.getContext());
         for (int i = 0; i < ideas.size(); i++) {
             LoQueTeEncaja.Sugerencia s = ideas.get(i);
             View fila = inflater.inflate(R.layout.item_idea_recuperar, lista, false);
@@ -306,11 +308,7 @@ public final class ParaRecuperarSeccion {
     private void pintarMas(View fila, boolean marcado, String nombre, String detalle) {
         View boton = fila.findViewById(R.id.btnIdeaMas);
         ImageView icono = fila.findViewById(R.id.ivIdeaMas);
-        boton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(activity,
-                marcado ? R.color.gp_success_container : R.color.gp_surface_2)));
-        icono.setImageResource(marcado ? R.drawable.ic_ms_check : R.drawable.ic_ms_add);
-        icono.setImageTintList(ColorStateList.valueOf(marcado ? ContextCompat.getColor(activity, R.color.gp_success)
-                : attr(com.google.android.material.R.attr.colorOnSurface)));
+        BusquedaAlimentoAdapter.pintarMas(boton, icono, marcado);
         boton.setContentDescription(marcado
                 ? activity.getString(R.string.recuperar_idea_quitar, nombre.toLowerCase(FechaUtils.localeDeLaApp(activity)))
                 : activity.getString(R.string.recuperar_idea_apuntar,
@@ -339,8 +337,8 @@ public final class ParaRecuperarSeccion {
         String detalle = ((TextView) fila.findViewById(R.id.tvIdeaDetalle)).getText().toString();
         if (animar) {
             Movimiento.volverMas(fila.findViewById(R.id.btnIdeaMas), fila.findViewById(R.id.ivIdeaMas),
-                    ContextCompat.getColor(activity, marcado ? R.color.gp_surface_2 : R.color.gp_success_container),
-                    ContextCompat.getColor(activity, marcado ? R.color.gp_success_container : R.color.gp_surface_2));
+                    ContextCompat.getColor(activity, marcado ? R.color.gp_cristal_boton : R.color.gp_cristal_exito_fondo),
+                    ContextCompat.getColor(activity, marcado ? R.color.gp_cristal_exito_fondo : R.color.gp_cristal_boton));
         }
         pintarMas(fila, marcado, s.alimento.getNombre(), detalle);
     }
@@ -424,22 +422,21 @@ public final class ParaRecuperarSeccion {
         TextView titulo = card.findViewById(R.id.tvTituloRecuperar);
         titulo.setText(conseguida ? activity.getString(R.string.recuperar_titulo_conseguida)
                 : activity.getString(R.string.recuperar_titulo_falta, falta));
-        int oro = ContextCompat.getColor(activity, R.color.gp_gold);
-        int oroTexto = ContextCompat.getColor(activity, R.color.gp_gold_text);
-        titulo.setTextColor(conseguida ? oroTexto : attr(com.google.android.material.R.attr.colorOnSurface));
-        // Sin conseguir, el borde de todas las demás tarjetas (Widget.GymProFit.Card: outlineVariant,
-        // y 0 dp en oscuro). Con colorOutline se veía más marcado que las de al lado en claro (lote 9).
-        card.setStrokeColor(conseguida ? oro : attr(com.google.android.material.R.attr.colorOutlineVariant));
+        int oro = ContextCompat.getColor(activity, R.color.gp_cristal_oro);
+        titulo.setTextColor(conseguida ? oro : attr(com.google.android.material.R.attr.colorOnSurface));
+        // Conseguida, el canto en dorado; sin conseguir, el del cristal. El fondo se pone de nuevo
+        // porque el cristal no guarda su canto de fábrica.
+        View fondo = card.getChildAt(0);
+        fondo.setBackgroundResource(R.drawable.bg_cristal);
+        if (conseguida && fondo.getBackground() instanceof Cristal) ((Cristal) fondo.getBackground()).ponerBorde(oro);
 
         ImageView icono = card.findViewById(R.id.ivIconoRecuperar);
         icono.setImageResource(conseguida ? R.drawable.ic_ms_workspace_premium_fill : R.drawable.ic_ms_restaurant_fill);
-        icono.setImageTintList(ColorStateList.valueOf(conseguida ? oro : attr(androidx.appcompat.R.attr.colorPrimary)));
-        card.findViewById(R.id.fondoIconoRecuperar).setBackgroundTintList(ColorStateList.valueOf(conseguida
-                ? ContextCompat.getColor(activity, R.color.gp_gold_container)
-                : attr(com.google.android.material.R.attr.colorPrimaryContainer)));
+        icono.setImageTintList(ColorStateList.valueOf(conseguida ? oro
+                : ContextCompat.getColor(activity, R.color.gp_cristal_acento)));
 
         LinearProgressIndicator barra = card.findViewById(R.id.progresoRecuperar);
-        barra.setIndicatorColor(conseguida ? oro : ContextCompat.getColor(activity, R.color.gp_macro_proteinas));
+        barra.setIndicatorColor(conseguida ? oro : ContextCompat.getColor(activity, R.color.gp_cristal_proteinas));
         boolean mover = animar && !Movimiento.quieto(activity);
         barra.setProgressCompat(DiaNutricion.porcentaje(total, objetivoProteinas), mover);
 
@@ -468,9 +465,7 @@ public final class ParaRecuperarSeccion {
     }
 
     private int attr(int atributo) {
-        android.util.TypedValue tv = new android.util.TypedValue();
-        activity.getTheme().resolveAttribute(atributo, tv, true);
-        return tv.data;
+        return com.google.android.material.color.MaterialColors.getColor(card, atributo);
     }
 
     private static BigDecimal decimal(double valor) {

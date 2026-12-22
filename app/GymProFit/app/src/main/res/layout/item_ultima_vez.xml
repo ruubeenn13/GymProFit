@@ -65,6 +65,6 @@
         android:id="@+id/rayaUltimaVez"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="?attr/colorSurfaceVariant"
+        android:background="@color/gp_cristal_divisor"
         android:importantForAccessibility="no" />
 </LinearLayout>

@@ -2,7 +2,7 @@
 <!--
   item_apuntar_plegado — un ejercicio sin empezar en «Apuntar entreno» (GP-241, tablero Entreno-B):
   plegado, con su nombre, su pauta corta y «Sin empezar». Se abre al tocarlo. Los plegados seguidos
-  van juntos en una tarjeta de filas (bg_tarjeta_filas), separados por una raya.
+  van juntos en una tarjeta de filas (item_apuntar_grupo), separados por una raya.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

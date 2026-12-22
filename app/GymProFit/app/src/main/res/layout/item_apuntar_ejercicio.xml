@@ -5,9 +5,9 @@
   una fila de la sesión en vivo (item_envivo_serie) por serie. Si no se ha empezado, la cabecera se
   pulsa para plegarlo.
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.GymProFit.Card"
+    style="@style/Widget.GymProFit.Card.Cristal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/espacio_12">
@@ -16,7 +16,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="@dimen/espacio_8">
+        android:paddingBottom="@dimen/espacio_8"
+        android:background="@drawable/bg_cristal">
 
         <LinearLayout
             android:id="@+id/cabeceraEjercicio"
@@ -128,4 +129,4 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
