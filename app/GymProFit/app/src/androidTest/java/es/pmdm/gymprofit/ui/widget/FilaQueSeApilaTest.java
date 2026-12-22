@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.View.MeasureSpec;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -73,5 +74,33 @@ public class FilaQueSeApilaTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> cuando.setVisibility(View.GONE));
         medir((int) Math.ceil(nombre.getPaint().measureText("Intermedio")) + 4);
         assertFalse(fila.apilada());
+    }
+
+    // «77,2 kg» y «+0,3 kg en 4 semanas», de Progreso: la cifra y su unidad van en un grupo en fila,
+    // y el grupo pide lo de las dos. Contando solo la cifra, la unidad salía cortada.
+    @Test
+    public void un_grupo_en_fila_pide_el_ancho_de_todo_lo_que_lleva() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            ContextThemeWrapper c = new ContextThemeWrapper(
+                    InstrumentationRegistry.getInstrumentation().getTargetContext(), R.style.Theme_GymProFit);
+            c.getTheme().applyStyle(R.style.ThemeOverlay_GymProFit_Cristal, true);
+            View progreso = LayoutInflater.from(c).inflate(R.layout.fragment_progreso, new FrameLayout(c), false);
+            TextView cifra = progreso.findViewById(R.id.tvPesoProgreso), cambio = progreso.findViewById(R.id.tvCambioPeso);
+            cifra.setText("77,2");
+            cambio.setText("+0,3 kg en 4 semanas");
+            cambio.setVisibility(View.VISIBLE);
+            TextView unidad = (TextView) ((ViewGroup) cifra.getParent()).getChildAt(1);
+            fila = (FilaQueSeApila) cambio.getParent();
+            int justo = (int) Math.ceil(unidad.getPaint().measureText(unidad.getText().toString()));
+            // Desde lo que piden las dos solas, que es lo que hay cuando se apilan.
+            int minimo = (int) Math.ceil(cifra.getPaint().measureText("77,2")) + justo
+                    + ((ViewGroup.MarginLayoutParams) unidad.getLayoutParams()).getMarginStart() + 2;
+            for (int ancho = minimo; ancho <= minimo * 6; ancho += 10) {
+                fila.measure(MeasureSpec.makeMeasureSpec(ancho, MeasureSpec.EXACTLY),
+                        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                assertTrue("a " + ancho + " px la unidad tiene " + unidad.getMeasuredWidth() + " de " + justo,
+                        unidad.getMeasuredWidth() >= justo);
+            }
+        });
     }
 }

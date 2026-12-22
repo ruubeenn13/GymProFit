@@ -119,7 +119,9 @@ public class BarrasKilosView extends android.view.View {
         float[] radios = {arriba, arriba, arriba, arriba, abajo, abajo, abajo, abajo};
         float anchoEtiqueta = 0;
         for (String e : etiquetas) if (e != null) anchoEtiqueta = Math.max(anchoEtiqueta, pincelTexto.measureText(e));
-        int paso = KilosMovidos.pasoEtiquetas(ancho + entre, anchoEtiqueta + aireEtiqueta);
+        // La de esta semana se mete hacia dentro para no salirse: ese trozo se lo quita a la anterior.
+        float metida = Math.max(0f, (anchoEtiqueta - ancho) / 2f);
+        int paso = KilosMovidos.pasoEtiquetas(ancho + entre, anchoEtiqueta + aireEtiqueta + metida);
         float x = getPaddingLeft();
         float baseTexto = altoBarras + separacionEtiqueta - pincelTexto.getFontMetrics().ascent;
         for (int i = 0; i < n; i++) {

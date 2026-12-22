@@ -155,7 +155,7 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         ambientales.add(new Ambiental(findViewById(R.id.fondoNutricion),
                 es.pmdm.gymprofit.ui.cristal.FondoAmbiental.nutricion(this), NavTabs.NUTRICION));
         ambientales.add(new Ambiental(findViewById(R.id.fondoEntreno),
-                es.pmdm.gymprofit.ui.cristal.FondoAmbiental.sesion(this), NavTabs.ENTRENAR));
+                es.pmdm.gymprofit.ui.cristal.FondoAmbiental.sesion(this), NavTabs.ENTRENAR, NavTabs.PROGRESO));
         // Los bordes del sistema desvanecen hacia el fondo ambiental: cuando hay imagen nueva
         // (se calcula en un hilo aparte tras la primera medida o un giro) la cogen, y siguen el
         // fundido con el que aparece.
@@ -504,7 +504,7 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
             ponerAlto(bordeInferior, BordesSistema.altoInferior(abajo, botones,
                     getResources().getDimensionPixelSize(R.dimen.barra_margen_abajo),
                     getResources().getDimensionPixelSize(R.dimen.barra_alto)));
-            pintarBordes(pager != null && pager.getAdapter() != null ? pager.getCurrentItem() : NavTabs.INICIO);
+            pintarBordes();
             return insets;
         });
         ViewCompat.requestApplyInsets(raiz);
@@ -517,13 +517,11 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         v.setLayoutParams(lp);
     }
 
-    // Los bordes llevan el fondo de la pestaña que hay detrás: el fondo ambiental, con sus
-    // brillos, en las que ya están en Liquid Glass (cuál y cuánto se enseña lo lleva
-    // mezclarBordes, al paso del fundido del fondo) y el color de siempre en las demás. El color
-    // base liso solo se ve en ellas mientras su fondo ambiental aún no tiene imagen.
-    private void pintarBordes(int index) {
-        int base = androidx.core.content.ContextCompat.getColor(this,
-                NavTabs.conFondoAmbiental(index) ? R.color.gp_ambiente_base : R.color.gp_background);
+    // Los bordes llevan el fondo ambiental de la pestaña que hay detrás, con sus brillos (cuál y
+    // cuánto se enseña lo lleva mezclarBordes, al paso del fundido del fondo). El color base liso
+    // solo se ve mientras ese fondo aún no tiene imagen.
+    private void pintarBordes() {
+        int base = androidx.core.content.ContextCompat.getColor(this, R.color.gp_ambiente_base);
         bordeArriba.poner(base, macizoArriba);
         bordeAbajo.poner(base, macizoAbajo);
     }
@@ -642,12 +640,11 @@ public class MainActivity extends BaseActivity implements PantallaArranque.Anfit
         });
     }
 
-    // El fondo ambiental es de las pestañas que ya están en Liquid Glass (GP-285): Inicio,
-    // Nutrición y Entrenar, cada una el suyo. Aparece, se va o se cruza con el de la otra con el mismo fundido
-    // corto que la pestaña. Al cruzarse, el de debajo se queda entero y se mueve solo el de arriba:
-    // así a medio camino no se transparenta el fondo de la ventana.
+    // El fondo ambiental de la pestaña (GP-285): Inicio y Nutrición, cada una el suyo; Entrenar y
+    // Progreso, el mismo. Aparece, se va o se cruza con el de la otra con el mismo fundido corto
+    // que la pestaña. Al cruzarse, el de debajo se queda entero y se mueve solo el de arriba: así a
+    // medio camino no se transparenta el fondo de la ventana.
     private void pintarFondo(int index) {
-        pintarBordes(index);
         for (Ambiental a : ambientales) a.vista.animate().cancel();
         Ambiental nuevo = null, viejo = null;
         for (Ambiental a : ambientales) {

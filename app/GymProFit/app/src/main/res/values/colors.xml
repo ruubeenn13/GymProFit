@@ -115,8 +115,9 @@
     <color name="gp_programa_corporal">#0E5562</color>
     <color name="gp_hero">#3A2110</color>
     <!-- La línea del peso de «Tu cuerpo» en Progreso (tablero 16): el azul de dato, no el naranja,
-         que es de lo que se pulsa. Es el tono de la proteína en cada tema (5,09:1 en claro y 6,68:1 en oscuro sobre la tarjeta). -->
-    <color name="gp_linea_peso">@color/gp_macro_proteinas</color>
+         que es de lo que se pulsa. Es el tono de la proteína sobre cristal en cada tema (3:1 en el peor
+         punto de la tarjeta, ContrasteCristalTest). -->
+    <color name="gp_linea_peso">@color/gp_cristal_proteinas</color>
     <!-- La insignia de «datos revisados» (ficha, filas de Añadir y escáner; lienzo de Nutrición): el
          azul de dato, con su propio nombre (GP-225). Sobre la tarjeta, 5,09:1 en claro y 6,68:1 en oscuro. -->
     <color name="gp_revisado">@color/gp_macro_proteinas</color>

@@ -40,8 +40,9 @@ import es.pmdm.gymprofit.utils.Movimiento;
 // Una pista de 48 dp (superficie 2, radio completo, 4 dp de relleno, sin borde) con las
 // opciones del mismo ancho y una píldora naranja de 40 dp que viaja a la elegida con rebote.
 // Sin elegir nada no hay píldora. El texto es Barlow Condensed 600 a 16 sp: el de la elegida,
-// sobre naranja; el de las demás, en el gris secundario. Con letra grande la opción parte en
-// dos líneas y la pista crece: nunca corta.
+// sobre naranja; el de las demás, en el gris secundario. Con letra grande la opción pasa a dos
+// líneas, por los espacios, y la pista crece. Una palabra que no cabe («Cintura» a letra 2,0 en
+// 320 dp) no se parte: todas las opciones encogen lo justo, y a la vez (TextoSinPartir, GP-285).
 //
 // Cada opción es una vista de texto: TalkBack la lee como botón de opción, con su estado y su
 // posición, dentro de un grupo con nombre («Unidad»); con setPestanas, como pestañas
@@ -63,7 +64,7 @@ public class SelectorPildora extends FrameLayout {
     // configuración cambia con la pantalla abierta (al encender un servicio de accesibilidad,
     // con la app en un tema distinto del sistema), los recursos devolvían los del otro tema.
     private final int colorTexto, colorTextoElegido, colorSobre;
-    private TextView[] opciones = new TextView[0];
+    private TextoSinPartir[] opciones = new TextoSinPartir[0];
     private int elegida = -1;
     // La píldora está viajando: un repintado de la vista no la devuelve a su sitio de golpe.
     private boolean viajando;
@@ -164,7 +165,7 @@ public class SelectorPildora extends FrameLayout {
     public void setOpciones(@NonNull CharSequence[] textos, @Nullable CharSequence[] nombres) {
         Resources r = getResources();
         fila.removeAllViews();
-        opciones = new TextView[textos.length];
+        opciones = new TextoSinPartir[textos.length];
         if (elegida >= textos.length) elegida = -1;
         // Cada opción mide la pista entera (48 dp) y responde al toque en toda ella; la píldora,
         // la capa y el anillo van 4 dp hacia dentro, en los 40 dp de la opción visible.
@@ -173,16 +174,13 @@ public class SelectorPildora extends FrameLayout {
         int lado = r.getDimensionPixelSize(R.dimen.espacio_4);
         int arriba = relleno + r.getDimensionPixelSize(R.dimen.espacio_4);
         for (int i = 0; i < textos.length; i++) {
-            TextView o = new TextView(getContext());
+            TextoSinPartir o = new TextoSinPartir(getContext());
             o.setText(textos[i]);
             if (nombres != null && i < nombres.length && nombres[i] != null) o.setContentDescription(nombres[i]);
             o.setGravity(Gravity.CENTER);
             o.setMinHeight(alto);
             o.setPadding(lado, arriba, lado, arriba);
             o.setMaxLines(2);
-            // A letra grande una palabra que no cabe («Moderada») se parte por sílabas, con guion,
-            // no por letras: la opción crece a dos líneas y nunca corta.
-            partirPorSilabas(o);
             o.setTypeface(ResourcesCompat.getFont(getContext(), R.font.barlow_condensed_semibold));
             o.setTextSize(TypedValue.COMPLEX_UNIT_PX, r.getDimension(R.dimen.text_body));
             o.setAllCaps(false);
@@ -217,6 +215,7 @@ public class SelectorPildora extends FrameLayout {
             fila.addView(o, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
             opciones[i] = o;
         }
+        TextoSinPartir.igualar(opciones);
         aplicarActivo(isEnabled());
         pintar(false);
         colocarPildora(false);
@@ -411,14 +410,6 @@ public class SelectorPildora extends FrameLayout {
             return tv.resourceId != 0 ? c.getColor(tv.resourceId) : tv.data;
         }
         return ContextCompat.getColor(c, recurso);
-    }
-
-    // Partir por sílabas, con guion. La constante de Layout vale lo mismo que la de LineBreaker,
-    // que lint pide pero no existe hasta la API 29 (la app empieza en la 24).
-    @android.annotation.SuppressLint("WrongConstant")
-    private static void partirPorSilabas(@NonNull TextView o) {
-        o.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);
-        o.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_FULL);
     }
 
     // ── El giro: la elegida se guarda con la vista (si tiene id) ───────────────

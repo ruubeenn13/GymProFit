@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   item_logro_carrusel — un logro en el carrusel de Progreso (GP-216, lote 4, tablero 16):
-  el medallón de 72 dp (dorado si está conseguido, con borde si no), su nombre y debajo
+  el medallón de 72 dp (dorado macizo si está conseguido, cristal con canto si no), su nombre y debajo
   «Conseguido» o lo que lleva («3 de 7 sesiones»). Abre la lista de logros.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -31,7 +31,7 @@
             app:tint="?attr/colorOnSurfaceVariant" />
     </FrameLayout>
 
-    <TextView
+    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
         android:id="@+id/tvNombreLogro"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -41,7 +41,7 @@
         android:textColor="?attr/colorOnSurface"
         android:textStyle="bold" />
 
-    <TextView
+    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
         android:id="@+id/tvEstadoLogro"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

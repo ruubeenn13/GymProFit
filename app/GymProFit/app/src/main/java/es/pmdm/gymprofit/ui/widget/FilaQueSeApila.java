@@ -94,7 +94,8 @@ public class FilaQueSeApila extends LinearLayout {
         return total;
     }
 
-    // El ancho de la palabra más ancha de una vista o de lo que lleve dentro (un grupo, en columna).
+    // El ancho de la palabra más ancha de una vista o de lo que lleve dentro: un grupo en columna,
+    // el de su hijo más ancho; uno en fila (una cifra y su unidad), el de todos seguidos.
     private static int palabraMasAncha(@NonNull View v) {
         if (v.getVisibility() == GONE) return 0;
         int ancho = v.getMinimumWidth();
@@ -106,9 +107,19 @@ public class FilaQueSeApila extends LinearLayout {
             }
         } else if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
+            boolean enFila = g instanceof LinearLayout && ((LinearLayout) g).getOrientation() == HORIZONTAL;
+            int dentro = 0;
             for (int i = 0; i < g.getChildCount(); i++) {
-                ancho = Math.max(ancho, palabraMasAncha(g.getChildAt(i)) + g.getPaddingLeft() + g.getPaddingRight());
+                View hijo = g.getChildAt(i);
+                int suyo = palabraMasAncha(hijo);
+                if (enFila && hijo.getVisibility() != GONE) {
+                    MarginLayoutParams lp = (MarginLayoutParams) hijo.getLayoutParams();
+                    dentro += suyo + lp.getMarginStart() + lp.getMarginEnd();
+                } else {
+                    dentro = Math.max(dentro, suyo);
+                }
             }
+            ancho = Math.max(ancho, dentro + g.getPaddingLeft() + g.getPaddingRight());
         }
         return ancho;
     }
