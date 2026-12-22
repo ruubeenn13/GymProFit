@@ -8,6 +8,8 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `9fb0af9e` | fix(android): en Entrenar, un botón principal que no se puede pulsar se ve apagado; los chips, los carruseles y las hojas largas se funden en lugar de cortarse; los bloques de una rutina se ven bien en claro; con letra grande, las barras de las zonas se comparan, el lápiz de la duración no se corta y los kilos del resumen no se parten (GP-285, lote 4a). |
+| `e289e045` | fix(android): en Android 12, el número de un ejercicio de una rutina (del 10 en adelante) ya no sale en dos líneas con letra grande (GP-285, lote 4a). |
 | `cb2cecaf` | fix(android): al crear o editar una rutina, el botón principal queda sobre el teclado; al editar, mientras la rutina no ha cargado no sale una tarjeta sin cifras (GP-285, lote 4a). |
 | `f0077d53` | fix(android): las opciones de una hoja de elegir («Yesterday», «Principiante») y la mejor marca de un ejercicio («80 kg × 10») ya no se parten con letra grande o en un móvil estrecho (GP-285, lote 4a). |
 | `ec5fba96` | fix(android): en Android 7 con letra grande, Entrenar ya no corta el número de un paso, «Añadir ejercicios» ni el nombre de la rutina de «Apuntar entreno» (GP-285, lote 4a). |
