@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `565c545d` | fix(android): con letra grande, el nombre de un ejercicio de «Los que más haces», el de un programa del carrusel y las ideas de «Para recuperar» se leen enteros (GP-285, lote 4a). |
 | `8ce13dd9` | fix(android): en Entrenar y en claro, la sombra de «Más programas» ya no se corta (GP-285, lote 4a). |
 | `3f63cc26` | fix(android): la pista «Buscar ejercicio» se lee entera a 320 dp con letra 2,0 (GP-285, lote 4a). |
 | `1274ac92` | fix(android): las pantallas de Entrenar salen colocadas desde el primer dibujo; al abrir la Biblioteca, «De la A a la Z» asomaba un momento sobre la barra de estado (GP-285, lote 4a). |
