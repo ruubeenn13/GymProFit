@@ -134,53 +134,60 @@
                             android:src="@drawable/ic_ms_trophy_fill"
                             app:tint="@color/gp_cristal_oro" />
 
-                        <LinearLayout
+                        <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="14dp"
                             android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:gravity="center_vertical">
 
-                            <TextView
-                                android:id="@+id/tvMarcaFecha"
-                                android:layout_width="match_parent"
+                            <LinearLayout
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="@dimen/text_eyebrow" />
+                                android:layout_weight="1"
+                                android:orientation="vertical">
 
-                            <TextView
-                                android:id="@+id/tvMarcaValor"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.GymProFit.Number"
-                                android:textColor="@color/gp_cristal_oro_cifra"
-                                android:textSize="@dimen/text_cifra_pequena" />
-                        </LinearLayout>
+                                <TextView
+                                    android:id="@+id/tvMarcaFecha"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="@dimen/text_eyebrow" />
 
-                        <LinearLayout
-                            android:id="@+id/bloqueMaximo"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/espacio_8"
-                            android:gravity="end"
-                            android:orientation="vertical"
-                            android:visibility="gone">
+                                <TextView
+                                    android:id="@+id/tvMarcaValor"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Number"
+                                    android:textColor="@color/gp_cristal_oro_cifra"
+                                    android:textSize="@dimen/text_cifra_pequena" />
+                            </LinearLayout>
 
-                            <TextView
-                                android:id="@+id/tvMaximoValor"
+                            <LinearLayout
+                                android:id="@+id/bloqueMaximo"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.GymProFit.Number"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="@dimen/text_title" />
+                                android:layout_marginStart="@dimen/espacio_8"
+                                android:gravity="end"
+                                android:orientation="vertical"
+                                android:visibility="gone">
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/detalle_ejercicio_maximo_estimado"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="@dimen/text_eyebrow" />
-                        </LinearLayout>
+                                <TextView
+                                    android:id="@+id/tvMaximoValor"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Number"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="@dimen/text_title" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/detalle_ejercicio_maximo_estimado"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="@dimen/text_eyebrow" />
+                            </LinearLayout>
+                        </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
                     </LinearLayout>
 
                     <!-- Pestañas: el selector de la app con semántica de pestañas (GP-224, lote 4 de GP-216). -->
@@ -221,7 +228,7 @@
                                 android:padding="@dimen/espacio_16"
                                 android:background="@drawable/bg_cristal">
 
-                                <LinearLayout
+                                <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:gravity="center_vertical"
@@ -243,7 +250,7 @@
                                         android:layout_height="wrap_content"
                                         android:textSize="@dimen/text_caption"
                                         android:textStyle="bold" />
-                                </LinearLayout>
+                                </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
                                 <com.github.mikephil.charting.charts.LineChart
                                     android:id="@+id/chartProgresion"

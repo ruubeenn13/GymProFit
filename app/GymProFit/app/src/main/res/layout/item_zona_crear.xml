@@ -40,13 +40,14 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 android:id="@+id/tvZonaNombre"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:importantForAccessibility="no"
-                android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena" />
+                android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
+                android:textSize="@dimen/text_programa_nombre" />
 
             <ImageView
                 android:id="@+id/ivZonaCheck"
@@ -63,7 +64,7 @@
             android:layout_weight="1"
             android:minHeight="@dimen/espacio_4" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvZonaEjemplos"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

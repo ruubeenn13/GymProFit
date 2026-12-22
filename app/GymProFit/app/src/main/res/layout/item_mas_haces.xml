@@ -35,7 +35,7 @@
             android:paddingEnd="@dimen/espacio_12"
             android:paddingBottom="@dimen/espacio_12">
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 android:id="@+id/tvMasHacesNombre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

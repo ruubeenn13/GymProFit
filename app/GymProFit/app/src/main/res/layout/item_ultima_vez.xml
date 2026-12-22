@@ -10,7 +10,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <LinearLayout
+    <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -42,24 +42,30 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvKilosUltimaVez"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/text_body" />
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvPctUltimaVez"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:minWidth="52dp"
-            android:gravity="end"
-            android:textSize="@dimen/text_body"
-            android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/tvKilosUltimaVez"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/tvPctUltimaVez"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:minWidth="52dp"
+                android:gravity="end"
+                android:textSize="@dimen/text_body"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
     <View
         android:id="@+id/rayaUltimaVez"

@@ -4,7 +4,7 @@
   nombre, una barra con lo que pesa en la rutina y sus series. Va dentro de la tarjeta héroe
   de cristal. El relleno lo dimensiona el código.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.widget.FilaQueSeApila xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/espacio_8"
@@ -14,7 +14,7 @@
 
     <TextView
         android:id="@+id/tvZonaNombre"
-        android:layout_width="74dp"
+        android:layout_width="74sp"
         android:layout_height="wrap_content"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="@dimen/text_caption" />
@@ -26,6 +26,7 @@
         android:layout_marginStart="@dimen/espacio_8"
         android:layout_marginEnd="@dimen/espacio_8"
         android:layout_weight="1"
+        android:minWidth="48dp"
         android:background="@drawable/bg_cristal_pista"
         android:orientation="horizontal"
         android:weightSum="1">
@@ -39,9 +40,9 @@
 
     <TextView
         android:id="@+id/tvZonaSeries"
-        android:layout_width="64dp"
+        android:layout_width="64sp"
         android:layout_height="wrap_content"
         android:gravity="end"
         android:textColor="?attr/colorOnSurface"
         android:textSize="@dimen/text_caption" />
-</LinearLayout>
+</es.pmdm.gymprofit.ui.widget.FilaQueSeApila>

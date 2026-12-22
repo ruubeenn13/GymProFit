@@ -78,6 +78,35 @@ public class EntrenarSinPartirTest {
         });
     }
 
+    // Filas con un nombre a un lado y un dato al otro: con letra grande y 320 dp el dato se llevaba
+    // el ancho y el nombre se quedaba en una columna de dos letras.
+    @Test
+    public void las_filas_con_un_dato_al_lado_no_aplastan_el_nombre() {
+        recorrer((c, inflador, ancho, donde) -> {
+            boolean es = es(c);
+            int hueco = ancho - 32;
+            ver(c, inflador, R.layout.item_ejercicio, hueco, donde, R.id.tvNombreEjercicio, EJERCICIO,
+                    R.id.tvDetalleEjercicio, es ? "Abdominales, peso corporal" : "Abdominals, bodyweight",
+                    R.id.tvNivelEjercicio, es ? "Principiante" : "Beginner");
+            ver(c, inflador, R.layout.item_ultima_vez, hueco - 32, donde, R.id.tvNombreUltimaVez, EJERCICIO,
+                    R.id.tvKilosUltimaVez, "12.450 kg", R.id.tvPctUltimaVez, "+16 %");
+            ver(c, inflador, R.layout.item_zona_rutina, hueco - 40, donde, R.id.tvZonaNombre,
+                    es ? "Hombros" : "Shoulders", R.id.tvZonaSeries, es ? "12 series" : "12 sets");
+            ver(c, inflador, R.layout.item_vista_previa_rutina, ancho - 24 - 40, donde, R.id.tvVistaNombre,
+                    es ? "Cuerpo completo A" : "Full body A", R.id.tvVistaMinutos, "50 min");
+            ver(c, inflador, R.layout.item_mas_haces, 150, donde, R.id.tvMasHacesMarca, "102,5 kg × 12");
+            ver(c, inflador, R.layout.item_zona_crear, (hueco - 12) / 2, donde, R.id.tvZonaNombre,
+                    es ? "Hombros" : "Shoulders", R.id.tvZonaEjemplos,
+                    es ? "Press militar y elevaciones" : "Overhead press and raises");
+            ver(c, inflador, R.layout.view_tu_programa, ancho, donde,
+                    R.id.tvProgramaNombre, es ? "Torso y pierna" : "Upper and lower",
+                    R.id.tvProgramaDia, c.getString(R.string.tu_programa_dia_de, 1, 4),
+                    R.id.tvProgramaHechas, es ? "0 hechas esta vuelta" : "0 done this round",
+                    R.id.tvHoyNombre, "Torso A", R.id.tvHoySub, es ? "7 ejercicios · 55 min · Espalda" : "7 exercises · 55 min · Back");
+            ver(c, inflador, R.layout.fragment_entrenar, ancho, donde);
+        });
+    }
+
     @Test
     public void las_hojas_no_parten_palabras() {
         recorrer((c, inflador, ancho, donde) -> {

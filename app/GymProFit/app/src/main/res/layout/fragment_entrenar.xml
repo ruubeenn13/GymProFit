@@ -104,7 +104,7 @@
         </LinearLayout>
 
         <!-- Por tu cuenta -->
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/margen_pantalla"
@@ -153,7 +153,7 @@
                         android:layout_height="0dp"
                         android:layout_weight="1" />
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/espacio_8"
@@ -163,7 +163,7 @@
                         android:textSize="@dimen/text_fila"
                         android:textStyle="bold" />
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:importantForAccessibility="no"
@@ -205,7 +205,7 @@
                         android:layout_height="0dp"
                         android:layout_weight="1" />
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/espacio_8"
@@ -215,7 +215,7 @@
                         android:textSize="@dimen/text_fila"
                         android:textStyle="bold" />
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:importantForAccessibility="no"
@@ -235,7 +235,7 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <LinearLayout
+            <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                 style="@style/Widget.GymProFit.CabeceraSeccion"
                 android:paddingStart="@dimen/margen_pantalla"
                 android:paddingEnd="@dimen/margen_pantalla">
@@ -248,7 +248,7 @@
                     android:id="@+id/btnVerTodosProgramas"
                     style="@style/Widget.GymProFit.CabeceraSeccion.Enlace.Cristal"
                     android:text="@string/entrenar_ver_todos" />
-            </LinearLayout>
+            </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
