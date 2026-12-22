@@ -95,7 +95,13 @@ public class EntrenarSinPartirTest {
                     es ? "Hombros" : "Shoulders", R.id.tvZonaSeries, es ? "12 series" : "12 sets");
             ver(c, inflador, R.layout.item_vista_previa_rutina, ancho - 24 - 40, donde, R.id.tvVistaNombre,
                     es ? "Cuerpo completo A" : "Full body A", R.id.tvVistaMinutos, "50 min");
-            ver(c, inflador, R.layout.item_mas_haces, 150, donde, R.id.tvMasHacesMarca, "102,5 kg × 12");
+            ver(c, inflador, R.layout.item_mas_haces, 150, donde, R.id.tvMasHacesNombre, EJERCICIO,
+                    R.id.tvMasHacesMarca, "102,5 kg × 12");
+            ver(c, inflador, R.layout.item_programa_carrusel, 200, donde, R.id.tvProgramaNombre,
+                    es ? "Torso y pierna + empuje y tirón" : "Upper and lower + push and pull");
+            ver(c, inflador, R.layout.item_idea_recuperar, hueco - 32, donde, R.id.tvIdeaNombre,
+                    es ? "Pechuga de pavo, a la plancha" : "Turkey breast, grilled",
+                    R.id.tvIdeaDetalle, es ? "160 g, 46 g de proteína y 198 kcal" : "160 g, 46 g of protein and 198 kcal");
             ver(c, inflador, R.layout.item_zona_crear, (hueco - 12) / 2, donde, R.id.tvZonaNombre,
                     es ? "Hombros" : "Shoulders", R.id.tvZonaEjemplos,
                     es ? "Press militar y elevaciones" : "Overhead press and raises");
