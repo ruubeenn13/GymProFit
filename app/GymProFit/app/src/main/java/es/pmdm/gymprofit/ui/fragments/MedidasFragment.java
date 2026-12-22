@@ -1,5 +1,7 @@
 package es.pmdm.gymprofit.ui.fragments;
 
+import androidx.core.content.ContextCompat;
+import com.google.android.material.color.MaterialColors;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -544,7 +546,17 @@ public class MedidasFragment extends BaseFragment {
                 ? getString(R.string.unidad_cm_decimal, ultimaMedicion.getPiernas()) : anadir);
         tvNotasVal.setText(ultimaMedicion.getNotas() != null && !ultimaMedicion.getNotas().isEmpty()
                 ? ultimaMedicion.getNotas() : anadir);
+        for (TextView v : new TextView[]{ tvPesoVal, tvGrasaVal, tvMusculoVal, tvCinturaVal, tvPechoVal, tvBrazosVal,
+                tvPiernasVal, tvNotasVal }) {
+            colorearValor(v, anadir.contentEquals(v.getText()));
+        }
         nombrarFilas();
+    }
+
+    // «Añadir» es lo que se puede hacer y va en acento; un valor ya apuntado es un dato y no.
+    static void colorearValor(TextView valor, boolean anadir) {
+        valor.setTextColor(anadir ? ContextCompat.getColor(valor.getContext(), R.color.gp_cristal_acento)
+                : MaterialColors.getColor(valor, com.google.android.material.R.attr.colorOnSurface));
     }
 
     // Cada fila con su nombre (GP-227): «Peso, 79,2 kilos» en vez de leer «79,2 kg» letra a letra.

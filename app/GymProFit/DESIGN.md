@@ -538,7 +538,8 @@ Sin maqueta, como Entrenar. Las medidas y los textos de «Progreso (GP-216, lote
 - **Fondo**: el de Entrenar, también en las listas de «Ver todo». Con Progreso, las cuatro pestañas tienen fondo ambiental.
 - **Cristal vivo**: solo la barra flotante, en la pestaña, y la hoja de anotar. En las listas nada flota: el botón de volver es estático y el contenido se desvanece bajo la cabecera.
 - **Sin botón principal** ni en la pestaña ni en las listas: son para mirar. El único es «Guardar», en la hoja (`ProgresoCristalTest`).
-- **Dorado, uno solo**: el récord más reciente y un logro conseguido llevan `bg_circulo_oro` con el glifo en `gp_gold_container`, como en Inicio. La cifra de récords del resumen se dora solo si hay alguno. Un logro por conseguir, contorno `gp_cristal_busqueda_borde` y glifo secundario.
+- **Dorado, uno solo**: el récord más reciente y un logro conseguido llevan `bg_circulo_oro` con el glifo en `gp_gold_container`, como en Inicio. La cifra de récords del resumen se dora solo si hay alguno. Un logro por conseguir, contorno `gp_cristal_busqueda_borde` y glifo secundario en el carrusel; en la lista, donde ya lo dice su barra, disco neutro sin contorno.
+- **Medidas**: «Añadir» en acento, en todas las filas; un valor o una nota ya apuntados, en el color del texto (`MedidasValorTest`).
 - **Récords**: los de una zona son una tarjeta, que pinta la lista por detrás de sus filas (`TarjetaGrupoCristal`), sin un fondo por fila ni objetos al dibujar.
 - **Gráficas**: la línea del peso y las de Medidas, `gp_cristal_proteinas` (el azul de dato); las barras de kilos, `gp_cristal_grafico` y su pista.
 - **Anotar peso y medidas** (`HojaCampo`): una hoja de cristal con su título, un campo con su unidad, «Guardar» y «Cancelar». Acepta coma y punto; con algo escrito, salir pregunta antes. Con el teclado abierto, «Guardar» queda encima: `adjustResize` va en el manifiesto, porque antes de Android 11 ponerlo en marcha no hace nada.
