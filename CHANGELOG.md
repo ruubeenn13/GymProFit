@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `cd68876d` | fix(android): en Medidas, «Añadir» sale en naranja en todas las filas, y un valor o una nota ya apuntados, no (GP-285, lote 4b). |
 | `7c208bd6` | fix(android): junto a una hoja de cristal, el contenido de detrás se desvanece en lugar de salir partido contra su canto, y el cursor de los campos ya no es dorado (GP-285, lote 4a). |
 | `565c545d` | fix(android): con letra grande, el nombre de un ejercicio de «Los que más haces», el de un programa del carrusel y las ideas de «Para recuperar» se leen enteros (GP-285, lote 4a). |
 | `13a5b917` | fix(android): con letra 2,0 en un móvil de 320 dp, el selector de tiempo ya no corta «75+ min» (GP-285, lote 4b). |
