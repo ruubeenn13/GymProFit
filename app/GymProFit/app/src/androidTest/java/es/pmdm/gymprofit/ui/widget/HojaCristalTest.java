@@ -1,5 +1,11 @@
 package es.pmdm.gymprofit.ui.widget;
 
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Rect;
+import androidx.core.content.ContextCompat;
+import com.google.android.material.color.MaterialColors;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -91,6 +97,67 @@ public class HojaCristalTest {
             esperar(esc, a -> hoja(a) != null
                     && "Siguiente".contentEquals(((TextView) a.findViewById(R.id.tvTituloMenu)).getText()));
         }
+    }
+
+    // Una fila de la pantalla de detrás salía nítida y partida contra el canto de la hoja, y media
+    // línea más por debajo, entre ella y el teclado.
+    @Test
+    public void lo_de_detras_se_desvanece_junto_a_la_hoja() {
+        try (ActivityScenario<CrearRutinaActivity> esc = ActivityScenario.launch(CrearRutinaActivity.class)) {
+            // Un contenido que se distingue de cualquier fondo: magenta.
+            esc.onActivity(a -> {
+                a.findViewById(R.id.contenidoPantalla).setBackgroundColor(Color.MAGENTA);
+                abrir(a, "Hoja", new AtomicInteger());
+            });
+            esperar(esc, a -> hoja(a) != null && a.findViewById(R.id.marcoHoja).getVisibility() == View.VISIBLE
+                    && a.findViewById(R.id.marcoHoja).getTranslationY() == 0f && magenta(a, -60) > 80 && magenta(a, -1) < 60);
+            esc.onActivity(a -> {
+                assertTrue("lejos de la hoja, el contenido se sigue viendo", magenta(a, -60) > 80);
+                assertTrue("junto a su canto, ya no", magenta(a, -1) < 60);
+                Rect r = enLienzo(a);
+                int alto = a.findViewById(R.id.lienzoCristal).getHeight();
+                Bitmap b = lienzo(a);
+                for (int y = r.bottom; y < alto; y++) {
+                    assertTrue("bajo la hoja no asoma nada (" + y + ")", magenta(b.getPixel(r.centerX(), y)) < 60);
+                }
+            });
+        }
+    }
+
+    // El dorado es solo para lo conseguido (DEC-018), y el cursor de un campo salía con él.
+    @Test
+    public void el_cursor_de_un_campo_no_es_dorado() {
+        try (ActivityScenario<CrearRutinaActivity> esc = ActivityScenario.launch(CrearRutinaActivity.class)) {
+            esc.onActivity(a -> assertEquals(ContextCompat.getColor(a, R.color.gp_cristal_acento),
+                    MaterialColors.getColor(new HojaCristal(a).contexto(), androidx.appcompat.R.attr.colorControlActivated, 0)));
+        }
+    }
+
+    private static Rect enLienzo(Activity a) {
+        ViewGroup ventana = a.findViewById(android.R.id.content);
+        View cristal = a.findViewById(R.id.cristalHoja);
+        Rect r = new Rect(0, 0, cristal.getWidth(), cristal.getHeight());
+        ventana.offsetDescendantRectToMyCoords(cristal, r);
+        ventana.offsetRectIntoDescendantCoords(a.findViewById(R.id.lienzoCristal), r);
+        return r;
+    }
+
+    private static Bitmap lienzo(Activity a) {
+        View v = a.findViewById(R.id.lienzoCristal);
+        Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+        v.draw(new Canvas(b));
+        return b;
+    }
+
+    // Cuánto de magenta tiene el lienzo a tantos dp del canto de arriba de la hoja.
+    private static int magenta(Activity a, int dp) {
+        Rect r = enLienzo(a);
+        int y = dp == -1 ? r.top - 1 : r.top + Math.round(dp * a.getResources().getDisplayMetrics().density);
+        return magenta(lienzo(a).getPixel(r.centerX(), y));
+    }
+
+    private static int magenta(int color) {
+        return Math.min(Color.red(color), Color.blue(color)) - Color.green(color);
     }
 
     private static void abrir(Activity a, String titulo, AtomicInteger cierres) {
