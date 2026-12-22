@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  view_volver_cristal — el botón de volver que flota sobre el contenido en la ficha del ejercicio y
+  en los detalles de rutina y de programa (GP-285, lote 4a): un círculo de cristal vivo, que por
+  detrás le pasa lo que se desplaza. El margen de arriba (la barra de estado) lo pone PantallaCristal.
+-->
+<es.pmdm.gymprofit.ui.cristal.CristalVivo xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/btnVolverPantalla"
+    android:layout_width="@dimen/zona_tactil"
+    android:layout_height="@dimen/zona_tactil"
+    android:layout_gravity="top|start"
+    android:layout_marginStart="@dimen/margen_pantalla"
+    android:clickable="true"
+    android:contentDescription="@string/ficha_atras"
+    android:focusable="true"
+    android:foreground="@drawable/pulsado_circulo"
+    android:theme="@style/ThemeOverlay.GymProFit.CristalVivo"
+    app:cristalRadio="-1dp"
+    app:cristalSombra="true">
+
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_ms_arrow_back"
+        app:tint="?attr/colorOnSurface" />
+</es.pmdm.gymprofit.ui.cristal.CristalVivo>

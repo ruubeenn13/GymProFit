@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- chip_cristal_fondo — chips que se eligen sobre cristal (GP-285, lote 4a): el naranja macizo al elegirlo; en reposo, el cristal plano de un botón. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="?attr/colorPrimary" />
+    <item android:color="@color/gp_cristal_boton" />
+</selector>

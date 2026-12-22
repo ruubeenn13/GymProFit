@@ -60,6 +60,15 @@
         <item name="cardCornerRadius">@dimen/radio_cristal_tile</item>
     </style>
 
+    <!-- La miniatura de la foto de un ejercicio dentro de una fila de cristal (GP-285, lote 4a): plana,
+         sin brillo ni borde; mientras no hay foto se ve la silueta sobre el fondo de un icono. -->
+    <style name="Widget.GymProFit.Miniatura.Cristal" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/gp_cristal_icono_fondo</item>
+        <item name="cardCornerRadius">@dimen/radio_miniatura</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
     <!-- La fila de un récord: el degradado dorado (bg_cristal_oro en su primer hijo). -->
     <style name="Widget.GymProFit.Card.Cristal.Oro">
         <item name="cardCornerRadius">@dimen/radio_tarjeta_pequena</item>
@@ -104,6 +113,31 @@
         <item name="android:stateListAnimator">@null</item>
         <item name="android:textColor">@color/gp_cristal_texto</item>
         <item name="iconTint">@color/gp_cristal_texto</item>
+    </style>
+
+    <!-- El redondo de siempre (− y + de una hoja) con el círculo de cristal y su canto (GP-285,
+         lote 4a). -->
+    <style name="Widget.GymProFit.BotonRedondo.Cristal">
+        <item name="android:background">@drawable/bg_circulo_cristal</item>
+        <item name="tint">@color/gp_cristal_texto</item>
+    </style>
+
+    <!-- Los chips que se eligen sobre cristal (GP-285, lote 4a): en reposo, el cristal plano del
+         botón con el canto de un campo (3:1); elegido, el naranja de la marca con su texto,
+         como la pastilla de SelectorPildora. -->
+    <style name="Widget.GymProFit.Chip.Cristal">
+        <item name="chipBackgroundColor">@color/chip_cristal_fondo</item>
+        <item name="android:textColor">@color/chip_cristal_texto</item>
+        <item name="chipStrokeColor">@color/chip_cristal_canto</item>
+        <item name="chipIconTint">@color/chip_cristal_texto</item>
+        <item name="closeIconTint">@color/chip_cristal_texto</item>
+        <item name="checkedIconTint">?attr/colorOnPrimary</item>
+    </style>
+    <style name="Widget.GymProFit.Chip.Biblioteca.Cristal">
+        <item name="chipBackgroundColor">@color/chip_cristal_fondo</item>
+        <item name="android:textColor">@color/chip_cristal_texto</item>
+        <item name="chipStrokeColor">@color/chip_cristal_canto</item>
+        <item name="chipIconTint">@color/chip_cristal_texto</item>
     </style>
 
     <!-- ══ Cabecera de sección sobre el fondo ambiental ═══════════════════════

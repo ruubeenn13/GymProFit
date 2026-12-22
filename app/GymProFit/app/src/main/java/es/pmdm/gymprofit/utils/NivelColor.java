@@ -24,6 +24,16 @@ public final class NivelColor {
         }
     }
 
+    /** El color del nivel sobre una tarjeta de cristal (GP-285, lote 4a): 3:1 en el peor punto. */
+    @ColorRes
+    public static int sobreCristal(@Nullable String nivel) {
+        switch (NivelVisible.valor(nivel)) {
+            case "PRINCIPIANTE": return R.color.gp_cristal_exito;
+            case "AVANZADO":     return R.color.gp_cristal_error;
+            default:             return R.color.gp_nivel_intermedio;
+        }
+    }
+
     /**
      * El color del nivel sobre la tarjeta protagonista (gp_hero), que es oscura en los dos temas:
      * el del tema oscuro siempre (GP-232: el de claro, #99620E sobre #3A2110, daba 2,92).

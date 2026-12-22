@@ -63,6 +63,7 @@ public class BordeSistema extends Drawable {
     private int origenX = -1;
     // La rampa en línea recta de un velo suelto (VeloAmbiente) y no la de un borde del sistema.
     private boolean recto;
+    private boolean suave;
     // La rampa en el color liso (1 px de ancho) y las de los fondos ambientales (a todo el ancho).
     @Nullable private Bitmap rampa, rampaFondo, rampaDebajo;
 
@@ -102,6 +103,14 @@ public class BordeSistema extends Drawable {
     void ponerRecto() {
         if (recto) return;
         recto = true;
+        montar();
+        invalidateSelf();
+    }
+
+    /** Que la rampa sea suave en sus dos extremos y a la mitad ya tape la mitad (el velo de volver). */
+    public void ponerSuave() {
+        if (suave) return;
+        suave = true;
         montar();
         invalidateSelf();
     }
@@ -181,7 +190,8 @@ public class BordeSistema extends Drawable {
         rampaFondo = null;
         rampaDebajo = null;
         if (alto <= 0) return;
-        int[] alfas = recto ? BordesSistema.alfasRectas(alto) : BordesSistema.alfas(alto, macizo, entrada);
+        int[] alfas = recto ? BordesSistema.alfasRectas(alto) : suave ? BordesSistema.alfasSuaves(alto, macizo)
+                : BordesSistema.alfas(alto, macizo, entrada);
         int rgb = color & 0x00FFFFFF;
         int[] filas = new int[alto];
         for (int y = 0; y < alto; y++) {
