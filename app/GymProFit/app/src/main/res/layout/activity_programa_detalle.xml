@@ -1,230 +1,264 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   activity_programa_detalle — detalle de un programa (GP-216, tablero 31). Cabecera con el color de
-  su material que se funde con el fondo, «El ciclo» con cada rutina en su día, «De qué va» con
+  su material (MaterialPrograma), «El ciclo» con cada rutina en su día, «De qué va» con
   «Leer más», las rutinas plegables (una abierta cada vez) y «Seguir este programa» fijo abajo.
   Los programas son cíclicos: sus días no son los de la semana, son el orden en que tocan.
+  En Liquid Glass desde GP-285, lote 4a: tarjetas de cristal estático sobre el fondo ambiental y, de
+  cristal vivo, lo que flota: el botón de volver y el panel del principal.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/android:colorBackground">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scrollPantalla"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:paddingBottom="96dp">
+        android:layout_height="match_parent">
 
-        <LinearLayout
+        <View
+            android:id="@+id/fondoAmbiental"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
-            <include
-                android:id="@+id/estadoDetalle"
-                layout="@layout/view_estado" />
+        <FrameLayout
+            android:id="@id/contenidoPantalla"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
-            <LinearLayout
-                android:id="@+id/contenidoDetalle"
+            <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+                android:id="@+id/scrollPantalla"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:fillViewport="true">
 
-                <!-- Cabecera: el color del material, que se funde con el fondo -->
                 <LinearLayout
-                    android:id="@+id/cabeceraPrograma"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingStart="@dimen/margen_pantalla"
-                    android:paddingTop="84dp"
-                    android:paddingEnd="@dimen/margen_pantalla"
-                    android:paddingBottom="@dimen/espacio_24">
+                    android:clipChildren="false"
+                    android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tvDetalleMaterial"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/gp_on_hero_variant"
-                        android:textSize="@dimen/text_caption"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvDetalleNombre"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_8"
-                        android:accessibilityHeading="true"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Display"
-                        android:textColor="@color/gp_on_hero"
-                        android:textSize="@dimen/text_display_large" />
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chipsPrograma"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_12"
-                        app:chipSpacingHorizontal="6dp"
-                        app:chipSpacingVertical="6dp" />
-                </LinearLayout>
-
-                <!-- El ciclo -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/margen_pantalla"
-                    android:layout_marginTop="@dimen/espacio_28"
-                    android:layout_marginEnd="@dimen/margen_pantalla"
-                    android:accessibilityHeading="true"
-                    android:text="@string/programa_ciclo_titulo"
-                    android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
-
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.GymProFit.Card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/margen_pantalla"
-                    android:layout_marginTop="@dimen/espacio_12"
-                    android:layout_marginEnd="@dimen/margen_pantalla">
+                    <include
+                        android:id="@+id/estadoDetalle"
+                        layout="@layout/view_estado" />
 
                     <LinearLayout
+                        android:id="@+id/contenidoDetalle"
+                        android:clipChildren="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="@dimen/espacio_16">
+                        android:visibility="gone">
 
-                        <HorizontalScrollView
+                        <!-- Cabecera: la pieza del color del material (MaterialPrograma) -->
+                        <LinearLayout
+                            android:id="@+id/cabeceraPrograma"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:scrollbars="none">
+                            android:orientation="vertical"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_4"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:padding="@dimen/espacio_20">
 
-                            <LinearLayout
-                                android:id="@+id/listaCiclo"
-                                android:layout_width="wrap_content"
+                            <TextView
+                                android:id="@+id/tvDetalleMaterial"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal" />
-                        </HorizontalScrollView>
+                                android:textColor="@color/gp_on_hero_variant"
+                                android:textSize="@dimen/text_caption"
+                                android:textStyle="bold" />
 
+                            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                android:id="@+id/tvDetalleNombre"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_8"
+                                android:accessibilityHeading="true"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Display"
+                                android:textColor="@color/gp_on_hero"
+                                android:textSize="@dimen/text_display_large" />
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipsPrograma"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_12"
+                                app:chipSpacingHorizontal="6dp"
+                                app:chipSpacingVertical="6dp" />
+                        </LinearLayout>
+
+                        <!-- El ciclo -->
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_28"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:accessibilityHeading="true"
+                            android:text="@string/programa_ciclo_titulo"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
+
+                        <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                            style="@style/Widget.GymProFit.Card.Cristal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
                             android:layout_marginTop="@dimen/espacio_12"
-                            android:text="@string/programa_ciclo_explicacion"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="@dimen/text_eyebrow" />
+                            android:layout_marginEnd="@dimen/margen_pantalla">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="@dimen/espacio_16"
+                                android:background="@drawable/bg_cristal">
+
+                                <HorizontalScrollView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:scrollbars="none">
+
+                                    <LinearLayout
+                                        android:id="@+id/listaCiclo"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="horizontal" />
+                                </HorizontalScrollView>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_12"
+                                    android:text="@string/programa_ciclo_explicacion"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:textSize="@dimen/text_eyebrow" />
+                            </LinearLayout>
+                        </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                        <!-- De qué va -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_28"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:text="@string/programa_de_que_va"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
+
+                            <TextView
+                                android:id="@+id/tvDetalleDescripcion"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_8"
+                                android:lineSpacingMultiplier="1.15"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="@dimen/text_enlace_seccion" />
+
+                            <TextView
+                                android:id="@+id/btnLeerMas"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:background="?attr/selectableItemBackground"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
+                        android:textColor="@color/gp_cristal_enlace"
+                                android:visibility="gone" />
+                        </LinearLayout>
+
+                        <!-- Las rutinas -->
+                        <TextView
+                            android:id="@+id/tvRutinasTitulo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_16"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:accessibilityHeading="true"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
+
+                        <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                            style="@style/Widget.GymProFit.Card.Cristal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_12"
+                            android:layout_marginEnd="@dimen/margen_pantalla">
+
+                            <LinearLayout
+                                android:id="@+id/listaRutinasPrograma"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingTop="@dimen/espacio_4"
+                                android:paddingBottom="@dimen/espacio_4"
+                                android:background="@drawable/bg_cristal" />
+                        </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- De qué va -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/margen_pantalla"
-                    android:layout_marginTop="@dimen/espacio_28"
-                    android:layout_marginEnd="@dimen/margen_pantalla"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:accessibilityHeading="true"
-                        android:text="@string/programa_de_que_va"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
-
-                    <TextView
-                        android:id="@+id/tvDetalleDescripcion"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_8"
-                        android:lineSpacingMultiplier="1.15"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="@dimen/text_enlace_seccion" />
-
-                    <TextView
-                        android:id="@+id/btnLeerMas"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
-                        android:visibility="gone" />
                 </LinearLayout>
+            </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
 
-                <!-- Las rutinas -->
-                <TextView
-                    android:id="@+id/tvRutinasTitulo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/margen_pantalla"
-                    android:layout_marginTop="@dimen/espacio_16"
-                    android:layout_marginEnd="@dimen/margen_pantalla"
-                    android:accessibilityHeading="true"
-                    android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
+            <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                android:id="@id/veloCabecera"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/borde_sistema_desvanecido"
+                android:layout_gravity="top"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.GymProFit.Card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/margen_pantalla"
-                    android:layout_marginTop="@dimen/espacio_12"
-                    android:layout_marginEnd="@dimen/margen_pantalla">
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
 
-                    <LinearLayout
-                        android:id="@+id/listaRutinasPrograma"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingTop="@dimen/espacio_4"
-                        android:paddingBottom="@dimen/espacio_4" />
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    <include
+        android:id="@+id/btnVolverPantalla"
+        layout="@layout/view_volver_cristal" />
 
-    <View
-        android:id="@+id/barraSuperior"
-        android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:background="?android:attr/colorBackground"
-        android:importantForAccessibility="no"
-        android:visibility="invisible" />
-
-    <ImageButton
-        android:id="@+id/btnAtras"
-        style="@style/Widget.GymProFit.BotonRedondo"
-        android:layout_marginStart="@dimen/espacio_8"
-        android:layout_marginTop="@dimen/espacio_12"
-        android:contentDescription="@string/ficha_atras"
-        android:src="@drawable/ic_ms_arrow_back" />
-
-    <!-- Seguir, fijo abajo -->
+    <!-- El panel del botón principal: cristal vivo, con lo que se desplaza por detrás. -->
     <FrameLayout
-        android:id="@+id/barraSeguir"
+        android:id="@id/piePantalla"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="@drawable/bg_barra_inferior"
-        android:paddingStart="@dimen/margen_pantalla"
-        android:paddingTop="@dimen/espacio_12"
-        android:paddingEnd="@dimen/margen_pantalla"
-        android:paddingBottom="@dimen/espacio_16"
+        android:layout_marginStart="@dimen/pie_cristal_lado"
+        android:layout_marginEnd="@dimen/pie_cristal_lado"
+        android:clipChildren="false"
         android:visibility="gone">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSeguirPrograma"
-            style="@style/Widget.GymProFit.BotonPildora.Expresivo"
+        <es.pmdm.gymprofit.ui.cristal.CristalVivo
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:maxLines="2"
-            android:text="@string/programa_seguir"
-            app:icon="@drawable/ic_ms_check" />
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:theme="@style/ThemeOverlay.GymProFit.CristalVivo"
+            app:cristalRadio="@dimen/radio_cristal_heroe"
+            app:cristalSombra="true">
+
+            <es.pmdm.gymprofit.ui.widget.BotonMarca
+                android:id="@+id/btnSeguirPrograma"
+                style="@style/Widget.GymProFit.Boton.Marca"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="2"
+                android:text="@string/programa_seguir"
+                app:icon="@drawable/ic_ms_check"
+                android:layout_margin="@dimen/espacio_12" />
+        </es.pmdm.gymprofit.ui.cristal.CristalVivo>
     </FrameLayout>
 </FrameLayout>

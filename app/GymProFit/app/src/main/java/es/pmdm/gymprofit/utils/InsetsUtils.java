@@ -43,7 +43,11 @@ public final class InsetsUtils {
     // La Sesión en vivo (GP-285, lote 2) es Liquid Glass: su fondo ambiental sigue bajo las
     // barras del sistema y su cabecera y su descanso flotan sobre la lista.
     private static final Set<String> CON_INSETS_PROPIOS = new HashSet<>(Arrays.asList(
-            "MainActivity", "SesionEnVivoActivity"));
+            "MainActivity", "SesionEnVivoActivity",
+            // GP-285, lote 4a: las coloca PantallaCristal.
+            "ProgramasActivity", "ProgramaDetalleActivity", "DetalleRutinaActivity",
+            "TuRutinaActivity", "CrearRutinaActivity", "AnadirEjerciciosActivity", "EjerciciosActivity",
+            "DetalleEjercicioActivity", "RegistrarSesionActivity", "ResumenSesionActivity"));
 
     /**
      * Desactiva el ajuste automático de la ventana y reserva, en la raíz del

@@ -4,124 +4,170 @@
   Dónde entrena y cuántos días (recordados por cuenta), «Para ti · nivel …» con el
   recomendado y su porqué, y debajo los demás de ese material. El que sigue lleva
   «Lo sigues». Los estados (cargando, error, vacío) van en el contenido.
+  En Liquid Glass desde GP-285, lote 4a: cabecera suelta y tarjetas de cristal estático sobre el
+  fondo ambiental de Entrenar (PantallaCristal). Nada flota sobre la lista: no lleva cristal vivo.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="?attr/android:colorBackground">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:title="@string/programas_titulo" />
+        android:layout_height="match_parent">
 
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        <View
+            android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@id/contenidoPantalla"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <TextView
-                style="@style/Widget.GymProFit.Seccion"
-                android:paddingStart="4dp"
-                android:text="@string/programas_donde" />
+            <include layout="@layout/view_cabecera_cristal" />
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipsEquipamiento"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:singleSelection="true"
-                app:selectionRequired="true">
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipGimnasio"
-                    style="@style/Widget.GymProFit.Chip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/equipamiento_gimnasio" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipMancuernas"
-                    style="@style/Widget.GymProFit.Chip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/equipamiento_mancuernas" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipPesoCorporal"
-                    style="@style/Widget.GymProFit.Chip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/equipamiento_peso_corporal" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <TextView
-                style="@style/Widget.GymProFit.Seccion"
-                android:layout_marginTop="16dp"
-                android:paddingStart="4dp"
-                android:text="@string/programas_dias" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipsDias"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:singleSelection="true"
-                app:selectionRequired="true" />
-
-            <include
-                android:id="@+id/estadoProgramas"
-                layout="@layout/view_estado" />
-
-            <LinearLayout
-                android:id="@+id/contenidoProgramas"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/tvParaTi"
-                    style="@style/Widget.GymProFit.Seccion"
-                    android:layout_marginTop="24dp"
-                    android:paddingStart="4dp"
-                    android:textColor="?attr/colorPrimary" />
-
-                <FrameLayout
-                    android:id="@+id/contenedorRecomendado"
+                <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+                    android:id="@+id/scrollProgramas"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="match_parent">
 
-                <TextView
-                    style="@style/Widget.GymProFit.Seccion"
-                    android:layout_marginTop="24dp"
-                    android:paddingStart="4dp"
-                    android:text="@string/programas_mas" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:padding="@dimen/margen_pantalla">
 
-                <LinearLayout
-                    android:id="@+id/listaProgramas"
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Seccion"
+                            android:text="@string/programas_donde" />
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipsEquipamiento"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            app:singleSelection="true"
+                            app:selectionRequired="true">
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipGimnasio"
+                                style="@style/Widget.GymProFit.Chip.Cristal"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:text="@string/equipamiento_gimnasio" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipMancuernas"
+                                style="@style/Widget.GymProFit.Chip.Cristal"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:text="@string/equipamiento_mancuernas" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipPesoCorporal"
+                                style="@style/Widget.GymProFit.Chip.Cristal"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:text="@string/equipamiento_peso_corporal" />
+                        </com.google.android.material.chip.ChipGroup>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Seccion"
+                            android:layout_marginTop="16dp"
+                            android:text="@string/programas_dias" />
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipsDias"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            app:singleSelection="true"
+                            app:selectionRequired="true" />
+
+                        <include
+                            android:id="@+id/estadoProgramas"
+                            layout="@layout/view_estado" />
+
+                        <LinearLayout
+                            android:id="@+id/contenidoProgramas"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/tvParaTi"
+                                android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Seccion"
+                                android:layout_marginTop="24dp"
+                                    android:textColor="@color/gp_cristal_acento" />
+
+                            <FrameLayout
+                                android:id="@+id/contenedorRecomendado"
+                                android:layout_marginTop="@dimen/espacio_12"
+                                android:clipChildren="false"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Seccion"
+                                android:layout_marginTop="24dp"
+                                    android:text="@string/programas_mas" />
+
+                            <LinearLayout
+                                android:id="@+id/listaProgramas"
+                                android:clipChildren="false"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+
+                            <!-- Ningún otro programa con estos filtros: view_estado (GP-064) -->
+                            <include
+                                android:id="@+id/estadoListaProgramas"
+                                layout="@layout/view_estado" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
+
+                <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                    android:id="@id/veloCabecera"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-
-                <!-- Ningún otro programa con estos filtros: view_estado (GP-064) -->
-                <include
-                    android:id="@+id/estadoListaProgramas"
-                    layout="@layout/view_estado" />
-            </LinearLayout>
+                    android:layout_height="@dimen/borde_sistema_desvanecido"
+                    android:layout_gravity="top"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-</LinearLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+</FrameLayout>
