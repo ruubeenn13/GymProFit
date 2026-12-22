@@ -101,19 +101,11 @@
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
 
-            <com.google.android.material.progressindicator.LinearProgressIndicator
+            <es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal
                 android:id="@+id/progresoRecuperar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:importantForAccessibility="no"
-                android:max="100"
-                app:indicatorColor="@color/gp_cristal_proteinas"
-                app:trackColor="@color/gp_cristal_pista"
-                app:indicatorTrackGapSize="0dp"
-                app:trackCornerRadius="6dp"
-                app:trackStopIndicatorSize="0dp"
-                app:trackThickness="12dp" />
+                android:layout_marginTop="6dp" />
         </LinearLayout>
 
         <LinearLayout

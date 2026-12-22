@@ -20,6 +20,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -27,7 +28,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -46,6 +46,7 @@ import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.CatalogoEjercicios;
 import es.pmdm.gymprofit.network.RutinaApi;
+import es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal;
 import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.rutina.TextosCrearRutina;
 import es.pmdm.gymprofit.ui.widget.HojaCristal;
@@ -364,12 +365,13 @@ public class TuRutinaActivity extends AppCompatActivity {
                 series, getResources().getQuantityString(R.plurals.crear_cifra_series, series), minutos));
 
         // Al crear, la barra del tiempo con su frase; al editar no hay tiempo elegido.
-        LinearProgressIndicator barra = findViewById(R.id.barraTiempo);
+        BarraProgresoCristal barra = findViewById(R.id.barraTiempo);
+        barra.setColorRelleno(ContextCompat.getColor(this, R.color.gp_cristal_grafico));
         TextView frase = findViewById(R.id.tvFraseTiempo);
         String fraseTiempo = borrador.fraseTiempo(t);
         boolean conTiempo = borrador.minutos != null;
         barra.setVisibility(conTiempo && n > 0 ? View.VISIBLE : View.GONE);
-        barra.setProgressCompat(n > 0 ? Math.round(borrador.partesDelTiempo() * 100) : 0, !Movimiento.quieto(this));
+        barra.setProgreso(n > 0 ? Math.round(borrador.partesDelTiempo() * 100) : 0, true);
         frase.setVisibility(fraseTiempo != null ? View.VISIBLE : View.GONE);
         frase.setText(fraseTiempo);
 

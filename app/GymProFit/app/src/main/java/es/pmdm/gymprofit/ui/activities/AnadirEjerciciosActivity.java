@@ -30,7 +30,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -46,6 +45,7 @@ import es.pmdm.gymprofit.model.rutina.BorradorRutina;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.EjercicioApi;
+import es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal;
 import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.rutina.TextosCrearRutina;
 import es.pmdm.gymprofit.ui.widget.HojaElegir;
@@ -116,7 +116,7 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
     private final List<Ejercicio> resultados = new ArrayList<>();
     private Adaptador adaptador;
     private TextView tvLlevas, tvTiempo;
-    private LinearProgressIndicator barra;
+    private BarraProgresoCristal barra;
     private MaterialButton btnListo;
 
     // La búsqueda por páginas.
@@ -158,6 +158,7 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
         tvLlevas = findViewById(R.id.tvLlevas);
         tvTiempo = findViewById(R.id.tvTiempoElegir);
         barra = findViewById(R.id.barraTiempoElegir);
+        barra.setColorRelleno(ContextCompat.getColor(this, R.color.gp_cristal_grafico));
         btnListo = findViewById(R.id.btnContinuar);
 
         RecyclerView rv = findViewById(R.id.rvEjerciciosBusqueda);
@@ -380,7 +381,7 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
             frase += ". " + tvTiempo.getText();
         }
         // Sin ejercicios la barra va vacía: los 8 minutos de calentamiento no son nada elegido.
-        barra.setProgressCompat(n > 0 ? Math.round(borrador.partesDelTiempo() * 100) : 0, !Movimiento.quieto(this));
+        barra.setProgreso(n > 0 ? Math.round(borrador.partesDelTiempo() * 100) : 0, true);
         findViewById(R.id.filaPieElegir).setContentDescription(frase);
         // Al crear, sin ejercicios no hay nada que llevar al paso 3.
         btnListo.setEnabled(devolver || modoSesion || n > 0);
@@ -467,8 +468,8 @@ public class AnadirEjerciciosActivity extends AppCompatActivity {
                     ? com.google.android.material.R.attr.colorOnSurface : com.google.android.material.R.attr.colorOnSurfaceVariant));
             h.boton.setImageResource(elegido ? R.drawable.ic_ms_check : R.drawable.ic_ms_add);
             h.boton.setBackgroundResource(elegido ? R.drawable.bg_boton_elegir_si : R.drawable.bg_boton_elegir_no);
-            h.boton.setImageTintList(ContextCompat.getColorStateList(AnadirEjerciciosActivity.this,
-                    elegido ? R.color.gp_cristal_sobre_principal : R.color.gp_cristal_texto));
+            h.boton.setImageTintList(ColorStateList.valueOf(MaterialColors.getColor(h.boton, elegido
+                    ? com.google.android.material.R.attr.colorOnPrimary : com.google.android.material.R.attr.colorOnSurface)));
             h.itemView.setContentDescription(e.getNombre() + ", " + h.detalle.getText());
             ViewCompat.setAccessibilityDelegate(h.itemView, new AccessibilityDelegateCompat() {
                 @Override

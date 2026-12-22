@@ -70,9 +70,11 @@ public class EntrenarCristalTest {
         List<String> fallos = new ArrayList<>();
         List<String> todos = new ArrayList<>(PRINCIPAL.keySet());
         Collections.addAll(todos, PIEZAS);
+        // Tampoco la barra de Material (dos lentejas oscuras en la pista) ni un carrusel sin fundido.
         Pattern opaco = Pattern.compile("@style/Widget\\.GymProFit\\.Card(\\.Pequena|\\.Protagonista)?\"|@drawable/bg_barra_inferior"
                 + "|MaterialToolbar|@style/Widget\\.GymProFit\\.BotonPildora[.\\w]*\"|@drawable/bg_grupo_\\w+|@drawable/bg_tarjeta_\\w+"
-                + "|\\?attr/colorSurface(Variant)?\"|\\?attr/colorPrimary(Container)?\"");
+                + "|\\?attr/colorSurface(Variant)?\"|\\?attr/colorPrimary(Container)?\""
+                + "|LinearProgressIndicator|<HorizontalScrollView");
         for (String l : todos) {
             Matcher m = opaco.matcher(texto(l));
             while (m.find()) fallos.add(l + ": " + m.group());

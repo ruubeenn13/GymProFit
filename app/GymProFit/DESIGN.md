@@ -506,12 +506,15 @@ Sin maqueta: sigue el sistema, con Inicio, la Sesión en vivo y Nutrición de re
 | Pestaña Entrenar | solo la barra flotante, que ya lo era |
 | Programas | ninguno: nada flota |
 
-- **El pie**: un panel suelto a 16 dp de los lados con la frase (secundario) y el botón de marca. El contenido pasa por debajo y se desvanece antes de su canto (`CantoVivo`). Sube con el teclado. El botón admite dos líneas y encoge antes de partir una palabra.
-- **Las hojas** (`HojaCristal`, y `HojaMenu` para los menús): dentro de la ventana de la pantalla, no en un `BottomSheetDialog`, que es otra ventana y no tiene nada que desenfocar. Cristal vivo grueso, como la del «+», sobre el velo del lienzo. Conservan arrastrar para cerrar, tocar fuera, atrás predictivo, foco encerrado (y devuelto al cerrar), anuncio del título y teclado. En una pantalla que aún no es de cristal (Perfil) salen con la superficie opaca del nivel 3. **Dentro de una hoja no hay otro cristal vivo**: opciones y bloques son `gp_cristal_boton` o tinte.
-- **Un principal por pantalla** (`EntrenarCristalTest`): `BotonMarca`. En «Tu rutina», «Guardar»; en «Apuntar entreno», «Guardar entreno»; «Añadir ejercicios» y «Todo como la última vez», `BotonCristal`.
+- **El pie**: un panel suelto a 12 dp de los lados (`pie_cristal_lado`) con la frase (secundario) y el botón de marca. El contenido pasa por debajo y se desvanece antes de su canto (`CantoVivo`). Sube con el teclado. El botón admite dos líneas y encoge antes de partir una palabra.
+- **Las hojas** (`HojaCristal`, y `HojaMenu` para los menús): dentro de la ventana de la pantalla, no en un `BottomSheetDialog`, que es otra ventana y no tiene nada que desenfocar. Cristal vivo grueso, como la del «+», sobre el velo del lienzo. Conservan arrastrar para cerrar, tocar fuera, atrás predictivo, foco encerrado (y devuelto al cerrar), anuncio del título y teclado. En una pantalla que aún no es de cristal (Perfil) salen con la superficie opaca del nivel 3. **Dentro de una hoja no hay otro cristal vivo**: opciones y bloques son `gp_cristal_boton` o tinte. Una hoja más alta que la pantalla funde lo que no cabe junto a sus cantos.
+- **Un principal por pantalla** (`EntrenarCristalTest`): `BotonMarca`. Desactivado pierde el naranja, el brillo y la sombra: cristal plano y texto secundario (DEC-019). En «Tu rutina», «Guardar»; en «Apuntar entreno», «Guardar entreno»; «Añadir ejercicios» y «Todo como la última vez», `BotonCristal`.
+- **Lo elegido** (una zona al crear, una cara, el ✓ de un ejercicio, un chip) va en `colorPrimary` con `colorOnPrimary`, como la píldora del selector: un solo naranja por tema.
 - **Sin cápsulas de estado**: «Toca hoy», «Lo sigues», «Hoy», «Siguiente», el récord y la diferencia con la vez anterior son texto (acento, dorado o éxito); la fila que toca lleva además su fondo suave `gp_cristal_toca`.
 - **Programas**: los tres colores de material se quedan, con una luz blanca de cristal encima y el texto `gp_on_hero`; 4,71:1 en el peor de los tres.
-- **Listas largas**: la Biblioteca y Añadir ejercicios pintan un grupo de filas como una tarjeta (`TarjetaGrupoCristal`) sin crear nada al dibujar.
+- **Listas largas**: la Biblioteca pinta sus filas como una tarjeta (`TarjetaGrupoCristal`) sin crear nada al dibujar; en Añadir ejercicios van sueltas sobre el fondo y la elegida lleva su fondo suave.
+- **El resumen** sí lleva fichas de cristal neutro (minutos, series, diferencia con la vez anterior): son datos, no estados.
+- **Carruseles y barras**: `CarruselView` (funde el último elemento y deja sitio a la sombra) y `BarraProgresoCristal`, también en los chips de un panel vivo; `EntrenarCristalTest` no admite otros.
 
 **Texto sobre superficies de dentro de una tarjeta** (medido; vale para las pantallas que vengan): sobre `gp_cristal_boton`, sobre `gp_cristal_toca` y sobre el dorado, el texto pequeño va en el **principal**; el secundario se queda en 3,82:1 sobre `gp_cristal_boton` en oscuro. Sobre el dorado solo la cifra grande lleva `gp_cristal_oro_cifra`. Las barras y los puntos de un récord, `gp_cristal_oro_barra`.
 
@@ -520,6 +523,7 @@ Contraste, peor par (oscuro · claro): texto en la tarjeta 5,33 · 5,63 (secunda
 **Letra grande y móvil estrecho** (`EntrenarSinPartirTest`: 320, 360 y 411 dp, letra 1,0 a 2,0, ES y EN):
 
 - `FilaQueSeApila`: un nombre con peso y su dato al lado. Si la palabra más ancha del nombre no cabe junto al ancho natural del dato, van uno sobre otro, el dato alineado al inicio. A letra 1,0 no cambia nada.
+- Las filas de una misma lista que se comparan (las barras de las zonas) se apilan todas o ninguna (`FilaQueSeApila.igualar`).
 - `FilaRotulos`: los rótulos de una fila de cifras, todos al tamaño del que más encoge; un hijo grupo marca el suyo con `android:tag="rotulo"`.
 - `TextoSinPartir` encoge como mucho hasta su tamaño a letra 1,0.
 

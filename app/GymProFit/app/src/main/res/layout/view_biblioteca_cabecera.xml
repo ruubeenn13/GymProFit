@@ -17,7 +17,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="@dimen/espacio_28"
         android:visibility="gone">
 
         <TextView
@@ -29,15 +28,17 @@
             android:text="@string/biblioteca_mas_haces"
             android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
 
-        <HorizontalScrollView
+        <!-- El hueco de debajo es relleno suyo: un carrusel recorta a su caja y ahí cae la sombra. -->
+        <es.pmdm.gymprofit.ui.widget.CarruselView
+            android:focusable="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/espacio_12"
+            android:paddingTop="@dimen/espacio_12"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:paddingStart="@dimen/margen_pantalla"
             android:paddingEnd="@dimen/margen_pantalla"
-            android:scrollbars="none">
+            android:paddingBottom="@dimen/espacio_28">
 
             <LinearLayout
                 android:id="@+id/listaMasHaces"
@@ -45,7 +46,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />
-        </HorizontalScrollView>
+        </es.pmdm.gymprofit.ui.widget.CarruselView>
     </LinearLayout>
 
     <es.pmdm.gymprofit.ui.widget.FilaQueSeApila

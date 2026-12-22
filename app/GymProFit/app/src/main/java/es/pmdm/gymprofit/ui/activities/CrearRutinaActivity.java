@@ -2,6 +2,7 @@ package es.pmdm.gymprofit.ui.activities;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -140,12 +142,13 @@ public class CrearRutinaActivity extends AppCompatActivity {
     private void pintarZona(MaterialCardView t, boolean elegida) {
         t.setChecked(elegida);
         t.findViewById(R.id.fondoZona).setBackgroundResource(elegida ? R.drawable.bg_tile_elegido : R.drawable.bg_cristal_tile);
-        int texto = elegida ? R.color.gp_cristal_sobre_principal : R.color.gp_cristal_texto;
-        int apoyo = elegida ? R.color.gp_cristal_sobre_principal : R.color.gp_cristal_texto_2;
-        ((TextView) t.findViewById(R.id.tvZonaNombre)).setTextColor(ContextCompat.getColor(this, texto));
-        ((TextView) t.findViewById(R.id.tvZonaEjemplos)).setTextColor(ContextCompat.getColor(this, apoyo));
+        int sobre = MaterialColors.getColor(t, com.google.android.material.R.attr.colorOnPrimary);
+        ((TextView) t.findViewById(R.id.tvZonaNombre)).setTextColor(elegida ? sobre
+                : ContextCompat.getColor(this, R.color.gp_cristal_texto));
+        ((TextView) t.findViewById(R.id.tvZonaEjemplos)).setTextColor(elegida ? sobre
+                : ContextCompat.getColor(this, R.color.gp_cristal_texto_2));
         ImageView check = t.findViewById(R.id.ivZonaCheck);
-        check.setImageTintList(ContextCompat.getColorStateList(this, R.color.gp_cristal_sobre_principal));
+        check.setImageTintList(ColorStateList.valueOf(sobre));
         boolean antes = check.getVisibility() == View.VISIBLE;
         check.setVisibility(elegida ? View.VISIBLE : View.INVISIBLE);
         // Momento 1: el check salta al elegir; quieto con «Quitar animaciones».
