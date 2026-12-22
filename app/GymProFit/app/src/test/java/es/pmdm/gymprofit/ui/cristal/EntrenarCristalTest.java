@@ -126,4 +126,18 @@ public class EntrenarCristalTest {
         return new String(Files.readAllBytes(LAYOUT.resolve(layout + ".xml")), StandardCharsets.UTF_8)
                 .replaceAll("(?s)<!--.*?-->", "");
     }
+
+    // Con pie fijo y algo que escribir, la ventana tiene que avisar del teclado: sin adjustResize
+    // Android la desplaza entera (o la deja igual), no da su alto y el botón principal queda debajo.
+    @Test
+    public void con_pie_y_campos_la_ventana_avisa_del_teclado() throws Exception {
+        String manifiesto = new String(Files.readAllBytes(LAYOUT.getParent().resolveSibling("AndroidManifest.xml")), StandardCharsets.UTF_8);
+        List<String> sin = new ArrayList<>();
+        for (String actividad : new String[]{ "RegistrarSesionActivity", "TuRutinaActivity", "AnadirEjerciciosActivity" }) {
+            int i = manifiesto.indexOf(".ui.activities." + actividad + "\"");
+            String bloque = manifiesto.substring(i, manifiesto.indexOf(">", i));
+            if (!bloque.contains("adjustResize")) sin.add(actividad);
+        }
+        assertTrue("sin adjustResize: " + sin, sin.isEmpty());
+    }
 }

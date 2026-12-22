@@ -225,6 +225,7 @@ public class TuRutinaActivity extends AppCompatActivity {
 
     private void cargar() {
         estado.cargando();
+        conRutina(false);
         btnGuardar.setEnabled(false);
         AtomicInteger faltan = new AtomicInteger(3);
         Rutina[] rutina = new Rutina[1];
@@ -256,6 +257,14 @@ public class TuRutinaActivity extends AppCompatActivity {
         });
     }
 
+    // Sin la rutina (cargando o con error) no hay cifras que enseñar ni a qué añadir ejercicios.
+    private void conRutina(boolean hay) {
+        int visible = hay ? View.VISIBLE : View.GONE;
+        for (int id : new int[]{ R.id.cardComoQueda, R.id.btnAnadirEjercicios, R.id.btnAnadirDescripcion }) {
+            findViewById(id).setVisibility(visible);
+        }
+    }
+
     private void montarDesde(Rutina r, List<RutinaEjercicio> filas, @Nullable Map<Integer, Ejercicio> catalogo) {
         borrador.nombre = r.getNombre();
         borrador.nombreTocado = true;
@@ -285,6 +294,7 @@ public class TuRutinaActivity extends AppCompatActivity {
         }
         inicial = borrador.aJson();
         estado.oculto();
+        conRutina(true);
         adaptador.notifyDataSetChanged();
         listo();
     }
