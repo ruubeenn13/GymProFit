@@ -8,6 +8,19 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `cb2cecaf` | fix(android): al crear o editar una rutina, el botón principal queda sobre el teclado; al editar, mientras la rutina no ha cargado no sale una tarjeta sin cifras (GP-285, lote 4a). |
+| `f0077d53` | fix(android): las opciones de una hoja de elegir («Yesterday», «Principiante») y la mejor marca de un ejercicio («80 kg × 10») ya no se parten con letra grande o en un móvil estrecho (GP-285, lote 4a). |
+| `ec5fba96` | fix(android): en Android 7 con letra grande, Entrenar ya no corta el número de un paso, «Añadir ejercicios» ni el nombre de la rutina de «Apuntar entreno» (GP-285, lote 4a). |
+| `05446510` | fix(android): en Entrenar, un nombre y su dato se ponen uno sobre otro cuando no caben, en lugar de estrechar el nombre hasta partirlo (GP-285, lote 4a). |
+| `be7fab6c` | fix(android): Entrenar, sin palabras partidas a letra 2,0 ni a 320 dp (GP-285, lote 4a). |
+| `8ecad8d3` | refactor(android): fuera los recursos que Entrenar deja sin uso; tests de sus reglas de cristal (GP-285, lote 4a). Sin cambios visuales. |
+| `a896791f` | feat(android): «Apuntar entreno» y el resumen de la sesión pasan a Liquid Glass; «Guardar entreno» es el único botón principal y va en un panel de cristal vivo (GP-285, lote 4a). |
+| `4cf4b48a` | feat(android): la Biblioteca y la ficha del ejercicio pasan a Liquid Glass: el buscador y los filtros flotan en cristal vivo sobre la lista (GP-285, lote 4a). |
+| `05de6be1` | feat(android): el detalle de una rutina, crearla y editarla pasan a Liquid Glass (GP-285, lote 4a). |
+| `4b376046` | feat(android): Programas y el detalle de un programa pasan a Liquid Glass, con sus tres colores de material (GP-285, lote 4a). |
+| `a2e3abdd` | feat(android): la pestaña Entrenar pasa a Liquid Glass (GP-285, lote 4a). |
+| `9f6163ef` | feat(android): las hojas inferiores de Entrenar pasan a cristal vivo sobre la pantalla, con el mismo gesto de cerrar, atrás, foco y teclado (GP-285, lote 4a). |
+| `feb15ccf` | feat(android): base de las pantallas y las hojas de cristal, con el vigía de rendimiento en cada una (GP-285, lote 4a). |
 | `17785bc7` | fix(android): en «Tu semana», «días conseguida» vuelve junto a su cifra; en Estadísticas, con letra grande, el rango de fechas ya no parte el día de su mes (GP-285, lote 3b-2b). |
 | `03ab1727` | fix(android): en «Tu semana de nutrición», la unidad bajo una cifra («con todo apuntado», «de media al día», «de 2 L») ya no sale cortada con letra grande en un móvil estrecho (GP-285, lote 3b-2b). |
 | `fae03d99` | build(scripts): guion de fotogramas para «Tu semana» y «Estadísticas de nutrición» en el móvil, preparado y sin ejecutar (GP-285). La app no cambia. |
