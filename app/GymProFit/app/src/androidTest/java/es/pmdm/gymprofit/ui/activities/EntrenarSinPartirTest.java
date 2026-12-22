@@ -185,7 +185,10 @@ public class EntrenarSinPartirTest {
         for (int i = 0; i < textos.length; i += 2) {
             TextView t = raiz.findViewById((Integer) textos[i]);
             t.setText((CharSequence) textos[i + 1]);
-            t.setVisibility(View.VISIBLE);
+            // Y todo lo que lo lleva dentro: un contenido que espera a la red también se mide.
+            for (View v = t; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
+                v.setVisibility(View.VISIBLE);
+            }
         }
         View cabecera = raiz.findViewById(R.id.cardResumen);
         if (layout == R.layout.activity_registrar_sesion) RegistrarSesionActivity.apilarSiNoCabe(cabecera, ancho);
