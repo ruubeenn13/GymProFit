@@ -3,6 +3,7 @@ package es.pmdm.gymprofit.ui.cristal;
 import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 
 import androidx.activity.ComponentActivity;
 import androidx.annotation.NonNull;
@@ -131,6 +132,16 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
         };
         if (cabecera != null) cabecera.addOnLayoutChangeListener(alCambiar);
         if (pie != null) pie.addOnLayoutChangeListener(alCambiar);
+        // El primer dibujo espera a que cada cosa tenga su sitio: hasta medirse, la cabecera y el
+        // pie no dicen su alto, y el contenido salía un momento por encima de ellos.
+        raiz.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                raiz.getViewTreeObserver().removeOnPreDrawListener(this);
+                colocar();
+                return !raiz.isLayoutRequested();
+            }
+        });
     }
 
     /** El título de la cabecera suelta (view_cabecera_cristal). */
@@ -305,8 +316,8 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
         boolean enCabeza = !scroll.canScrollVertically(-1);
         scroll.setPadding(scroll.getPaddingLeft(), t, scroll.getPaddingRight(), b);
         if (scroll instanceof androidx.recyclerview.widget.RecyclerView && enCabeza) {
-            androidx.recyclerview.widget.RecyclerView lista = (androidx.recyclerview.widget.RecyclerView) scroll;
-            lista.post(() -> lista.scrollBy(0, -t));
+            // En la misma medida, no en una posterior: si no, se vería un dibujo sin colocar.
+            ((androidx.recyclerview.widget.RecyclerView) scroll).scrollToPosition(0);
         }
         // Se abre el teclado: el campo con el foco se queda a la vista, sobre el pie.
         View foco = scroll.findFocus();
