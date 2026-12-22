@@ -105,6 +105,35 @@ public class FilaQueSeApilaTest {
         });
     }
 
+    // «sessions», «records» y «achievements» se reparten el ancho a partes iguales: que las tres
+    // sumen menos que la fila no basta, la más larga tiene que caber en la suya.
+    @Test
+    public void a_partes_iguales_manda_la_palabra_mas_larga() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            ContextThemeWrapper c = new ContextThemeWrapper(
+                    InstrumentationRegistry.getInstrumentation().getTargetContext(), R.style.Theme_GymProFit);
+            c.getTheme().applyStyle(R.style.ThemeOverlay_GymProFit_Cristal, true);
+            View progreso = LayoutInflater.from(c).inflate(R.layout.fragment_progreso, new FrameLayout(c), false);
+            FilaQueSeApila cifras = progreso.findViewById(R.id.filaCifras);
+            String[] rotulos = { "sessions", "records", "achievements" };
+            for (int i = 0; i < rotulos.length; i++) {
+                ((TextView) cifras.getChildAt(i).findViewById(R.id.tvCifra)).setText("2");
+                ((TextView) cifras.getChildAt(i).findViewById(R.id.tvCifraEtiqueta)).setText(rotulos[i]);
+            }
+            boolean enFila = false, apilada = false;
+            for (int ancho = 300; ancho <= 2400; ancho += 10) {
+                cifras.measure(MeasureSpec.makeMeasureSpec(ancho, MeasureSpec.EXACTLY),
+                        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                if (cifras.apilada()) { apilada = true; continue; }
+                enFila = true;
+                TextView largo = cifras.getChildAt(2).findViewById(R.id.tvCifraEtiqueta);
+                assertEquals("a " + ancho + " px en fila, «achievements» se parte", 1, largo.getLineCount());
+            }
+            assertTrue("con sitio van en fila", enFila);
+            assertTrue("sin él se apilan", apilada);
+        });
+    }
+
     /** Las barras de las zonas se comparan entre sí: con una apilada y otra no, medían distinto. */
     @Test
     public void una_lista_se_apila_entera_o_nada() {

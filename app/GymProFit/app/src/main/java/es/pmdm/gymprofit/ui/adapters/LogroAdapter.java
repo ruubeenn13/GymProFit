@@ -14,7 +14,6 @@ import androidx.annotation.PluralsRes;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.HashMap;
 import java.util.List;
@@ -23,6 +22,7 @@ import java.util.Map;
 
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.model.logro.LogroProgreso;
+import es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal;
 import es.pmdm.gymprofit.utils.FechaUtils;
 
 // ============================================================
@@ -117,8 +117,7 @@ public class LogroAdapter extends RecyclerView.Adapter<LogroAdapter.ViewHolder> 
 
             if (logro.tienePasos()) {
                 String progreso = textoProgreso(ctx, logro);
-                h.pb.setMax(logro.getUmbral());
-                h.pb.setProgressCompat(logro.getProgreso(), false);
+                h.pb.setFraccion(logro.getProgreso() / (float) logro.getUmbral());
                 h.tvProgreso.setText(progreso);
                 h.layoutProgreso.setVisibility(View.VISIBLE);
                 estado = ctx.getString(R.string.logro_a11y_bloqueado_progreso, progreso);
@@ -176,7 +175,7 @@ public class LogroAdapter extends RecyclerView.Adapter<LogroAdapter.ViewHolder> 
         final View medallon, layoutProgreso;
         final ImageView ivIcono;
         final TextView tvNombre, tvDesc, tvProgreso, tvConseguido;
-        final LinearProgressIndicator pb;
+        final BarraProgresoCristal pb;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -186,6 +185,7 @@ public class LogroAdapter extends RecyclerView.Adapter<LogroAdapter.ViewHolder> 
             tvDesc         = itemView.findViewById(R.id.tvDescLogro);
             layoutProgreso = itemView.findViewById(R.id.layoutProgresoLogro);
             pb             = itemView.findViewById(R.id.pbLogro);
+            pb.setColorRelleno(ContextCompat.getColor(itemView.getContext(), R.color.gp_cristal_grafico));
             tvProgreso     = itemView.findViewById(R.id.tvProgresoLogro);
             tvConseguido   = itemView.findViewById(R.id.tvConseguidoLogro);
         }
