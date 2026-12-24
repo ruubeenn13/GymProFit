@@ -50,10 +50,11 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
     private final FondoAmbiental fondo;
     private final View vistaFondo, contenido;
     @Nullable private final ViewGroup cabecera, pie;
-    @Nullable private final View filaTitulo, veloPie, veloBajoCabecera;
+    @Nullable private final View filaTitulo, veloPie, veloBajoCabecera, veloLadoIzquierdo, veloLadoDerecho;
     private final View bordeSuperior, bordeInferior;
     private final BordeSistema arriba = new BordeSistema(true), abajo = new BordeSistema(false);
     private final BordeSistema velo = new BordeSistema(false), bajoCabecera = new BordeSistema(true);
+    private final BordeSistema ladoIzquierdo = BordeSistema.deLado(true), ladoDerecho = BordeSistema.deLado(false);
     private final int base, desvanecido;
     @Nullable private View scroll;
     // Los rellenos que traía el layout en lo que se desplaza.
@@ -73,6 +74,8 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
         pie = actividad.findViewById(R.id.piePantalla);
         veloPie = actividad.findViewById(R.id.veloPie);
         veloBajoCabecera = actividad.findViewById(R.id.veloBajoCabecera);
+        veloLadoIzquierdo = actividad.findViewById(R.id.veloLadoIzquierdo);
+        veloLadoDerecho = actividad.findViewById(R.id.veloLadoDerecho);
         bordeSuperior = actividad.findViewById(R.id.bordeSuperior);
         bordeInferior = actividad.findViewById(R.id.bordeInferior);
         base = ContextCompat.getColor(actividad, R.color.gp_ambiente_base);
@@ -99,7 +102,7 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
     private void preparar() {
         VentanaCristal.barrasTransparentes(actividad);
         // El fondo se calcula en un hilo aparte: al llegar (y mientras aparece) los bordes lo siguen.
-        BordeSistema[] bordes = { arriba, abajo, velo, bajoCabecera };
+        BordeSistema[] bordes = { arriba, abajo, velo, bajoCabecera, ladoIzquierdo, ladoDerecho };
         fondo.alCambiar(() -> {
             for (BordeSistema b : bordes) {
                 b.ponerFondo(fondo.imagen());
@@ -112,6 +115,8 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
         bordeInferior.setBackground(abajo);
         if (veloPie != null) veloPie.setBackground(velo);
         if (veloBajoCabecera != null) veloBajoCabecera.setBackground(bajoCabecera);
+        if (veloLadoIzquierdo != null) veloLadoIzquierdo.setBackground(ladoIzquierdo);
+        if (veloLadoDerecho != null) veloLadoDerecho.setBackground(ladoDerecho);
 
         View raiz = actividad.findViewById(R.id.raizPantalla);
         ViewCompat.setOnApplyWindowInsetsListener(raiz, (v, insets) -> {
@@ -221,6 +226,12 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
                 bajoCabecera.ponerOrigen(Math.max(0, donde.arriba));
                 bajoCabecera.ponerEntrada(donde.entrada);
                 bajoCabecera.poner(base, donde.macizo);
+                // Por los márgenes de los lados tampoco asoma: lo que pasa por detrás se ve solo
+                // a través del cristal.
+                int izquierda = cabecera.getLeft() + panel.getLeft() - lienzo.getLeft();
+                ponerLado(veloLadoIzquierdo, ladoIzquierdo, true, izquierda, panel);
+                ponerLado(veloLadoDerecho, ladoDerecho, false,
+                        lienzo.getWidth() - izquierda - panel.getWidth(), panel);
                 sitio += CantoVivo.hueco(dimen(R.dimen.envivo_velo_margen), dimen(R.dimen.envivo_velo_rampa));
             }
             borde(bordeSuperior, arriba, BordesSistema.altoSuperior(macizo, desvanecido), macizo);
@@ -246,6 +257,25 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
         }
         rellenar(rellenoArriba + sitio, -1);
         apartarEstado(sitio, -1);
+    }
+
+    // El velo de un lado del panel de la cabecera, de su canto de arriba al de abajo: ahí lo siguen
+    // el borde superior y el velo de debajo, que ya son opacos.
+    private void ponerLado(@Nullable View vista, BordeSistema borde, boolean izquierdo, int margen, CristalVivo panel) {
+        if (vista == null || cabecera == null || lienzo.getWidth() == 0) return;
+        CantoVivo.Lado donde = CantoVivo.lado(margen, panel.radioEsquinas());
+        int x = izquierdo ? 0 : lienzo.getWidth() - donde.ancho, y = cabecera.getTop() + panel.getTop();
+        vista.setVisibility(View.VISIBLE);
+        ViewGroup.LayoutParams lp = vista.getLayoutParams();
+        if (lp.width != donde.ancho || lp.height != panel.getHeight()) {
+            lp.width = donde.ancho;
+            lp.height = panel.getHeight();
+            vista.setLayoutParams(lp);
+        }
+        vista.setTranslationX(x);
+        vista.setTranslationY(y);
+        borde.ponerOrigen(x, y);
+        borde.poner(base, donde.macizo);
     }
 
     // El cristal vivo de la cabecera, que es hijo directo suyo (el buscador); null si no lo hay.
