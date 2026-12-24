@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- chip_cristal_canto — chips que se eligen sobre cristal (GP-285, lote 4a): sin canto al elegirlo; en reposo, el del buscador (3:1 contra el cristal). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="?attr/colorPrimary" />
+    <item android:color="@color/gp_cristal_busqueda_borde" />
+</selector>

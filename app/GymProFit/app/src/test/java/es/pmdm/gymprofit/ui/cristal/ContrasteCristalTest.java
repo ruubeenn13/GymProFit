@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -153,6 +154,132 @@ public class ContrasteCristalTest {
         Set<Integer> cuerpo = new LinkedHashSet<>();
         cuerpo.add(t.color("gp_cristal_silueta"));
         t.medir("zona trabajada sobre el cuerpo", "gp_cristal_silueta_marca", cuerpo, GRANDE, fallos);
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
+    // ── Entrenar (lote 4a) ───────────────────────────────────────────────────
+
+    // Las pantallas y las hojas de Entrenar llevan el fondo de la Sesión en vivo. Cada texto pasa
+    // 4,5:1 sobre el peor punto de lo que tiene debajo; los trazos, los iconos y los cantos de lo
+    // que se pulsa, 3:1.
+    @Test
+    public void entrenar_se_lee_en_los_dos_temas() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            Set<Integer> fondo = t.fondoSesion();
+            Set<Integer> tarjeta = t.capas(fondo, CRISTAL);
+            // Suelto sobre el fondo: títulos, apoyos y enlaces («Prefiero buscar entre todos»).
+            for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_enlace" }) {
+                t.medir("entrenar, sobre el fondo", texto, fondo, TEXTO, fallos);
+            }
+            // El canto de lo que se pulsa: las caras, la nota, el «+» de elegir, el campo del nombre.
+            t.medirCompuesto("entrenar, canto de un control sobre el fondo", "gp_cristal_busqueda_borde", fondo, GRANDE, fallos);
+            t.medir("entrenar, cara de la valoración", "gp_cristal_texto", t.capas(fondo, new String[]{ "gp_cristal_boton" }),
+                    GRANDE, fallos);
+            // Lo elegido, en el naranja macizo: una zona al crear, una cara, el check de un ejercicio.
+            t.medir("entrenar, sobre lo elegido", "gp_on_primary",
+                    Collections.singleton(t.color("gp_primary")), TEXTO, fallos);
+            // Los bloques de la hoja del programa y sus rayas, al 55 % encima.
+            int bloque = t.color("gp_cristal_grafico");
+            double rayas = contraste(Ambiente.sobre((t.color("gp_on_primary") & 0xFFFFFF) | (140 << 24), bloque), bloque);
+            if (rayas < GRANDE) fallos.add(tema + " entrenar, rayas de un bloque: " + rayas);
+            assertTrue("los bloques van en el naranja medido como gráfico", new String(Files.readAllBytes(
+                    Paths.get("src/main/java/es/pmdm/gymprofit/ui/widget/BloquesRutinaView.java")),
+                    StandardCharsets.UTF_8).contains("lleno.setColor(ContextCompat.getColor(context, R.color.gp_cristal_grafico))"));
+            // La fila elegida en Añadir ejercicios y su chip de zona: el velo naranja sobre el fondo.
+            Set<Integer> elegida = t.capas(fondo, new String[]{ "gp_cristal_toca" });
+            t.medir("entrenar, fila elegida", "gp_cristal_texto", elegida, TEXTO, fallos);
+            // Las tarjetas. «Toca hoy» y «Lo sigues» son texto en el acento.
+            for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_acento", "gp_cristal_oro",
+                    "gp_cristal_exito" }) {
+                t.medir("entrenar, tarjeta", texto, tarjeta, TEXTO, fallos);
+            }
+            // Los puntos del nivel (NivelColor.sobreCristal), la línea y las barras de la ficha.
+            for (String grafico : new String[]{ "gp_cristal_exito", "gp_nivel_intermedio", "gp_cristal_error",
+                    "gp_cristal_grafico", "gp_cristal_oro_barra" }) {
+                t.medir("entrenar, gráfico en la tarjeta", grafico, tarjeta, GRANDE, fallos);
+            }
+            t.medirCompuesto("entrenar, barra de una serie", "gp_cristal_barra_tenue", tarjeta, GRANDE, fallos);
+            // Lo plano dentro de una tarjeta: los cuadros y la fecha de Apuntar entreno. Todo va en
+            // el texto principal: el secundario se queda en 3,82:1 en oscuro.
+            Set<Integer> plano = t.capas(tarjeta, new String[]{ "gp_cristal_boton" });
+            t.medir("entrenar, cuadro en la tarjeta", "gp_cristal_texto", plano, TEXTO, fallos);
+            // El número de un paso de «Cómo se hace», en el acento sobre su círculo.
+            t.medir("entrenar, número de un paso", "gp_cristal_acento",
+                    t.capas(tarjeta, new String[]{ "gp_cristal_icono_fondo" }), TEXTO, fallos);
+            // La sesión que toca de «Tu programa» y su barra.
+            Set<Integer> toca = t.capas(tarjeta, new String[]{ "gp_cristal_toca" });
+            t.medir("entrenar, la sesión que toca", "gp_cristal_texto", toca, TEXTO, fallos);
+            t.medir("entrenar, barra contra su pista", "gp_cristal_grafico",
+                    t.capas(tarjeta, new String[]{ "gp_cristal_pista" }), GRANDE, fallos);
+            // Lo conseguido: la mejor marca, los récords y el logro del resumen. Solo la cifra de
+            // 26 sp va en dorado; lo pequeño, en el texto principal.
+            Set<Integer> oro = t.capas(tarjeta, ORO);
+            t.medir("entrenar, sobre el dorado", "gp_cristal_texto", oro, TEXTO, fallos);
+            t.medir("entrenar, marca sobre el dorado", "gp_cristal_oro_cifra", oro, GRANDE, fallos);
+            // La burbuja de la gráfica, opaca.
+            t.medir("entrenar, burbuja de la gráfica", "gp_cristal_texto",
+                    Collections.singleton(t.color("gp_vivo_opaco_alto") | 0xFF000000), TEXTO, fallos);
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
+    // Los paneles de cristal vivo de Entrenar (el pie, el buscador y las hojas), en los tres niveles.
+    @Test
+    public void los_paneles_vivos_de_entrenar_se_leen_en_los_tres_niveles() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            Set<Integer> detras = t.detrasDelVivoEnLaSesion();
+            Set<Integer> conVelo = new LinkedHashSet<>(detras);
+            conVelo.addAll(t.capas(detras, new String[]{ "gp_velo_cristal" }));
+            for (boolean opaco : new boolean[]{ false, true }) {
+                String nivel = opaco ? ", nivel 3" : ", niveles 1 y 2";
+                Set<Integer> panel = opaco ? t.capas(detras, VIVO_OPACO) : t.capas(saturados(detras), VIVO);
+                t.medir("panel" + nivel, "gp_cristal_texto", panel, TEXTO, fallos);
+                t.medir("panel" + nivel, "gp_cristal_texto_2", panel, TEXTO, fallos);
+                t.medirCompuesto("panel, canto del buscador" + nivel, "gp_cristal_busqueda_borde", panel, GRANDE, fallos);
+                Set<Integer> chip = t.capas(panel, new String[]{ "gp_cristal_boton" });
+                t.medir("panel, buscador y chip" + nivel, "gp_cristal_texto", chip, TEXTO, fallos);
+                t.medir("panel, pista del buscador" + nivel, "gp_cristal_texto_2", chip, TEXTO, fallos);
+                t.medir("panel, zona elegida" + nivel, "gp_cristal_texto",
+                        t.capas(panel, new String[]{ "gp_cristal_toca" }), TEXTO, fallos);
+
+                Set<Integer> hoja = opaco ? t.capas(conVelo, VIVO_OPACO) : t.capas(saturados(conVelo), HOJA);
+                for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_acento",
+                        "gp_cristal_error_texto" }) {
+                    t.medir("hoja" + nivel, texto, hoja, TEXTO, fallos);
+                }
+                // El bloque de la vista previa, una opción y la elegida.
+                Set<Integer> bloque = t.capas(hoja, new String[]{ "gp_cristal_boton" });
+                t.medir("hoja, bloque" + nivel, "gp_cristal_texto", bloque, TEXTO, fallos);
+                t.medir("hoja, bloque" + nivel, "gp_cristal_texto_2", bloque, TEXTO, fallos);
+                t.medirCompuesto("hoja, canto de una opción" + nivel, "gp_cristal_busqueda_borde", hoja, GRANDE, fallos);
+                t.medir("hoja, elegida" + nivel, "gp_cristal_texto", t.capas(hoja, new String[]{ "gp_cristal_toca" }),
+                        TEXTO, fallos);
+                t.medir("hoja, canto de la elegida" + nivel, "gp_cristal_grafico", hoja, GRANDE, fallos);
+            }
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
+    // Los tres colores de material de un programa, integrados en el cristal con una luz arriba
+    // (MaterialPrograma): el texto claro de la pieza pasa 4,5:1 también en ese punto.
+    @Test
+    public void el_color_de_material_de_un_programa_se_lee_con_su_luz() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            for (String material : new String[]{ "gp_programa_gimnasio", "gp_programa_mancuernas", "gp_programa_corporal" }) {
+                Set<Integer> pieza = new LinkedHashSet<>();
+                int luz = (Math.round(255 * MaterialPrograma.LUZ) << 24) | 0xFFFFFF;
+                pieza.add(t.color(material));
+                pieza.add(Ambiente.sobre(luz, t.color(material)));
+                t.medir(material, "gp_on_hero", pieza, TEXTO, fallos);
+                t.medir(material, "gp_on_hero_variant", pieza, TEXTO, fallos);
+            }
+        }
         if (!fallos.isEmpty()) fail(String.join("\n", fallos));
     }
 

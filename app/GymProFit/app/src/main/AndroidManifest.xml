@@ -127,7 +127,8 @@
         <!-- Sesiones de entrenamiento -->
         <activity
             android:name=".ui.activities.RegistrarSesionActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <!-- La sesión en vivo (GP-012). singleTop: la notificación no abre otra encima.
              stateHidden: en Android 8.1 o menos el sistema da el foco al primer campo al abrir la
              pantalla y, sin esto, sacaba el teclado encima de la lista sin que nadie lo pidiera. -->
@@ -147,7 +148,8 @@
         <!-- Crear (paso 3) y editar una rutina son la misma pantalla (GP-244). -->
         <activity
             android:name=".ui.activities.TuRutinaActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity android:name=".ui.activities.ProgramasActivity" android:exported="false" />
         <activity android:name=".ui.activities.ProgramaDetalleActivity" android:exported="false" />
         <activity
@@ -158,7 +160,8 @@
             android:exported="false" />
         <activity
             android:name=".ui.activities.AnadirEjerciciosActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity
             android:name=".ui.activities.CrearRutinaActivity"
             android:exported="false" />

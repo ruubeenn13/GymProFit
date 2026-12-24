@@ -64,15 +64,34 @@ public class VeloAmbiente extends View {
      */
     public void seguir(@NonNull View scroll, @NonNull FondoAmbiental fondo, @NonNull View lienzo,
                        boolean arriba) {
+        montar(scroll, fondo, lienzo, arriba, new BordeSistema(arriba), 0);
+        velo.ponerRecto();
+    }
+
+    /**
+     * El velo de una pantalla sin cabecera, donde solo flota el botón de volver (GP-285, lote 4a):
+     * lo que sube va ya a medias tras el centro del botón y no llega a la barra de estado.
+     *
+     * @param macizo lo que de su alto es opaco, desde arriba: hasta el canto de arriba del botón, en px.
+     */
+    public void seguirBajoEstado(@NonNull View scroll, @NonNull FondoAmbiental fondo, @NonNull View lienzo,
+                                 int macizo) {
+        montar(scroll, fondo, lienzo, true, new BordeSistema(true), macizo);
+        velo.ponerSuave();
+    }
+
+    private void montar(View scroll, FondoAmbiental fondo, View lienzo, boolean arriba, BordeSistema nuevo,
+                        int macizo) {
         this.scroll = scroll;
         this.fondo = fondo;
         this.lienzo = lienzo;
         this.arriba = arriba;
-        velo = new BordeSistema(arriba);
-        velo.ponerRecto();
-        velo.poner(ContextCompat.getColor(getContext(), R.color.gp_ambiente_base), 0);
+        velo = nuevo;
+        velo.poner(ContextCompat.getColor(getContext(), R.color.gp_ambiente_base), macizo);
         velo.setBounds(0, 0, getWidth(), getHeight());
         velo.setCallback(this);
+        // La vista puede llevar ya un trozo enseñado del velo anterior: el nuevo parte de cero.
+        parte = 0f;
         invalidate();
     }
 

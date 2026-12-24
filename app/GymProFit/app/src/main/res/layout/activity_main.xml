@@ -44,6 +44,14 @@
             android:importantForAccessibility="no"
             android:visibility="invisible" />
 
+        <!-- El de Entrenar y Progreso (GP-285, lote 4), con los colores de la sesión. -->
+        <View
+            android:id="@+id/fondoEntreno"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:visibility="invisible" />
+
         <FrameLayout
             android:id="@+id/contenedorPager"
             android:layout_width="match_parent"

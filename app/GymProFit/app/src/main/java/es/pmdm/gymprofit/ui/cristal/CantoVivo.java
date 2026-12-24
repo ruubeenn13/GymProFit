@@ -19,6 +19,10 @@ package es.pmdm.gymprofit.ui.cristal;
 //     el cristal la tapa, pero en los márgenes de los lados no hay cristal, y un velo que
 //     acabara en seco cortaba en una raya la sombra de la tarjeta de debajo.
 //
+// A los lados del cristal, en su margen, no cabe una rampa: ahí el velo es macizo desde el borde de
+// la pantalla hasta por dentro del cristal, tapados también los picos de las esquinas, y la rampa
+// de vuelta va entera bajo él (lado).
+//
 // Más adentro la lista sigue pasando: es lo que el cristal desenfoca (niveles 1 y 2). En el
 // nivel 3 el cristal es opaco y solo queda el velo.
 //
@@ -29,6 +33,12 @@ public final class CantoVivo {
 
     /** Cuánto del radio, desde dentro, tarda el velo en hacerse opaco. */
     static final float ENTRADA = 0.75f;
+
+    /**
+     * Cuánto del radio se mete la esquina redonda, de lado, a la altura en que los velos de arriba y
+     * de abajo ya son opacos (un cuarto de radio): 1 − √(1 − 0,75²).
+     */
+    static final float PICO = 0.34f;
 
     private CantoVivo() { }
 
@@ -68,6 +78,29 @@ public final class CantoVivo {
     public static Velo sobre(int canto, float radio, int margen, int rampa) {
         int dentro = Math.round(Math.max(0f, radio));
         return new Velo(canto - margen - rampa, rampa + margen + dentro, margen + dentro, entrada(radio));
+    }
+
+    /** El velo de un lado de un cristal, en px: su ancho y cuánto de él, desde el borde de la pantalla, es opaco. */
+    public static final class Lado {
+        public final int ancho, macizo;
+
+        Lado(int ancho, int macizo) {
+            this.ancho = ancho;
+            this.macizo = macizo;
+        }
+    }
+
+    /**
+     * El velo de un lado de un cristal que no llega al borde de la pantalla (la cabecera de la
+     * Biblioteca): por ese margen lo de detrás asomaba nítido y cortado por su canto.
+     *
+     * @param margen lo que separa el cristal del borde, en px.
+     * @param radio  el radio de sus esquinas, en px.
+     */
+    public static Lado lado(int margen, float radio) {
+        int m = Math.max(0, margen);
+        float r = Math.max(0f, radio);
+        return new Lado(m + Math.round(r), m + (int) Math.ceil(r * PICO));
     }
 
     private static int entrada(float radio) {

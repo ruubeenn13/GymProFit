@@ -39,6 +39,7 @@ import es.pmdm.gymprofit.ui.activities.EjerciciosActivity;
 import es.pmdm.gymprofit.ui.activities.ProgramaDetalleActivity;
 import es.pmdm.gymprofit.ui.activities.ProgramasActivity;
 import es.pmdm.gymprofit.envivo.EmpezarSesion;
+import es.pmdm.gymprofit.ui.widget.HojaMenu;
 import es.pmdm.gymprofit.ui.widget.MenuRutina;
 import es.pmdm.gymprofit.ui.widget.SeguirProgramaHoja;
 import es.pmdm.gymprofit.ui.widget.TuProgramaVista;
@@ -259,9 +260,9 @@ public class EntrenarFragment extends BaseFragment {
 
         // Siguiendo un programa, lo que toca está arriba: aquí no se marca ninguna.
         HoyToca.Eleccion hoy = HoyToca.elegir(seguido, propias, sesiones);
-        int primario = com.google.android.material.color.MaterialColors.getColor(lista,
-                androidx.appcompat.R.attr.colorPrimary);
-        es.pmdm.gymprofit.ui.tarjetas.TextosTarjeta textos = new es.pmdm.gymprofit.ui.tarjetas.TextosTarjeta(requireContext());
+        int acento = ContextCompat.getColor(requireContext(), R.color.gp_cristal_acento);
+        es.pmdm.gymprofit.ui.tarjetas.TextosTarjeta textos =
+                es.pmdm.gymprofit.ui.tarjetas.TextosTarjeta.sobreCristal(requireContext());
         for (Rutina r : mias) {
             boolean toca = hoy != null && !hoy.delPrograma && hoy.rutina.getId() == r.getId();
             // La de la sesión en curso dice «En curso» y vuelve a ella (GP-012).
@@ -277,7 +278,7 @@ public class EntrenarFragment extends BaseFragment {
             d.minutos = r.getDuracionMinutos();
             d.ultimas = r.getUltimas();
             d.cuando = enCurso ? getString(R.string.envivo_en_curso) : toca ? getString(R.string.toca_hoy) : null;
-            d.colorCuando = primario;
+            d.colorCuando = acento;
             d.empezarA11y = enCurso ? getString(R.string.envivo_volver_rutina_a11y, r.getNombre())
                     : getString(R.string.empezar_rutina_a11y, r.getNombre());
             // Sin ejercicios no hay nada que empezar: sin ▶, y tocarla abre la rutina para añadirlos
@@ -353,7 +354,7 @@ public class EntrenarFragment extends BaseFragment {
                 () -> startActivity(new Intent(requireContext(), ProgramasActivity.class))));
         acciones.add(new UIHelper.MenuAction(R.drawable.ic_ms_close, getString(R.string.tu_programa_dejar), true,
                 this::confirmarDejar));
-        UIHelper.mostrarMenuAnclado(requireActivity(), ancla, s.getPrograma().getNombre(), acciones);
+        HojaMenu.mostrar(requireActivity(), s.getPrograma().getNombre(), acciones);
     }
 
     private void cambiarTiempo(ProgramaQueSigue s) {
@@ -400,7 +401,7 @@ public class EntrenarFragment extends BaseFragment {
     private void pintarMasProgramas(@Nullable List<Programa> lista, @Nullable String codigoSeguido) {
         LinearLayout carrusel = findViewById(R.id.listaMasProgramas);
         carrusel.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        LayoutInflater inflater = LayoutInflater.from(carrusel.getContext());
         float dp = getResources().getDisplayMetrics().density;
         int n = 0;
         if (lista != null) {
@@ -410,8 +411,8 @@ public class EntrenarFragment extends BaseFragment {
                 ((TextView) card.findViewById(R.id.tvProgramaNombre)).setText(p.getNombre());
                 String material = TuProgramaVista.equipamiento(requireContext(), p.getEquipamiento());
                 ((TextView) card.findViewById(R.id.tvProgramaMaterial)).setText(material);
-                card.findViewById(R.id.franjaPrograma).setBackgroundColor(
-                        ContextCompat.getColor(requireContext(), TuProgramaVista.colorDe(p.getEquipamiento())));
+                card.findViewById(R.id.franjaPrograma).setBackground(es.pmdm.gymprofit.ui.cristal.MaterialPrograma
+                        .fondo(requireContext(), TuProgramaVista.colorDe(p.getEquipamiento()), R.dimen.radio_miniatura));
                 String resumen = ProgramasActivity.diasYMinutos(requireContext(), p);
                 ((TextView) card.findViewById(R.id.tvProgramaResumen)).setText(resumen);
                 card.setContentDescription(getString(R.string.entrenar_programa_card_a11y, p.getNombre(),

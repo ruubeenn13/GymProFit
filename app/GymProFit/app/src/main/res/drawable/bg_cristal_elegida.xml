@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_elegida — la fila elegida de una lista de opciones sobre cristal (GP-285, lote 4a): el
+     velo naranja de «la que toca». Lo que dice que está elegida es su check, no el color. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/tarjeta_capa">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gp_cristal_toca" />
+            <corners android:radius="@dimen/radio_tarjeta_pequena" />
+        </shape>
+    </item>
+</ripple>

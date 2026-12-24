@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   item_elegir_ejercicio — un ejercicio en «Elige ejercicios» (GP-244, tablero Mezcla-2): el
-  nombre, «Pecho, con barra» y el botón redondo de 48 dp. Sin elegir, el «+» con el borde de
-  un control (gp_stroke, 3:1); elegido, la fila en superficie y el botón naranja con el check
+  nombre, «Pecho, con barra» y el botón redondo de 48 dp. Sin elegir, el «+» con el canto de
+  un control (3:1); elegido, la fila con el velo naranja y el botón naranja con el check
   (bg_boton_elegir_*). Toda la fila responde al toque y TalkBack la lee como un interruptor.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -25,7 +25,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvElegirNombre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

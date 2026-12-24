@@ -2,23 +2,16 @@
 <!--
   dialog_elegir_rutina — la hoja de elegir rutina (GP-105; GP-241): «¿Qué rutina hoy?» de Hoy toca
   y «¿Qué entrenaste?» de Apuntar entreno, que cambia el título y lleva «Cerrar». Las filas, los
-  títulos de sección y «Entreno libre» los añade ElegirRutinaHoja.
+  títulos de sección y «Entreno libre» los añade ElegirRutinaHoja. Va dentro de HojaCristal, que pone el
+  asa (GP-285, lote 4a).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="10dp"
-    android:paddingBottom="16dp">
+    android:paddingBottom="@dimen/espacio_12">
 
-    <View
-        android:layout_width="36dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="6dp"
-        android:background="@drawable/bg_asa_hoja"
-        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
