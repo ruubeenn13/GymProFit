@@ -127,7 +127,8 @@
         <!-- Sesiones de entrenamiento -->
         <activity
             android:name=".ui.activities.RegistrarSesionActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <!-- La sesión en vivo (GP-012). singleTop: la notificación no abre otra encima.
              stateHidden: en Android 8.1 o menos el sistema da el foco al primer campo al abrir la
              pantalla y, sin esto, sacaba el teclado encima de la lista sin que nadie lo pidiera. -->
@@ -147,7 +148,8 @@
         <!-- Crear (paso 3) y editar una rutina son la misma pantalla (GP-244). -->
         <activity
             android:name=".ui.activities.TuRutinaActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity android:name=".ui.activities.ProgramasActivity" android:exported="false" />
         <activity android:name=".ui.activities.ProgramaDetalleActivity" android:exported="false" />
         <activity
@@ -158,7 +160,8 @@
             android:exported="false" />
         <activity
             android:name=".ui.activities.AnadirEjerciciosActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity
             android:name=".ui.activities.CrearRutinaActivity"
             android:exported="false" />
@@ -171,7 +174,8 @@
         <activity
             android:name=".ui.activities.MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.GymProFit.Arranque">
+            android:theme="@style/Theme.GymProFit.Arranque"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -230,7 +234,9 @@
         <activity android:name=".ui.activities.VerificarCorreoActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.activities.LicenciasActivity" android:exported="false" />
-        <activity android:name=".ui.activities.SeccionProgresoActivity" android:exported="false" />
+        <!-- La hoja de anotar una medida (HojaCampo) sube con el teclado: aquí y en la principal. -->
+        <activity android:name=".ui.activities.SeccionProgresoActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.activities.EjerciciosActivity" android:exported="false" />
 
         <!-- FileProvider para compartir/capturar la foto de perfil con la cámara -->

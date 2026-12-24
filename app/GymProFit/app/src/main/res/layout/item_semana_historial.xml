@@ -4,7 +4,7 @@
   SEMANA» a la izquierda y «2 entrenos y 22.050 kg» a la derecha. Es un encabezado para TalkBack,
   que la lee de una vez («Esta semana: 2 entrenos y 22.050 kilos»).
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.widget.FilaQueSeApila xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/cabeceraSemana"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -18,11 +18,12 @@
 
     <TextView
         android:id="@+id/tvSemanaTitulo"
-        style="@style/Widget.GymProFit.Seccion"
+        style="@style/Widget.GymProFit.Seccion.Cristal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="no"
+        android:textColor="@color/gp_cristal_enlace" />
 
     <TextView
         android:id="@+id/tvSemanaResumen"
@@ -31,5 +32,5 @@
         android:layout_marginStart="@dimen/espacio_8"
         android:importantForAccessibility="no"
         android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-        android:textColor="@color/gp_text_secondary" />
-</LinearLayout>
+        android:textColor="?attr/colorOnSurfaceVariant" />
+</es.pmdm.gymprofit.ui.widget.FilaQueSeApila>

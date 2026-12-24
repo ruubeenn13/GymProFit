@@ -8,6 +8,35 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `dfdd67cb` | fix(android): en la Biblioteca y en «Añadir ejercicios», a los lados del panel del buscador ya no asoma la lista cortada (GP-285, lote 4a). |
+| `cd68876d` | fix(android): en Medidas, «Añadir» sale en naranja en todas las filas, y un valor o una nota ya apuntados, no (GP-285, lote 4b). |
+| `7c208bd6` | fix(android): junto a una hoja de cristal, el contenido de detrás se desvanece en lugar de salir partido contra su canto, y el cursor de los campos ya no es dorado (GP-285, lote 4a). |
+| `565c545d` | fix(android): con letra grande, el nombre de un ejercicio de «Los que más haces», el de un programa del carrusel y las ideas de «Para recuperar» se leen enteros (GP-285, lote 4a). |
+| `13a5b917` | fix(android): con letra 2,0 en un móvil de 320 dp, el selector de tiempo ya no corta «75+ min» (GP-285, lote 4b). |
+| `8ce13dd9` | fix(android): en Entrenar y en claro, la sombra de «Más programas» ya no se corta (GP-285, lote 4a). |
+| `3f63cc26` | fix(android): la pista «Buscar ejercicio» se lee entera a 320 dp con letra 2,0 (GP-285, lote 4a). |
+| `1274ac92` | fix(android): las pantallas de Entrenar salen colocadas desde el primer dibujo; al abrir la Biblioteca, «De la A a la Z» asomaba un momento sobre la barra de estado (GP-285, lote 4a). |
+| `0b2bb12a` | fix(android): en Progreso, la barra y el carrusel de los logros son los del cristal, y «achievements» ya no sale en dos trozos con letra grande (GP-285, lote 4b). |
+| `de79ae43` | fix(android): con letra 2,0 en un móvil de 320 dp, el logro nuevo del resumen y la mejor marca de un ejercicio ya no se parten (GP-285, lote 4a). |
+| `9fb0af9e` | fix(android): en Entrenar, un botón principal que no se puede pulsar se ve apagado; los chips, los carruseles y las hojas largas se funden en lugar de cortarse; los bloques de una rutina se ven bien en claro; con letra grande, las barras de las zonas se comparan, el lápiz de la duración no se corta y los kilos del resumen no se parten (GP-285, lote 4a). |
+| `e289e045` | fix(android): en Android 12, el número de un ejercicio de una rutina (del 10 en adelante) ya no sale en dos líneas con letra grande (GP-285, lote 4a). |
+| `bfe9cb1c` | fix(android): al deslizar un entreno del Historial para borrarlo, ni sombra dentro de la tarjeta ni «Borrar» cortado (GP-285, lote 4b). |
+| `50ffc3fb` | feat(android): las listas de Récords, Logros, Medidas e Historial pasan a Liquid Glass (GP-285, lote 4b). |
+| `a032ce1c` | feat(android): la pestaña Progreso pasa a Liquid Glass; con letra grande, el selector de opciones encoge en lugar de partir palabras (GP-285, lote 4b). |
+| `ba2baa85` | feat(android): el peso y las medidas se anotan en una hoja de cristal vivo, con «Guardar» sobre el teclado también en Android 7 (GP-285, lote 4b). |
+| `cb2cecaf` | fix(android): al crear o editar una rutina, el botón principal queda sobre el teclado; al editar, mientras la rutina no ha cargado no sale una tarjeta sin cifras (GP-285, lote 4a). |
+| `f0077d53` | fix(android): las opciones de una hoja de elegir («Yesterday», «Principiante») y la mejor marca de un ejercicio («80 kg × 10») ya no se parten con letra grande o en un móvil estrecho (GP-285, lote 4a). |
+| `ec5fba96` | fix(android): en Android 7 con letra grande, Entrenar ya no corta el número de un paso, «Añadir ejercicios» ni el nombre de la rutina de «Apuntar entreno» (GP-285, lote 4a). |
+| `05446510` | fix(android): en Entrenar, un nombre y su dato se ponen uno sobre otro cuando no caben, en lugar de estrechar el nombre hasta partirlo (GP-285, lote 4a). |
+| `be7fab6c` | fix(android): Entrenar, sin palabras partidas a letra 2,0 ni a 320 dp (GP-285, lote 4a). |
+| `8ecad8d3` | refactor(android): fuera los recursos que Entrenar deja sin uso; tests de sus reglas de cristal (GP-285, lote 4a). Sin cambios visuales. |
+| `a896791f` | feat(android): «Apuntar entreno» y el resumen de la sesión pasan a Liquid Glass; «Guardar entreno» es el único botón principal y va en un panel de cristal vivo (GP-285, lote 4a). |
+| `4cf4b48a` | feat(android): la Biblioteca y la ficha del ejercicio pasan a Liquid Glass: el buscador y los filtros flotan en cristal vivo sobre la lista (GP-285, lote 4a). |
+| `05de6be1` | feat(android): el detalle de una rutina, crearla y editarla pasan a Liquid Glass (GP-285, lote 4a). |
+| `4b376046` | feat(android): Programas y el detalle de un programa pasan a Liquid Glass, con sus tres colores de material (GP-285, lote 4a). |
+| `a2e3abdd` | feat(android): la pestaña Entrenar pasa a Liquid Glass (GP-285, lote 4a). |
+| `9f6163ef` | feat(android): las hojas inferiores de Entrenar pasan a cristal vivo sobre la pantalla, con el mismo gesto de cerrar, atrás, foco y teclado (GP-285, lote 4a). |
+| `feb15ccf` | feat(android): base de las pantallas y las hojas de cristal, con el vigía de rendimiento en cada una (GP-285, lote 4a). |
 | `17785bc7` | fix(android): en «Tu semana», «días conseguida» vuelve junto a su cifra; en Estadísticas, con letra grande, el rango de fechas ya no parte el día de su mes (GP-285, lote 3b-2b). |
 | `03ab1727` | fix(android): en «Tu semana de nutrición», la unidad bajo una cifra («con todo apuntado», «de media al día», «de 2 L») ya no sale cortada con letra grande en un móvil estrecho (GP-285, lote 3b-2b). |
 | `fae03d99` | build(scripts): guion de fotogramas para «Tu semana» y «Estadísticas de nutrición» en el móvil, preparado y sin ejecutar (GP-285). La app no cambia. |

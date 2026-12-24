@@ -19,6 +19,7 @@ import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.LogroApi;
 import es.pmdm.gymprofit.ui.adapters.LogroAdapter;
+import es.pmdm.gymprofit.ui.widget.FilaALaVista;
 import es.pmdm.gymprofit.utils.LogrosVisibles;
 import es.pmdm.gymprofit.utils.VistaEstado;
 
@@ -50,6 +51,7 @@ public class LogrosFragment extends BaseFragment {
         rvLogros = findViewById(R.id.rvLogros);
         estado = new VistaEstado(findViewById(R.id.estadoLogros));
         rvLogros.setLayoutManager(new LinearLayoutManager(requireContext()));
+        FilaALaVista.instalar(rvLogros);
     }
 
     @Override

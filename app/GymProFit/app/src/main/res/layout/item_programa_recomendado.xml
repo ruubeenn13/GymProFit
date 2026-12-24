@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   item_programa_recomendado — el programa recomendado en Programas (GP-232, tablero «Programas»):
-  lo mismo que item_programa pero en la tarjeta protagonista (gp_hero, radio 28, 20 dp de relleno),
-  con el nombre a 26 sp en gp_on_hero, el apoyo en gp_on_hero_variant, las siglas del ciclo con
-  borde y, debajo, su porqué. Tocar abre el detalle; TalkBack la lee de una vez.
+  lo mismo que item_programa pero en la tarjeta héroe de cristal (GP-285, lote 4a), con el nombre a
+  26 sp, 20 dp de relleno y, debajo de las siglas del ciclo, su porqué. «Lo sigues», texto en el
+  acento. Tocar abre el detalle; TalkBack la lee de una vez.
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.GymProFit.Card.Protagonista"
-    android:theme="@style/ThemeOverlay.GymProFit.Hero"
+    style="@style/Widget.GymProFit.Card.Cristal.Heroe"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clickable="true"
@@ -19,7 +18,8 @@
         android:layout_height="wrap_content"
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical"
-        android:padding="@dimen/espacio_20">
+        android:padding="@dimen/espacio_20"
+        android:background="@drawable/bg_cristal_heroe">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -41,7 +41,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
-                        android:textColor="@color/gp_on_hero"
                         app:layout_constrainedWidth="true"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@id/tvLoSigues"
@@ -55,18 +54,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/espacio_8"
-                        android:background="@drawable/bg_chip_hero"
-                        android:gravity="center_vertical"
-                        android:minHeight="22dp"
-                        android:paddingStart="@dimen/espacio_8"
-                        android:paddingEnd="@dimen/espacio_8"
                         android:text="@string/programas_lo_sigues"
                         android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                        android:textColor="@color/gp_on_hero"
+                        android:textColor="@color/gp_cristal_acento"
                         android:textStyle="bold"
                         android:visibility="gone"
-                        android:paddingTop="2dp"
-                        android:paddingBottom="2dp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toEndOf="@id/tvProgramaNombre"
@@ -92,7 +84,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Hero.Apoyo" />
+                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -102,7 +94,7 @@
                 android:layout_marginStart="@dimen/espacio_8"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_ms_chevron_right"
-                app:tint="@color/gp_on_hero_variant" />
+                app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
         <LinearLayout
@@ -119,7 +111,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/espacio_12"
             android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo"
-            android:textColor="@color/gp_on_hero"
             android:visibility="gone" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

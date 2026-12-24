@@ -62,6 +62,22 @@ public class CantoVivoTest {
         }
     }
 
+    // A los lados no cabe una rampa: opaco en todo el margen y en lo que la esquina redonda deja ver
+    // a la altura en que los velos de arriba y de abajo ya son opacos, y de vuelta bajo el cristal.
+    @Test
+    public void a_los_lados_el_velo_es_macizo_hasta_por_dentro_del_canto() {
+        int margen = 32;
+        CantoVivo.Lado l = CantoVivo.lado(margen, RADIO);
+        assertEquals("acaba un radio por dentro", margen + RADIO, l.ancho);
+        double alto = RADIO * 0.75, pico = RADIO - Math.sqrt(RADIO * RADIO - alto * alto);
+        assertTrue("tapa el pico de la esquina", l.macizo >= margen + pico);
+        int[] alfas = BordesSistema.alfasSuaves(l.ancho, l.macizo);
+        assertEquals("transparente bajo el cristal", 0, alfas[0]);
+        for (int i = l.ancho - l.macizo; i < l.ancho; i++) assertEquals(255, alfas[i]);
+        // Un cristal de lado a lado no necesita más que el pico.
+        assertEquals(0, CantoVivo.lado(-5, 0f).ancho);
+    }
+
     // Por dentro del cristal el velo no acaba en seco: en los márgenes de los lados, donde no hay
     // cristal que lo tape, su canto cortaba en una raya la sombra de la tarjeta de debajo.
     @Test

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- bg_medallon_pendiente — el medallón de un logro por conseguir en Progreso (GP-216, lote 4):
-     la superficie de tarjeta con el borde de 3 dp en gp_stroke (3:1). Trazo continuo y no
-     discontinuo como el tablero: el borde discontinuo no está en el sistema (hueco 11). -->
+<!-- bg_medallon_pendiente — el medallón de un logro por conseguir en Progreso (GP-216, lote 4; sobre
+     cristal desde GP-285, lote 4b): plano, con el canto de un control (3:1 sobre el fondo ambiental).
+     Trazo continuo y no discontinuo como el tablero: el borde discontinuo no está en el sistema
+     (hueco 11). El conseguido es bg_circulo_oro. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="?attr/colorSurface" />
+    <solid android:color="@color/gp_cristal_boton" />
     <stroke
         android:width="@dimen/logro_medallon_borde"
-        android:color="@color/gp_stroke" />
+        android:color="@color/gp_cristal_busqueda_borde" />
 </shape>

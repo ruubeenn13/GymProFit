@@ -151,6 +151,8 @@ public class Cristal extends Drawable {
     private float reflejoDentro;
     // El botón de marca: lo pulsado que está, de 0 a 1 (ponerLuz).
     private float luzPulsado;
+    // El relleno de un botón de marca desactivado; transparente, encendido.
+    private final Paint apagado = new Paint(Paint.ANTI_ALIAS_FLAG);
     // Lo que se ve del dibujo entero, de 0 a 255 (setAlpha).
     private int alfa = 255;
 
@@ -160,6 +162,7 @@ public class Cristal extends Drawable {
         // Un pincel nace negro opaco: el surco solo existe en la fila dorada (ORO_FILA).
         surco.setStyle(Paint.Style.FILL);
         surco.setColor(0);
+        apagado.setColor(0);
         trazo.setStyle(Paint.Style.STROKE);
         luz.setStyle(Paint.Style.FILL);
         luzBaja.setStyle(Paint.Style.FILL);
@@ -317,6 +320,18 @@ public class Cristal extends Drawable {
     void ponerLuz(float fraccion) {
         if (tipo != MARCA || luzPulsado == fraccion) return;
         luzPulsado = fraccion;
+        invalidateSelf();
+    }
+
+    /**
+     * Un botón de marca que no se puede pulsar (DEC-019): el cristal plano del secundario, sin
+     * naranja, brillo ni sombra. En los demás cristales no hace nada.
+     *
+     * @param plano el relleno, de una pieza; 0, el botón encendido.
+     */
+    public void ponerApagado(@androidx.annotation.ColorInt int plano) {
+        if (tipo != MARCA || apagado.getColor() == plano) return;
+        apagado.setColor(plano);
         invalidateSelf();
     }
 
@@ -503,6 +518,10 @@ public class Cristal extends Drawable {
     }
 
     private void pintar(@NonNull Canvas canvas) {
+        if (apagado.getColor() != 0) {
+            canvas.drawPath(forma, apagado);
+            return;
+        }
         if (sombra != null) {
             canvas.save();
             canvas.translate(caja.left, caja.top);

@@ -244,7 +244,7 @@ dependencies {
     implementation 'androidx.viewpager2:viewpager2:1.1.0'
     // EXIF de la foto de perfil (GP-188); ya llegaba con CameraX, aqui declarada con su version.
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
-    implementation 'androidx.fragment:fragment:1.9.1'
+    implementation 'androidx.fragment:fragment:1.9.2'
     // ViewModel + SavedStateHandle + LiveData: el borrador de Registrar sesión sobrevive a
     // girar y a que Android mate el proceso (GP-016). Ya llegaban por activity y fragment;
     // se declaran porque se usan directamente, a la versión que ya se resolvía.

@@ -10,30 +10,42 @@
 
     <ImageView
         android:id="@+id/ivIconoFila"
-        style="@style/Widget.GymProFit.Fila.Icono" />
+        style="@style/Widget.GymProFit.Fila.Icono"
+        android:background="@drawable/bg_icono_cristal" />
 
-    <LinearLayout style="@style/Widget.GymProFit.Fila.Textos">
+    <!-- Con la letra grande la marca baja bajo el nombre: ni el nombre ni la marca se parten. -->
+    <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
+        style="@style/Widget.GymProFit.Fila.Textos"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTituloFila"
+                style="@style/Widget.GymProFit.Fila.Titulo"
+                android:layout_width="match_parent" />
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvApoyoFila"
+                style="@style/Widget.GymProFit.Fila.Apoyo"
+                android:layout_width="match_parent" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/tvTituloFila"
-            style="@style/Widget.GymProFit.Fila.Titulo"
-            android:layout_width="match_parent" />
-
-        <TextView
-            android:id="@+id/tvApoyoFila"
-            style="@style/Widget.GymProFit.Fila.Apoyo"
-            android:layout_width="match_parent" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvValorFila"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/espacio_12"
-        android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.GymProFit.Headline"
-        android:textColor="@color/gp_gold_text"
-        android:visibility="gone" />
+            android:id="@+id/tvValorFila"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/espacio_12"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.GymProFit.Headline"
+            android:textColor="@color/gp_cristal_oro"
+            android:visibility="gone" />
+    </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
     <ImageView
         android:id="@+id/ivFlechaFila"

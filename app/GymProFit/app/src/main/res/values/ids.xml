@@ -29,4 +29,22 @@
     <!-- GP-285: el LienzoCristal de una pantalla, lo que queda detrás del cristal vivo.
          CristalVivo lo busca por este id. -->
     <item name="lienzoCristal" type="id"/>
+    <!-- Lo común de una pantalla de cristal que no es la navegación principal (GP-285, lote 4a):
+         PantallaCristal los busca por estos ids. -->
+    <item name="raizPantalla" type="id"/>
+    <item name="contenidoPantalla" type="id"/>
+    <item name="cabeceraPantalla" type="id"/>
+    <item name="filaTituloPantalla" type="id"/>
+    <item name="piePantalla" type="id"/>
+    <item name="btnVolverPantalla" type="id"/>
+    <item name="tvTituloPantalla" type="id"/>
+    <item name="estadoPantalla" type="id"/>
+    <item name="veloCabecera" type="id"/>
+    <item name="veloBajoCabecera" type="id"/>
+    <item name="veloLadoIzquierdo" type="id"/>
+    <item name="veloLadoDerecho" type="id"/>
+    <item name="veloPie" type="id"/>
+    <!-- La hoja inferior abierta en una pantalla (HojaCristal). -->
+    <item name="hojaCristal" type="id"/>
+    <item name="tituloHoja" type="id"/>
 </resources>

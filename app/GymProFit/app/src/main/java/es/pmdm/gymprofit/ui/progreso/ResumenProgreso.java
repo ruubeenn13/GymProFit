@@ -36,10 +36,6 @@ final class ResumenProgreso {
         this.raiz = raiz;
         this.reintentar = reintentar;
         this.estado = new VistaEstado(raiz.findViewById(R.id.estadoResumen));
-        View records = raiz.findViewById(R.id.cifraRecords);
-        records.setBackgroundResource(R.drawable.bg_cifra_progreso_oro);
-        ((TextView) records.findViewById(R.id.tvCifra))
-                .setTextColor(ContextCompat.getColor(raiz.getContext(), R.color.gp_gold_text));
     }
 
     void pintar(@NonNull Fuente<List<SesionEntrenamiento>> sesiones, @NonNull Fuente<Records> records,
@@ -69,7 +65,20 @@ final class ResumenProgreso {
         fila.setVisibility(View.VISIBLE);
         cifra(R.id.cifraSesiones, nSesiones, R.plurals.progreso_sesiones);
         cifra(R.id.cifraRecords, nRecords, R.plurals.progreso_records);
+        dorarRecords(nRecords > 0);
         cifra(R.id.cifraLogros, nLogros, R.plurals.progreso_logros);
+    }
+
+    // Dorado es lo conseguido (DEC-018): sin récords, su cifra va como las otras dos. Sobre el
+    // dorado, la etiqueta pequeña en el texto principal (GP-285).
+    private void dorarRecords(boolean hay) {
+        View v = raiz.findViewById(R.id.cifraRecords);
+        Context ctx = v.getContext();
+        v.setBackgroundResource(hay ? R.drawable.bg_cristal_oro : R.drawable.bg_cristal_tile);
+        ((TextView) v.findViewById(R.id.tvCifra)).setTextColor(ContextCompat.getColor(ctx,
+                hay ? R.color.gp_cristal_oro_cifra : R.color.gp_cristal_texto));
+        ((TextView) v.findViewById(R.id.tvCifraEtiqueta)).setTextColor(ContextCompat.getColor(ctx,
+                hay ? R.color.gp_cristal_texto : R.color.gp_cristal_texto_2));
     }
 
     private void cifra(int id, int n, @PluralsRes int etiqueta) {

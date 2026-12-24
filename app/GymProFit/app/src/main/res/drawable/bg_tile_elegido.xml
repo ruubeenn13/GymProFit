@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_tile_elegido — un tile de cristal elegido (las zonas al crear una rutina; GP-285, lote 4a): el
+     naranja de la marca, macizo. Lo elegido lo dicen también el check y TalkBack. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/colorPrimary" />
+    <corners android:radius="@dimen/radio_cristal_tile" />
+</shape>

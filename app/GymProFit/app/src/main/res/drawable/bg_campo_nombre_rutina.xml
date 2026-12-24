@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- bg_campo_nombre_rutina — el nombre de la rutina en grande (GP-244, tablero Mezcla-3): solo una
-     raya debajo, de 2 dp, naranja con el foco y en gp_stroke sin él (3:1 contra el fondo). -->
+     raya debajo, de 2 dp, naranja con el foco y con el canto de un campo de cristal sin él (3:1 contra el fondo ambiental). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <layer-list>
             <item android:gravity="bottom" android:height="2dp">
-                <shape android:shape="rectangle"><solid android:color="?attr/colorPrimary" /></shape>
+                <shape android:shape="rectangle"><solid android:color="@color/gp_cristal_grafico" /></shape>
             </item>
         </layer-list>
     </item>
     <item>
         <layer-list>
             <item android:gravity="bottom" android:height="2dp">
-                <shape android:shape="rectangle"><solid android:color="@color/gp_stroke" /></shape>
+                <shape android:shape="rectangle"><solid android:color="@color/gp_cristal_busqueda_borde" /></shape>
             </item>
         </layer-list>
     </item>

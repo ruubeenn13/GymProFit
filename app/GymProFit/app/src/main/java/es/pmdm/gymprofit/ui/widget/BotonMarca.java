@@ -15,11 +15,13 @@ import android.widget.ScrollView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ScrollingView;
 
 import com.google.android.material.card.MaterialCardView;
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.cristal.Cristal;
 import es.pmdm.gymprofit.ui.cristal.Hundir;
 
 // ============================================================
@@ -32,6 +34,9 @@ import es.pmdm.gymprofit.ui.cristal.Hundir;
 // Es un BotonExpresivo que no cambia de forma al pulsarlo: se hunde y se le enciende el brillo
 // (Hundir). Su sombra naranja cae fuera de su caja: sus padres no recortan a sus hijos ni a su
 // relleno, hasta la tarjeta o lo que se desplaza (que siguen recortando lo suyo).
+//
+// Desactivado pierde el naranja, el brillo y la sombra: queda el cristal plano con el texto
+// secundario (marca_texto).
 //
 // Con app:sinPartirPalabras, la regla de TextoSinPartir (GP-288): si su palabra más ancha no cabe
 // junto al icono, el texto encoge lo justo, nunca por debajo de su tamaño a letra 1,0. Lo usa
@@ -76,6 +81,16 @@ public class BotonMarca extends BotonExpresivo {
             if (tamano != getTextSize()) super.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamano);
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    // Desactivado se apaga: sin el naranja de la marca no parece que se pueda pulsar (DEC-019).
+    @Override
+    protected void drawableStateChanged() {
+        super.drawableStateChanged();
+        if (getBackground() instanceof Cristal) {
+            ((Cristal) getBackground()).ponerApagado(isEnabled() ? 0
+                    : ContextCompat.getColor(getContext(), R.color.gp_cristal_boton));
+        }
     }
 
     @Override
