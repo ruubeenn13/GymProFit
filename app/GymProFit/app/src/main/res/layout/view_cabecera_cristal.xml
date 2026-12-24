@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  view_cabecera_cristal — la cabecera suelta de una pantalla de cristal (GP-285, lote 4a): volver y
+  el título sobre el fondo ambiental. No pasa nada por detrás (lo que se desplaza se desvanece
+  antes, VeloAmbiente), así que el botón es cristal estático. El título ocupa las líneas que
+  necesite con la letra grande y no parte palabras.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/margen_pantalla"
+    android:paddingTop="@dimen/espacio_8"
+    android:paddingEnd="@dimen/margen_pantalla"
+    android:paddingBottom="@dimen/espacio_4">
+
+    <es.pmdm.gymprofit.ui.widget.BotonCristal
+        android:id="@id/btnVolverPantalla"
+        style="@style/Widget.GymProFit.Boton.Cristal"
+        android:layout_width="@dimen/zona_tactil"
+        android:layout_height="@dimen/zona_tactil"
+        android:contentDescription="@string/ficha_atras"
+        android:minWidth="0dp"
+        android:padding="0dp"
+        app:icon="@drawable/ic_ms_arrow_back"
+        app:iconGravity="textStart"
+        app:iconPadding="0dp"
+        app:iconSize="24dp" />
+
+    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+        android:id="@id/tvTituloPantalla"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/espacio_12"
+        android:layout_weight="1"
+        android:accessibilityHeading="true"
+        android:textAppearance="@style/TextAppearance.GymProFit.Headline"
+        android:textColor="?attr/colorOnSurface" />
+</LinearLayout>

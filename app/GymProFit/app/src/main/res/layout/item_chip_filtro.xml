@@ -6,7 +6,7 @@
   marcado (lote 12); el ancho mínimo lo pone ProgramasActivity con el relleno del texto.
 -->
 <com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/Widget.GymProFit.Chip"
+    style="@style/Widget.GymProFit.Chip.Cristal"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:minHeight="48dp" />

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- item_hoja_menu — una opción de HojaMenu (GP-285, lote 4a): el icono y su texto, que ocupa lo que
+     necesite con la letra grande. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.GymProFit.FilaAccion"
+    android:paddingStart="@dimen/margen_pantalla"
+    android:paddingEnd="@dimen/margen_pantalla">
+
+    <ImageView
+        android:id="@+id/ivOpcionMenu"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="@dimen/espacio_16"
+        android:importantForAccessibility="no"
+        app:tint="@color/gp_cristal_texto" />
+
+    <TextView
+        android:id="@+id/tvOpcionMenu"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
+</LinearLayout>

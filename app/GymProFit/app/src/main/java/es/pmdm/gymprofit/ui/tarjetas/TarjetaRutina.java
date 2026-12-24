@@ -90,7 +90,7 @@ public final class TarjetaRutina {
             // abre la rutina para añadirlos (quien la pinta pone el toque).
             barras.setVeces(java.util.Collections.emptyList());
             kilos.setTextAppearance(R.style.TextAppearance_GymProFit_Cuerpo);
-            kilos.setTextColor(lista.getContext().getColor(R.color.gp_text_secondary));
+            kilos.setTextColor(androidx.core.content.ContextCompat.getColor(lista.getContext(), R.color.gp_cristal_texto_2));
             kilos.setText(vacia ? R.string.rutina_sin_ejercicios : R.string.tarjeta_sin_hacer);
             ultima.setVisibility(View.GONE);
         } else {

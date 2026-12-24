@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- view_cifra_progreso — una cifra de Progreso (GP-105): el número y, debajo, qué es. La etiqueta
-     parte con guion en dos líneas antes que cortarse: «achievements», con la letra a 1,3, no cabe en una. -->
+     no se parte: si con la letra grande no cabe, las tres cifras se apilan (FilaQueSeApila). Cristal
+     estático desde GP-285, lote 4b; la de los récords, si hay alguno, va en dorado (ResumenProgreso). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="12dp"
+    android:paddingStart="@dimen/espacio_8"
+    android:paddingTop="@dimen/espacio_12"
+    android:paddingEnd="@dimen/espacio_8"
+    android:paddingBottom="@dimen/espacio_12"
     android:screenReaderFocusable="true"
     tools:targetApi="p"
-    android:background="@drawable/bg_cifra_progreso">
+    android:background="@drawable/bg_cristal_tile">
 
     <TextView
         android:id="@+id/tvCifra"
@@ -25,7 +29,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:maxLines="2"
-        android:hyphenationFrequency="full"
         android:importantForAccessibility="no"
         android:textSize="@dimen/text_eyebrow"
         android:textColor="?attr/colorOnSurfaceVariant" />

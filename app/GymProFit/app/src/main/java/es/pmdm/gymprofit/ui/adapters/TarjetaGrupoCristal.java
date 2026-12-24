@@ -2,6 +2,7 @@ package es.pmdm.gymprofit.ui.adapters;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
 import android.view.View;
@@ -17,6 +18,8 @@ import es.pmdm.gymprofit.ui.cristal.SombraCristal;
 // ============================================================
 // TarjetaGrupoCristal — la tarjeta de cristal de cada grupo de filas de la lista de Añadir y de
 // Buscar (GP-285, lote 3b-1; DEC-070).
+//
+// En la Biblioteca (lote 4a) el grupo es toda la lista bajo su cabecera.
 //
 // La lista es plana (cabeceras, filas de alimento, comidas recientes…): las filas de un grupo son
 // elementos sueltos del RecyclerView. Con tarjetas opacas bastaba con pegar un fondo por fila; el
@@ -56,14 +59,29 @@ final class TarjetaGrupoCristal extends RecyclerView.ItemDecoration {
     // Lo último que midió una fila de cada clase (su tipo de vista), para las que no se ven.
     private final SparseIntArray altoPorTipo = new SparseIntArray();
     private SombraCristal sombra;
+    // La raya entre dos filas de la tarjeta, y desde dónde empieza; -1, sin raya (la lleva la fila).
+    private final Paint raya = new Paint();
+    private final int sangriaRaya, altoRaya;
 
     /**
      * @param contexto el de la lista: lleva el tema de cristal de la pantalla.
      * @param roles    el adaptador de la lista.
      */
     TarjetaGrupoCristal(@NonNull Context contexto, @NonNull Roles roles) {
+        this(contexto, roles, -1);
+    }
+
+    /**
+     * Igual, con la raya entre filas pintada aquí (la Biblioteca y el Historial; GP-285, lote 4).
+     *
+     * @param sangriaRaya desde dónde empieza la raya, en px, contados desde el borde de la tarjeta.
+     */
+    TarjetaGrupoCristal(@NonNull Context contexto, @NonNull Roles roles, int sangriaRaya) {
         this.contexto = contexto;
         this.roles = roles;
+        this.sangriaRaya = sangriaRaya;
+        altoRaya = contexto.getResources().getDimensionPixelSize(R.dimen.separador_alto);
+        raya.setColor(ContextCompat.getColor(contexto, R.color.gp_cristal_divisor));
         radio = contexto.getResources().getDimension(R.dimen.radio_protagonista);
         difuminado = contexto.getResources().getDimension(R.dimen.cristal_estatico_sombra_difuminado);
         baja = contexto.getResources().getDimension(R.dimen.cristal_estatico_sombra_baja);
@@ -104,6 +122,22 @@ final class TarjetaGrupoCristal extends RecyclerView.ItemDecoration {
             }
             ultima = posicion;
             abajo = y1;
+        }
+        if (sangriaRaya >= 0) pintarRayas(canvas, lista, total);
+    }
+
+    // Bajo cada fila que no cierra su tarjeta, encima del cristal ya pintado.
+    private void pintarRayas(Canvas canvas, RecyclerView lista, int total) {
+        for (int i = 0; i < lista.getChildCount(); i++) {
+            View hijo = lista.getChildAt(i);
+            int posicion = lista.getChildAdapterPosition(hijo);
+            if (posicion == RecyclerView.NO_POSITION || posicion >= total) continue;
+            int rol = roles.rolTarjeta(posicion);
+            if (rol != PRIMERA && rol != MEDIA) continue;
+            float y = hijo.getBottom() + hijo.getTranslationY();
+            boolean alReves = hijo.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            canvas.drawRect(hijo.getLeft() + (alReves ? 0 : sangriaRaya), y - altoRaya,
+                    hijo.getRight() - (alReves ? sangriaRaya : 0), y, raya);
         }
     }
 

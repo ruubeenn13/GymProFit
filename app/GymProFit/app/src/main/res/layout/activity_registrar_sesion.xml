@@ -6,436 +6,513 @@
   suman al marcar; debajo, los ejercicios con las filas de la sesión en vivo, «¿Qué tal fue?» con
   cinco caras y la nota plegada; y el pie fijo, con lo que se va a guardar y «Guardar entreno».
   Empezar a entrenar abre la sesión en vivo, no esto.
+  En Liquid Glass desde GP-285, lote 4a: cabecera suelta, tarjetas de cristal estático y el pie en un
+  panel de cristal vivo, con el contenido por detrás.
 -->
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="?attr/android:colorBackground">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:title="@string/apuntar_titulo" />
+        android:layout_height="match_parent">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scrollApuntar"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        <View
+            android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@id/contenidoPantalla"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/margen_pantalla"
-            android:paddingTop="@dimen/espacio_4"
-            android:paddingEnd="@dimen/margen_pantalla"
-            android:paddingBottom="@dimen/espacio_24">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <!-- La cabecera: la tarjeta protagonista. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardResumen"
-                style="@style/Widget.GymProFit.Card.Protagonista"
+            <include layout="@layout/view_cabecera_cristal" />
+
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-                <LinearLayout
+                <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+                    android:id="@+id/scrollApuntar"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingStart="@dimen/espacio_20"
-                    android:paddingTop="@dimen/espacio_16"
-                    android:paddingEnd="@dimen/espacio_20"
-                    android:paddingBottom="@dimen/espacio_20">
+                    android:layout_height="match_parent">
 
-                    <!-- La fecha: Hoy de entrada; al tocarla, Hoy, Ayer u Otro día. -->
-                    <LinearLayout
-                        android:id="@+id/btnFecha"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_hero_pildora"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="@dimen/zona_tactil"
-                        android:orientation="horizontal"
-                        android:paddingStart="@dimen/espacio_12"
-                        android:paddingEnd="@dimen/espacio_8">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_ms_calendar_month"
-                            app:tint="@color/gp_on_hero_variant" />
-
-                        <TextView
-                            android:id="@+id/tvFecha"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/espacio_8"
-                            android:importantForAccessibility="no"
-                            android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
-                            android:textColor="@color/gp_on_hero_variant"
-                            android:textSize="@dimen/text_caption" />
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_marginStart="@dimen/espacio_4"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_ms_keyboard_arrow_down"
-                            app:tint="@color/gp_on_hero_variant" />
-                    </LinearLayout>
-
-                    <!-- La rutina en grande con «Cambiar». -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_12"
-                        android:gravity="bottom"
-                        android:orientation="horizontal">
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:orientation="vertical"
+                        android:paddingStart="@dimen/margen_pantalla"
+                        android:paddingTop="@dimen/espacio_4"
+                        android:paddingEnd="@dimen/margen_pantalla"
+                        android:paddingBottom="@dimen/espacio_24">
 
-                        <TextView
-                            android:id="@+id/tvRutina"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:accessibilityHeading="true"
-                            android:textAppearance="@style/TextAppearance.GymProFit.Number"
-                            android:textColor="@color/gp_on_hero" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnCambiarRutina"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/espacio_8"
-                            android:layout_marginEnd="@dimen/aire_anillo_fuera"
-                            android:minHeight="@dimen/zona_tactil"
-                            android:minWidth="@dimen/zona_tactil"
-                            android:text="@string/apuntar_cambiar"
-                            android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
-                            android:textColor="@color/gp_primary_sobre_hero"
-                            app:rippleColor="@color/capa_hero" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvPorque"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
-                        android:textColor="@color/gp_on_hero_variant" />
-
-                    <!-- Los tres cuadros que suman al marcar. Sin peso, el de los kilos no sale y los
-                         otros dos se reparten el ancho. -->
-                    <LinearLayout
-                        android:id="@+id/filaCuadros"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_16"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:id="@+id/cuadroDuracion"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_hero_cuadro"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:minHeight="@dimen/zona_tactil"
-                            android:orientation="vertical"
-                            android:padding="@dimen/espacio_12">
-
-                            <TextView
-                                android:id="@+id/tvDuracion"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:importantForAccessibility="no"
-                                android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
-                                android:textColor="@color/gp_on_hero" />
+                        <!-- La cabecera: la tarjeta protagonista. -->
+                        <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                            android:id="@+id/cardResumen"
+                            style="@style/Widget.GymProFit.Card.Cristal.Heroe"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
 
                             <LinearLayout
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/espacio_4"
-                                android:gravity="center_vertical"
-                                android:importantForAccessibility="noHideDescendants"
-                                android:orientation="horizontal">
+                                android:orientation="vertical"
+                                android:paddingStart="@dimen/espacio_20"
+                                android:paddingTop="@dimen/espacio_16"
+                                android:paddingEnd="@dimen/espacio_20"
+                                android:paddingBottom="@dimen/espacio_20"
+                                android:background="@drawable/bg_cristal_heroe">
 
-                                <TextView
+                                <!-- La fecha: Hoy de entrada; al tocarla, Hoy, Ayer u Otro día. -->
+                                <LinearLayout
+                                    android:id="@+id/btnFecha"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/apuntar_duracion"
-                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                                    android:textColor="@color/gp_on_hero_variant" />
+                                    android:background="@drawable/bg_hero_pildora"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center_vertical"
+                                    android:minHeight="@dimen/zona_tactil"
+                                    android:orientation="horizontal"
+                                    android:paddingStart="@dimen/espacio_12"
+                                    android:paddingEnd="@dimen/espacio_8">
 
-                                <ImageView
-                                    android:layout_width="16dp"
-                                    android:layout_height="16dp"
-                                    android:layout_marginStart="@dimen/espacio_4"
-                                    android:src="@drawable/ic_ms_edit"
-                                    app:tint="@color/gp_on_hero_variant" />
+                                    <ImageView
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_ms_calendar_month"
+                                        app:tint="?attr/colorOnSurface" />
+
+                                    <TextView
+                                        android:id="@+id/tvFecha"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="@dimen/espacio_8"
+                                        android:importantForAccessibility="no"
+                                        android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
+                                        android:textColor="?attr/colorOnSurface"
+                                        android:textSize="@dimen/text_caption" />
+
+                                    <ImageView
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:layout_marginStart="@dimen/espacio_4"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_ms_keyboard_arrow_down"
+                                        app:tint="?attr/colorOnSurface" />
+                                </LinearLayout>
+
+                                <!-- La rutina en grande con «Cambiar». -->
+                                <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
+                                    android:id="@+id/filaRutina"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_12"
+                                    android:gravity="bottom"
+                                    android:orientation="horizontal">
+
+                                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                        android:id="@+id/tvRutina"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:accessibilityHeading="true"
+                                        android:textAppearance="@style/TextAppearance.GymProFit.Number"
+                                        android:textColor="?attr/colorOnSurface" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnCambiarRutina"
+                                        style="@style/Widget.Material3.Button.TextButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="20dp"
+                                        android:layout_marginEnd="@dimen/aire_anillo_fuera"
+                                        android:minHeight="@dimen/zona_tactil"
+                                        android:paddingStart="0dp"
+                                        android:minWidth="@dimen/zona_tactil"
+                                        android:text="@string/apuntar_cambiar"
+                                        android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
+                                        android:textColor="@color/gp_cristal_acento" />
+                                </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
+
+                                <TextView
+                                    android:id="@+id/tvPorque"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
+                                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                <!-- Los tres cuadros que suman al marcar. Sin peso, el de los kilos no sale y los
+                                     otros dos se reparten el ancho. -->
+                                <es.pmdm.gymprofit.ui.widget.FilaRotulos
+                                    android:id="@+id/filaCuadros"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_16"
+                                    android:baselineAligned="false"
+                                    android:orientation="horizontal">
+
+                                    <LinearLayout
+                                        android:id="@+id/cuadroDuracion"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_weight="1"
+                                        android:background="@drawable/bg_hero_cuadro"
+                                        android:clickable="true"
+                                        android:focusable="true"
+                                        android:minHeight="@dimen/zona_tactil"
+                                        android:orientation="vertical"
+                                        android:paddingStart="10dp"
+                                        android:paddingTop="@dimen/espacio_12"
+                                        android:paddingEnd="@dimen/espacio_8"
+                                        android:paddingBottom="@dimen/espacio_12">
+
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:id="@+id/tvDuracion"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:importantForAccessibility="no"
+                                            android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
+                                            android:textColor="?attr/colorOnSurface" />
+
+                                        <!-- El lápiz se queda con su sitio (por eso el cuadro lleva menos aire a ese lado) y el
+                                             rótulo encoge en lo que queda. -->
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="@dimen/espacio_4"
+                                            android:gravity="center_vertical"
+                                            android:importantForAccessibility="noHideDescendants"
+                                            android:orientation="horizontal">
+
+                                            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                                android:tag="rotulo"
+                                                android:layout_width="0dp"
+                                                android:layout_height="wrap_content"
+                                                android:layout_weight="1"
+                                                android:text="@string/apuntar_duracion"
+                                                android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
+                                                android:textColor="?attr/colorOnSurface" />
+
+                                            <ImageView
+                                                android:layout_width="14dp"
+                                                android:layout_height="14dp"
+                                                android:layout_marginStart="2dp"
+                                                android:src="@drawable/ic_ms_edit"
+                                                app:tint="?attr/colorOnSurface" />
+                                        </LinearLayout>
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:id="@+id/cuadroKilos"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_weight="1"
+                                        android:layout_marginStart="@dimen/espacio_8"
+                                        android:background="@drawable/bg_hero_cuadro"
+                                        android:focusable="true"
+                                        android:importantForAccessibility="yes"
+                                        android:orientation="vertical"
+                                        android:paddingStart="10dp"
+                                        android:paddingTop="@dimen/espacio_12"
+                                        android:paddingEnd="10dp"
+                                        android:paddingBottom="@dimen/espacio_12">
+
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:id="@+id/tvKilos"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:importantForAccessibility="no"
+                                            android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
+                                            android:textColor="?attr/colorOnSurface" />
+
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:tag="rotulo"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="@dimen/espacio_4"
+                                            android:importantForAccessibility="no"
+                                            android:text="@string/apuntar_volumen"
+                                            android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
+                                            android:textColor="?attr/colorOnSurface" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:id="@+id/cuadroSeries"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_weight="1"
+                                        android:layout_marginStart="@dimen/espacio_8"
+                                        android:background="@drawable/bg_hero_cuadro"
+                                        android:focusable="true"
+                                        android:importantForAccessibility="yes"
+                                        android:orientation="vertical"
+                                        android:paddingStart="10dp"
+                                        android:paddingTop="@dimen/espacio_12"
+                                        android:paddingEnd="10dp"
+                                        android:paddingBottom="@dimen/espacio_12">
+
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:id="@+id/tvSeries"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:importantForAccessibility="no"
+                                            android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
+                                            android:textColor="?attr/colorOnSurface" />
+
+                                        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                            android:tag="rotulo"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="@dimen/espacio_4"
+                                            android:importantForAccessibility="no"
+                                            android:text="@string/apuntar_series"
+                                            android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
+                                            android:textColor="?attr/colorOnSurface" />
+                                    </LinearLayout>
+                                </es.pmdm.gymprofit.ui.widget.FilaRotulos>
+
+                                <!-- La última vez de esa rutina, en cascada; la primera vez, nada. -->
+                                <TextView
+                                    android:id="@+id/tvUltimaVez"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_12"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:visibility="gone" />
+
+                                <!-- El récord en dorado en cuanto una serie marcada lo bate. -->
+                                <TextView
+                                    android:id="@+id/tvRecordHoy"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_12"
+                                    android:accessibilityLiveRegion="polite"
+                                    android:drawablePadding="@dimen/espacio_8"
+                                    android:gravity="center_vertical"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
+                                    android:textColor="@color/gp_cristal_oro"
+                                    android:textSize="@dimen/text_caption"
+                                    android:visibility="gone"
+                                    app:drawableStartCompat="@drawable/ic_ms_trophy_fill"
+                                    app:drawableTint="@color/gp_cristal_oro" />
                             </LinearLayout>
+                        </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                        <!-- Los ejercicios. Si «Todo como la última vez» no cabe al lado del título (letra 1,3),
+                             baja debajo: el título no se parte. -->
+                        <es.pmdm.gymprofit.ui.widget.FilaQueBaja
+                            android:id="@+id/filaEjercicios"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/espacio_24">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:text="@string/apuntar_ejercicios"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
+
+                            <es.pmdm.gymprofit.ui.widget.BotonCristal
+                                android:id="@+id/btnComoUltima"
+                                style="@style/Widget.GymProFit.Boton.Cristal"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/apuntar_como_ultima"
+                                android:maxLines="2"
+                                android:visibility="gone"
+                                app:icon="@drawable/ic_ms_done_all" />
+                        </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
+
+                        <LinearLayout
+                            android:id="@+id/listaEjercicios"
+                            android:clipChildren="false"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+
+                        <include
+                            android:id="@+id/estadoEjercicios"
+                            layout="@layout/view_estado"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/espacio_12" />
+
+                        <es.pmdm.gymprofit.ui.widget.BotonCristal
+                            android:id="@+id/btnAnadirEjercicios"
+                            style="@style/Widget.GymProFit.Boton.Cristal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/espacio_12"
+                            android:text="@string/apuntar_anadir_ejercicios"
+                            android:maxLines="2"
+                            android:visibility="gone"
+                            app:icon="@drawable/ic_ms_add"
+                            app:iconGravity="textStart" />
+
+                        <!-- ¿Qué tal fue? Cinco caras de 1 a 5; sin tocar, NULL (GP-077). -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/espacio_24"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvQueTal"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:accessibilityHeading="true"
+                                android:text="@string/apuntar_que_tal"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
+
+                            <TextView
+                                android:id="@+id/tvCaraElegida"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/espacio_8"
+                                android:importantForAccessibility="no"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
+                                android:textColor="@color/gp_cristal_enlace" />
                         </LinearLayout>
 
                         <LinearLayout
-                            android:id="@+id/cuadroKilos"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:layout_marginStart="@dimen/espacio_8"
-                            android:background="@drawable/bg_hero_cuadro"
-                            android:focusable="true"
-                            android:importantForAccessibility="yes"
-                            android:orientation="vertical"
-                            android:padding="@dimen/espacio_12">
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/espacio_12"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                            <TextView
-                                android:id="@+id/tvKilos"
+                            <LinearLayout
+                                android:id="@+id/grupoCaras"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:importantForAccessibility="no"
-                                android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
-                                android:textColor="@color/gp_on_hero" />
+                                android:orientation="horizontal" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/espacio_4"
-                                android:importantForAccessibility="no"
-                                android:text="@string/apuntar_volumen"
-                                android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                                android:textColor="@color/gp_on_hero_variant" />
+                            <Space
+                                android:layout_width="0dp"
+                                android:layout_height="1dp"
+                                android:layout_weight="1" />
+
+                            <ImageButton
+                                android:id="@+id/btnNota"
+                                android:layout_width="@dimen/zona_tactil"
+                                android:layout_height="@dimen/zona_tactil"
+                                android:background="@drawable/bg_boton_nota"
+                                android:contentDescription="@string/apuntar_nota_anadir"
+                                android:foreground="@drawable/fondo_pulsable_redondo"
+                                android:src="@drawable/ic_ms_edit_note"
+                                app:tint="?attr/colorOnSurface" />
                         </LinearLayout>
 
                         <LinearLayout
-                            android:id="@+id/cuadroSeries"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:layout_marginStart="@dimen/espacio_8"
-                            android:background="@drawable/bg_hero_cuadro"
-                            android:focusable="true"
-                            android:importantForAccessibility="yes"
+                            android:id="@+id/tilNota"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/espacio_12"
                             android:orientation="vertical"
-                            android:padding="@dimen/espacio_12">
+                            android:visibility="gone">
 
                             <TextView
-                                android:id="@+id/tvSeries"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:importantForAccessibility="no"
-                                android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena"
-                                android:textColor="@color/gp_on_hero" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/espacio_4"
-                                android:importantForAccessibility="no"
-                                android:text="@string/apuntar_series"
+                                android:labelFor="@+id/etNota"
+                                android:text="@string/apuntar_nota"
                                 android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                                android:textColor="@color/gp_on_hero_variant" />
+                                android:textStyle="bold" />
+
+                            <EditText
+                                android:id="@id/etNota"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_8"
+                                android:background="@drawable/bg_cristal_campo_texto"
+                                android:gravity="top|start"
+                                android:importantForAutofill="no"
+                                android:inputType="textMultiLine|textCapSentences"
+                                android:minLines="2"
+                                android:padding="@dimen/espacio_12"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
                         </LinearLayout>
                     </LinearLayout>
+                </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
 
-                    <!-- La última vez de esa rutina, en cascada; la primera vez, nada. -->
-                    <TextView
-                        android:id="@+id/tvUltimaVez"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_12"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
-                        android:textColor="@color/gp_on_hero_variant"
-                        android:visibility="gone" />
-
-                    <!-- El récord en dorado en cuanto una serie marcada lo bate. -->
-                    <TextView
-                        android:id="@+id/tvRecordHoy"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_12"
-                        android:accessibilityLiveRegion="polite"
-                        android:background="@drawable/bg_hero_record"
-                        android:drawablePadding="@dimen/espacio_8"
-                        android:gravity="center_vertical"
-                        android:paddingStart="@dimen/espacio_12"
-                        android:paddingTop="@dimen/espacio_8"
-                        android:paddingEnd="@dimen/espacio_12"
-                        android:paddingBottom="@dimen/espacio_8"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
-                        android:textColor="@color/gp_hero_oro"
-                        android:textSize="@dimen/text_caption"
-                        android:visibility="gone"
-                        app:drawableStartCompat="@drawable/ic_ms_trophy_fill"
-                        app:drawableTint="@color/gp_hero_oro" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Los ejercicios. Si «Todo como la última vez» no cabe al lado del título (letra 1,3),
-                 baja debajo: el título no se parte. -->
-            <es.pmdm.gymprofit.ui.widget.FilaQueBaja
-                android:id="@+id/filaEjercicios"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_24">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:accessibilityHeading="true"
-                    android:text="@string/apuntar_ejercicios"
-                    android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnComoUltima"
-                    style="@style/Widget.GymProFit.BotonPildora"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="@dimen/zona_tactil"
-                    android:text="@string/apuntar_como_ultima"
-                    android:textColor="?attr/colorOnPrimaryContainer"
-                    android:visibility="gone"
-                    app:backgroundTint="?attr/colorPrimaryContainer"
-                    app:icon="@drawable/ic_ms_done_all"
-                    app:iconTint="?attr/colorOnPrimaryContainer" />
-            </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
-
-            <LinearLayout
-                android:id="@+id/listaEjercicios"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <include
-                android:id="@+id/estadoEjercicios"
-                layout="@layout/view_estado"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_12" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAnadirEjercicios"
-                style="@style/Widget.GymProFit.BotonPildora.Contorno"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_12"
-                android:minHeight="@dimen/zona_tactil"
-                android:text="@string/apuntar_anadir_ejercicios"
-                android:visibility="gone"
-                app:icon="@drawable/ic_ms_add"
-                app:iconGravity="textStart" />
-
-            <!-- ¿Qué tal fue? Cinco caras de 1 a 5; sin tocar, NULL (GP-077). -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_24"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tvQueTal"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:accessibilityHeading="true"
-                    android:text="@string/apuntar_que_tal"
-                    android:textAppearance="@style/TextAppearance.GymProFit.Seccion" />
-
-                <TextView
-                    android:id="@+id/tvCaraElegida"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/espacio_8"
-                    android:importantForAccessibility="no"
-                    android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
-                    android:textColor="?attr/colorOnPrimaryContainer" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_12"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/grupoCaras"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
-
-                <ImageButton
-                    android:id="@+id/btnNota"
-                    android:layout_width="@dimen/zona_tactil"
-                    android:layout_height="@dimen/zona_tactil"
-                    android:background="@drawable/bg_boton_nota"
-                    android:contentDescription="@string/apuntar_nota_anadir"
-                    android:foreground="@drawable/fondo_pulsable_redondo"
-                    android:src="@drawable/ic_ms_edit_note"
-                    app:tint="?attr/colorOnSurface" />
-            </LinearLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilNota"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_12"
-                android:hint="@string/apuntar_nota"
-                android:visibility="gone">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etNota"
+                <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                    android:id="@id/veloCabecera"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:inputType="textMultiLine|textCapSentences"
-                    android:minLines="2" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_height="@dimen/borde_sistema_desvanecido"
+                    android:layout_gravity="top"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
 
-    <!-- El pie fijo: lo que se va a guardar, en una frase, y «Guardar entreno». -->
-    <LinearLayout
-        android:id="@+id/piePantalla"
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+
+    <!-- El panel del botón principal: cristal vivo, con lo que se desplaza por detrás. -->
+    <FrameLayout
+        android:id="@id/piePantalla"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_barra_inferior"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/margen_pantalla"
-        android:paddingTop="@dimen/espacio_12"
-        android:paddingEnd="@dimen/margen_pantalla"
-        android:paddingBottom="@dimen/espacio_16">
+        android:layout_gravity="bottom"
+        android:layout_marginStart="@dimen/pie_cristal_lado"
+        android:layout_marginEnd="@dimen/pie_cristal_lado"
+        android:clipChildren="false">
 
-        <TextView
-            android:id="@+id/tvPie"
+        <es.pmdm.gymprofit.ui.cristal.CristalVivo
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+            android:clickable="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:theme="@style/ThemeOverlay.GymProFit.CristalVivo"
+            app:cristalRadio="@dimen/radio_cristal_heroe"
+            app:cristalSombra="true">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnGuardar"
-            style="@style/Widget.GymProFit.BotonPildora.Expresivo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/espacio_12"
-            android:minHeight="56dp"
-            android:text="@string/apuntar_guardar" />
-    </LinearLayout>
-</LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingTop="@dimen/espacio_12"
+                android:paddingEnd="@dimen/espacio_16"
+                android:paddingBottom="@dimen/espacio_12">
+
+                <TextView
+                    android:id="@+id/tvPie"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+
+                <es.pmdm.gymprofit.ui.widget.BotonMarca
+                    android:id="@+id/btnGuardar"
+                    style="@style/Widget.GymProFit.Boton.Marca"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_12"
+                    android:text="@string/apuntar_guardar"
+                    android:maxLines="2"
+                    app:sinPartirPalabras="true" />
+            </LinearLayout>
+        </es.pmdm.gymprofit.ui.cristal.CristalVivo>
+    </FrameLayout>
+</FrameLayout>

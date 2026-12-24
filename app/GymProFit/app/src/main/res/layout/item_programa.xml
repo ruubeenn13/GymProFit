@@ -4,11 +4,12 @@
   «Programas»): el nombre con «Lo sigues» si es el suyo, el nivel con su punto (NivelColor) y
   «Intermedio, 4 días, de 50 a 55 minutos» en frase, y la tira de su ciclo (Siglas sobre
   Programa.semana) con el icono de que se repite. Sin barras. Tocar abre el detalle; TalkBack la
-  lee de una vez. El recomendado va en item_programa_recomendado, en la tarjeta protagonista.
+  lee de una vez. El recomendado va en item_programa_recomendado, en la tarjeta héroe.
+  De cristal desde GP-285, lote 4a; «Lo sigues» es texto en el acento, sin cápsula.
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.GymProFit.Card"
+    style="@style/Widget.GymProFit.Card.Cristal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/espacio_12"
@@ -20,7 +21,8 @@
         android:layout_height="wrap_content"
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical"
-        android:padding="@dimen/espacio_16">
+        android:padding="@dimen/espacio_16"
+        android:background="@drawable/bg_cristal">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -37,7 +39,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:id="@+id/tvProgramaNombre"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -56,18 +58,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/espacio_8"
-                        android:background="@drawable/bg_chip_zona_hecha"
-                        android:gravity="center_vertical"
-                        android:minHeight="22dp"
-                        android:paddingStart="@dimen/espacio_8"
-                        android:paddingEnd="@dimen/espacio_8"
                         android:text="@string/programas_lo_sigues"
                         android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textColor="@color/gp_cristal_acento"
                         android:textStyle="bold"
                         android:visibility="gone"
-                        android:paddingTop="2dp"
-                        android:paddingBottom="2dp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toEndOf="@id/tvProgramaNombre"
@@ -94,7 +89,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
-                        android:textColor="@color/gp_text_secondary" />
+                        android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -123,4 +118,4 @@
             android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo"
             android:visibility="gone" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

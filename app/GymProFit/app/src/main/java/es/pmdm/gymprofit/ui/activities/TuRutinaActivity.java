@@ -20,16 +20,14 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,8 +46,12 @@ import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.CatalogoEjercicios;
 import es.pmdm.gymprofit.network.RutinaApi;
+import es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.rutina.TextosCrearRutina;
+import es.pmdm.gymprofit.ui.widget.HojaCristal;
 import es.pmdm.gymprofit.ui.widget.HojaElegir;
+import es.pmdm.gymprofit.ui.widget.HojaMenu;
 import es.pmdm.gymprofit.ui.widget.SelectorPildora;
 import es.pmdm.gymprofit.utils.AvisoDescartar;
 import es.pmdm.gymprofit.utils.LoadingDialog;
@@ -128,10 +130,9 @@ public class TuRutinaActivity extends AppCompatActivity {
         editar = rutinaId != -1;
         nivelPerfil = nivelDelPerfil(new PreferencesManager(this).getNivel());
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        toolbar.setTitle(editar ? R.string.editar_titulo : R.string.crear_titulo);
-        toolbar.setNavigationOnClickListener(v -> cerrar());
+        PantallaCristal.montar(this, findViewById(R.id.scrollTuRutina))
+                .titulo(getString(editar ? R.string.editar_titulo : R.string.crear_titulo))
+                .conAspa(R.string.crear_cerrar).alVolver(this::cerrar);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if (editar) cerrar();
@@ -225,6 +226,7 @@ public class TuRutinaActivity extends AppCompatActivity {
 
     private void cargar() {
         estado.cargando();
+        conRutina(false);
         btnGuardar.setEnabled(false);
         AtomicInteger faltan = new AtomicInteger(3);
         Rutina[] rutina = new Rutina[1];
@@ -256,6 +258,14 @@ public class TuRutinaActivity extends AppCompatActivity {
         });
     }
 
+    // Sin la rutina (cargando o con error) no hay cifras que enseñar ni a qué añadir ejercicios.
+    private void conRutina(boolean hay) {
+        int visible = hay ? View.VISIBLE : View.GONE;
+        for (int id : new int[]{ R.id.cardComoQueda, R.id.btnAnadirEjercicios, R.id.btnAnadirDescripcion }) {
+            findViewById(id).setVisibility(visible);
+        }
+    }
+
     private void montarDesde(Rutina r, List<RutinaEjercicio> filas, @Nullable Map<Integer, Ejercicio> catalogo) {
         borrador.nombre = r.getNombre();
         borrador.nombreTocado = true;
@@ -285,6 +295,7 @@ public class TuRutinaActivity extends AppCompatActivity {
         }
         inicial = borrador.aJson();
         estado.oculto();
+        conRutina(true);
         adaptador.notifyDataSetChanged();
         listo();
     }
@@ -354,12 +365,13 @@ public class TuRutinaActivity extends AppCompatActivity {
                 series, getResources().getQuantityString(R.plurals.crear_cifra_series, series), minutos));
 
         // Al crear, la barra del tiempo con su frase; al editar no hay tiempo elegido.
-        LinearProgressIndicator barra = findViewById(R.id.barraTiempo);
+        BarraProgresoCristal barra = findViewById(R.id.barraTiempo);
+        barra.setColorRelleno(ContextCompat.getColor(this, R.color.gp_cristal_grafico));
         TextView frase = findViewById(R.id.tvFraseTiempo);
         String fraseTiempo = borrador.fraseTiempo(t);
         boolean conTiempo = borrador.minutos != null;
         barra.setVisibility(conTiempo && n > 0 ? View.VISIBLE : View.GONE);
-        barra.setProgressCompat(n > 0 ? Math.round(borrador.partesDelTiempo() * 100) : 0, !Movimiento.quieto(this));
+        barra.setProgreso(n > 0 ? Math.round(borrador.partesDelTiempo() * 100) : 0, true);
         frase.setVisibility(fraseTiempo != null ? View.VISIBLE : View.GONE);
         frase.setText(fraseTiempo);
 
@@ -467,15 +479,14 @@ public class TuRutinaActivity extends AppCompatActivity {
                 getString(R.string.crear_bajar), () -> bajar(i)));
         acciones.add(new UIHelper.MenuAction(R.drawable.ic_ms_delete, getString(R.string.crear_quitar), true,
                 () -> quitar(i)));
-        UIHelper.mostrarMenuAnclado(this, ancla, e.nombre, acciones);
+        HojaMenu.mostrar(this, e.nombre, acciones);
     }
 
     // La pauta en una hoja: series, repeticiones o segundos (desde y hasta) y descanso, con − y +.
     private void cambiarPauta(int i) {
         BorradorRutina.Ejercicio e = borrador.ejercicios.get(i);
-        BottomSheetDialog hoja = new BottomSheetDialog(this);
-        View raiz = LayoutInflater.from(this).inflate(R.layout.dialog_pauta, null, false);
-        hoja.setContentView(raiz);
+        HojaCristal hoja = new HojaCristal(this);
+        View raiz = hoja.ponerContenido(R.layout.dialog_pauta);
         ((TextView) raiz.findViewById(R.id.tvPautaTitulo)).setText(getString(R.string.crear_pauta_titulo, e.nombre));
         int[] v = {e.series, e.min, e.max, e.descanso};
         boolean[] segundos = {e.segundos};
@@ -521,9 +532,9 @@ public class TuRutinaActivity extends AppCompatActivity {
             e.segundos = segundos[0];
             adaptador.notifyItemChanged(i);
             pintar();
-            hoja.dismiss();
+            hoja.cerrar();
         });
-        hoja.show();
+        hoja.mostrar();
     }
 
     /** Una cifra con − y + en la hoja de la pauta (view_paso_valor). */

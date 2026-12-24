@@ -94,6 +94,9 @@ public class CristalVivo extends FrameLayout implements ViewTreeObserver.OnPreDr
     // Dónde está esta vista dentro del lienzo, en px.
     private int dx, dy;
     private int esperas;
+    // Con una hoja abierta por encima (HojaCristal): cuánto del velo lleva puesto, de 0 a 1.
+    private float velado;
+    private final Paint pinturaVelo = new Paint(Paint.ANTI_ALIAS_FLAG);
     @Nullable private Bitmap sombra;
     // El nodo desenfocado; solo existe en Android 12 o más.
     @Nullable private final Desenfoque desenfoque;
@@ -151,6 +154,28 @@ public class CristalVivo extends FrameLayout implements ViewTreeObserver.OnPreDr
         invalidate();
     }
 
+    /**
+     * Hay una hoja por encima ({@link LienzoCristal#velar}): deja de desenfocar —pinta su
+     * superficie opaca, que no se rehace aunque cambie lo de detrás— y se oscurece con el velo,
+     * que va en el lienzo y a esta vista, que está fuera, no la cubre.
+     *
+     * @param parte cuánto del velo, de 0 (sin hoja) a 1.
+     */
+    void velar(float parte) {
+        float nuevo = Math.max(0f, Math.min(1f, parte));
+        if (nuevo == velado) return;
+        velado = nuevo;
+        int color = ContextCompat.getColor(getContext(), R.color.gp_velo_cristal);
+        pinturaVelo.setColor(color);
+        pinturaVelo.setAlpha(Math.round(android.graphics.Color.alpha(color) * nuevo));
+        invalidate();
+    }
+
+    /** Si ahora mismo desenfoca lo de detrás: ni opaco ni quieto bajo una hoja (para pruebas). */
+    public boolean desenfoca() {
+        return nivel != NivelCristal.OPACO && velado == 0f && isShown();
+    }
+
     /** El nivel con el que pinta (para pruebas y para el medidor). */
     @NonNull
     public NivelCristal nivel() {
@@ -160,7 +185,7 @@ public class CristalVivo extends FrameLayout implements ViewTreeObserver.OnPreDr
     // Si se mueve (la cascada del arranque, la hoja que sube), lo de detrás es otro trozo.
     @Override
     public boolean onPreDraw() {
-        if (lienzo == null || nivel == NivelCristal.OPACO || !isShown()) return true;
+        if (lienzo == null || nivel == NivelCristal.OPACO || velado > 0f || !isShown()) return true;
         getLocationInWindow(aqui);
         lienzo.getLocationInWindow(alli);
         int x = aqui[0] - alli[0], y = aqui[1] - alli[1];
@@ -221,7 +246,7 @@ public class CristalVivo extends FrameLayout implements ViewTreeObserver.OnPreDr
     protected void onDraw(@NonNull Canvas canvas) {
         // Solo desenfoca en Android 12 o más, con un nivel que lo pida, en un lienzo acelerado
         // y con el lienzo de detrás ya grabado. Si no, la superficie opaca.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || nivel == NivelCristal.OPACO
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || nivel == NivelCristal.OPACO || velado > 0f
                 || desenfoque == null || lienzo == null || !canvas.isHardwareAccelerated()) {
             pintarSombra(canvas);
             opaco.draw(canvas);
@@ -239,6 +264,13 @@ public class CristalVivo extends FrameLayout implements ViewTreeObserver.OnPreDr
             // tope, para no quedarse repintando si no llega a grabar.
             if (captura != null && esperas++ < ESPERAS_MAXIMAS) invalidate();
         }
+    }
+
+    // El velo de la hoja, sobre el cristal y sobre lo que lleva dentro.
+    @Override
+    protected void dispatchDraw(@NonNull Canvas canvas) {
+        super.dispatchDraw(canvas);
+        if (velado > 0f) canvas.drawPath(forma, pinturaVelo);
     }
 
     // La sombra solo por fuera de la forma: a través del cristal se vería sucia. Antes de

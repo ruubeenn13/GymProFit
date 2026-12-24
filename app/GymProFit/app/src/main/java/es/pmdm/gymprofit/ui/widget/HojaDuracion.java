@@ -4,14 +4,12 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -40,8 +38,8 @@ public final class HojaDuracion {
      */
     public static void mostrar(@NonNull Activity act, @NonNull IntSupplier actual, @NonNull IntConsumer sumar,
                                int paso, int minimo, int maximo) {
-        BottomSheetDialog hoja = new BottomSheetDialog(act);
-        View raiz = LayoutInflater.from(act).inflate(R.layout.dialog_duracion, null, false);
+        HojaCristal hoja = new HojaCristal(act);
+        View raiz = hoja.ponerContenido(R.layout.dialog_duracion);
         TextView minutos = raiz.findViewById(R.id.tvMinutosDuracion);
         View menos = raiz.findViewById(R.id.btnMenosDuracion), mas = raiz.findViewById(R.id.btnMasDuracion);
         Runnable pintar = () -> {
@@ -55,9 +53,8 @@ public final class HojaDuracion {
         pintar.run();
         repetir(raiz.findViewById(R.id.btnMenosDuracion), () -> { sumar.accept(-paso); pintar.run(); });
         repetir(raiz.findViewById(R.id.btnMasDuracion), () -> { sumar.accept(paso); pintar.run(); });
-        raiz.findViewById(R.id.btnListoDuracion).setOnClickListener(v -> hoja.dismiss());
-        hoja.setContentView(raiz);
-        hoja.show();
+        raiz.findViewById(R.id.btnListoDuracion).setOnClickListener(v -> hoja.cerrar());
+        hoja.mostrar();
     }
 
     private static void activar(View boton, boolean activo) {

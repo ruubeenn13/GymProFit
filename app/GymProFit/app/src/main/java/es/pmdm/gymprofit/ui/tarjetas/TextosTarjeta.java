@@ -40,7 +40,8 @@ import es.pmdm.gymprofit.utils.Zonas;
 // Arma con FrasesTarjeta, ComparacionSesion y CuandoTarjeta (lógica pura, probada en la JVM) los
 // textos de cada tarjeta y les pone lo que no se puede probar sin Android: el «kg» pequeño junto
 // a la cifra, el récord en dorado de texto, la subida en verde con su flecha y la frase entera
-// para TalkBack. Ningún color nuevo: gp_gold_text, gp_success y gp_text_secondary.
+// para TalkBack. Colores, los medidos sobre cristal: gp_cristal_oro, gp_cristal_exito y
+// gp_cristal_texto_2.
 // Uno por pantalla: lee los recursos y el idioma una vez.
 // ============================================================
 public final class TextosTarjeta {
@@ -56,13 +57,9 @@ public final class TextosTarjeta {
     private final int verde;
     private final int neutro;
 
-    public TextosTarjeta(@NonNull Context ctx) {
-        this(ctx, R.color.gp_gold_text, R.color.gp_success, R.color.gp_text_secondary);
-    }
-
     /**
-     * Para tarjetas de cristal (GP-285): el dorado, el verde y el secundario medidos sobre el
-     * cristal y no sobre la tarjeta opaca.
+     * Para tarjetas de cristal, que ya son todas (GP-285): el dorado, el verde y el secundario
+     * medidos sobre el cristal.
      */
     @NonNull
     public static TextosTarjeta sobreCristal(@NonNull Context ctx) {

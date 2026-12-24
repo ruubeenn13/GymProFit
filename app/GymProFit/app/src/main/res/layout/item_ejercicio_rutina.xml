@@ -21,21 +21,19 @@
 
     <TextView
         android:id="@+id/tvNumeroEjercicio"
-        android:layout_width="22dp"
+        android:layout_width="wrap_content"
+        android:minWidth="22dp"
         android:layout_height="wrap_content"
         android:importantForAccessibility="no"
         android:textAppearance="@style/TextAppearance.GymProFit.Number"
-        android:textColor="?attr/colorOutline"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="@dimen/text_fila" />
 
     <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.GymProFit.Card"
+        style="@style/Widget.GymProFit.Miniatura.Cristal"
         android:layout_width="52dp"
         android:layout_height="52dp"
-        android:layout_marginStart="@dimen/espacio_4"
-        app:cardBackgroundColor="?attr/colorSurfaceVariant"
-        app:cardCornerRadius="@dimen/radio_miniatura"
-        app:strokeWidth="0dp">
+        android:layout_marginStart="@dimen/espacio_4">
 
         <ImageView
             android:id="@+id/ivIconoEjercicio"
@@ -53,7 +51,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvNombreEjercicio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -85,5 +83,5 @@
         android:layout_marginStart="@dimen/espacio_8"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_ms_chevron_right"
-        app:tint="?attr/colorOutline" />
+        app:tint="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

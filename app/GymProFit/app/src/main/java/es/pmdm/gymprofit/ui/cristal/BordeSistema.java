@@ -24,6 +24,8 @@ import androidx.annotation.Nullable;
 // vista no está pegada a un canto del lienzo, se le dice dónde está (ponerOrigen) para que coja
 // del fondo ambiental los píxeles de su sitio.
 //
+// Y el de los lados de ese cristal (deLado): la misma rampa, de izquierda a derecha.
+//
 // «El fondo» es lo que la pestaña tiene detrás del contenido:
 //
 //   · Un color liso (gp_background) en las pestañas que aún no están en Liquid Glass. La rampa
@@ -46,7 +48,9 @@ import androidx.annotation.Nullable;
 // ============================================================
 public class BordeSistema extends Drawable {
 
+    // El extremo macizo es el primero: el de arriba o, si va de lado, el de la izquierda.
     private final boolean arriba;
+    private final boolean deLado;
     private final Paint pinturaFondo = new Paint();
     @ColorInt private int color;
     private int macizo;
@@ -63,12 +67,30 @@ public class BordeSistema extends Drawable {
     private int origenX = -1;
     // La rampa en línea recta de un velo suelto (VeloAmbiente) y no la de un borde del sistema.
     private boolean recto;
+    private boolean suave;
     // La rampa en el color liso (1 px de ancho) y las de los fondos ambientales (a todo el ancho).
     @Nullable private Bitmap rampa, rampaFondo, rampaDebajo;
 
     /** @param arriba true para el de la barra de estado (macizo arriba); false, el de abajo. */
     public BordeSistema(boolean arriba) {
+        this(arriba, false);
+    }
+
+    private BordeSistema(boolean arriba, boolean deLado) {
         this.arriba = arriba;
+        this.deLado = deLado;
+    }
+
+    /**
+     * El velo de un lado de un cristal vivo ({@link CantoVivo#lado}): macizo junto al borde de la
+     * pantalla y, hacia dentro, a transparente con la curva suave. Lo macizo se mide a lo ancho.
+     *
+     * @param izquierdo true para el que va pegado al borde izquierdo.
+     */
+    static BordeSistema deLado(boolean izquierdo) {
+        BordeSistema b = new BordeSistema(izquierdo, true);
+        b.suave = true;
+        return b;
     }
 
     /**
@@ -102,6 +124,14 @@ public class BordeSistema extends Drawable {
     void ponerRecto() {
         if (recto) return;
         recto = true;
+        montar();
+        invalidateSelf();
+    }
+
+    /** Que la rampa sea suave en sus dos extremos y a la mitad ya tape la mitad (el velo de volver). */
+    public void ponerSuave() {
+        if (suave) return;
+        suave = true;
         montar();
         invalidateSelf();
     }
@@ -180,23 +210,25 @@ public class BordeSistema extends Drawable {
         rampa = null;
         rampaFondo = null;
         rampaDebajo = null;
-        if (alto <= 0) return;
-        int[] alfas = recto ? BordesSistema.alfasRectas(alto) : BordesSistema.alfas(alto, macizo, entrada);
+        // Lo que mide la rampa: el alto o, de lado, el ancho.
+        int largo = deLado ? ancho : alto;
+        if (alto <= 0 || largo <= 0) return;
+        int[] alfas = recto ? BordesSistema.alfasRectas(largo) : suave ? BordesSistema.alfasSuaves(largo, macizo)
+                : BordesSistema.alfas(largo, macizo, entrada);
         int rgb = color & 0x00FFFFFF;
-        int[] filas = new int[alto];
-        for (int y = 0; y < alto; y++) {
+        int[] filas = new int[largo];
+        for (int i = 0; i < largo; i++) {
             // La fila 0 de la rampa es la punta transparente: en el de arriba va abajo.
-            filas[arriba ? alto - 1 - y : y] = (alfas[y] << 24) | rgb;
+            filas[arriba ? largo - 1 - i : i] = (alfas[i] << 24) | rgb;
         }
-        rampa = Bitmap.createBitmap(filas, 1, alto, Bitmap.Config.ARGB_8888);
-        rampaFondo = rampaDe(fondo, ancho, filas);
-        rampaDebajo = rampaDe(debajo, ancho, filas);
+        rampa = Bitmap.createBitmap(filas, deLado ? largo : 1, deLado ? 1 : largo, Bitmap.Config.ARGB_8888);
+        rampaFondo = rampaDe(fondo, ancho, alto, filas);
+        rampaDebajo = rampaDe(debajo, ancho, alto, filas);
     }
 
-    // Con fondo ambiental: sus propios píxeles en este sitio, con el alfa de cada fila.
+    // Con fondo ambiental: sus propios píxeles en este sitio, con el alfa de cada fila (o columna).
     @Nullable
-    private Bitmap rampaDe(@Nullable Bitmap imagen, int ancho, int[] filas) {
-        int alto = filas.length;
+    private Bitmap rampaDe(@Nullable Bitmap imagen, int ancho, int alto, int[] filas) {
         if (imagen == null || ancho <= 0 || imagen.getHeight() < alto) return null;
         if (origenX < 0 ? imagen.getWidth() != ancho : origenX + ancho > imagen.getWidth()) return null;
         int desde = origen >= 0 ? origen : arriba ? 0 : imagen.getHeight() - alto;
@@ -205,8 +237,9 @@ public class BordeSistema extends Drawable {
         int[] px = new int[ancho * alto];
         imagen.getPixels(px, 0, ancho, Math.max(0, origenX), desde, ancho, alto);
         for (int y = 0; y < alto; y++) {
-            int alfa = filas[y] & 0xFF000000;
-            for (int i = y * ancho, fin = i + ancho; i < fin; i++) px[i] = alfa | (px[i] & 0x00FFFFFF);
+            for (int x = 0, i = y * ancho; x < ancho; x++, i++) {
+                px[i] = (filas[deLado ? x : y] & 0xFF000000) | (px[i] & 0x00FFFFFF);
+            }
         }
         return Bitmap.createBitmap(px, ancho, alto, Bitmap.Config.ARGB_8888);
     }
