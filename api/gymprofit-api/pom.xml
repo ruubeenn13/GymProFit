@@ -40,6 +40,13 @@
 		<jooq.db.password>12345</jooq.db.password>
 		<!-- Por defecto NO se regenera jOOQ; poner a false para forzar el codegen. -->
 		<jooq.codegen.skip>true</jooq.codegen.skip>
+		<!-- GP-322: versiones por encima de las que fija el padre de Spring Boot 3.5.16.
+		     Al subir Spring Boot, quitar las que el padre iguale o supere. -->
+		<tomcat.version>10.1.63</tomcat.version>
+		<netty.version>4.1.142.Final</netty.version>
+		<httpclient5.version>5.6.6</httpclient5.version>
+		<httpcore5.version>5.4.4</httpcore5.version>
+		<jackson-bom.version>2.21.10</jackson-bom.version>
 	</properties>
 	<dependencies>
 		<dependency>
