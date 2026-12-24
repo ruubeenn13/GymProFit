@@ -61,4 +61,4 @@ Se crearon y borraron dos cuentas de usar y tirar con el mismo nombre: en la pri
 
 ## Procesos
 
-No quedan procesos de Maven. Hay una API local (`GymProFitApiApplication`, PID 31580, arrancada a las 14:51) cuyo proceso padre ya no existe y que no escucha en ningún puerto. No es de esta tarea y no se ha detenido.
+No quedan procesos de Maven. Había una API local (`GymProFitApiApplication`) de otra sesión, con el proceso padre ya cerrado, escuchando en el puerto 8080 y conectada solo a la MariaDB local (`127.0.0.1:3308`). Se detuvo con autorización del propietario.
