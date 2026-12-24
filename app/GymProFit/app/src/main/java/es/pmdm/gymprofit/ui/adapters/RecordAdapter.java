@@ -131,24 +131,49 @@ public class RecordAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         boolean dorado = r == masReciente;
         h.ivTrofeo.setImageResource(dorado ? R.drawable.ic_ms_trophy_fill : R.drawable.ic_ms_trophy);
         // El círculo y el gris, los de «Récords recientes» de Progreso (ListasProgreso.fila).
-        h.ivTrofeo.setBackgroundResource(dorado ? R.drawable.bg_fila_icono_oro : R.drawable.bg_fila_icono);
+        h.ivTrofeo.setBackgroundResource(dorado ? R.drawable.bg_circulo_oro : R.drawable.bg_icono_cristal);
         h.ivTrofeo.setImageTintList(android.content.res.ColorStateList.valueOf(
-                androidx.core.content.ContextCompat.getColor(ctx, dorado ? R.color.gp_gold : R.color.gp_text_secondary)));
-        h.tvMarca.setTextColor(dorado ? androidx.core.content.ContextCompat.getColor(ctx, R.color.gp_gold_text)
+                androidx.core.content.ContextCompat.getColor(ctx, dorado ? R.color.gp_gold_container : R.color.gp_cristal_texto)));
+        h.tvMarca.setTextColor(dorado ? androidx.core.content.ContextCompat.getColor(ctx, R.color.gp_cristal_oro)
                 : color(ctx, com.google.android.material.R.attr.colorOnSurface));
         // Por tiempo (GP-125), el cronómetro delante de «1:05».
         Marcas.iconoTiempo(h.tvMarca, r);
 
-        // Las filas de una zona forman una tarjeta: primera, intermedia o última.
-        boolean primera = !(position > 0 && filas.get(position - 1) instanceof Record);
-        boolean ultima = !(position + 1 < filas.size() && filas.get(position + 1) instanceof Record);
-        h.itemView.setBackgroundResource(primera && ultima ? R.drawable.bg_grupo_solo
-                : primera ? R.drawable.bg_grupo_primera : ultima ? R.drawable.bg_grupo_ultima : R.drawable.bg_grupo_media);
-        h.divider.setVisibility(ultima ? View.GONE : View.VISIBLE);
+        h.itemView.setBackgroundResource(fondo(rol(position)));
 
         h.itemView.setContentDescription(FilaRecord.dicho(nombre, detalle, marca, r.esDeTiempo(),
                 ctx.getString(R.string.progreso_marca_tiempo_a11y)));
         h.itemView.setOnClickListener(v -> { if (listener != null) listener.onClick(r, v); });
+    }
+
+    /** Las tarjetas de cristal de la lista, una por zona, por detrás de sus filas (GP-285, lote 4b). */
+    @NonNull
+    public RecyclerView.ItemDecoration tarjetas(@NonNull Context ctx) {
+        int sangria = ctx.getResources().getDimensionPixelSize(R.dimen.fila_padding_horizontal)
+                + ctx.getResources().getDimensionPixelSize(R.dimen.fila_icono_circulo)
+                + ctx.getResources().getDimensionPixelSize(R.dimen.fila_icono_a_texto);
+        return new TarjetaGrupoCristal(ctx, this::rol, sangria);
+    }
+
+    // Las filas de una zona forman una tarjeta: primera, intermedia, última o sola.
+    private int rol(int position) {
+        if (position < 0 || position >= filas.size() || !(filas.get(position) instanceof Record)) {
+            return TarjetaGrupoCristal.SIN_TARJETA;
+        }
+        boolean primera = !(position > 0 && filas.get(position - 1) instanceof Record);
+        boolean ultima = !(position + 1 < filas.size() && filas.get(position + 1) instanceof Record);
+        return primera && ultima ? TarjetaGrupoCristal.SOLA : primera ? TarjetaGrupoCristal.PRIMERA
+                : ultima ? TarjetaGrupoCristal.ULTIMA : TarjetaGrupoCristal.MEDIA;
+    }
+
+    // La capa de pulsar de la fila, con las esquinas de su sitio en la tarjeta.
+    private static int fondo(int rol) {
+        switch (rol) {
+            case TarjetaGrupoCristal.SOLA:    return R.drawable.bg_cristal_fila_solo;
+            case TarjetaGrupoCristal.PRIMERA: return R.drawable.bg_cristal_fila_primera;
+            case TarjetaGrupoCristal.ULTIMA:  return R.drawable.bg_cristal_fila_ultima;
+            default:                          return R.drawable.bg_cristal_fila_media;
+        }
     }
 
     @Override
@@ -168,11 +193,9 @@ public class RecordAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     static class RecordHolder extends RecyclerView.ViewHolder {
         final TextView tvNombre, tvMarca, tvDetalle;
         final android.widget.ImageView ivTrofeo;
-        final View divider;
         RecordHolder(View v) {
             super(v);
             ivTrofeo = v.findViewById(R.id.ivTrofeoRecord);
-            divider = v.findViewById(R.id.divRecord);
             tvNombre = v.findViewById(R.id.tvNombreRecord);
             tvMarca = v.findViewById(R.id.tvMarcaRecord);
             tvDetalle = v.findViewById(R.id.tvDetalleRecord);

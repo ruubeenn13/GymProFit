@@ -64,6 +64,24 @@ public class LienzoCristal extends FrameLayout {
         invalidate();
     }
 
+    /**
+     * Pone el velo de una hoja en los cristales que hay ahora y los deja quietos: con una hoja
+     * abierta, los de detrás no se redibujan. El de la propia hoja se apunta después y no entra.
+     *
+     * @param parte cuánto del velo, de 0 (vuelven a desenfocar) a 1.
+     * @param menos el cristal de la hoja, que no se vela; null, ninguno.
+     */
+    public void velar(float parte, @Nullable CristalVivo menos) {
+        for (CristalVivo c : cristales) if (c != menos) c.velar(parte);
+    }
+
+    /** Cuántos cristales se ven y desenfocan ahora mismo (para pruebas). */
+    public int desenfocando() {
+        int n = 0;
+        for (CristalVivo c : cristales) if (c.desenfoca()) n++;
+        return n;
+    }
+
     void apuntar(@NonNull CristalVivo cristal) {
         if (!cristales.contains(cristal)) cristales.add(cristal);
         invalidate();

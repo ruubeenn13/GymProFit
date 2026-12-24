@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_en_hoja — un bloque dentro de una hoja de cristal vivo (GP-285, lote 4a): la vista previa
+     de una rutina, un aviso. Plano, sin brillo ni sombra: un cristal no va sobre otro. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/gp_cristal_boton" />
+    <corners android:radius="@dimen/radio_tarjeta_pequena" />
+</shape>

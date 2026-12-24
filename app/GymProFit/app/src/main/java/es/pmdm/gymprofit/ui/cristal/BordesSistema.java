@@ -144,6 +144,17 @@ public final class BordesSistema {
         return resto >= largo ? 1f : resto / (float) largo;
     }
 
+    /**
+     * Opaco en {@code macizo} px y, de ahí a la punta, la curva suave en los dos extremos: sin la
+     * vuelta a transparente por dentro de {@link #alfas(int, int, int)}.
+     */
+    static int[] alfasSuaves(int alto, int macizo) {
+        int[] alfas = alfas(alto, macizo);
+        int rampa = alfas.length - Math.min(Math.max(0, macizo), alfas.length);
+        for (int y = 0; y < rampa; y++) alfas[y] = suave(y / (float) rampa);
+        return alfas;
+    }
+
     // De 0 a 255 con la curva 3t² − 2t³: plana al empezar y al acabar.
     private static int suave(float t) {
         return Math.round(255f * t * t * (3f - 2f * t));

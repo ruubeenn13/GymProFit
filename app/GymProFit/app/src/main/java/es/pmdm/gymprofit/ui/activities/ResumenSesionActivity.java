@@ -17,7 +17,6 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.view.ViewCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.ChipGroup;
 
@@ -38,6 +37,7 @@ import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.LogroApi;
 import es.pmdm.gymprofit.network.SesionApi;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.nutricion.ParaRecuperarSeccion;
 import es.pmdm.gymprofit.utils.CifraTarjeta;
 import es.pmdm.gymprofit.utils.ComparacionEntreno;
@@ -114,17 +114,11 @@ public class ResumenSesionActivity extends AppCompatActivity {
             fromRegistrar = true;
         }
 
-        MaterialToolbar barra = findViewById(R.id.toolbar);
-        barra.setNavigationOnClickListener(v -> finish());
+        PantallaCristal.montar(this, findViewById(R.id.scrollResumen)).titulo(getString(R.string.resumen_cabecera))
+                .conAspa(R.string.resumen_cerrar_a11y).alVolver(this::finish);
         // Borrar desde el resumen (GP-232): el Historial ya no tiene papelera. Aquí sí se pregunta,
         // porque al salir no queda un «Deshacer» a la vista.
-        android.view.MenuItem borrar = barra.getMenu().add(R.string.resumen_borrar);
-        borrar.setIcon(R.drawable.ic_ms_delete);
-        borrar.setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS);
-        borrar.setOnMenuItemClickListener(i -> {
-            confirmarBorrar();
-            return true;
-        });
+        findViewById(R.id.btnBorrarResumen).setOnClickListener(v -> confirmarBorrar());
         findViewById(R.id.btnHechoResumen).setOnClickListener(v -> finish());
         scroll = findViewById(R.id.scrollResumen);
         estado = new VistaEstado(findViewById(R.id.estadoResumen));
@@ -291,18 +285,17 @@ public class ResumenSesionActivity extends AppCompatActivity {
     }
 
     private void anadirFicha(@DrawableRes int icono, String texto, boolean verde) {
-        TextView ficha = (TextView) LayoutInflater.from(this).inflate(R.layout.item_ficha_resumen, fichas, false);
+        TextView ficha = (TextView) LayoutInflater.from(fichas.getContext()).inflate(R.layout.item_ficha_resumen, fichas, false);
         ficha.setText(texto);
-        ficha.setBackgroundResource(verde ? R.drawable.bg_ficha_resumen_verde : R.drawable.bg_ficha_resumen);
         Drawable d = ContextCompat.getDrawable(this, icono);
         if (d != null) {
             d = d.mutate();
             int px = (int) (18 * getResources().getDisplayMetrics().density);
             d.setBounds(0, 0, px, px);
-            d.setTint(verde ? ContextCompat.getColor(this, R.color.gp_success) : color(com.google.android.material.R.attr.colorOnSurfaceVariant));
+            d.setTint(verde ? ContextCompat.getColor(this, R.color.gp_cristal_exito) : color(com.google.android.material.R.attr.colorOnSurfaceVariant));
             ficha.setCompoundDrawablesRelative(d, null, null, null);
         }
-        if (verde) ficha.setTextColor(ContextCompat.getColor(this, R.color.gp_success));
+        if (verde) ficha.setTextColor(ContextCompat.getColor(this, R.color.gp_cristal_exito));
         fichas.addView(ficha);
     }
 
@@ -342,8 +335,7 @@ public class ResumenSesionActivity extends AppCompatActivity {
         tarjeta.setVisibility(View.VISIBLE);
         // El dorado es de los récords (DEC-018): con solo primeras marcas, la tarjeta de siempre.
         if (records.isEmpty()) {
-            tarjeta.setCardBackgroundColor(color(com.google.android.material.R.attr.colorSurface));
-            tarjeta.setStrokeColor(color(com.google.android.material.R.attr.colorOutlineVariant));
+            tarjeta.getChildAt(0).setBackgroundResource(R.drawable.bg_cristal_tile);
         }
         findViewById(R.id.cabeceraRecordsResumen).setVisibility(records.isEmpty() ? View.GONE : View.VISIBLE);
         ((TextView) findViewById(R.id.tvRecordsTituloResumen)).setText(
@@ -353,37 +345,44 @@ public class ResumenSesionActivity extends AppCompatActivity {
         contenedor.removeAllViews();
         contenedor.setVisibility(records.isEmpty() ? View.GONE : View.VISIBLE);
         Locale idioma = FechaUtils.localeDeLaApp(this);
-        int oro = ContextCompat.getColor(this, R.color.gp_gold);
-        int oroTexto = ContextCompat.getColor(this, R.color.gp_gold_text);
-        int claro = ContextCompat.getColor(this, R.color.gp_on_primary_container);
+        int oro = ContextCompat.getColor(this, R.color.gp_cristal_oro);
+        // La marca, a 16 sp, en el texto principal: ningún dorado llega ahí a 4,5:1 sobre el dorado.
+        int colorMarca = color(com.google.android.material.R.attr.colorOnSurface);
+        int claro = ContextCompat.getColor(this, R.color.gp_cristal_oro_cifra);
         int orden = 0;
         for (int i = 0; i < records.size(); i++) {
             Record r = records.get(i);
-            View fila = getLayoutInflater().inflate(R.layout.item_record, contenedor, false);
+            View fila = LayoutInflater.from(contenedor.getContext()).inflate(R.layout.item_record, contenedor, false);
             // El trofeo dorado de cada récord batido, que celebra al entrar (GP-104, momento 12).
             ImageView trofeo = fila.findViewById(R.id.ivTrofeoRecord);
             trofeo.setImageResource(R.drawable.ic_ms_trophy_fill);
-            trofeo.setImageTintList(ColorStateList.valueOf(oro));
-            trofeo.setBackgroundResource(R.drawable.bg_fila_icono_oro);
+            trofeo.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.gp_gold_container)));
+            trofeo.setBackgroundResource(R.drawable.bg_circulo_oro);
             String nombre = r.nombre(idioma);
             String marca = Marcas.texto(this, r);
             String antes = Marcas.anterior(this, r);
             ((TextView) fila.findViewById(R.id.tvNombreRecord)).setText(nombre);
             TextView tvMarca = fila.findViewById(R.id.tvMarcaRecord);
             tvMarca.setText(marca);
-            tvMarca.setTextColor(oroTexto);
+            tvMarca.setTextColor(colorMarca);
             // Por tiempo (GP-125), el cronómetro delante de «1:05».
             Marcas.iconoTiempo(tvMarca, r);
             TextView tvDetalle = fila.findViewById(R.id.tvDetalleRecord);
             tvDetalle.setText(antes);
+            // Sobre el dorado, el texto principal: el secundario no llega a 4,5:1 (DEC-070).
+            tvDetalle.setTextColor(color(com.google.android.material.R.attr.colorOnSurface));
             tvDetalle.setVisibility(antes == null ? View.GONE : View.VISIBLE);
-            View raya = fila.findViewById(R.id.divRecord);
-            raya.setBackgroundColor(ColorUtils.setAlphaComponent(oro, 77));
-            raya.setVisibility(i == records.size() - 1 ? View.GONE : View.VISIBLE);
             // Aquí la fila solo informa: no lleva a ningún sitio.
             fila.setClickable(false);
             fila.setFocusable(true);
             fila.setContentDescription(getString(R.string.record_a11y, nombre, marca, antes != null ? antes : ""));
+            if (i > 0) {
+                View raya = new View(this);
+                raya.setBackgroundColor(ColorUtils.setAlphaComponent(oro, 77));
+                contenedor.addView(raya, new android.widget.LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        getResources().getDimensionPixelSize(R.dimen.separador_alto)));
+            }
             contenedor.addView(fila);
             // Uno detrás de otro, para que cada récord se vea celebrar (momento 12).
             Movimiento.celebrarRecord((android.view.ViewGroup) fila, trofeo, oro, claro, 400L + 300L * orden++);
@@ -415,7 +414,7 @@ public class ResumenSesionActivity extends AppCompatActivity {
         tarjeta.setVisibility(View.VISIBLE);
         for (int i = 0; i < filas.size(); i++) {
             ComparacionEntreno.Fila f = filas.get(i);
-            View fila = getLayoutInflater().inflate(R.layout.item_ultima_vez, contenedor, false);
+            View fila = LayoutInflater.from(contenedor.getContext()).inflate(R.layout.item_ultima_vez, contenedor, false);
             ((TextView) fila.findViewById(R.id.tvNombreUltimaVez)).setText(f.nombre);
             String kilos = getString(R.string.resumen_kilos_fila, formatoMiles(Math.round(f.kilos)));
             ((TextView) fila.findViewById(R.id.tvKilosUltimaVez)).setText(kilos);
@@ -432,7 +431,7 @@ public class ResumenSesionActivity extends AppCompatActivity {
                     case SUBE:
                         pct = getString(R.string.resumen_pct_sube, f.variacion.porcentaje);
                         pctHablado = getString(R.string.resumen_pct_sube_a11y, f.variacion.porcentaje);
-                        tvPct.setTextColor(ContextCompat.getColor(this, R.color.gp_success));
+                        tvPct.setTextColor(ContextCompat.getColor(this, R.color.gp_cristal_exito));
                         break;
                     case BAJA:
                         // Neutro, no rojo: bajar un día no es un fallo.
@@ -532,8 +531,7 @@ public class ResumenSesionActivity extends AppCompatActivity {
     }
 
     private int color(int atributo) {
-        android.util.TypedValue tv = new android.util.TypedValue();
-        getTheme().resolveAttribute(atributo, tv, true);
-        return tv.data;
+        // Con el tema de cristal, que lo lleva la raíz de la pantalla y no la actividad.
+        return com.google.android.material.color.MaterialColors.getColor(findViewById(R.id.raizPantalla), atributo);
     }
 }

@@ -63,12 +63,14 @@ import es.pmdm.gymprofit.model.record.Record;
 import es.pmdm.gymprofit.model.rutina.Rutina;
 import es.pmdm.gymprofit.model.sesion.SesionEntrenamiento;
 import es.pmdm.gymprofit.network.RegistroSesionRepositorioApi;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.viewmodels.RegistrarSesionViewModel;
 import es.pmdm.gymprofit.ui.viewmodels.RegistrarSesionViewModel.Carga;
 import es.pmdm.gymprofit.ui.viewmodels.RegistrarSesionViewModel.EstadoGuardado;
 import es.pmdm.gymprofit.ui.widget.ElegirRutinaHoja;
 import es.pmdm.gymprofit.ui.widget.HojaDuracion;
 import es.pmdm.gymprofit.ui.widget.HojaElegir;
+import es.pmdm.gymprofit.ui.widget.TextoSinPartir;
 import es.pmdm.gymprofit.utils.AvisoDescartar;
 import es.pmdm.gymprofit.utils.Caras;
 import es.pmdm.gymprofit.utils.CifraTarjeta;
@@ -166,11 +168,13 @@ public class RegistrarSesionActivity extends AppCompatActivity {
         tvDuracion = findViewById(R.id.tvDuracion);
         tvKilos = findViewById(R.id.tvKilos);
         tvSeries = findViewById(R.id.tvSeries);
+        TextoSinPartir.igualar((TextoSinPartir) tvDuracion, (TextoSinPartir) tvKilos, (TextoSinPartir) tvSeries);
         tvUltimaVez = findViewById(R.id.tvUltimaVez);
         tvRecordHoy = findViewById(R.id.tvRecordHoy);
         tvPie = findViewById(R.id.tvPie);
         tvCaraElegida = findViewById(R.id.tvCaraElegida);
         btnFecha = findViewById(R.id.btnFecha);
+        apilarSiNoCabe(findViewById(R.id.cardResumen), getResources().getConfiguration().screenWidthDp);
         cuadroDuracion = findViewById(R.id.cuadroDuracion);
         cuadroKilos = findViewById(R.id.cuadroKilos);
         cuadroSeries = findViewById(R.id.cuadroSeries);
@@ -199,7 +203,9 @@ public class RegistrarSesionActivity extends AppCompatActivity {
         vm.iniciar(rutinaDeEntrada != -1 ? rutinaDeEntrada : null);
 
         // Salir con algo apuntado pregunta antes de tirarlo (GP-098).
-        AvisoDescartar.instalar(this, findViewById(R.id.toolbar), vm::hayDatos);
+        AvisoDescartar.instalar(this, null, vm::hayDatos);
+        PantallaCristal pantalla = PantallaCristal.montar(this, findViewById(R.id.scrollApuntar))
+                .titulo(getString(R.string.apuntar_titulo)).alVolver(getOnBackPressedDispatcher()::onBackPressed);
 
         anadirEjercicios = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
             if (r.getResultCode() != RESULT_OK || r.getData() == null) return;
@@ -229,8 +235,7 @@ public class RegistrarSesionActivity extends AppCompatActivity {
         raiz.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
             androidx.core.view.WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(raiz);
             boolean teclado = insets != null && insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime());
-            int visible = teclado ? View.GONE : View.VISIBLE;
-            if (pie.getVisibility() != visible) pie.setVisibility(visible);
+            if ((pie.getVisibility() == View.VISIBLE) == teclado) pantalla.pieVisible(!teclado);
         });
         ((es.pmdm.gymprofit.ui.widget.FilaQueBaja) findViewById(R.id.filaEjercicios)).setCentrados(true);
         montarCaras();
@@ -322,7 +327,7 @@ public class RegistrarSesionActivity extends AppCompatActivity {
         int desde = cifra.length();
         s.setSpan(new AbsoluteSizeSpan(getResources().getDimensionPixelSize(R.dimen.text_caption)), desde, s.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        s.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.gp_on_hero_variant)), desde, s.length(),
+        s.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.gp_cristal_texto_2)), desde, s.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         Typeface barlow = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.barlow);
         if (barlow != null) s.setSpan(new Fuente(barlow), desde, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -403,7 +408,7 @@ public class RegistrarSesionActivity extends AppCompatActivity {
     private void rehacerLista(SesionEnCurso s) {
         listaEjercicios.removeAllViews();
         filas.clear();
-        LayoutInflater inflater = LayoutInflater.from(this);
+        LayoutInflater inflater = LayoutInflater.from(listaEjercicios.getContext());
         LinearLayout grupo = null;
         for (int i = 0; i < s.ejercicios.size(); i++) {
             SesionEnCurso.Ejercicio e = s.ejercicios.get(i);
@@ -413,16 +418,9 @@ public class RegistrarSesionActivity extends AppCompatActivity {
                 listaEjercicios.addView(tarjetaAbierta(inflater, e, nombre));
             } else {
                 if (grupo == null) {
-                    grupo = new LinearLayout(this);
-                    grupo.setOrientation(LinearLayout.VERTICAL);
-                    grupo.setBackgroundResource(R.drawable.bg_tarjeta_filas);
-                    grupo.setClipToOutline(true);
-                    int borde = getResources().getDimensionPixelSize(R.dimen.tarjeta_borde);
-                    grupo.setPadding(borde, borde, borde, borde);
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                    lp.topMargin = getResources().getDimensionPixelSize(R.dimen.espacio_12);
-                    listaEjercicios.addView(grupo, lp);
+                    View tarjeta = inflater.inflate(R.layout.item_apuntar_grupo, listaEjercicios, false);
+                    grupo = tarjeta.findViewById(R.id.grupoPlegados);
+                    listaEjercicios.addView(tarjeta);
                 } else {
                     grupo.addView(raya());
                 }
@@ -513,7 +511,7 @@ public class RegistrarSesionActivity extends AppCompatActivity {
 
     private View raya() {
         View v = new View(this);
-        v.setBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceVariant, 0));
+        v.setBackgroundColor(ContextCompat.getColor(this, R.color.gp_cristal_divisor));
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 getResources().getDimensionPixelSize(R.dimen.separador_alto));
@@ -621,34 +619,39 @@ public class RegistrarSesionActivity extends AppCompatActivity {
             pintando = false;
 
             // La fila del récord, en dorado; al pasar a serlo, se dora con el momento 25.
-            int oroFila = ContextCompat.getColor(RegistrarSesionActivity.this, R.color.gp_gold_fila);
-            if (record && recordNuevo) {
-                // dorarFila deja el color final con «Quitar animaciones»; la vibración se queda.
-                Movimiento.dorarFila(fila, MaterialColors.getColor(fila, com.google.android.material.R.attr.colorSurface),
-                        ContextCompat.getColor(RegistrarSesionActivity.this, R.color.gp_gold_container), oroFila);
+            // Con los fondos y los colores de la sesión en vivo sobre cristal (SesionEnVivoAdapter).
+            android.content.Context ctx = fila.getContext();
+            fila.setForeground(null);
+            android.graphics.drawable.Drawable oro = record
+                    ? ContextCompat.getDrawable(ctx, R.drawable.bg_cristal_fila_oro) : null;
+            android.graphics.drawable.Drawable destello = record && recordNuevo
+                    ? ContextCompat.getDrawable(ctx, R.drawable.bg_cristal_fila_destello) : null;
+            if (oro != null && destello != null) {
+                // dorarFila deja el fondo final con «Quitar animaciones»; la vibración se queda.
+                Movimiento.dorarFila(fila, oro, destello);
                 Movimiento.vibrar(fila, Movimiento.Vibracion.EXITO);
             } else {
-                fila.setBackgroundColor(record ? oroFila : android.graphics.Color.TRANSPARENT);
+                fila.setBackground(oro);
+            }
+            int oroTexto = ContextCompat.getColor(ctx, R.color.gp_cristal_oro_fila);
+            int texto = MaterialColors.getColor(fila, com.google.android.material.R.attr.colorOnSurface);
+            int secundario = MaterialColors.getColor(fila, com.google.android.material.R.attr.colorOnSurfaceVariant);
+            tvNumero.setTextColor(record ? oroTexto : texto);
+            tvAnterior.setTextColor(record ? oroTexto : secundario);
+            for (EditText et : new EditText[]{etKg, etReps, etTiempo}) {
+                et.setBackgroundResource(record ? R.drawable.bg_cristal_campo_resaltado : R.drawable.bg_cristal_campo);
+                et.setHintTextColor(record ? texto : secundario);
             }
 
             // El botón: verde con su check si está hecha, dorado con el trofeo si es el récord y gris
             // si no; el estado lo dice también para TalkBack, no solo el color.
             btnMarcar.setImageResource(record ? R.drawable.ic_ms_trophy_fill : R.drawable.ic_ms_check);
-            // Sin marcar, un aro sin relleno (bg_check_pendiente, gp_stroke); marcada, el círculo lleno:
-            // la diferencia es de forma, no solo de color (DEC-019).
-            // El récord es el círculo teñido de dorado con su trofeo; hecha y sin hacer, las formas de
-            // MarcaSerie (círculo con borde y aro), sin tinte (GP-252).
-            if (record) {
-                btnMarcar.setBackgroundResource(R.drawable.bg_check);
-                btnMarcar.setBackgroundTintList(ColorStateList.valueOf(fondo(s.hecha, true)));
-            } else {
-                btnMarcar.setBackgroundTintList(null);
-                btnMarcar.setBackgroundResource(MarcaSerie.fondo(s.hecha, false));
-            }
-            btnMarcar.setImageTintList(ColorStateList.valueOf(record
-                    ? MaterialColors.getColor(btnMarcar, com.google.android.material.R.attr.colorOnPrimary)
-                    : s.hecha ? ContextCompat.getColor(RegistrarSesionActivity.this, R.color.gp_success)
-                    : MaterialColors.getColor(btnMarcar, com.google.android.material.R.attr.colorOnSurfaceVariant)));
+            // Sin marcar, un aro sin relleno; marcada, el círculo lleno; la del récord, el dorado con
+            // su trofeo: la diferencia es de forma, no solo de color (DEC-019). Sin tintes (GP-252).
+            btnMarcar.setBackgroundTintList(null);
+            btnMarcar.setBackgroundResource(MarcaSerie.fondoCristal(s.hecha, false, record));
+            btnMarcar.setImageTintList(ColorStateList.valueOf(record ? oroTexto
+                    : s.hecha ? ContextCompat.getColor(ctx, R.color.gp_cristal_exito) : secundario));
             String estado = getString(MarcaSerie.estado(s.hecha));
             ViewCompat.setStateDescription(btnMarcar, record ? estado + ", " + getString(R.string.apuntar_serie_record) : estado);
             btnMarcar.setContentDescription(getString(s.hecha ? R.string.apuntar_serie_apuntada_a11y
@@ -683,12 +686,6 @@ public class RegistrarSesionActivity extends AppCompatActivity {
         }
     }
 
-    private int fondo(boolean hecha, boolean record) {
-        if (record) return ContextCompat.getColor(this, R.color.gp_gold);
-        if (hecha) return ContextCompat.getColor(this, R.color.gp_success_container);
-        return MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceVariant, 0);
-    }
-
     // Marcar: el ViewModel decide (LogicaSesion.marcar); aquí se dice lo que falta y se anima.
     private void marcar(FilaSerie f) {
         SesionEnCurso.Serie antes = serie(f.serieId);
@@ -716,14 +713,7 @@ public class RegistrarSesionActivity extends AppCompatActivity {
                     boolean record = seriesRecord.contains(f.serieId);
                     FilaSerie ahora = filas.get(f.serieId);
                     ImageButton boton = ahora != null ? ahora.btnMarcar : f.btnMarcar;
-                    if (record) {
-                        boton.setBackgroundResource(R.drawable.bg_check);
-                        Movimiento.marcarSerie(boton, fondo(false, false), fondo(true, true), false);
-                    } else {
-                        boton.setBackgroundTintList(null);
-                        boton.setBackgroundResource(MarcaSerie.fondo(true, false));
-                        Movimiento.crecerMarca(boton, true);
-                    }
+                    Movimiento.crecerMarca(boton, !record);
                 }
                 break;
             default:
@@ -1122,5 +1112,27 @@ public class RegistrarSesionActivity extends AppCompatActivity {
         @Override public void updateDrawState(android.text.TextPaint p) { p.setTypeface(tf); }
 
         @Override public void updateMeasureState(@NonNull android.text.TextPaint p) { p.setTypeface(tf); }
+    }
+
+    // Por debajo de esto, en un tercio de la tarjeta no caben «Duración» con su lápiz ni «12.450 kg».
+    private static final int ANCHO_EN_FILA_DP = 360;
+
+    /**
+     * En una pantalla estrecha (320 dp) los tres cuadros de la cabecera van uno sobre otro a todo
+     * el ancho: en fila se partían sus palabras. «Cambiar» se apila solo (FilaQueSeApila).
+     */
+    static void apilarSiNoCabe(@NonNull View cabecera, int anchoDp) {
+        if (anchoDp >= ANCHO_EN_FILA_DP) return;
+        LinearLayout cuadros = cabecera.findViewById(R.id.filaCuadros);
+        int hueco = cabecera.getResources().getDimensionPixelSize(R.dimen.espacio_8);
+        cuadros.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < cuadros.getChildCount(); i++) aTodoElAncho(cuadros.getChildAt(i), i == 0 ? 0 : hueco);
+    }
+
+    private static void aTodoElAncho(View v, int arriba) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = arriba;
+        v.setLayoutParams(lp);
     }
 }

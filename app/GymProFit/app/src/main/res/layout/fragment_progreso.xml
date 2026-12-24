@@ -7,14 +7,19 @@
   «Tu cuerpo» (último peso, su cambio, la línea y el objetivo) · «Historial». Cada «Ver todo»
   abre la lista completa en SeccionProgresoActivity. Cada sección lleva su bloque de estado
   (cargando, error con «Reintentar», vacío) y no espera a las demás.
+
+  En Liquid Glass desde GP-285, lote 4b (DEC-070): sin fondo propio, detrás se ve el fondo ambiental
+  que comparte con Entrenar y que pinta MainActivity; las tarjetas son cristal estático y los
+  medallones van sueltos sobre el fondo. No tiene botón principal: el suyo es el «+» de la barra.
 -->
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.cristal.ScrollCristal xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/scrollProgreso"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -23,8 +28,9 @@
 
         <LinearLayout style="@style/Widget.GymProFit.CabeceraPestana">
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 style="@style/Widget.GymProFit.TituloPestana"
+                android:maxLines="1"
                 android:text="@string/progreso_titulo" />
 
             <include
@@ -51,7 +57,7 @@
                 android:id="@+id/estadoResumen"
                 layout="@layout/view_estado" />
 
-            <LinearLayout
+            <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                 android:id="@+id/filaCifras"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -81,7 +87,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginStart="@dimen/espacio_8"
                     android:layout_weight="1" />
-            </LinearLayout>
+            </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
             <!-- Kilos movidos -->
             <LinearLayout
@@ -91,22 +97,23 @@
                 android:layout_marginTop="@dimen/separacion_pestana"
                 android:orientation="vertical">
 
-                <LinearLayout style="@style/Widget.GymProFit.CabeceraSeccion">
+                <es.pmdm.gymprofit.ui.widget.FilaQueSeApila style="@style/Widget.GymProFit.CabeceraSeccion">
 
                     <!-- «Kilos movidos» o, sin kilos en el período, «Series por semana» (GP-249). -->
                     <TextView
                         android:id="@+id/tvKilosTitulo"
                         style="@style/Widget.GymProFit.CabeceraSeccion.Titulo"
                         android:text="@string/progreso_kilos_titulo" />
-                </LinearLayout>
+                </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.GymProFit.Card"
+                <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                    style="@style/Widget.GymProFit.Card.Cristal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/titulo_a_contenido">
 
                     <LinearLayout
+                        android:background="@drawable/bg_cristal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
@@ -133,7 +140,7 @@
                             android:orientation="vertical"
                             android:visibility="gone">
 
-                            <LinearLayout
+                            <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                                 android:id="@+id/filaKilosSemana"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -143,22 +150,31 @@
                                 tools:targetApi="p"
                                 android:orientation="horizontal">
 
-                                <TextView
-                                    android:id="@+id/tvKilosSemana"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:importantForAccessibility="no"
-                                    android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena" />
-
-                                <TextView
-                                    android:id="@+id/tvKilosUnidad"
+                                <LinearLayout
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="@dimen/espacio_8"
                                     android:layout_weight="1"
-                                    android:importantForAccessibility="no"
-                                    android:text="@string/progreso_kilos_semana"
-                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+                                    android:baselineAligned="false"
+                                    android:gravity="bottom"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/tvKilosSemana"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:importantForAccessibility="no"
+                                        android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena" />
+
+                                    <TextView
+                                        android:id="@+id/tvKilosUnidad"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="@dimen/espacio_8"
+                                        android:layout_weight="1"
+                                        android:importantForAccessibility="no"
+                                        android:text="@string/progreso_kilos_semana"
+                                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+                                </LinearLayout>
 
                                 <TextView
                                     android:id="@+id/tvKilosAvance"
@@ -168,7 +184,7 @@
                                     android:importantForAccessibility="no"
                                     android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
                                     android:textColor="?attr/colorOnSurfaceVariant" />
-                            </LinearLayout>
+                            </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
                             <es.pmdm.gymprofit.ui.widget.BarrasKilosView
                                 android:id="@+id/barrasKilosProgreso"
@@ -177,7 +193,7 @@
                                 android:layout_marginTop="@dimen/espacio_12" />
                         </LinearLayout>
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
             </LinearLayout>
 
             <!-- Récords recientes -->
@@ -187,7 +203,7 @@
                 android:layout_marginTop="@dimen/separacion_pestana"
                 android:orientation="vertical">
 
-                <LinearLayout style="@style/Widget.GymProFit.CabeceraSeccion">
+                <es.pmdm.gymprofit.ui.widget.FilaQueSeApila style="@style/Widget.GymProFit.CabeceraSeccion">
 
                     <TextView
                         style="@style/Widget.GymProFit.CabeceraSeccion.Titulo"
@@ -195,30 +211,31 @@
 
                     <TextView
                         android:id="@+id/enlaceRecords"
-                        style="@style/Widget.GymProFit.CabeceraSeccion.Enlace"
+                        style="@style/Widget.GymProFit.CabeceraSeccion.Enlace.Cristal"
                         android:visibility="gone" />
-                </LinearLayout>
+                </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
                 <include
                     android:id="@+id/estadoRecords"
                     layout="@layout/view_estado" />
 
-                <com.google.android.material.card.MaterialCardView
+                <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
                     android:id="@+id/cardRecords"
-                    style="@style/Widget.GymProFit.Card"
+                    style="@style/Widget.GymProFit.Card.Cristal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/titulo_a_contenido"
                     android:visibility="gone">
 
                     <LinearLayout
+                        android:background="@drawable/bg_cristal"
                         android:id="@+id/listaRecords"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:paddingTop="@dimen/espacio_4"
                         android:paddingBottom="@dimen/espacio_4" />
-                </com.google.android.material.card.MaterialCardView>
+                </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
             </LinearLayout>
 
             <!-- Logros: la sección entera sale del relleno de la columna (margen negativo), para
@@ -232,7 +249,7 @@
                 android:layout_marginEnd="@dimen/margen_pantalla_fuera"
                 android:orientation="vertical">
 
-                <LinearLayout
+                <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                     style="@style/Widget.GymProFit.CabeceraSeccion"
                     android:layout_marginStart="@dimen/margen_pantalla"
                     android:layout_marginEnd="@dimen/margen_pantalla">
@@ -243,9 +260,9 @@
 
                     <TextView
                         android:id="@+id/enlaceLogros"
-                        style="@style/Widget.GymProFit.CabeceraSeccion.Enlace"
+                        style="@style/Widget.GymProFit.CabeceraSeccion.Enlace.Cristal"
                         android:text="@string/progreso_ver_todos" />
-                </LinearLayout>
+                </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
                 <include
                     android:id="@+id/estadoLogros"
@@ -255,8 +272,9 @@
                     android:layout_marginStart="@dimen/margen_pantalla"
                     android:layout_marginEnd="@dimen/margen_pantalla" />
 
-                <HorizontalScrollView
+                <es.pmdm.gymprofit.ui.widget.CarruselView
                     android:id="@+id/scrollLogros"
+                    android:focusable="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/titulo_a_contenido"
@@ -264,17 +282,17 @@
                     android:paddingEnd="@dimen/margen_pantalla"
                     android:clipToPadding="false"
                     android:overScrollMode="never"
-                    android:scrollbars="none"
                     android:visibility="gone">
 
                     <LinearLayout
                         android:id="@+id/listaLogros"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:clipChildren="false"
                         android:divider="@drawable/sep_carrusel"
                         android:orientation="horizontal"
                         android:showDividers="middle" />
-                </HorizontalScrollView>
+                </es.pmdm.gymprofit.ui.widget.CarruselView>
             </LinearLayout>
 
             <!-- Tu cuerpo -->
@@ -284,7 +302,7 @@
                 android:layout_marginTop="@dimen/separacion_pestana"
                 android:orientation="vertical">
 
-                <LinearLayout style="@style/Widget.GymProFit.CabeceraSeccion">
+                <es.pmdm.gymprofit.ui.widget.FilaQueSeApila style="@style/Widget.GymProFit.CabeceraSeccion">
 
                     <TextView
                         style="@style/Widget.GymProFit.CabeceraSeccion.Titulo"
@@ -292,17 +310,17 @@
 
                     <TextView
                         android:id="@+id/enlaceApuntarPeso"
-                        style="@style/Widget.GymProFit.CabeceraSeccion.Enlace"
+                        style="@style/Widget.GymProFit.CabeceraSeccion.Enlace.Cristal"
                         android:text="@string/progreso_apuntar_peso" />
-                </LinearLayout>
+                </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
                 <include
                     android:id="@+id/estadoCuerpo"
                     layout="@layout/view_estado" />
 
-                <com.google.android.material.card.MaterialCardView
+                <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
                     android:id="@+id/cardCuerpo"
-                    style="@style/Widget.GymProFit.Card"
+                    style="@style/Widget.GymProFit.Card.Cristal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/titulo_a_contenido"
@@ -311,30 +329,39 @@
                     android:visibility="gone">
 
                     <LinearLayout
+                        android:background="@drawable/bg_cristal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="@dimen/espacio_16">
 
-                        <LinearLayout
+                        <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:baselineAligned="true"
                             android:orientation="horizontal">
 
-                            <TextView
-                                android:id="@+id/tvPesoProgreso"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena" />
-
-                            <TextView
+                            <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/espacio_8"
                                 android:layout_weight="1"
-                                android:text="@string/progreso_unidad_kg"
-                                android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+                                android:baselineAligned="true"
+                                android:baselineAlignedChildIndex="0"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/tvPesoProgreso"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Cifra.Pequena" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/espacio_8"
+                                    android:text="@string/progreso_unidad_kg"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+                            </LinearLayout>
 
                             <TextView
                                 android:id="@+id/tvCambioPeso"
@@ -344,7 +371,7 @@
                                 android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
                                 android:textColor="?attr/colorOnSurfaceVariant"
                                 android:visibility="gone" />
-                        </LinearLayout>
+                        </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
                         <com.github.mikephil.charting.charts.LineChart
                             android:id="@+id/chartPesoProgreso"
@@ -363,7 +390,7 @@
                             android:gravity="center"
                             android:text="@string/grafica_un_peso"
                             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
-                            android:textColor="@color/gp_text_secondary"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:visibility="gone" />
 
                         <TextView
@@ -383,7 +410,7 @@
                             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
                             android:visibility="gone" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
             </LinearLayout>
 
             <!-- Historial -->
@@ -393,7 +420,7 @@
                 android:layout_marginTop="@dimen/separacion_pestana"
                 android:orientation="vertical">
 
-                <LinearLayout style="@style/Widget.GymProFit.CabeceraSeccion">
+                <es.pmdm.gymprofit.ui.widget.FilaQueSeApila style="@style/Widget.GymProFit.CabeceraSeccion">
 
                     <TextView
                         style="@style/Widget.GymProFit.CabeceraSeccion.Titulo"
@@ -401,31 +428,32 @@
 
                     <TextView
                         android:id="@+id/enlaceHistorial"
-                        style="@style/Widget.GymProFit.CabeceraSeccion.Enlace"
+                        style="@style/Widget.GymProFit.CabeceraSeccion.Enlace.Cristal"
                         android:text="@string/inicio_ver_todo" />
-                </LinearLayout>
+                </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
                 <include
                     android:id="@+id/estadoHistorial"
                     layout="@layout/view_estado" />
 
-                <com.google.android.material.card.MaterialCardView
+                <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
                     android:id="@+id/cardHistorial"
-                    style="@style/Widget.GymProFit.Card"
+                    style="@style/Widget.GymProFit.Card.Cristal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/titulo_a_contenido"
                     android:visibility="gone">
 
                     <LinearLayout
+                        android:background="@drawable/bg_cristal"
                         android:id="@+id/listaHistorial"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:paddingTop="@dimen/espacio_4"
                         android:paddingBottom="@dimen/espacio_4" />
-                </com.google.android.material.card.MaterialCardView>
+                </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</es.pmdm.gymprofit.ui.cristal.ScrollCristal>

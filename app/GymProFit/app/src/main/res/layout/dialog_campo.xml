@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  dialog_campo — anotar el peso, una medida o la nota de la última medición (GP-285, lote 4b): el
+  nombre de la medida, un campo con su unidad y «Guardar». Va en una hoja inferior de cristal
+  (HojaCampo sobre HojaCristal, que pone el asa) y sube con el teclado. El campo es plano, que un
+  cristal no va sobre otro. Se desplaza si con la letra grande no cabe.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/margen_pantalla"
+        android:paddingEnd="@dimen/margen_pantalla"
+        android:paddingBottom="@dimen/espacio_12">
+
+        <TextView
+            android:id="@id/tituloHoja"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.GymProFit.Headline" />
+
+        <TextView
+            android:id="@+id/tvPistaCampo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:labelFor="@+id/etCampo"
+            android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <LinearLayout
+            android:id="@+id/cajaCampo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_8"
+            android:addStatesFromChildren="true"
+            android:background="@drawable/bg_campo_en_cristal"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/espacio_20"
+            android:paddingEnd="@dimen/espacio_20">
+
+            <EditText
+                android:id="@id/etCampo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@null"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:minHeight="@dimen/zona_tactil"
+                android:paddingTop="@dimen/espacio_8"
+                android:paddingBottom="@dimen/espacio_8"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="@dimen/text_title" />
+
+            <TextView
+                android:id="@+id/tvUnidadCampo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_8"
+                android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <es.pmdm.gymprofit.ui.widget.BotonMarca
+            android:id="@+id/btnGuardarCampo"
+            style="@style/Widget.GymProFit.Boton.Marca"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_24"
+            android:minHeight="@dimen/zona_tactil"
+            android:text="@string/medicion_guardar" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelarCampo"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_4"
+            android:minHeight="@dimen/zona_tactil"
+            android:text="@string/dialog_cancelar"
+            android:textColor="@color/gp_cristal_acento"
+            android:textSize="@dimen/text_fila" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

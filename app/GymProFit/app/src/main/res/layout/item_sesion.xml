@@ -7,10 +7,10 @@
   Sin papelera: se borra deslizando a la izquierda o con la acción de TalkBack. TalkBack la lee
   de una vez (la rellena SesionAdapter).
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardSesion"
-    style="@style/Widget.GymProFit.Card"
+    style="@style/Widget.GymProFit.Card.Cristal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/espacio_12"
@@ -20,11 +20,12 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_cristal"
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical"
         android:padding="@dimen/espacio_16">
 
-        <LinearLayout
+        <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:baselineAligned="true"
@@ -43,8 +44,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/espacio_8"
                 android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                android:textColor="@color/gp_text_secondary" />
-        </LinearLayout>
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
         <TextView
             android:id="@+id/tvZonasSesion"
@@ -52,7 +53,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-            android:textColor="@color/gp_text_secondary" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <es.pmdm.gymprofit.ui.widget.FilaQueBaja
             android:id="@+id/filaKilosSesion"
@@ -91,6 +92,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/espacio_4"
             android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-            android:textColor="@color/gp_text_secondary" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   bg_hero_pildora — la píldora de la fecha en la cabecera de Apuntar entreno (GP-241, tablero
-  Entreno-B): gp_hero_superficie con radio completo y la capa de pulsar de la tarjeta protagonista.
+  Entreno-B): plana sobre el cristal de la tarjeta (GP-285, lote 4a), con radio completo.
 -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/capa_hero">
+    android:color="@color/tarjeta_capa">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/gp_hero_superficie" />
+            <solid android:color="@color/gp_cristal_boton" />
             <corners android:radius="999dp" />
         </shape>
     </item>

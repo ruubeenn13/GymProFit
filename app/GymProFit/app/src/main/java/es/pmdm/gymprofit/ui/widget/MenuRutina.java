@@ -88,7 +88,7 @@ public final class MenuRutina {
                             () -> eliminar(act, rutina, alCambiar))));
         }
 
-        UIHelper.mostrarMenuAnclado(act, ancla, rutina.getNombre(), acciones);
+        HojaMenu.mostrar(act, rutina.getNombre(), acciones);
     }
 
     // Activa o desactiva una plantilla (solo ADMIN).

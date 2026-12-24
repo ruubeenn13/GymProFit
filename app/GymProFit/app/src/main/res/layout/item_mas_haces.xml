@@ -3,8 +3,8 @@
   item_mas_haces — una tarjeta de «Los que más haces» (GP-216, tablero 29): foto, nombre y tu
   marca en dorado (o, si no hay récord, las veces). 150 dp de ancho en el carrusel.
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/Widget.GymProFit.Card.Pequena"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.GymProFit.Card.Cristal.Tile"
     android:layout_width="150dp"
     android:layout_height="wrap_content"
     android:clickable="true"
@@ -13,13 +13,15 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:background="@drawable/bg_cristal_tile"
+        android:clipToOutline="true">
 
         <ImageView
             android:id="@+id/ivMasHaces"
             android:layout_width="match_parent"
             android:layout_height="100dp"
-            android:background="?attr/colorSurfaceVariant"
+            android:background="@color/gp_cristal_icono_fondo"
             android:contentDescription="@null"
             android:scaleType="centerCrop"
             android:src="@drawable/ic_body_full" />
@@ -33,12 +35,10 @@
             android:paddingEnd="@dimen/espacio_12"
             android:paddingBottom="@dimen/espacio_12">
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 android:id="@+id/tvMasHacesNombre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="2"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_enlace_seccion"
                 android:textStyle="bold" />
@@ -48,8 +48,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="@color/gp_gold_text"
+                android:textColor="@color/gp_cristal_oro"
                 android:textSize="@dimen/text_eyebrow" />
         </LinearLayout>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

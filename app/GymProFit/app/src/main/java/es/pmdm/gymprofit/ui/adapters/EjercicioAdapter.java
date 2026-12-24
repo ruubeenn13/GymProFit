@@ -87,7 +87,7 @@ public class EjercicioAdapter extends RecyclerView.Adapter<EjercicioAdapter.View
         String nivel = UIHelper.traducirNivel(ctx, ejercicio.getDificultad());
         holder.tvNivel.setText(nivel);
         holder.puntoNivel.setBackgroundTintList(ColorStateList.valueOf(
-                ContextCompat.getColor(ctx, NivelColor.de(ejercicio.getDificultad()))));
+                ContextCompat.getColor(ctx, NivelColor.sobreCristal(ejercicio.getDificultad()))));
 
         holder.itemView.setBackgroundResource(fondo(position));
         holder.itemView.setContentDescription(ctx.getString(R.string.biblioteca_fila_a11y,
@@ -113,14 +113,36 @@ public class EjercicioAdapter extends RecyclerView.Adapter<EjercicioAdapter.View
         }
     }
 
+    /**
+     * La tarjeta de cristal de la lista (GP-285, lote 4a): de una pieza, por detrás de las filas.
+     *
+     * @param ctx    el de la lista, con el tema de cristal.
+     * @param encima cuántos elementos van antes que las filas (la cabecera de la Biblioteca).
+     */
+    @NonNull
+    public RecyclerView.ItemDecoration tarjeta(@NonNull Context ctx, int encima) {
+        int sangria = ctx.getResources().getDimensionPixelSize(R.dimen.fila_padding_horizontal)
+                + ctx.getResources().getDimensionPixelSize(R.dimen.miniatura_ejercicio)
+                + ctx.getResources().getDimensionPixelSize(R.dimen.fila_icono_a_texto);
+        return new TarjetaGrupoCristal(ctx, posicion -> rol(posicion - encima), sangria);
+    }
+
+    // Qué papel tiene la fila en la tarjeta.
+    private int rol(int pos) {
+        if (pos < 0 || pos >= ejercicios.size()) return TarjetaGrupoCristal.SIN_TARJETA;
+        if (ejercicios.size() == 1) return TarjetaGrupoCristal.SOLA;
+        if (pos == 0) return TarjetaGrupoCristal.PRIMERA;
+        return pos == ejercicios.size() - 1 ? TarjetaGrupoCristal.ULTIMA : TarjetaGrupoCristal.MEDIA;
+    }
+
     // Primera, media, última o sola dentro de la tarjeta de la lista.
     private int fondo(int pos) {
         boolean antes = pos > 0;
         boolean despues = pos + 1 < ejercicios.size();
-        if (antes && despues) return R.drawable.bg_grupo_media;
-        if (antes) return R.drawable.bg_grupo_ultima;
-        if (despues) return R.drawable.bg_grupo_primera;
-        return R.drawable.bg_grupo_solo;
+        if (antes && despues) return R.drawable.bg_cristal_fila_media;
+        if (antes) return R.drawable.bg_cristal_fila_ultima;
+        if (despues) return R.drawable.bg_cristal_fila_primera;
+        return R.drawable.bg_cristal_fila_solo;
     }
 
     @Override

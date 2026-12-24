@@ -45,6 +45,8 @@ import es.pmdm.gymprofit.network.RecordApi;
 import es.pmdm.gymprofit.network.RutinaApi;
 import es.pmdm.gymprofit.network.SesionApi;
 import es.pmdm.gymprofit.ui.adapters.EjercicioAdapter;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
+import es.pmdm.gymprofit.ui.widget.FilaQueSeApila;
 import es.pmdm.gymprofit.utils.EjercicioNavHelper;
 import es.pmdm.gymprofit.utils.FechaUtils;
 import es.pmdm.gymprofit.utils.Marcas;
@@ -62,7 +64,7 @@ import es.pmdm.gymprofit.utils.Zonas;
 // ============================================================
 // DetalleRutinaActivity — detalle de una rutina (GP-216, tablero 32).
 //
-// Cabecera protagonista con el nombre, de qué programa es y qué día del ciclo (si lo es), las
+// Cabecera (tarjeta héroe) con el nombre, de qué programa es y qué día del ciclo (si lo es), las
 // series por zona y la última vez que se hizo; debajo, cada ejercicio con su pauta, el descanso
 // y tu última marca (en dorado si fue el récord vigente); «Empezar» fijo abajo. Editar solo en
 // las rutinas propias.
@@ -122,8 +124,7 @@ public class DetalleRutinaActivity extends AppCompatActivity {
         rutinaUsuarioId = getIntent().getIntExtra("usuarioId", -1);
         programaNombre  = getIntent().getStringExtra(EXTRA_PROGRAMA_NOMBRE);
 
-        findViewById(R.id.btnAtras).setOnClickListener(v -> finish());
-        es.pmdm.gymprofit.ui.widget.BarraSuperior.enlazar(findViewById(R.id.scrollPantalla), findViewById(R.id.barraSuperior));
+        PantallaCristal.montar(this, findViewById(R.id.scrollPantalla)).soloVolver().alVolver(this::finish);
         editarLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -272,6 +273,7 @@ public class DetalleRutinaActivity extends AppCompatActivity {
         cont.setVisibility(orden.isEmpty() ? View.GONE : View.VISIBLE);
         LayoutInflater inflater = LayoutInflater.from(cont.getContext());
         StringBuilder voz = new StringBuilder();
+        List<FilaQueSeApila> filas = new ArrayList<>();
         for (Map.Entry<Zonas.Zona, Integer> e : orden) {
             View fila = inflater.inflate(R.layout.item_zona_rutina, cont, false);
             ((TextView) fila.findViewById(R.id.tvZonaNombre)).setText(e.getKey().titulo);
@@ -279,9 +281,11 @@ public class DetalleRutinaActivity extends AppCompatActivity {
             ((TextView) fila.findViewById(R.id.tvZonaSeries)).setText(series);
             ((LinearLayout.LayoutParams) fila.findViewById(R.id.rellenoZona).getLayoutParams()).weight = e.getValue() / (float) max;
             cont.addView(fila);
+            filas.add((FilaQueSeApila) fila);
             if (voz.length() > 0) voz.append(", ");
             voz.append(getString(e.getKey().titulo)).append(' ').append(series);
         }
+        FilaQueSeApila.igualar(filas.toArray(new FilaQueSeApila[0]));
         cont.setContentDescription(getString(R.string.detalle_rutina_zona_a11y, voz));
     }
 
@@ -289,7 +293,7 @@ public class DetalleRutinaActivity extends AppCompatActivity {
     private void pintarFilas() {
         LinearLayout lista = findViewById(R.id.listaEjerciciosRutina);
         lista.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
+        LayoutInflater inflater = LayoutInflater.from(lista.getContext());
         int n = 0;
         for (RutinaEjercicio re : relaciones) {
             n++;
@@ -316,8 +320,7 @@ public class DetalleRutinaActivity extends AppCompatActivity {
             lista.addView(fila);
             if (n < relaciones.size()) {
                 View raya = new View(this);
-                raya.setBackgroundColor(com.google.android.material.color.MaterialColors.getColor(raya,
-                        com.google.android.material.R.attr.colorSurfaceVariant));
+                raya.setBackgroundColor(ContextCompat.getColor(this, R.color.gp_cristal_divisor));
                 raya.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, Math.round(getResources().getDisplayMetrics().density));
@@ -361,7 +364,7 @@ public class DetalleRutinaActivity extends AppCompatActivity {
     private void pintarMarcas() {
         if (!ultimasListas || !recordsListos || (isFinishing() || isDestroyed())) return;
         LinearLayout lista = findViewById(R.id.listaEjerciciosRutina);
-        int oro = ContextCompat.getColor(this, R.color.gp_gold_text);
+        int oro = ContextCompat.getColor(this, R.color.gp_cristal_oro);
         for (int i = 0; i < lista.getChildCount(); i++) {
             View fila = lista.getChildAt(i);
             if (!(fila.getTag() instanceof Integer)) continue;
@@ -391,7 +394,7 @@ public class DetalleRutinaActivity extends AppCompatActivity {
                 tv.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_ms_trophy_fill, 0, 0, 0);
                 tv.setCompoundDrawablePadding(Math.round(4 * getResources().getDisplayMetrics().density));
                 tv.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(
-                        ContextCompat.getColor(this, R.color.gp_gold)));
+                        ContextCompat.getColor(this, R.color.gp_cristal_oro)));
                 int d = Math.round(16 * getResources().getDisplayMetrics().density);
                 android.graphics.drawable.Drawable ic = tv.getCompoundDrawablesRelative()[0];
                 if (ic != null) ic.setBounds(0, 0, d, d);

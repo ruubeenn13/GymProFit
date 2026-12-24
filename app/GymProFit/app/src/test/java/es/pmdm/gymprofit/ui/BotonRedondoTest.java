@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 // resaltado de la selección, no parte del diseño. Se le había dado un fondo propio
 // que pisaba el del estilo. Este test lee res/layout y exige que ninguna vista con
 // el estilo Widget.GymProFit.BotonRedondo cambie su fondo: el círculo es el del
-// estilo, en todas.
+// estilo, en todas. Desde GP-285 (lote 4a) los que quedan son la variante de cristal.
 // ============================================================
 public class BotonRedondoTest {
 
@@ -39,7 +39,7 @@ public class BotonRedondoTest {
                 Matcher m = ELEMENTO.matcher(new String(Files.readAllBytes(f), StandardCharsets.UTF_8));
                 while (m.find()) {
                     String atributos = m.group(2);
-                    if (!atributos.contains("style=\"@style/Widget.GymProFit.BotonRedondo\"")) continue;
+                    if (!atributos.contains("style=\"@style/Widget.GymProFit.BotonRedondo")) continue;
                     vistos++;
                     if (atributos.contains("android:background=")) {
                         fallos.add(f.getFileName() + ": " + m.group(1) + " cambia el fondo del botón redondo");
