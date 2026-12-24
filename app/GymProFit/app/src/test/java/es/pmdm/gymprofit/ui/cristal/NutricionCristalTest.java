@@ -17,7 +17,6 @@ import java.nio.file.Paths;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 
-import es.pmdm.gymprofit.utils.NavTabs;
 
 // ============================================================
 // NutricionCristalTest — el diario y una comida están montados como pide Liquid Glass (GP-285,
@@ -89,10 +88,6 @@ public class NutricionCristalTest {
 
     @Test
     public void nutricion_tiene_su_fondo_ambiental_en_la_pestana_y_en_la_comida() throws Exception {
-        assertTrue(NavTabs.conFondoAmbiental(NavTabs.INICIO));
-        assertTrue(NavTabs.conFondoAmbiental(NavTabs.NUTRICION));
-        assertTrue("desde el lote 4a", NavTabs.conFondoAmbiental(NavTabs.ENTRENAR));
-        assertFalse(NavTabs.conFondoAmbiental(NavTabs.PROGRESO));
         assertTrue(java("ui/activities/MainActivity.java").contains("FondoAmbiental.nutricion("));
         String comida = java("ui/activities/ComidaActivity.java");
         assertTrue(comida.contains("FondoAmbiental.nutricion("));

@@ -67,19 +67,25 @@ public class EntrenarCristalTest {
 
     @Test
     public void nada_conserva_la_tarjeta_ni_la_barra_opacas() throws IOException {
-        List<String> fallos = new ArrayList<>();
         List<String> todos = new ArrayList<>(PRINCIPAL.keySet());
         Collections.addAll(todos, PIEZAS);
+        List<String> fallos = opacos(todos);
+        assertEquals(String.join("\n", fallos), 0, fallos.size());
+    }
+
+    // Lo opaco que queda en esos layouts, uno por línea.
+    static List<String> opacos(List<String> layouts) throws IOException {
+        List<String> fallos = new ArrayList<>();
         // Tampoco la barra de Material (dos lentejas oscuras en la pista) ni un carrusel sin fundido.
         Pattern opaco = Pattern.compile("@style/Widget\\.GymProFit\\.Card(\\.Pequena|\\.Protagonista)?\"|@drawable/bg_barra_inferior"
                 + "|MaterialToolbar|@style/Widget\\.GymProFit\\.BotonPildora[.\\w]*\"|@drawable/bg_grupo_\\w+|@drawable/bg_tarjeta_\\w+"
                 + "|\\?attr/colorSurface(Variant)?\"|\\?attr/colorPrimary(Container)?\""
                 + "|LinearProgressIndicator|<HorizontalScrollView");
-        for (String l : todos) {
+        for (String l : layouts) {
             Matcher m = opaco.matcher(texto(l));
             while (m.find()) fallos.add(l + ": " + m.group());
         }
-        assertEquals(String.join("\n", fallos), 0, fallos.size());
+        return fallos;
     }
 
     @Test
@@ -107,7 +113,7 @@ public class EntrenarCristalTest {
     }
 
     // Los ids de los botones principales de un layout y de lo que incluye, en orden.
-    private static void principales(Element e, List<String> ids) throws Exception {
+    static void principales(Element e, List<String> ids) throws Exception {
         if (e.getTagName().endsWith(".BotonMarca")) {
             ids.add(e.getAttributeNS(ANDROID, "id").replaceFirst("@\\+?id/", ""));
         }
@@ -118,24 +124,26 @@ public class EntrenarCristalTest {
         }
     }
 
-    private static Element raiz(String layout) throws Exception {
+    static Element raiz(String layout) throws Exception {
         DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
         f.setNamespaceAware(true);
         return f.newDocumentBuilder().parse(LAYOUT.resolve(layout + ".xml").toFile()).getDocumentElement();
     }
 
-    private static String texto(String layout) throws IOException {
+    static String texto(String layout) throws IOException {
         return new String(Files.readAllBytes(LAYOUT.resolve(layout + ".xml")), StandardCharsets.UTF_8)
                 .replaceAll("(?s)<!--.*?-->", "");
     }
 
-    // Con pie fijo y algo que escribir, la ventana tiene que avisar del teclado: sin adjustResize
+    // Con pie fijo, o una hoja, y algo que escribir, la ventana tiene que avisar del teclado: sin adjustResize
     // Android la desplaza entera (o la deja igual), no da su alto y el botón principal queda debajo.
     @Test
     public void con_pie_y_campos_la_ventana_avisa_del_teclado() throws Exception {
         String manifiesto = new String(Files.readAllBytes(LAYOUT.getParent().resolveSibling("AndroidManifest.xml")), StandardCharsets.UTF_8);
         List<String> sin = new ArrayList<>();
-        for (String actividad : new String[]{ "RegistrarSesionActivity", "TuRutinaActivity", "AnadirEjerciciosActivity" }) {
+        for (String actividad : new String[]{ "RegistrarSesionActivity", "TuRutinaActivity", "AnadirEjerciciosActivity",
+                // La hoja de anotar una medida sube con el teclado (HojaCampo, lote 4b).
+                "SeccionProgresoActivity", "MainActivity" }) {
             int i = manifiesto.indexOf(".ui.activities." + actividad + "\"");
             String bloque = manifiesto.substring(i, manifiesto.indexOf(">", i));
             if (!bloque.contains("adjustResize")) sin.add(actividad);

@@ -87,12 +87,19 @@ public class FilaQueSeApila extends LinearLayout {
     // Lo que hace falta para que vayan en fila sin partir ninguna palabra.
     private int pide() {
         int total = 0;
+        // Los de ancho 0 y peso se reparten lo que queda según su peso: manda el que más pide
+        // por cada parte, no la suma (tres cifras iguales, y una se llama «achievements»).
+        float partes = 0f, porParte = 0f;
         for (int i = 0; i < enFila.length; i++) {
             View v = getChildAt(i);
             if (v.getVisibility() == GONE) continue;
             LayoutParams lp = (LayoutParams) v.getLayoutParams();
             total += enFila[i][1] + lp.getMarginEnd();
-            if (pesos[i] > 0) total += palabraMasAncha(v);
+            if (pesos[i] > 0 && enFila[i][0] == 0) {
+                partes += pesos[i];
+                porParte = Math.max(porParte, palabraMasAncha(v) / pesos[i]);
+            }
+            else if (pesos[i] > 0) total += palabraMasAncha(v);
             else if (enFila[i][0] >= 0) {
                 // Un ancho fijo no crece: si su palabra no cabe en él, en fila no puede ir.
                 if (palabraMasAncha(v) > enFila[i][0]) return Integer.MAX_VALUE;
@@ -104,10 +111,11 @@ public class FilaQueSeApila extends LinearLayout {
                 total += v.getMeasuredWidth();
             }
         }
-        return total;
+        return total + (int) Math.ceil(partes * porParte);
     }
 
-    // El ancho de la palabra más ancha de una vista o de lo que lleve dentro (un grupo, en columna).
+    // El ancho de la palabra más ancha de una vista o de lo que lleve dentro: un grupo en columna,
+    // el de su hijo más ancho; uno en fila (una cifra y su unidad), el de todos seguidos.
     private static int palabraMasAncha(@NonNull View v) {
         if (v.getVisibility() == GONE) return 0;
         int ancho = v.getMinimumWidth();
@@ -119,9 +127,19 @@ public class FilaQueSeApila extends LinearLayout {
             }
         } else if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
+            boolean enFila = g instanceof LinearLayout && ((LinearLayout) g).getOrientation() == HORIZONTAL;
+            int dentro = 0;
             for (int i = 0; i < g.getChildCount(); i++) {
-                ancho = Math.max(ancho, palabraMasAncha(g.getChildAt(i)) + g.getPaddingLeft() + g.getPaddingRight());
+                View hijo = g.getChildAt(i);
+                int suyo = palabraMasAncha(hijo);
+                if (enFila && hijo.getVisibility() != GONE) {
+                    MarginLayoutParams lp = (MarginLayoutParams) hijo.getLayoutParams();
+                    dentro += suyo + lp.getMarginStart() + lp.getMarginEnd();
+                } else {
+                    dentro = Math.max(dentro, suyo);
+                }
             }
+            ancho = Math.max(ancho, dentro + g.getPaddingLeft() + g.getPaddingRight());
         }
         return ancho;
     }

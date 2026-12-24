@@ -201,12 +201,12 @@ public class EntrenarSinPartirTest {
         });
     }
 
-    private static boolean es(Context c) {
+    static boolean es(Context c) {
         return c.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("es");
     }
 
     // Infla, pone los textos (parejas id, texto; los enseña si estaban ocultos), mide y comprueba.
-    private static void ver(Context c, LayoutInflater inflador, int layout, int ancho, String donde, Object... textos) {
+    static void ver(Context c, LayoutInflater inflador, int layout, int ancho, String donde, Object... textos) {
         View raiz = inflador.inflate(layout, new FrameLayout(c), false);
         for (int i = 0; i < textos.length; i += 2) {
             TextView t = raiz.findViewById((Integer) textos[i]);
@@ -222,11 +222,11 @@ public class EntrenarSinPartirTest {
         comprobarTextos(raiz, c.getResources().getResourceEntryName(layout) + " " + donde);
     }
 
-    private interface Pantalla {
+    interface Pantalla {
         void comprobar(Context c, LayoutInflater inflador, int ancho, String donde);
     }
 
-    private void recorrer(Pantalla pantalla) {
+    static void recorrer(Pantalla pantalla) {
         List<String> fallos = new ArrayList<>();
         for (String idioma : new String[]{ "es", "en" }) {
             for (float letra : LETRAS) {

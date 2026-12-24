@@ -145,7 +145,7 @@ public class PulidoTest {
     public void medidasYLasListasDeVerTodo() throws IOException {
         String m = leer(RES.resolve("layout/fragment_medidas.xml"));
         assertFalse("los chevrones sin alpha", m.contains("android:alpha=\"0.4\""));
-        assertEquals(8, cuenta(m, "app:tint=\"@color/gp_stroke\""));
+        assertEquals(8, cuenta(m, "app:tint=\"?attr/colorOnSurfaceVariant\""));
         for (String l : new String[]{ "fragment_records", "fragment_logros", "fragment_historial" }) {
             assertTrue(l, leer(RES.resolve("layout/" + l + ".xml")).contains("android:paddingStart=\"@dimen/margen_pantalla\""));
         }

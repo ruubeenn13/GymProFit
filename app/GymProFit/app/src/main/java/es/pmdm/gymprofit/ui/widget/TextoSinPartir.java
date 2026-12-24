@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Build;
 import android.text.Layout;
 import android.text.StaticLayout;
+import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -360,10 +361,23 @@ public class TextoSinPartir extends AppCompatTextView {
         while (tamano > minimoPx) {
             medidor.setTextSize(tamano);
             float masAncha = 0f;
-            for (String p : palabras) masAncha = Math.max(masAncha, medidor.measureText(p));
+            if (texto instanceof Spanned) masAncha = palabraMasAncha((Spanned) texto, medidor);
+            else for (String p : palabras) masAncha = Math.max(masAncha, medidor.measureText(p));
             if (masAncha <= ancho) return tamano;
             tamano = Math.max(minimoPx, tamano - 1f);
         }
         return minimoPx;
+    }
+
+    // Con tramos de otro tamaño («75+» más grande que su «min»), cada palabra mide lo que se pinta.
+    private static float palabraMasAncha(@NonNull Spanned texto, @NonNull TextPaint medidor) {
+        float ancho = 0f;
+        for (int i = 0, inicio = 0; i <= texto.length(); i++) {
+            // Un espacio duro une; Character.isWhitespace no lo cuenta como espacio.
+            if (i < texto.length() && !Character.isWhitespace(texto.charAt(i))) continue;
+            if (i > inicio) ancho = Math.max(ancho, Layout.getDesiredWidth(texto, inicio, i, medidor));
+            inicio = i + 1;
+        }
+        return ancho;
     }
 }

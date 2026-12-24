@@ -1410,6 +1410,17 @@ Capturas aprobadas por el propietario (01-12-2026, PR #158). Los fotogramas, con
 
 Fotogramas: sin medir, con la excepción del 22-12-2026 (ver «Medida de fotogramas»).
 
+**Actualización (GP-285, lote 4b, 22-12-2026): Progreso.** La pestaña, las listas de Récords, Logros, Medidas e Historial, sus gráficas y la hoja de anotar peso y medidas pasan a Liquid Glass. Tampoco hay maqueta. La lógica, los textos y los datos no cambian. Lo que se decide:
+
+- **Progreso comparte el fondo de Entrenar**: es la otra cara de lo mismo, y un cuarto fondo no diría nada.
+- **Una pantalla que solo se mira no lleva botón principal.** Ni la pestaña ni las listas lo tienen; «Guardar», en la hoja, sí.
+- **Anotar el peso o una medida es una hoja de la pantalla**, no un diálogo: lleva las mismas reglas que las de Entrenar y es el único cristal vivo nuevo del lote 4b.
+- **Un solo dorado para lo conseguido**, el de Inicio: el récord más reciente y los logros conseguidos. Una cifra de cero récords no se dora.
+- **Lo que sale al deslizar una tarjeta de cristal va a su lado, no debajo.**
+- **El selector de opciones ya no parte palabras por sílabas** (cambia lo de GP-224): encoge todas las opciones a la vez.
+
+Fotogramas: sin medir, con la misma excepción.
+
 **Consecuencias.** Hay dos sistemas de tarjeta conviviendo hasta que pasen todas las pantallas, y la barra de cristal flota ya sobre pestañas que aún son opacas. El contenido pasa por debajo de la barra, así que cada pestaña lleva relleno inferior y un foco de teclado o de TalkBack puede caer en algo que queda debajo. Sobre cristal no valen `gp_primary` ni `gp_text_secondary` como texto: los colores salen del tema de cristal. Lo que se infla por código se infla con el contexto de su padre. El componente es nuestro y hay que mantenerlo: `RenderNode`, `RenderEffect` y AGSL son API públicas y estables, pero una versión nueva de Android se prueba en los tres niveles. Ningún nivel empeora los fotogramas lentos de forma apreciable en los tres emuladores (API 36, 0,73 % → 0,82 %; API 32, 0,73 % → 1,2 %; API 24, 0,0 % → 0,0 %), así que ninguno baja de nivel de salida. Son cifras de emulador con la GPU del equipo: sirven para comparar antes y después, no para predecir un móvil lento; para eso está el vigía. (Desde el 01-12-2026 tampoco se usan para comparar el coste de GPU: ver «Medida de fotogramas».)
 
 **Qué la invalidaría.** Que mantener el componente cueste más que depender de una librería (por ejemplo, que una versión de Android rompa `RenderNode` con efecto y la librería ya lo tenga resuelto); que el vigía baje de nivel en móviles corrientes, lo que diría que el nivel 1 es demasiado caro tal como está; o un rediseño de marca posterior. Las reglas de legibilidad no caducan con el diseño: valen para el que venga.

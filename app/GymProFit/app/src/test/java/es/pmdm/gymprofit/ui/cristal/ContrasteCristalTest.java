@@ -225,6 +225,43 @@ public class ContrasteCristalTest {
         if (!fallos.isEmpty()) fail(String.join("\n", fallos));
     }
 
+    // Progreso y sus cuatro listas (lote 4b): el mismo fondo ambiental que Entrenar.
+    @Test
+    public void progreso_se_lee_en_los_dos_temas() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            Set<Integer> fondo = t.fondoSesion();
+            Set<Integer> tarjeta = t.capas(fondo, CRISTAL);
+            // Los logros van sueltos sobre el fondo: su círculo pendiente y su canto.
+            Set<Integer> pendiente = t.capas(fondo, new String[]{ "gp_cristal_boton" });
+            t.medir("progreso, glifo de un logro pendiente", "gp_cristal_texto_2", pendiente, GRANDE, fallos);
+            t.medirCompuesto("progreso, canto de un logro pendiente", "gp_cristal_busqueda_borde", fondo, GRANDE, fallos);
+            // Lo conseguido: el círculo dorado, igual en todas partes.
+            t.medir("progreso, glifo sobre el dorado", "gp_gold_container", Collections.singleton(t.color("gp_gold")), GRANDE, fallos);
+            // Lo que no es de hoy ni está conseguido: círculo de cristal en la tarjeta.
+            t.medir("progreso, glifo de una fila", "gp_cristal_texto",
+                    t.capas(tarjeta, new String[]{ "gp_cristal_icono_fondo" }), GRANDE, fallos);
+            // Tarjetas: textos, la mejora de la semana, los récords y el valor por apuntar.
+            for (String texto : new String[]{ "gp_cristal_texto", "gp_cristal_texto_2", "gp_cristal_oro", "gp_cristal_exito",
+                    "gp_cristal_acento" }) {
+                t.medir("progreso, tarjeta", texto, tarjeta, TEXTO, fallos);
+            }
+            // La línea del peso y el avance de un logro.
+            t.medir("progreso, línea del peso", "gp_cristal_proteinas", tarjeta, GRANDE, fallos);
+            t.medir("progreso, avance contra la tarjeta", "gp_cristal_grafico", tarjeta, GRANDE, fallos);
+            t.medir("progreso, avance contra su pista", "gp_cristal_grafico",
+                    t.capas(tarjeta, new String[]{ "gp_cristal_pista" }), GRANDE, fallos);
+            // La cifra de récords, dorada, y su rótulo.
+            Set<Integer> oro = t.capas(fondo, ORO);
+            t.medir("progreso, cifra de récords", "gp_cristal_oro_cifra", oro, GRANDE, fallos);
+            t.medir("progreso, rótulo de récords", "gp_cristal_texto", oro, TEXTO, fallos);
+            // «Borrar» al deslizar una sesión, opaco.
+            t.medir("progreso, borrar al deslizar", "gp_error", Collections.singleton(t.color("gp_error_container")), TEXTO, fallos);
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
     // Los paneles de cristal vivo de Entrenar (el pie, el buscador y las hojas), en los tres niveles.
     @Test
     public void los_paneles_vivos_de_entrenar_se_leen_en_los_tres_niveles() throws IOException {

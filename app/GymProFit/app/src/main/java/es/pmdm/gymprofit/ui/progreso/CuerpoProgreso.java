@@ -28,12 +28,12 @@ import es.pmdm.gymprofit.model.usuario.Usuario;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.MedicionApi;
+import es.pmdm.gymprofit.ui.widget.HojaCampo;
 import es.pmdm.gymprofit.utils.AvisosCuenta;
 import es.pmdm.gymprofit.utils.CambioPeso;
 import es.pmdm.gymprofit.utils.EjeFechas;
 import es.pmdm.gymprofit.utils.ChartStyler;
 import es.pmdm.gymprofit.utils.FechaUtils;
-import es.pmdm.gymprofit.utils.InputDialog;
 import es.pmdm.gymprofit.utils.LoadingDialog;
 import es.pmdm.gymprofit.utils.MedicionHoy;
 import es.pmdm.gymprofit.utils.Numeros;
@@ -251,9 +251,8 @@ final class CuerpoProgreso {
         if (!fragment.isAdded() || !medicionesListas) return;
         String inicial = ultima != null && ultima.getPeso() > 0
                 ? String.format(FechaUtils.localeDeLaApp(fragment.requireContext()), "%.1f", ultima.getPeso()) : null;
-        InputDialog.numerico(fragment.requireActivity(), fragment.getString(R.string.perfil_peso),
-                fragment.getString(R.string.dialogo_nuevo_valor), inicial, fragment.getString(R.string.progreso_unidad_kg),
-                valor -> guardar(valor));
+        HojaCampo.numero(fragment.requireActivity(), fragment.getString(R.string.perfil_peso), inicial,
+                fragment.getString(R.string.progreso_unidad_kg), this::guardar);
     }
 
     private void guardar(String valor) {

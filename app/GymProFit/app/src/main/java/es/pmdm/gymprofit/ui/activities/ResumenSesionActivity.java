@@ -372,13 +372,17 @@ public class ResumenSesionActivity extends AppCompatActivity {
             // Sobre el dorado, el texto principal: el secundario no llega a 4,5:1 (DEC-070).
             tvDetalle.setTextColor(color(com.google.android.material.R.attr.colorOnSurface));
             tvDetalle.setVisibility(antes == null ? View.GONE : View.VISIBLE);
-            View raya = fila.findViewById(R.id.divRecord);
-            raya.setBackgroundColor(ColorUtils.setAlphaComponent(oro, 77));
-            raya.setVisibility(i == records.size() - 1 ? View.GONE : View.VISIBLE);
             // Aquí la fila solo informa: no lleva a ningún sitio.
             fila.setClickable(false);
             fila.setFocusable(true);
             fila.setContentDescription(getString(R.string.record_a11y, nombre, marca, antes != null ? antes : ""));
+            if (i > 0) {
+                View raya = new View(this);
+                raya.setBackgroundColor(ColorUtils.setAlphaComponent(oro, 77));
+                contenedor.addView(raya, new android.widget.LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        getResources().getDimensionPixelSize(R.dimen.separador_alto)));
+            }
             contenedor.addView(fila);
             // Uno detrás de otro, para que cada récord se vea celebrar (momento 12).
             Movimiento.celebrarRecord((android.view.ViewGroup) fila, trofeo, oro, claro, 400L + 300L * orden++);
