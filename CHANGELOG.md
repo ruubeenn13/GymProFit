@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `04deac3a` | build(api): Tomcat 10.1.63, Netty 4.1.142, HttpClient 5.6.6, HttpCore 5.4.4 y Jackson 2.21.10 (GP-322). |
 | `dfdd67cb` | fix(android): en la Biblioteca y en «Añadir ejercicios», a los lados del panel del buscador ya no asoma la lista cortada (GP-285, lote 4a). |
 | `cd68876d` | fix(android): en Medidas, «Añadir» sale en naranja en todas las filas, y un valor o una nota ya apuntados, no (GP-285, lote 4b). |
 | `7c208bd6` | fix(android): junto a una hoja de cristal, el contenido de detrás se desvanece en lugar de salir partido contra su canto, y el cursor de los campos ya no es dorado (GP-285, lote 4a). |
