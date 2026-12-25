@@ -6,6 +6,7 @@ import android.view.View;
 
 import com.google.android.material.button.MaterialButton;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
@@ -28,6 +29,7 @@ public class BienvenidaActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bienvenida);
+        PantallaCristal.montar(this, findViewById(R.id.scrollBienvenida));
 
         MaterialButton idioma = findViewById(R.id.btnIdioma);
         boolean ingles = "en".equals(FechaUtils.localeDeLaApp(this).getLanguage());

@@ -12,6 +12,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.HashMap;
 import java.util.Map;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
@@ -20,7 +21,6 @@ import es.pmdm.gymprofit.utils.LoadingDialog;
 import es.pmdm.gymprofit.utils.PoliticaCuenta;
 import es.pmdm.gymprofit.utils.UIHelper;
 import es.pmdm.gymprofit.utils.UiFeedback;
-import com.google.android.material.appbar.MaterialToolbar;
 
 // ============================================================
 // RecuperarPasswordActivity — recuperar una contraseña olvidada.
@@ -79,7 +79,9 @@ public class RecuperarPasswordActivity extends AppCompatActivity {
 
     // Cablea volver, pedir el código, reenviarlo y restablecer la contraseña.
     private void configurarEventos() {
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        PantallaCristal.montar(this, findViewById(R.id.scrollPantalla))
+                .titulo(getString(R.string.recuperar_titulo))
+                .alVolver(this::finish);
         findViewById(R.id.btnEnviarCodigo).setOnClickListener(v -> pedirCodigo());
         findViewById(R.id.btnReenviar).setOnClickListener(v -> reenviarCodigo());
         findViewById(R.id.btnRestablecer).setOnClickListener(v -> restablecer());

@@ -123,7 +123,8 @@
         <!-- Tus datos y objetivos (GP-216; antes Editar perfil), logros y mediciones corporales -->
         <activity
             android:name=".ui.activities.TusDatosActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
         <!-- Sesiones de entrenamiento -->
         <activity
             android:name=".ui.activities.RegistrarSesionActivity"
@@ -184,12 +185,14 @@
         </activity>
         <activity
             android:name=".ui.activities.LoginActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
 
         <!-- Recuperación de contraseña olvidada; se abre desde el login -->
         <activity
             android:name=".ui.activities.RecuperarPasswordActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
         <!-- Nutrición: comidas y alimentos (registro, alta y administración) -->
         <activity android:name=".ui.activities.ComidaActivity" android:exported="false" />
         <activity android:name=".ui.activities.AnadirAlimentoActivity" android:exported="false" />
@@ -218,7 +221,8 @@
             android:theme="@style/Theme.GymProFit.ConBarra"
             tools:replace="android:theme" />
         <!-- Borrado definitivo de la cuenta (GP-008); se abre desde Perfil y ajustes -->
-        <activity android:name=".ui.activities.EliminarCuentaActivity" android:exported="false" />
+        <activity android:name=".ui.activities.EliminarCuentaActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
         <!-- Perfil y ajustes (GP-216; antes Ajustes, GP-105) y lo que cuelga de él: se abre con el
              avatar de las cuatro pestañas. -->
         <activity android:name=".ui.activities.PerfilActivity" android:exported="false" />
@@ -228,8 +232,10 @@
         <!-- «Guarda tu plan»: la cuenta al final del alta (GP-103). -->
         <activity android:name=".ui.activities.GuardaPlanActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ui.activities.CambiarPasswordActivity" android:exported="false" />
-        <activity android:name=".ui.activities.CambiarCorreoActivity" android:exported="false" />
+        <activity android:name=".ui.activities.CambiarPasswordActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".ui.activities.CambiarCorreoActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
         <!-- El código para verificar el correo, tras el alta y desde Perfil (GP-045). -->
         <activity android:name=".ui.activities.VerificarCorreoActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
