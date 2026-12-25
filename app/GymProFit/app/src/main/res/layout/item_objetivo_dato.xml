@@ -9,7 +9,7 @@
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_weight="1"
-    android:background="@drawable/bg_objetivo"
+    android:background="@drawable/bg_cristal_opcion"
     android:clickable="true"
     android:focusable="true"
     android:minHeight="112dp"

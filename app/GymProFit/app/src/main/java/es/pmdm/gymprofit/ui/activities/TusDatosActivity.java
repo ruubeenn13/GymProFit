@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.ui.widget.SelectorPildora;
 import es.pmdm.gymprofit.model.medicion.MedicionCorporal;
@@ -171,7 +172,9 @@ public class TusDatosActivity extends AppCompatActivity {
                 if (!pintando) cambiar(d -> d.conNombre(e.toString()));
             }
         });
-        AvisoDescartar.instalar(this, findViewById(R.id.toolbar), this::hayCambios);
+        PantallaCristal.montar(this, findViewById(R.id.scrollTusDatos))
+                .titulo(getString(R.string.perfil_datos_titulo))
+                .alVolver(AvisoDescartar.instalarEnCristal(this, this::hayCambios));
         btnGuardar.setOnClickListener(v -> guardar());
         cargarPerfil();
         cargarGrasa();

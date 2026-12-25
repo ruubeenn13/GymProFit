@@ -3,288 +3,336 @@
   activity_tus_datos — Tus datos y objetivos (GP-216, tablero 18). Sustituye a Editar perfil: botones
   −/+ en vez de campos, opciones a la vista en vez de desplegables, y abajo el plan recalculado
   antes de guardar, con la fórmula real de la app (DEC-054). «Guardar» está apagado si nada cambia.
+  En Liquid Glass desde GP-285, lote 5a: cabecera suelta y tarjetas de cristal estático (DEC-070).
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/raizTusDatos"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:orientation="vertical">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.CristalCuenta">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:title="@string/perfil_datos_titulo" />
+        android:layout_height="match_parent">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scrollTusDatos"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:fillViewport="true">
+        <View
+            android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@id/contenidoPantalla"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <include layout="@layout/view_cabecera_cristal" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+                    android:id="@+id/scrollTusDatos"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:fillViewport="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/espacio_12"
+                        android:paddingBottom="@dimen/espacio_28">
+
+                        <!-- Profi dice para qué sirve -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="@color/gp_hero"
+                                android:importantForAccessibility="no"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/profi_cara"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.GymProFit.Circulo" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="@dimen/espacio_4"
+                                android:background="@drawable/bg_burbuja_profi"
+                                android:paddingStart="@dimen/espacio_24"
+                                android:paddingEnd="@dimen/espacio_16"
+                                android:paddingTop="@dimen/espacio_12"
+                                android:paddingBottom="@dimen/espacio_12"
+                                android:text="@string/datos_profi"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
+                                android:textSize="@dimen/text_body" />
+                        </LinearLayout>
+
+                        <!-- Mientras llega el perfil de la cuenta, y su fallo con «Reintentar» (GP-064; antes un
+                             aviso abajo). Sin él, «Guardar» se queda apagado. -->
+                        <include
+                            android:id="@+id/estadoPerfil"
+                            layout="@layout/view_estado"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginEnd="@dimen/margen_pantalla" />
+
+                        <!-- Cómo te llamamos -->
+                        <TextView
+                            style="@style/Widget.GymProFit.RotuloGrupo.Cristal"
+                            android:layout_marginTop="@dimen/separacion_subpantalla"
+                            android:text="@string/datos_como_te_llamamos" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilNombre"
+                            style="@style/Widget.GymProFit.Campo.Cristal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_8"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            app:hintMaxLines="3"
+                            android:hint="@string/datos_nombre"
+                            app:helperText="@string/datos_nombre_ayuda">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etNombre"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="actionDone"
+                                android:inputType="textPersonName|textCapWords"
+                                android:maxLength="50"
+                                android:textSize="@dimen/text_body" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <!-- Tu cuerpo -->
+                        <TextView
+                            style="@style/Widget.GymProFit.RotuloGrupo.Cristal"
+                            android:layout_marginTop="@dimen/separacion_subpantalla"
+                            android:text="@string/datos_tu_cuerpo" />
+
+                        <LinearLayout style="@style/Widget.GymProFit.GrupoAjustes.Cristal">
+
+                            <include android:id="@+id/stepperPeso" layout="@layout/item_stepper_dato" />
+                            <include android:id="@+id/stepperAltura" layout="@layout/item_stepper_dato" />
+                            <include android:id="@+id/stepperEdad" layout="@layout/item_stepper_dato" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            style="@style/Widget.GymProFit.GrupoAjustes.Cristal"
+                            android:showDividers="none"
+                            android:padding="@dimen/espacio_16">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/datos_sexo"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
+
+                            <es.pmdm.gymprofit.ui.widget.SelectorPildora
+                                android:id="@+id/grupoSexo"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_8"
+                                app:selectorOpciones="@array/selector_sexos"
+                                app:selectorNombreGrupo="@string/datos_sexo" />
+                        </LinearLayout>
+
+                        <!-- Tu objetivo -->
+                        <TextView
+                            android:id="@+id/tvRotuloObjetivo"
+                            style="@style/Widget.GymProFit.RotuloGrupo.Cristal"
+                            android:layout_marginTop="@dimen/separacion_subpantalla"
+                            android:text="@string/datos_tu_objetivo" />
+
+                        <LinearLayout
+                            android:id="@+id/gridObjetivo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_8"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:orientation="vertical" />
+
+                        <!-- De 14 a 17 años, «Perder grasa» da calorías de mantenimiento (GP-103). -->
+                        <TextView
+                            android:id="@+id/tvNotaObjetivo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_8"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:text="@string/editar_perfil_nota_menores"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
+                            android:visibility="gone" />
+
+                        <!-- Tu día a día -->
+                        <TextView
+                            style="@style/Widget.GymProFit.RotuloGrupo.Cristal"
+                            android:layout_marginTop="@dimen/separacion_subpantalla"
+                            android:text="@string/datos_tu_dia_a_dia" />
+
+                        <LinearLayout
+                            style="@style/Widget.GymProFit.GrupoAjustes.Cristal"
+                            android:showDividers="none"
+                            android:padding="@dimen/espacio_16">
+
+                            <!-- El rótulo arriba y lo que significa la opción elegida debajo (GP-224): en una
+                                 fila, la descripción larga («Ejercicio intenso casi a diario») aplastaba el
+                                 rótulo hasta partirlo por letras y el selector saltaba de alto al elegir. -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/datos_actividad"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
+
+                                <TextView
+                                    android:id="@+id/tvActividadTexto"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_4"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+                            </LinearLayout>
+
+                            <es.pmdm.gymprofit.ui.widget.SelectorPildora
+                                android:id="@+id/grupoActividad"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_8"
+                                app:selectorNombreGrupo="@string/datos_actividad" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            style="@style/Widget.GymProFit.GrupoAjustes.Cristal"
+                            android:layout_marginTop="@dimen/espacio_12"
+                            android:showDividers="none"
+                            android:padding="@dimen/espacio_16">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/datos_experiencia"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
+
+                            <es.pmdm.gymprofit.ui.widget.SelectorPildora
+                                android:id="@+id/grupoNivel"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_8"
+                                app:selectorNombreGrupo="@string/datos_experiencia" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
+
+                <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                    android:id="@id/veloCabecera"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/borde_sistema_desvanecido"
+                    android:layout_gravity="top"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+
+    <!-- El plan recalculado y «Guardar»: cristal vivo, con lo que se desplaza por detrás. -->
+    <FrameLayout
+        android:id="@id/piePantalla"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="@dimen/pie_cristal_lado"
+        android:layout_marginEnd="@dimen/pie_cristal_lado"
+        android:clipChildren="false">
+
+        <es.pmdm.gymprofit.ui.cristal.CristalVivo
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="@dimen/espacio_12"
-            android:paddingBottom="@dimen/espacio_28">
+            android:clickable="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:theme="@style/ThemeOverlay.GymProFit.CristalVivo"
+            app:cristalRadio="@dimen/radio_cristal_heroe"
+            app:cristalSombra="true">
 
-            <!-- Profi dice para qué sirve -->
-            <LinearLayout
+            <LinearLayout android:tag="apila"
+                android:id="@+id/barraPlan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginEnd="@dimen/margen_pantalla"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingTop="@dimen/espacio_12"
+                android:paddingEnd="@dimen/espacio_12"
+                android:paddingBottom="@dimen/espacio_12">
 
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="@color/gp_hero"
-                    android:importantForAccessibility="no"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/profi_cara"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.GymProFit.Circulo" />
-
-                <TextView
+                <LinearLayout
+                    android:id="@+id/textosPlan"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="@dimen/espacio_4"
-                    android:background="@drawable/bg_burbuja_profi"
-                    android:paddingStart="@dimen/espacio_24"
-                    android:paddingEnd="@dimen/espacio_16"
-                    android:paddingTop="@dimen/espacio_12"
-                    android:paddingBottom="@dimen/espacio_12"
-                    android:text="@string/datos_profi"
-                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
-                    android:textSize="@dimen/text_body" />
-            </LinearLayout>
-
-            <!-- Mientras llega el perfil de la cuenta, y su fallo con «Reintentar» (GP-064; antes un
-                 aviso abajo). Sin él, «Guardar» se queda apagado. -->
-            <include
-                android:id="@+id/estadoPerfil"
-                layout="@layout/view_estado"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginEnd="@dimen/margen_pantalla" />
-
-            <!-- Cómo te llamamos -->
-            <TextView
-                style="@style/Widget.GymProFit.RotuloGrupo"
-                android:layout_marginTop="@dimen/separacion_subpantalla"
-                android:text="@string/datos_como_te_llamamos" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilNombre"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginTop="@dimen/espacio_8"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:hint="@string/datos_nombre"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:helperText="@string/datos_nombre_ayuda">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etNombre"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:imeOptions="actionDone"
-                    android:inputType="textPersonName|textCapWords"
-                    android:maxLength="50"
-                    android:textSize="@dimen/text_body" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Tu cuerpo -->
-            <TextView
-                style="@style/Widget.GymProFit.RotuloGrupo"
-                android:layout_marginTop="@dimen/separacion_subpantalla"
-                android:text="@string/datos_tu_cuerpo" />
-
-            <LinearLayout style="@style/Widget.GymProFit.GrupoAjustes.Pantalla">
-
-                <include android:id="@+id/stepperPeso" layout="@layout/item_stepper_dato" />
-                <include android:id="@+id/stepperAltura" layout="@layout/item_stepper_dato" />
-                <include android:id="@+id/stepperEdad" layout="@layout/item_stepper_dato" />
-            </LinearLayout>
-
-            <LinearLayout
-                style="@style/Widget.GymProFit.GrupoAjustes.Pantalla"
-                android:showDividers="none"
-                android:padding="@dimen/espacio_16">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/datos_sexo"
-                    android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
-
-                <es.pmdm.gymprofit.ui.widget.SelectorPildora
-                    android:id="@+id/grupoSexo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/espacio_8"
-                    app:selectorOpciones="@array/selector_sexos"
-                    app:selectorNombreGrupo="@string/datos_sexo" />
-            </LinearLayout>
-
-            <!-- Tu objetivo -->
-            <TextView
-                android:id="@+id/tvRotuloObjetivo"
-                style="@style/Widget.GymProFit.RotuloGrupo"
-                android:layout_marginTop="@dimen/separacion_subpantalla"
-                android:text="@string/datos_tu_objetivo" />
-
-            <LinearLayout
-                android:id="@+id/gridObjetivo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginTop="@dimen/espacio_8"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:orientation="vertical" />
-
-            <!-- De 14 a 17 años, «Perder grasa» da calorías de mantenimiento (GP-103). -->
-            <TextView
-                android:id="@+id/tvNotaObjetivo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginTop="@dimen/espacio_8"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:text="@string/editar_perfil_nota_menores"
-                android:textAppearance="@style/TextAppearance.GymProFit.Apoyo"
-                android:visibility="gone" />
-
-            <!-- Tu día a día -->
-            <TextView
-                style="@style/Widget.GymProFit.RotuloGrupo"
-                android:layout_marginTop="@dimen/separacion_subpantalla"
-                android:text="@string/datos_tu_dia_a_dia" />
-
-            <LinearLayout
-                style="@style/Widget.GymProFit.GrupoAjustes.Pantalla"
-                android:showDividers="none"
-                android:padding="@dimen/espacio_16">
-
-                <!-- El rótulo arriba y lo que significa la opción elegida debajo (GP-224): en una
-                     fila, la descripción larga («Ejercicio intenso casi a diario») aplastaba el
-                     rótulo hasta partirlo por letras y el selector saltaba de alto al elegir. -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
                     android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/datos_actividad"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
+                        android:text="@string/datos_plan_quedara"
+                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
 
                     <TextView
-                        android:id="@+id/tvActividadTexto"
+                        android:id="@+id/tvPlanQuedara"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+                        android:textAppearance="@style/TextAppearance.GymProFit.Seccion.Fila"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView android:tag="cede"
+                        android:id="@+id/tvPlanMinimo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
+                        android:visibility="gone" />
+
+                    <TextView android:tag="cede"
+                        android:id="@+id/tvPlanDif"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno" />
                 </LinearLayout>
 
-                <es.pmdm.gymprofit.ui.widget.SelectorPildora
-                    android:id="@+id/grupoActividad"
-                    android:layout_width="match_parent"
+                <es.pmdm.gymprofit.ui.widget.BotonMarca
+                    android:id="@+id/btnGuardar"
+                    style="@style/Widget.GymProFit.Boton.Marca"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/espacio_8"
-                    app:selectorNombreGrupo="@string/datos_actividad" />
+                    android:layout_marginStart="@dimen/espacio_12"
+                    android:text="@string/datos_guardar" />
             </LinearLayout>
-
-            <LinearLayout
-                style="@style/Widget.GymProFit.GrupoAjustes.Pantalla"
-                android:layout_marginTop="@dimen/espacio_12"
-                android:showDividers="none"
-                android:padding="@dimen/espacio_16">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/datos_experiencia"
-                    android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
-
-                <es.pmdm.gymprofit.ui.widget.SelectorPildora
-                    android:id="@+id/grupoNivel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/espacio_8"
-                    app:selectorNombreGrupo="@string/datos_experiencia" />
-            </LinearLayout>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-    <!-- El plan recalculado y Guardar: fijo abajo -->
-    <LinearLayout
-        android:id="@+id/barraPlan"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/margen_pantalla"
-        android:paddingTop="@dimen/espacio_12"
-        android:paddingEnd="@dimen/margen_pantalla"
-        android:paddingBottom="@dimen/espacio_16">
-
-        <LinearLayout
-            android:id="@+id/textosPlan"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:accessibilityLiveRegion="polite"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/datos_plan_quedara"
-                android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
-
-            <TextView
-                android:id="@+id/tvPlanQuedara"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.GymProFit.Seccion.Fila"
-                android:textSize="@dimen/text_body" />
-
-            <TextView
-                android:id="@+id/tvPlanMinimo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tvPlanDif"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnGuardar"
-            style="@style/Widget.GymProFit.BotonPildora"
-            android:layout_width="wrap_content"
-            android:layout_marginStart="@dimen/espacio_12"
-            android:text="@string/datos_guardar" />
-    </LinearLayout>
-</LinearLayout>
+        </es.pmdm.gymprofit.ui.cristal.CristalVivo>
+    </FrameLayout>
+</FrameLayout>

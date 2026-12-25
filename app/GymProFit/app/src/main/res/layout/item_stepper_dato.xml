@@ -24,13 +24,12 @@
 
     <ImageButton
         android:id="@+id/btnMenos"
+        style="@style/Widget.GymProFit.BotonRedondo.Cristal"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@drawable/bg_boton_stepper"
         android:scaleType="fitCenter"
         android:padding="@dimen/espacio_12"
-        android:src="@drawable/ic_ms_remove"
-        app:tint="?attr/colorOnSurface" />
+        android:src="@drawable/ic_ms_remove" />
 
     <LinearLayout
         android:id="@+id/valorDato"
@@ -63,11 +62,10 @@
 
     <ImageButton
         android:id="@+id/btnMas"
+        style="@style/Widget.GymProFit.BotonRedondo.Cristal"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@drawable/bg_boton_stepper"
         android:scaleType="fitCenter"
         android:padding="@dimen/espacio_12"
-        android:src="@drawable/ic_ms_add"
-        app:tint="?attr/colorOnSurface" />
+        android:src="@drawable/ic_ms_add" />
 </LinearLayout>
