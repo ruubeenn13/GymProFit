@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
-import androidx.appcompat.widget.Toolbar;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputEditText;
@@ -21,6 +20,7 @@ import java.text.NumberFormat;
 import java.util.HashMap;
 import java.util.Map;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.model.record.Records;
 import es.pmdm.gymprofit.model.usuario.UsuarioEstadisticas;
@@ -73,9 +73,9 @@ public class EliminarCuentaActivity extends BaseActivity {
 
     // Enlaza las vistas del formulario de confirmación y la barra superior.
     private void inicializarVistas() {
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        PantallaCristal.montar(this, findViewById(R.id.scrollPantalla))
+                .titulo(getString(R.string.eliminar_cuenta_titulo))
+                .alVolver(this::finish);
 
         tilPassword    = findViewById(R.id.tilEliminarPassword);
         etPassword     = findViewById(R.id.etEliminarPassword);

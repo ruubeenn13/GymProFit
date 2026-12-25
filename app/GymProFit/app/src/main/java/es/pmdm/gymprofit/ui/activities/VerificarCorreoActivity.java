@@ -29,6 +29,7 @@ import com.google.android.material.button.MaterialButton;
 import java.util.HashMap;
 import java.util.Map;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.model.usuario.Usuario;
 import es.pmdm.gymprofit.network.ApiCallback;
@@ -123,6 +124,7 @@ public class VerificarCorreoActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         if (isFinishing()) return;
         setContentView(R.layout.activity_verificar_correo);
+        PantallaCristal.montar(this, findViewById(R.id.scrollVerificar));
 
         delAlta = getIntent().getBooleanExtra(EXTRA_DEL_ALTA, false);
         correo = savedInstanceState != null

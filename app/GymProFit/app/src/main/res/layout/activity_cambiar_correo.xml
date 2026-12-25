@@ -3,112 +3,140 @@
   activity_cambiar_correo — cambiar el correo desde Ajustes (GP-105), con la
   contraseña, como en GP-083 (PUT /usuarios/me/email). Antes estaba dentro de
   editar perfil.
+  En Liquid Glass desde GP-285, lote 5a: cabecera suelta y tarjetas de cristal estático (DEC-070).
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="?attr/android:colorBackground">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.CristalCuenta">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:title="@string/cambiar_correo_titulo" />
+        android:layout_height="match_parent">
 
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        <View
+            android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@id/contenidoPantalla"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvCorreoActual"
+            <include layout="@layout/view_cabecera_cristal" />
+
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/text_body"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-            <!-- Mientras se lee el correo de la cuenta, y su fallo con «Reintentar» (GP-064). Sin
-                 él se puede cambiar igual: la API dice si es el mismo. -->
-            <include
-                android:id="@+id/estadoCorreo"
-                layout="@layout/view_estado" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:hint="@string/cambiar_correo_nuevo"
-                app:boxBackgroundMode="outline"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:errorIconDrawable="@drawable/ic_ms_error">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etEmail"
+                <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+                    android:id="@+id/scrollPantalla"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autofillHints="emailAddress"
-                    android:inputType="textEmailAddress"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_height="match_parent">
 
-            <!-- Los requisitos del correo nuevo, con el mismo patrón que la contraseña (GP-216, tablero 20) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/espacio_4"
-                android:layout_marginTop="@dimen/espacio_12"
-                android:layout_marginEnd="@dimen/espacio_4"
-                android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
 
-                <include android:id="@+id/reqForma" layout="@layout/view_requisito" />
-                <include android:id="@+id/reqDistinto" layout="@layout/view_requisito" />
-            </LinearLayout>
+                        <TextView
+                            android:id="@+id/tvCorreoActual"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textSize="@dimen/text_body"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilPasswordEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:hint="@string/editar_perfil_password_actual"
-                app:boxBackgroundMode="outline"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:errorIconDrawable="@drawable/ic_ms_error"
-                app:endIconMode="password_toggle"
-                app:endIconDrawable="@drawable/sel_ojo_password"
-                app:helperTextEnabled="true"
-                app:helperText="@string/editar_perfil_password_email_ayuda">
+                        <!-- Mientras se lee el correo de la cuenta, y su fallo con «Reintentar» (GP-064). Sin
+                             él se puede cambiar igual: la API dice si es el mismo. -->
+                        <include
+                            android:id="@+id/estadoCorreo"
+                            layout="@layout/view_estado" />
 
-                <es.pmdm.gymprofit.ui.widget.CampoContrasena
-                    android:id="@+id/etPasswordEmail"
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilEmail"
+                            style="@style/Widget.GymProFit.Campo.Cristal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            app:hintMaxLines="3"
+                            android:hint="@string/cambiar_correo_nuevo"
+                            app:errorIconDrawable="@drawable/ic_ms_error">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etEmail"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:autofillHints="emailAddress"
+                                android:inputType="textEmailAddress"
+                                android:maxLines="1" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <!-- Los requisitos del correo nuevo, con el mismo patrón que la contraseña (GP-216, tablero 20) -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/espacio_4"
+                            android:layout_marginTop="@dimen/espacio_12"
+                            android:layout_marginEnd="@dimen/espacio_4"
+                            android:orientation="vertical">
+
+                            <include android:id="@+id/reqForma" layout="@layout/view_requisito" />
+                            <include android:id="@+id/reqDistinto" layout="@layout/view_requisito" />
+                        </LinearLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilPasswordEmail"
+                            style="@style/Widget.GymProFit.Campo.Cristal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            app:hintMaxLines="3"
+                            android:hint="@string/editar_perfil_password_actual"
+                            app:errorIconDrawable="@drawable/ic_ms_error"
+                            app:endIconMode="password_toggle"
+                            app:endIconDrawable="@drawable/sel_ojo_password"
+                            app:helperTextEnabled="true"
+                            app:helperText="@string/editar_perfil_password_email_ayuda">
+
+                            <es.pmdm.gymprofit.ui.widget.CampoContrasena
+                                android:id="@+id/etPasswordEmail"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:autofillHints="password"
+                                android:inputType="textPassword"
+                                android:maxLines="1" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <es.pmdm.gymprofit.ui.widget.BotonMarca
+                            android:id="@+id/btnGuardar"
+                            style="@style/Widget.GymProFit.Boton.Marca"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="24dp"
+                            android:text="@string/cambiar_correo_boton" />
+                    </LinearLayout>
+
+                </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
+
+                <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                    android:id="@id/veloCabecera"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autofillHints="password"
-                    android:inputType="textPassword"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGuardar"
-                style="@style/Widget.GymProFit.BotonPildora"
-                android:layout_width="match_parent"
-                android:layout_marginTop="24dp"
-                android:text="@string/cambiar_correo_boton" />
+                    android:layout_height="@dimen/borde_sistema_desvanecido"
+                    android:layout_gravity="top"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-</LinearLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+</FrameLayout>
