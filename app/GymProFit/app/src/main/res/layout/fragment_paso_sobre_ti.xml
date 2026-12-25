@@ -8,54 +8,76 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:theme="@style/ThemeOverlay.GymProFit.CristalCuenta">
 
-    <androidx.core.widget.NestedScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:layout_weight="1">
 
-        <LinearLayout
+    <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollPaso"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:fillViewport="true">
 
-            <include
-                android:id="@+id/cabeceraPaso"
-                layout="@layout/view_cabecera_paso" />
-
-            <Space
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:minHeight="24dp" />
+                android:layout_height="match_parent"
+                android:orientation="vertical">
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardDatos"
-                style="@style/Widget.GymProFit.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp">
+                <include
+                    android:id="@+id/cabeceraPaso"
+                    layout="@layout/view_cabecera_paso" />
 
-                <LinearLayout
-                    android:id="@+id/grupoDatos"
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="24dp" />
+
+                <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                    android:id="@+id/cardDatos"
+                    style="@style/Widget.GymProFit.Card.Cristal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:divider="@drawable/div_grupo_ajustes"
-                    android:showDividers="middle">
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp">
 
-                    <include android:id="@+id/filaSexo" layout="@layout/view_fila_sobre_ti" />
-                    <include android:id="@+id/filaEdad" layout="@layout/view_fila_sobre_ti" />
-                    <include android:id="@+id/filaAltura" layout="@layout/view_fila_sobre_ti" />
-                    <include android:id="@+id/filaPeso" layout="@layout/view_fila_sobre_ti" />
-                    <include android:id="@+id/filaActividad" layout="@layout/view_fila_sobre_ti" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+                    <LinearLayout
+                        android:background="@drawable/bg_cristal"
+                        android:id="@+id/grupoDatos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:divider="@drawable/div_grupo_ajustes"
+                        android:showDividers="middle">
+
+                        <include android:id="@+id/filaSexo" layout="@layout/view_fila_sobre_ti" />
+                        <include android:id="@+id/filaEdad" layout="@layout/view_fila_sobre_ti" />
+                        <include android:id="@+id/filaAltura" layout="@layout/view_fila_sobre_ti" />
+                        <include android:id="@+id/filaPeso" layout="@layout/view_fila_sobre_ti" />
+                        <include android:id="@+id/filaActividad" layout="@layout/view_fila_sobre_ti" />
+                    </LinearLayout>
+                </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+            android:id="@id/veloCabecera"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/borde_sistema_desvanecido"
+            android:layout_gravity="top"
+            android:importantForAccessibility="no" />
+
+        <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+            android:id="@id/veloSobrePie"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/borde_sistema_desvanecido"
+            android:layout_gravity="bottom"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -66,15 +88,19 @@
         android:paddingTop="16dp"
         android:paddingBottom="20dp">
 
-        <com.google.android.material.button.MaterialButton
+        <es.pmdm.gymprofit.ui.widget.BotonMarca
             android:id="@+id/btnSiguientePaso"
-            style="@style/Widget.GymProFit.Alta.Boton"
+            style="@style/Widget.GymProFit.Boton.Marca.Alta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:enabled="false"
             android:text="@string/onboarding_siguiente" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPrefieroNoDecirlo"
-            style="@style/Widget.GymProFit.Alta.BotonTexto"
+            style="@style/Widget.GymProFit.Boton.Texto.Cristal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/alta_prefiero_no_decirlo" />
     </LinearLayout>

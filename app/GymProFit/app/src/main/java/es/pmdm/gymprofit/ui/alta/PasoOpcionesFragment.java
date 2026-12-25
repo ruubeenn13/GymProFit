@@ -117,7 +117,7 @@ public class PasoOpcionesFragment extends PasoAltaFragment {
         float d = getResources().getDisplayMetrics().density;
         for (int i = 0; i < opciones.size(); i++) {
             Opcion o = opciones.get(i);
-            OpcionAlta v = new OpcionAlta(requireContext());
+            OpcionAlta v = new OpcionAlta(grupo.getContext());
             v.setDatos(o.titulo, o.descripcion, o.contorno, o.relleno);
             v.setElegida(o.valor.equals(guardado), false);
             v.setOnClickListener(x -> elegir(o, v));

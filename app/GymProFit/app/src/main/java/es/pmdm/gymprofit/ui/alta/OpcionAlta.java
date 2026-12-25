@@ -125,7 +125,7 @@ public class OpcionAlta extends LinearLayout {
         pintar(false);
     }
 
-    /** La variante de las hojas: un poco más baja y sobre el fondo de la hoja. */
+    /** La variante de las hojas: un poco más baja. */
     public void setEnHoja(boolean enHoja) {
         this.enHoja = enHoja;
         medidas();
@@ -175,9 +175,10 @@ public class OpcionAlta extends LinearLayout {
     // Colores de un estado, con transición de 150 ms si se pide.
     private void pintar(boolean animar) {
         float d = getResources().getDisplayMetrics().density;
-        int fondoA = color(enHoja ? android.R.attr.colorBackground : com.google.android.material.R.attr.colorSurface);
+        int fondoA = color(com.google.android.material.R.attr.colorSurface);
         int fondoB = color(com.google.android.material.R.attr.colorPrimaryContainer);
-        int bordeA = color(com.google.android.material.R.attr.colorOutline);
+        // El canto de lo que se pulsa (3:1): con el del texto secundario pesaba como una opción elegida.
+        int bordeA = androidx.core.content.ContextCompat.getColor(getContext(), R.color.gp_cristal_campo_borde);
         int bordeB = color(androidx.appcompat.R.attr.colorPrimary);
         int icoFondoA = color(com.google.android.material.R.attr.colorSurfaceVariant);
         int icoFondoB = bordeB;
@@ -187,6 +188,8 @@ public class OpcionAlta extends LinearLayout {
 
         icono.setImageResource(elegida && iconoRelleno != 0 ? iconoRelleno : iconoContorno);
         check.setVisibility(elegida ? VISIBLE : INVISIBLE);
+        descripcion.setTextColor(color(elegida ? com.google.android.material.R.attr.colorOnSurface
+                : com.google.android.material.R.attr.colorOnSurfaceVariant));
         if (!elegida) {
             check.setScaleX(1f);
             check.setScaleY(1f);
