@@ -18,7 +18,7 @@
 
     <TextView
         android:id="@+id/tvDatoValor"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="@dimen/dato_perfil_alto"
         android:gravity="center"
         android:importantForAccessibility="no"
@@ -31,5 +31,5 @@
         android:layout_height="wrap_content"
         android:importantForAccessibility="no"
         android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-        android:textColor="@color/gp_text_secondary" />
+        android:textColor="@color/gp_cristal_texto_2" />
 </LinearLayout>

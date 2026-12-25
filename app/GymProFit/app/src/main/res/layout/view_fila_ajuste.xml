@@ -13,46 +13,54 @@
     <ImageView
         android:id="@+id/ivIcono"
         style="@style/Widget.GymProFit.Fila.Icono"
+        android:background="@drawable/bg_icono_cristal"
         app:tint="?attr/colorOnSurfaceVariant" />
 
-    <LinearLayout
+    <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/fila_icono_a_texto"
         android:layout_weight="1"
+        android:gravity="center_vertical"
         android:importantForAccessibility="no"
-        android:orientation="vertical">
+        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvTitulo"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:importantForAccessibility="no"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/text_fila" />
+            android:orientation="vertical">
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvTitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="@dimen/text_fila" />
+
+            <TextView
+                android:id="@+id/tvSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:importantForAccessibility="no"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="@dimen/text_eyebrow"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/tvSub"
-            android:layout_width="match_parent"
+            android:id="@+id/tvValor"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/espacio_4"
+            android:layout_marginStart="@dimen/espacio_12"
             android:importantForAccessibility="no"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/text_eyebrow"
+            android:textSize="@dimen/text_caption"
             android:visibility="gone" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvValor"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/espacio_12"
-        android:maxWidth="180dp"
-        android:gravity="end"
-        android:importantForAccessibility="no"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="@dimen/text_caption"
-        android:visibility="gone" />
+    </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/swInterruptor"
@@ -64,10 +72,11 @@
         android:importantForAccessibility="no"
         android:visibility="gone" />
 
-    <com.google.android.material.button.MaterialButton
+    <es.pmdm.gymprofit.ui.widget.BotonCristal
         android:id="@+id/btnAccion"
-        style="@style/Widget.GymProFit.BotonPildora"
+        style="@style/Widget.GymProFit.Boton.Cristal"
         android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/espacio_12"
         android:minHeight="48dp"
         android:visibility="gone" />
