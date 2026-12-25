@@ -2,164 +2,199 @@
 <!--
   activity_licencias — Licencias de terceros (GP-082), con su propia fila en Ajustes ›
   Legal y acerca de desde GP-105 (antes, al final de Acerca de).
+  En Liquid Glass desde GP-285, lote 5a: cabecera suelta y tarjetas de cristal estático (DEC-070).
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="?attr/android:colorBackground">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.CristalCuenta">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:title="@string/licencias_titulo" />
+        android:layout_height="match_parent">
 
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        <View
+            android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@id/contenidoPantalla"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <!-- Licencias de terceros (GP-082). Las bibliotecas salen de las
-                 dependencias de Gradle (play-services-oss-licenses); lo que no es
-                 dependencia (iconos, fuente) o no declara licencia en su POM
-                 (MPAndroidChart, desde JitPack) va a mano. -->
-            <com.google.android.material.card.MaterialCardView
+            <include layout="@layout/view_cabecera_cristal" />
+
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                >
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-                <LinearLayout
+                <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+                    android:id="@+id/scrollPantalla"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                    android:layout_height="match_parent">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/licencias_titulo"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Headline" />
-
-                    <TextView
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:layout_marginBottom="6dp"
-                        android:text="@string/licencias_texto"
-                        android:textSize="@dimen/text_caption"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:lineSpacingMultiplier="1.35" />
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                    <TextView
-                        android:id="@+id/tvLicenciasBibliotecas"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:gravity="center_vertical"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
-                        android:drawablePadding="12dp"
-                        app:drawableEndCompat="@drawable/ic_ms_chevron_right"
-                        android:text="@string/licencias_bibliotecas"
-                        android:textSize="@dimen/text_body"
-                        android:textColor="?attr/colorOnSurface" />
-                    <TextView
-                        android:id="@+id/tvLicenciaMaterialSymbols"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:gravity="center_vertical"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
-                        android:drawablePadding="12dp"
-                        app:drawableEndCompat="@drawable/ic_ms_chevron_right"
-                        android:text="@string/licencias_material_symbols"
-                        android:textSize="@dimen/text_body"
-                        android:textColor="?attr/colorOnSurface" />
-                    <TextView
-                        android:id="@+id/tvLicenciaBarlow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:gravity="center_vertical"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
-                        android:drawablePadding="12dp"
-                        app:drawableEndCompat="@drawable/ic_ms_chevron_right"
-                        android:text="@string/licencias_barlow"
-                        android:textSize="@dimen/text_body"
-                        android:textColor="?attr/colorOnSurface" />
-                    <TextView
-                        android:id="@+id/tvLicenciaMpAndroidChart"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:gravity="center_vertical"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
-                        android:drawablePadding="12dp"
-                        app:drawableEndCompat="@drawable/ic_ms_chevron_right"
-                        android:text="@string/licencias_mpandroidchart"
-                        android:textSize="@dimen/text_body"
-                        android:textColor="?attr/colorOnSurface" />
+                        <!-- Licencias de terceros (GP-082). Las bibliotecas salen de las
+                             dependencias de Gradle (play-services-oss-licenses); lo que no es
+                             dependencia (iconos, fuente) o no declara licencia en su POM
+                             (MPAndroidChart, desde JitPack) va a mano. -->
+                        <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            >
 
-                </LinearLayout>
+                            <LinearLayout
+                                android:background="@drawable/bg_cristal"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="20dp">
 
-            </com.google.android.material.card.MaterialCardView>
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/licencias_titulo"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Headline" />
 
-            <!-- Los datos de terceros (GP-153): de dónde salen el catálogo de
-                 ejercicios, sus textos y los alimentos por código de barras. Lo mismo
-                 que dice el punto 7 de gymprofit.app/terminos. -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:layout_marginBottom="6dp"
+                                    android:text="@string/licencias_texto"
+                                    android:textSize="@dimen/text_caption"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:lineSpacingMultiplier="1.35" />
 
-                <LinearLayout
+                                <TextView
+                                    android:id="@+id/tvLicenciasBibliotecas"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:gravity="center_vertical"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:background="?attr/selectableItemBackground"
+                                    android:drawablePadding="12dp"
+                                    app:drawableEndCompat="@drawable/ic_ms_chevron_right"
+                                    android:text="@string/licencias_bibliotecas"
+                                    android:textSize="@dimen/text_body"
+                                    android:textColor="?attr/colorOnSurface" />
+                                <TextView
+                                    android:id="@+id/tvLicenciaMaterialSymbols"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:gravity="center_vertical"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:background="?attr/selectableItemBackground"
+                                    android:drawablePadding="12dp"
+                                    app:drawableEndCompat="@drawable/ic_ms_chevron_right"
+                                    android:text="@string/licencias_material_symbols"
+                                    android:textSize="@dimen/text_body"
+                                    android:textColor="?attr/colorOnSurface" />
+                                <TextView
+                                    android:id="@+id/tvLicenciaBarlow"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:gravity="center_vertical"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:background="?attr/selectableItemBackground"
+                                    android:drawablePadding="12dp"
+                                    app:drawableEndCompat="@drawable/ic_ms_chevron_right"
+                                    android:text="@string/licencias_barlow"
+                                    android:textSize="@dimen/text_body"
+                                    android:textColor="?attr/colorOnSurface" />
+                                <TextView
+                                    android:id="@+id/tvLicenciaMpAndroidChart"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:gravity="center_vertical"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:background="?attr/selectableItemBackground"
+                                    android:drawablePadding="12dp"
+                                    app:drawableEndCompat="@drawable/ic_ms_chevron_right"
+                                    android:text="@string/licencias_mpandroidchart"
+                                    android:textSize="@dimen/text_body"
+                                    android:textColor="?attr/colorOnSurface" />
+
+                            </LinearLayout>
+
+                        </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                        <!-- Los datos de terceros (GP-153): de dónde salen el catálogo de
+                             ejercicios, sus textos y los alimentos por código de barras. Lo mismo
+                             que dice el punto 7 de gymprofit.app/terminos. -->
+                        <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp">
+
+                            <LinearLayout
+                                android:background="@drawable/bg_cristal"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="20dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/licencias_datos"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Headline" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:layout_marginBottom="6dp"
+                                    android:text="@string/licencias_datos_texto"
+                                    android:textSize="@dimen/text_caption"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:lineSpacingMultiplier="1.35" />
+
+                                <include android:id="@+id/filaFuenteFed" layout="@layout/view_fila_fuente" />
+                                <include android:id="@+id/filaFuenteWger" layout="@layout/view_fila_fuente" />
+                                <include android:id="@+id/filaFuenteOff" layout="@layout/view_fila_fuente" />
+                                <include android:id="@+id/filaFuenteCiqual" layout="@layout/view_fila_fuente" />
+                                <include android:id="@+id/filaFuenteUsda" layout="@layout/view_fila_fuente" />
+
+                            </LinearLayout>
+
+                        </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                    </LinearLayout>
+
+                </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
+
+                <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                    android:id="@id/veloCabecera"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/licencias_datos"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Headline" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:layout_marginBottom="6dp"
-                        android:text="@string/licencias_datos_texto"
-                        android:textSize="@dimen/text_caption"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:lineSpacingMultiplier="1.35" />
-
-                    <include android:id="@+id/filaFuenteFed" layout="@layout/view_fila_fuente" />
-                    <include android:id="@+id/filaFuenteWger" layout="@layout/view_fila_fuente" />
-                    <include android:id="@+id/filaFuenteOff" layout="@layout/view_fila_fuente" />
-                    <include android:id="@+id/filaFuenteCiqual" layout="@layout/view_fila_fuente" />
-                    <include android:id="@+id/filaFuenteUsda" layout="@layout/view_fila_fuente" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
+                    android:layout_height="@dimen/borde_sistema_desvanecido"
+                    android:layout_gravity="top"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-</LinearLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+</FrameLayout>

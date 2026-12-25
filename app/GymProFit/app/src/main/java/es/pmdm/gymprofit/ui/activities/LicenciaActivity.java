@@ -8,7 +8,6 @@ import android.widget.TextView;
 import androidx.annotation.RawRes;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -16,6 +15,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 
 // ============================================================
@@ -58,9 +58,9 @@ public class LicenciaActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_licencia);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setTitle(getIntent().getIntExtra(EXTRA_TITULO, R.string.licencias_titulo));
-        toolbar.setNavigationOnClickListener(v -> finish());
+        PantallaCristal.montar(this, findViewById(R.id.scrollPantalla))
+                .titulo(getString(getIntent().getIntExtra(EXTRA_TITULO, R.string.licencias_titulo)))
+                .alVolver(this::finish);
 
         ((TextView) findViewById(R.id.tvAvisoLicencia)).setText(getIntent().getIntExtra(EXTRA_AVISO, 0));
         ((TextView) findViewById(R.id.tvTextoLicencia)).setText(leer(getIntent().getIntExtra(EXTRA_TEXTO, 0)));

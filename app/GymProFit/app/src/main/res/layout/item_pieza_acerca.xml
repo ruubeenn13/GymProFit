@@ -3,14 +3,16 @@
   item_pieza_acerca — una de las cuatro piezas de «Acerca de» (GP-216, tablero 23): un icono con su
   color y una frase corta, en una tarjeta pequeña. Decorativa: no se pulsa. La rellena AcercaDeActivity.
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.GymProFit.Card.Pequena"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+    style="@style/Widget.GymProFit.Card.Cristal.Tile"
     android:layout_width="0dp"
     android:layout_height="match_parent"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_weight="1">
 
     <LinearLayout
+        android:background="@drawable/bg_cristal_tile"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
@@ -29,4 +31,4 @@
             android:layout_marginTop="@dimen/espacio_8"
             android:textAppearance="@style/TextAppearance.GymProFit.Seccion.Fila" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
