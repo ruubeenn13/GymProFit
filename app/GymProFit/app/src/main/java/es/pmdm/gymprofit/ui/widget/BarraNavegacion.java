@@ -80,6 +80,9 @@ public class BarraNavegacion extends LinearLayout {
 
     private int colorActiva, colorResto;
     private Typeface normal, negrita;
+    // Para un móvil estrecho, donde «Nutrición» no cabe en la letra normal ni a su mínimo (GP-295).
+    private Typeface normalAncha, normalCondensada;
+    private boolean condensada;
     private final int margenLado, margenAbajo;
 
     public BarraNavegacion(Context c) { this(c, null); }
@@ -98,8 +101,9 @@ public class BarraNavegacion extends LinearLayout {
         // Sobre el cristal vivo: medidos en sus tres niveles (ContrasteCristalTest).
         colorActiva = ContextCompat.getColor(c, R.color.gp_vivo_acento);
         colorResto = ContextCompat.getColor(c, R.color.gp_vivo_texto);
-        normal = ResourcesCompat.getFont(c, R.font.barlow);
-        negrita = Typeface.create(normal, Typeface.BOLD);
+        normalAncha = ResourcesCompat.getFont(c, R.font.barlow);
+        normalCondensada = ResourcesCompat.getFont(c, R.font.barlow_condensed);
+        elegirLetra(false);
 
         float tamEtiqueta = tamanoEtiqueta(Float.MAX_VALUE);
         int[] ids = {R.id.tabInicio, R.id.tabEntrenar, R.id.tabNutricion, R.id.tabProgreso};
@@ -160,6 +164,12 @@ public class BarraNavegacion extends LinearLayout {
         pintarAcciones(false);
     }
 
+    private void elegirLetra(boolean estrecha) {
+        condensada = estrecha;
+        normal = estrecha ? normalCondensada : normalAncha;
+        negrita = Typeface.create(normal, Typeface.BOLD);
+    }
+
     /** Hasta dónde crecen las etiquetas con la letra del sistema (GP-128). */
     static final float ESCALA_MAXIMA_ETIQUETA = 1.3f;
 
@@ -199,13 +209,19 @@ public class BarraNavegacion extends LinearLayout {
         TypedValue valor = new TypedValue();
         getResources().getValue(R.dimen.text_eyebrow, valor, true);
         float base = TypedValue.complexToFloat(valor.data) * getResources().getDisplayMetrics().density;
-        // La más ancha, en negrita (la activa), a escala 1.
+        return base * escalaEtiqueta(getResources().getConfiguration().fontScale,
+                anchoMayor(negrita, base), anchoPestana);
+    }
+
+    // La etiqueta más ancha en esa letra (en negrita, la de la activa) a escala 1, en px.
+    private float anchoMayor(Typeface letra, float base) {
         android.graphics.Paint pincel = new android.graphics.Paint();
-        pincel.setTypeface(negrita);
+        pincel.setTypeface(letra);
         pincel.setTextSize(base);
         float ancha = 0f;
         for (int etiqueta : ETIQUETAS) ancha = Math.max(ancha, pincel.measureText(getContext().getString(etiqueta)));
-        return base * escalaEtiqueta(getResources().getConfiguration().fontScale, ancha, anchoPestana);
+        return ancha;
+
     }
 
     // Con el ancho ya repartido entre las pestañas, las etiquetas se ajustan a lo que cabe en una
@@ -225,12 +241,20 @@ public class BarraNavegacion extends LinearLayout {
     private boolean ajustarEtiquetas() {
         if (pestanas[0] == null || pestanas[0].getMeasuredWidth() == 0) return false;
         float aire = getResources().getDimension(R.dimen.espacio_4);
-        float tam = tamanoEtiqueta(pestanas[0].getMeasuredWidth() - 2 * aire);
+        float ancho = pestanas[0].getMeasuredWidth() - 2 * aire;
+        // ¿Cabe la más ancha a su tamaño mínimo? Si no, las cuatro en la condensada.
+        float minimo = getResources().getDimension(R.dimen.text_eyebrow_minimo);
+        boolean estrecha = anchoMayor(Typeface.create(normalAncha, Typeface.BOLD), minimo) > ancho;
+        boolean cambiaLetra = estrecha != condensada;
+        if (cambiaLetra) elegirLetra(estrecha);
+        // En la condensada el aire se queda en la mitad: a 320 dp no sobra otra cosa.
+        float tam = tamanoEtiqueta(estrecha ? ancho + aire : ancho);
         TextView primera = pestanas[0].findViewById(R.id.tvEtiqueta);
-        if (Math.abs(primera.getTextSize() - tam) < 0.5f) return false;
+        if (!cambiaLetra && Math.abs(primera.getTextSize() - tam) < 0.5f) return false;
         for (View p : pestanas) {
             TextView etiqueta = p.findViewById(R.id.tvEtiqueta);
             etiqueta.setTextSize(TypedValue.COMPLEX_UNIT_PX, tam);
+            etiqueta.setTypeface(p.isSelected() ? negrita : normal);
             // A mano y hasta la barra: lo que pida el cambio de tamaño depende de la versión.
             for (ViewParent v = etiqueta.getParent(); v instanceof View && v != this; v = v.getParent()) {
                 ((View) v).forceLayout();
