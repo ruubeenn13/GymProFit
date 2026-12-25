@@ -19,6 +19,7 @@ import androidx.core.app.NotificationManagerCompat;
 
 import com.google.android.material.button.MaterialButton;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.model.usuario.Usuario;
 import es.pmdm.gymprofit.network.ApiCallback;
@@ -130,6 +131,8 @@ public class AvisosActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_avisos);
+        PantallaCristal.montar(this, findViewById(R.id.scrollAvisos))
+                .conPieFijo();
 
         new FilaAviso(findViewById(R.id.filaAvisoDescanso), R.drawable.ic_ms_timer,
                 R.string.avisos_descanso, R.string.avisos_descanso_sub, false);

@@ -4,107 +4,143 @@
   los mismos avisos que el alta, con los interruptores de la cuenta, y el permiso del sistema. Si
   falta el permiso, Profi lo pide arriba con «Activar avisos» y los interruptores se ven apagados.
   Cada cambio se guarda en el momento con el PATCH. Las filas son las de Perfil y ajustes.
+  En Liquid Glass desde GP-285, lote 5a: cabecera suelta y tarjetas de cristal estático (DEC-070).
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:orientation="vertical">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.CristalCuenta">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:title="@string/ajustes_notificaciones" />
-
-    <androidx.core.widget.NestedScrollView
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <LinearLayout
+        <View
+            android:id="@+id/fondoAmbiental"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="@dimen/espacio_16"
-            android:paddingBottom="@dimen/espacio_28">
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
-            <!-- Sin permiso del sistema, nada llega: Profi lo dice y ofrece activarlo. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPermisoAvisos"
-                style="@style/Widget.GymProFit.Card.Protagonista"
+        <LinearLayout
+            android:id="@id/contenidoPantalla"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <include layout="@layout/view_cabecera_cristal" />
+
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:layout_marginBottom="@dimen/separacion_subpantalla"
-                android:visibility="gone">
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-                <LinearLayout
+                <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+                    android:id="@+id/scrollPantalla"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="@dimen/espacio_16">
-
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        android:background="@color/gp_on_primary_sobre_hero"
-                        android:importantForAccessibility="no"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/profi_cara"
-                        app:shapeAppearanceOverlay="@style/ShapeAppearance.GymProFit.Circulo" />
+                    android:layout_height="match_parent">
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="@dimen/espacio_12"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/espacio_16"
+                        android:paddingBottom="@dimen/espacio_28">
 
-                        <TextView
-                            android:id="@+id/tvPermisoAvisos"
+                        <!-- Sin permiso del sistema, nada llega: Profi lo dice y ofrece activarlo. -->
+                        <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                            android:id="@+id/cardPermisoAvisos"
+                            style="@style/Widget.GymProFit.Card.Cristal.Heroe"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:lineSpacingMultiplier="1.1"
-                            android:text="@string/notificaciones_profi"
-                            android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:layout_marginBottom="@dimen/separacion_subpantalla"
+                            android:visibility="gone">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPermisoAvisos"
-                            style="@style/Widget.GymProFit.BotonPildora"
-                            android:layout_width="wrap_content"
-                            android:layout_marginTop="@dimen/espacio_12"
-                            android:text="@string/notificaciones_activar_avisos" />
+                            <LinearLayout
+                                android:background="@drawable/bg_cristal_heroe"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:padding="@dimen/espacio_16">
+
+                                <com.google.android.material.imageview.ShapeableImageView
+                                    android:layout_width="52dp"
+                                    android:layout_height="52dp"
+                                    android:background="@color/gp_on_primary_sobre_hero"
+                                    android:importantForAccessibility="no"
+                                    android:scaleType="centerCrop"
+                                    android:src="@drawable/profi_cara"
+                                    app:shapeAppearanceOverlay="@style/ShapeAppearance.GymProFit.Circulo" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="@dimen/espacio_12"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvPermisoAvisos"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:lineSpacingMultiplier="1.1"
+                                        android:text="@string/notificaciones_profi"
+                                        android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
+
+                                    <es.pmdm.gymprofit.ui.widget.BotonMarca
+                                        android:id="@+id/btnPermisoAvisos"
+                                        style="@style/Widget.GymProFit.Boton.Marca"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="@dimen/espacio_12"
+                                        android:text="@string/notificaciones_activar_avisos" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                        <TextView
+                            style="@style/Widget.GymProFit.RotuloGrupo.Cristal"
+                            android:text="@string/notificaciones_que_avisamos" />
+
+                        <LinearLayout style="@style/Widget.GymProFit.GrupoAjustes.Cristal">
+
+                            <include android:id="@+id/filaAvisoDescanso" layout="@layout/view_fila_ajuste" />
+                            <include android:id="@+id/filaAvisoEntrenar" layout="@layout/view_fila_ajuste" />
+                            <include android:id="@+id/filaAvisoComidas" layout="@layout/view_fila_ajuste" />
+                            <include android:id="@+id/filaAvisoProgreso" layout="@layout/view_fila_ajuste" />
+                        </LinearLayout>
+
+                        <!-- Mientras se leen los avisos de la cuenta, y su fallo con «Reintentar» (GP-064):
+                             sin leerlos, los de entrenar, comidas y progreso se quedan desactivados -->
+                        <include
+                            android:id="@+id/estadoAvisos"
+                            layout="@layout/view_estado" />
+
+                        <LinearLayout
+                            style="@style/Widget.GymProFit.GrupoAjustes.Cristal"
+                            android:layout_marginTop="@dimen/espacio_16">
+
+                            <include android:id="@+id/filaAjustesSistema" layout="@layout/view_fila_ajuste" />
+                        </LinearLayout>
                     </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                style="@style/Widget.GymProFit.RotuloGrupo"
-                android:text="@string/notificaciones_que_avisamos" />
+                </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
 
-            <LinearLayout style="@style/Widget.GymProFit.GrupoAjustes.Pantalla">
-
-                <include android:id="@+id/filaAvisoDescanso" layout="@layout/view_fila_ajuste" />
-                <include android:id="@+id/filaAvisoEntrenar" layout="@layout/view_fila_ajuste" />
-                <include android:id="@+id/filaAvisoComidas" layout="@layout/view_fila_ajuste" />
-                <include android:id="@+id/filaAvisoProgreso" layout="@layout/view_fila_ajuste" />
-            </LinearLayout>
-
-            <!-- Mientras se leen los avisos de la cuenta, y su fallo con «Reintentar» (GP-064):
-                 sin leerlos, los de entrenar, comidas y progreso se quedan desactivados -->
-            <include
-                android:id="@+id/estadoAvisos"
-                layout="@layout/view_estado" />
-
-            <LinearLayout
-                style="@style/Widget.GymProFit.GrupoAjustes.Pantalla"
-                android:layout_marginTop="@dimen/espacio_16">
-
-                <include android:id="@+id/filaAjustesSistema" layout="@layout/view_fila_ajuste" />
-            </LinearLayout>
+                <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                    android:id="@id/veloCabecera"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/borde_sistema_desvanecido"
+                    android:layout_gravity="top"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-</LinearLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+</FrameLayout>
