@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_opaco_tarjeta — la superficie del nivel 3 con esquinas de tarjeta (GP-285, lote 5a): lo
+     que tapa algo y no puede dejarlo leer a través (el diálogo de carga, el resumen de la demo de la
+     bienvenida). bg_cristal_opaco, sin radio, sale de píldora. -->
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    class="es.pmdm.gymprofit.ui.cristal.Cristal"
+    app:cristalTipo="vivo_opaco"
+    app:cristalRadio="@dimen/radio_cristal" />

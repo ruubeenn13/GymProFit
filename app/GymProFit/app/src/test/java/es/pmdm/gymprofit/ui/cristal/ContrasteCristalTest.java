@@ -225,6 +225,40 @@ public class ContrasteCristalTest {
         if (!fallos.isEmpty()) fail(String.join("\n", fallos));
     }
 
+    // Cuenta, ajustes, alta y acceso (lote 5a): campos, opciones elegidas y el botón de eliminar.
+    @Test
+    public void cuenta_y_acceso_se_leen_en_los_dos_temas() throws IOException {
+        List<String> fallos = new ArrayList<>();
+        for (String tema : TEMAS) {
+            Tema t = new Tema(tema);
+            Set<Integer> fondo = t.fondoSesion();
+            Set<Integer> tarjeta = t.capas(fondo, CRISTAL);
+            // Sobre el fondo: el antetítulo del alta (en el naranja de enlace: el acento se queda en
+            // 3,65:1) y el error de un campo. El verde de un requisito cumplido va solo en su icono.
+            t.medir("cuenta, icono de requisito", "gp_cristal_exito", fondo, GRANDE, fallos);
+            for (String texto : new String[]{ "gp_cristal_enlace", "gp_cristal_error_texto" }) {
+                t.medir("cuenta, sobre el fondo", texto, fondo, TEXTO, fallos);
+            }
+            t.medir("cuenta, error en la tarjeta", "gp_cristal_error_texto", tarjeta, TEXTO, fallos);
+            // El campo: lo escrito y su rótulo sobre el relleno, y el canto contra lo de fuera.
+            for (Set<Integer> debajo : java.util.Arrays.asList(fondo, tarjeta)) {
+                Set<Integer> campo = t.capas(debajo, new String[]{ "gp_cristal_campo_medio" });
+                t.medir("cuenta, en el campo", "gp_cristal_texto", campo, TEXTO, fallos);
+                t.medir("cuenta, rótulo del campo", "gp_cristal_texto_2", campo, TEXTO, fallos);
+                t.medirCompuesto("cuenta, canto del campo", "gp_cristal_campo_borde", debajo, GRANDE, fallos);
+            }
+            // La opción elegida del alta y de una hoja: título y descripción sobre el velo naranja, los
+            // dos en el texto principal (el secundario se queda en 4,22:1).
+            for (Set<Integer> debajo : java.util.Arrays.asList(fondo, tarjeta)) {
+                Set<Integer> elegida = t.capas(debajo, new String[]{ "gp_cristal_toca" });
+                t.medir("cuenta, opción elegida", "gp_cristal_texto", elegida, TEXTO, fallos);
+                            }
+            t.medir("cuenta, eliminar", "gp_eliminar_texto",
+                    Collections.singleton(t.color("gp_eliminar_fondo") | 0xFF000000), TEXTO, fallos);
+        }
+        if (!fallos.isEmpty()) fail(String.join("\n", fallos));
+    }
+
     // Progreso y sus cuatro listas (lote 4b): el mismo fondo ambiental que Entrenar.
     @Test
     public void progreso_se_lee_en_los_dos_temas() throws IOException {

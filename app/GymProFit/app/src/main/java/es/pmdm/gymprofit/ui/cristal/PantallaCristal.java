@@ -63,6 +63,11 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
     private int estado, barras, hueco;
     // Lo que flota arriba sin cabecera: hasta dónde llega el botón de volver.
     private int altoVolver;
+    // Los botones van fijos debajo de lo que se desplaza (el acceso, el alta; lote 5a): las barras y
+    // el teclado los apartan a ellos, no al relleno del scroll.
+    private boolean pieFijo;
+    /** Desde esta letra, un pie se queda solo con su acción. */
+    private static final float LETRA_GRANDE = 1.3f;
 
     private PantallaCristal(@NonNull ComponentActivity actividad) {
         this.actividad = actividad;
@@ -96,6 +101,9 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
         p.preparar();
         if (scroll != null) p.seguir(scroll);
         actividad.getLifecycle().addObserver(p);
+        if (scroll instanceof ViewGroup && actividad.getResources().getConfiguration().fontScale >= LETRA_GRANDE) {
+            ceder(actividad.findViewById(android.R.id.content), (ViewGroup) scroll);
+        }
         return p;
     }
 
@@ -156,6 +164,13 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
         return this;
     }
 
+    /** La cabecera solo lleva el botón de volver: el título grande lo pone la propia pantalla. */
+    @NonNull
+    public PantallaCristal sinTitulo() {
+        actividad.findViewById(R.id.tvTituloPantalla).setVisibility(View.GONE);
+        return this;
+    }
+
     /** El botón de la cabecera es un aspa: cierra lo que se está haciendo (crear una rutina). */
     @NonNull
     public PantallaCristal conAspa(@androidx.annotation.StringRes int descripcion) {
@@ -194,6 +209,65 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
         altoVolver = dimen(R.dimen.volver_cristal_alto);
         colocar();
         return this;
+    }
+
+    // A letra grande, un pie fijo con todo lo suyo se come la pantalla y con el teclado no deja ver
+    // el campo (GP-285, lote 5a). Lo que acompaña a la acción y va marcado «cede» pasa al final de lo
+    // que se desplaza; lo marcado «apila» se pone en columna.
+    @androidx.annotation.VisibleForTesting
+    static void ceder(@NonNull View raiz, @NonNull ViewGroup scroll) {
+        java.util.List<View> marcadas = new java.util.ArrayList<>();
+        marcadas(raiz, marcadas);
+        ViewGroup destino = (ViewGroup) scroll.getChildAt(0);
+        for (View v : marcadas) {
+            String marca = (String) v.getTag();
+            if (marca.contains("apila")) enColumna((android.widget.LinearLayout) v);
+            if (marca.contains("cede")) {
+                ((ViewGroup) v.getParent()).removeView(v);
+                destino.addView(v);
+            }
+        }
+    }
+
+    private static void marcadas(View v, java.util.List<View> en) {
+        Object tag = v.getTag();
+        if ("cede".equals(tag) || "apila".equals(tag) || "cede apila".equals(tag)) en.add(v);
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) marcadas(g.getChildAt(i), en);
+        }
+    }
+
+    private static void enColumna(android.widget.LinearLayout fila) {
+        fila.setOrientation(android.widget.LinearLayout.VERTICAL);
+        fila.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        for (int i = 0; i < fila.getChildCount(); i++) {
+            android.widget.LinearLayout.LayoutParams lp =
+                    (android.widget.LinearLayout.LayoutParams) fila.getChildAt(i).getLayoutParams();
+            if (lp.weight > 0) lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            lp.weight = 0;
+            lp.setMarginStart(0);
+            lp.resolveLayoutDirection(fila.getLayoutDirection());
+        }
+    }
+
+    /**
+     * Los botones van fijos bajo lo que se desplaza: las barras y el teclado los apartan a ellos.
+     */
+    @NonNull
+    public PantallaCristal conPieFijo() {
+        pieFijo = true;
+        colocar();
+        return this;
+    }
+
+    /**
+     * Los velos de un trozo que no es el scroll de la pantalla (un paso del alta, que es un fragment):
+     * arriba, bajo la cabecera; abajo, sobre su botón fijo. Cualquiera de los dos puede faltar.
+     */
+    public void velar(@NonNull View lista, @Nullable VeloAmbiente veloArriba, @Nullable VeloAmbiente veloAbajo) {
+        if (veloArriba != null) veloArriba.seguir(lista, fondo, vistaFondo, true);
+        if (veloAbajo != null) veloAbajo.seguir(lista, fondo, vistaFondo, false);
     }
 
     // ── Sitio ───────────────────────────────────────────────────────────────
@@ -254,6 +328,8 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
             bordeSuperior.setVisibility(View.GONE);
             contenido.setPadding(contenido.getPaddingLeft(), estado, contenido.getPaddingRight(), contenido.getPaddingBottom());
             if (veloCabecera != null && scroll != null) veloCabecera.seguir(scroll, fondo, vistaFondo, true);
+            VeloAmbiente sobrePie = actividad.findViewById(R.id.veloSobrePie);
+            if (sobrePie != null && scroll != null) sobrePie.seguir(scroll, fondo, vistaFondo, false);
         }
         rellenar(rellenoArriba + sitio, -1);
         apartarEstado(sitio, -1);
@@ -324,6 +400,13 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
                         + CantoVivo.hueco(dimen(R.dimen.envivo_velo_margen), dimen(R.dimen.envivo_velo_rampa));
             }
         }
+        if (pieFijo) {
+            // Nada pasa por debajo de un pie fijo: el contenido entero acaba donde empiezan las barras.
+            contenido.setPadding(contenido.getPaddingLeft(), contenido.getPaddingTop(),
+                    contenido.getPaddingRight(), hueco);
+            bordeInferior.setVisibility(View.GONE);
+            return;
+        }
         borde(bordeInferior, abajo, macizo + desvanecido, macizo);
         rellenar(-1, rellenoAbajo + sitio);
         apartarEstado(-1, sitio);
@@ -352,8 +435,17 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
         // Se abre el teclado: el campo con el foco se queda a la vista, sobre el pie.
         View foco = scroll.findFocus();
         if (foco != null && foco != scroll) {
-            scroll.post(() -> foco.requestRectangleOnScreen(new Rect(0, 0, foco.getWidth(), foco.getHeight()), false));
+            // Con su caja entera: el error va debajo del texto y también se tiene que ver.
+            View caja = cajaDe(foco);
+            scroll.post(() -> caja.requestRectangleOnScreen(new Rect(0, 0, caja.getWidth(), caja.getHeight()), false));
         }
+    }
+
+    private static View cajaDe(View campo) {
+        for (android.view.ViewParent p = campo.getParent(); p instanceof View; p = p.getParent()) {
+            if (p instanceof com.google.android.material.textfield.TextInputLayout) return (View) p;
+        }
+        return campo;
     }
 
     private void borde(View vista, BordeSistema borde, int alto, int macizo) {

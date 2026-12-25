@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
-import android.util.TypedValue;
 import android.view.View;
 import android.view.Window;
 import android.widget.TextView;
@@ -62,18 +60,9 @@ public final class LoadingDialog {
             dialog.getWindow().setDimAmount(0.5f);
         }
 
-        // Fondo redondeado con el color de superficie del tema (claro/oscuro).
+        // La tarjeta de cristal opaco (GP-285, lote 5a): es una ventana aparte, sin nada que refractar.
         View root = dialog.findViewById(R.id.dialogRoot);
-        if (root != null) {
-            TypedValue tv = new TypedValue();
-            activity.getTheme().resolveAttribute(
-                    com.google.android.material.R.attr.colorSurface, tv, true);
-            GradientDrawable fondo = new GradientDrawable();
-            fondo.setShape(GradientDrawable.RECTANGLE);
-            fondo.setCornerRadius(dpToPx(activity, 20));
-            fondo.setColor(tv.data);
-            root.setBackground(fondo);
-        }
+        if (root != null) root.setBackgroundResource(R.drawable.bg_cristal_opaco_tarjeta);
 
         TextView tvMensaje = dialog.findViewById(R.id.tvLoadingMensaje);
         if (tvMensaje != null) tvMensaje.setText(mensaje);
@@ -94,10 +83,5 @@ public final class LoadingDialog {
     // La Activity debe existir y no estar terminando/destruida antes de tocar su ventana.
     private static boolean esUsable(Activity activity) {
         return activity != null && !activity.isFinishing() && !activity.isDestroyed();
-    }
-
-    // Convierte dp a píxeles según la densidad de pantalla.
-    private static int dpToPx(Activity activity, int dp) {
-        return (int) (dp * activity.getResources().getDisplayMetrics().density);
     }
 }

@@ -97,20 +97,16 @@ public class CimientosTest {
     }
 
     @Test
-    public void la_tarjeta_protagonista_es_3A2110_de_28_con_su_texto() throws IOException {
+    public void el_marron_de_lo_destacado_es_3A2110_con_su_texto() throws IOException {
         String c = leer(RES.resolve("values/colors.xml"));
         assertTrue(c.contains("<color name=\"gp_hero\">#3A2110</color>"));
         assertTrue(c.contains("<color name=\"gp_on_hero\">#FFF4E8</color>"));
         assertTrue(c.contains("<color name=\"gp_on_hero_variant\">#FFD3B0</color>"));
-        String s = leer(RES.resolve("values/estilos_sistema.xml"));
-        String p = estilo(s, "Widget.GymProFit.Card.Protagonista");
-        assertTrue(p.contains("@dimen/radio_protagonista"));
-        assertTrue(p.contains("<item name=\"cardBackgroundColor\">@color/gp_hero</item>"));
-        // «Hoy toca» dejó de serlo en GP-285 (ahora es la tarjeta héroe de cristal, CristalTest);
-        // la protagonista sigue en las pantallas que aún no tienen el fondo ambiental.
-        assertTrue("los avisos siguen en la tarjeta protagonista (lote 5)",
-                leer(RES.resolve("layout/activity_notificaciones.xml"))
-                        .contains("style=\"@style/Widget.GymProFit.Card.Protagonista\""));
+        // La tarjeta protagonista de Material ya no existe: «Hoy toca» (GP-285, lote 1) y los avisos
+        // (lote 5a) son tarjetas héroe de cristal.
+        assertFalse(leer(RES.resolve("values/estilos_sistema.xml")).contains("Card.Protagonista\""));
+        assertTrue(leer(RES.resolve("layout/activity_notificaciones.xml"))
+                .contains("style=\"@style/Widget.GymProFit.Card.Cristal.Heroe\""));
     }
 
     @Test

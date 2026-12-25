@@ -10,7 +10,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:accessibilityLiveRegion="polite"
-    android:background="@drawable/bg_aviso_superficie"
+    android:background="@drawable/bg_cristal_tile"
     android:gravity="center_vertical"
     android:minHeight="@dimen/zona_tactil"
     android:orientation="horizontal"

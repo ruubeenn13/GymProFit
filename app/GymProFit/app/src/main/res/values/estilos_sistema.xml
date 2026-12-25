@@ -68,42 +68,18 @@
         <item name="android:textColor">?attr/colorPrimary</item>
     </style>
 
-    <!-- Texto sobre la tarjeta protagonista: título #FFF4E8 y apoyo #FFD3B0. -->
+    <!-- Texto sobre el bloque marrón (gp_hero): título #FFF4E8. -->
     <style name="TextAppearance.GymProFit.Hero.Titulo" parent="TextAppearance.GymProFit.Headline">
         <item name="android:textColor">@color/gp_on_hero</item>
     </style>
 
     <!-- ══ Tarjetas ═════════════════════════════════════════════════════════════
-         La estándar es Widget.GymProFit.Card (themes.xml, radio 24). Las otras dos solo
-         cambian el radio y, la protagonista, el fondo. -->
+         La estándar es Widget.GymProFit.Card (themes.xml, radio 24) y la pequeña solo cambia
+         el radio. La protagonista se fue con el último lote que la usaba (GP-285, 5a). -->
 
     <!-- Tarjeta pequeña (20): una pieza dentro de otra, un dato suelto. -->
     <style name="Widget.GymProFit.Card.Pequena">
         <item name="cardCornerRadius">@dimen/radio_tarjeta_pequena</item>
-    </style>
-
-    <!-- Tarjeta protagonista (28): «Hoy toca» y los resúmenes. #3A2110, sin borde en ningún tema.
-         Lleva su propio tema (ThemeOverlay.GymProFit.Hero): lo de dentro lee los colores de la
-         tarjeta y no los del tema claro u oscuro de la app. -->
-    <style name="Widget.GymProFit.Card.Protagonista">
-        <item name="android:theme">@style/ThemeOverlay.GymProFit.Hero</item>
-        <item name="cardBackgroundColor">@color/gp_hero</item>
-        <item name="cardCornerRadius">@dimen/radio_protagonista</item>
-        <item name="strokeWidth">0dp</item>
-    </style>
-
-    <!-- Los colores de dentro de la tarjeta protagonista, iguales en los dos temas: texto #FFF4E8,
-         apoyo y borde de botón #FFD3B0, y el naranja de oscuro (#FF6A00, 5,21:1 sobre #3A2110; el
-         #B83E00 del tema claro daba 2,1:1 y el botón se perdía). -->
-    <style name="ThemeOverlay.GymProFit.Hero" parent="">
-        <item name="colorPrimary">@color/gp_primary_sobre_hero</item>
-        <item name="colorOnPrimary">@color/gp_on_primary_sobre_hero</item>
-        <item name="colorSurface">@color/gp_hero</item>
-        <item name="colorOnSurface">@color/gp_on_hero</item>
-        <item name="colorOnSurfaceVariant">@color/gp_on_hero_variant</item>
-        <item name="colorOutline">@color/gp_on_hero_variant</item>
-        <item name="android:textColorPrimary">@color/gp_on_hero</item>
-        <item name="android:textColorSecondary">@color/gp_on_hero_variant</item>
     </style>
 
     <!-- ══ Cabecera de sección ══════════════════════════════════════════════════
