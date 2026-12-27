@@ -8,6 +8,8 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `9a10d0cb` | fix(web): la política de privacidad suma Google (ML Kit), por los datos de diagnóstico del lector de códigos de barras, y Google (Gmail), el buzón al que llegan los correos a las direcciones de gymprofit.app. |
+| `a35b06b3` | fix(web): la política de privacidad nombra los proveedores actuales: TiDB Cloud en lugar de Aiven para la base, Sentry para los informes de fallo de la API y el texto de cada aviso en la fila de Firebase; `ProveedoresPrivacidadWebTest` fija la lista. |
 | `04deac3a` | build(api): Tomcat 10.1.63, Netty 4.1.142, HttpClient 5.6.6, HttpCore 5.4.4 y Jackson 2.21.10 (GP-322). |
 | `dfdd67cb` | fix(android): en la Biblioteca y en «Añadir ejercicios», a los lados del panel del buscador ya no asoma la lista cortada (GP-285, lote 4a). |
 | `cd68876d` | fix(android): en Medidas, «Añadir» sale en naranja en todas las filas, y un valor o una nota ya apuntados, no (GP-285, lote 4b). |
