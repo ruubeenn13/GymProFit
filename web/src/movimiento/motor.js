@@ -42,8 +42,8 @@ export function conectarLenis(lenis) {
   gsap.ticker.lagSmoothing(0);
 }
 
-/** Escritorio: ≥ 1200 px, con su propia composición (texto a un lado, móvil al otro). */
-export const esEscritorio = () => innerWidth >= 1200;
+/** Escritorio: ≥ 1024 px, con su propia composición (texto a un lado, móvil al otro). */
+export const esEscritorio = () => innerWidth >= 1024;
 
 // ── El reloj gigante, como cuentakilómetros ───────────────────────────────
 // Cuatro ruedas por cara (las dos caras, llena y contorno, ruedan juntas). Cada rueda va a su
@@ -56,12 +56,13 @@ const UNIDAD = [600, 60, 10, 1]; // minutos que vale un paso de cada rueda
  * @param {HTMLElement} reloj  el .reloj-dia
  * @returns {(minutos: number, conUnidades?: boolean) => void}  pone el reloj en esos minutos
  *   del día. Sin conUnidades la rueda de los minutos sueltos se queda en 0 y la de las decenas
- *   lleva el giro (de 7:00 a 19:00 pasan 72 vueltas cortas, no 720 ilegibles).
+ *   lleva el giro (de 7:00 a 19:00 pasan 72 vueltas cortas, no 720 ilegibles). La posición de
+ *   las cuatro ruedas queda en .pos, para la lente con refracción.
  */
 export function cuentakilometros(reloj) {
   const ruedas = [0, 1, 2, 3].map((i) => [...reloj.querySelectorAll(`[data-col="${i}"] .odo-tira`)]);
   const ultima = [NaN, NaN, NaN, NaN];
-  return (minutos, conUnidades = false) => {
+  const poner = (minutos, conUnidades = false) => {
     const pos = [0, 0, 0, 0];
     const baja = conUnidades ? 3 : 2;
     for (let i = baja; i >= 0; i--) {
@@ -77,51 +78,34 @@ export function cuentakilometros(reloj) {
       for (const t of ruedas[i]) t.style.transform = `translate3d(0, ${-p}em, 0)`;
     }
   };
+  poner.pos = ultima;
+  return poner;
+}
+
+/** Los minutos, que se paran en cada cifra y ruedan en el último tercio: casi nunca a medias. */
+export function asentar(minutos) {
+  const m = Math.floor(minutos + 1e-6), f = Math.max(0, Math.min(1, (minutos - m - 0.67) / 0.33));
+  return m + f * f * (3 - 2 * f);
 }
 
 // ── Dónde está cada cosa del móvil ────────────────────────────────────────
-// El móvil es un marco de 414 × 868 con la pantalla de 390 × 844 a 12 px del canto, centrado
-// en el escenario, desplazado por su pose (translate del CSS + x, y de GSAP) y escalado por
-// --ps. Una pieza de la pantalla se sitúa por sus offset (que no ven transform) más el
-// desplazamiento con que la lista de la sesión deja ver la fila que toca.
+// El móvil es un marco de 414 × 868 con la pantalla de 390 × 844 a 12 px del canto. El CSS lo
+// pone en su sitio de la sesión (.movil-pos) y lo escala por --ps desde su esquina. Una pieza de
+// la pantalla se sitúa por sus offset, que no ven los transform.
 
 /** La escala del móvil, tal como la resuelve el CSS (--ps). */
-export function escalaMovil(escala) {
-  return parseFloat(getComputedStyle(escala).scale) || 1;
-}
+export const escalaMovil = (escala) => parseFloat(getComputedStyle(escala).scale) || 1;
 
-/** El translate del CSS (la pose de la entrada), en px. */
-export function poseCss(el) {
-  const [x = '0', y = '0'] = getComputedStyle(el).translate.split(' ');
-  return { x: parseFloat(x) || 0, y: parseFloat(y) || 0 };
-}
-
-/**
- * El rectángulo que ocupa una pieza de la pantalla en el escenario cuando el móvil está en la
- * pose { x, y, s } (x e y: el centro del móvil respecto al centro del escenario).
- */
-export function rectEnEscenario(pieza, pantalla, pose, desplazamiento = 0) {
+/** El rectángulo que ocupa una pieza de la pantalla en el escenario, con el móvil en la sesión. */
+export function rectEnEscenario(pieza, pantalla, pos, ps, desplazamiento = 0) {
   let l = 0, t = 0;
   for (let n = pieza; n && n !== pantalla; n = n.offsetParent) { l += n.offsetLeft; t += n.offsetTop; }
-  const cx = innerWidth / 2 + pose.x, cy = innerHeight / 2 + pose.y;
   return {
-    left: cx + (12 + l - 207) * pose.s,
-    top: cy + (12 + t + desplazamiento - 434) * pose.s,
-    width: pieza.offsetWidth * pose.s,
-    height: pieza.offsetHeight * pose.s,
+    left: pos.offsetLeft + (12 + l) * ps,
+    top: pos.offsetTop + (12 + t + desplazamiento) * ps,
+    width: pieza.offsetWidth * ps,
+    height: pieza.offsetHeight * ps,
   };
-}
-
-/**
- * Dónde queda el centro del móvil en la sesión, respecto al centro del escenario: en el centro
- * en escritorio; en vertical, un 14 % más abajo, en el hueco que dejan las frases.
- */
-export const centroSesion = () => ({ x: 0, y: esEscritorio() ? 0 : innerHeight * 0.14 });
-
-/** La x, y de GSAP que llevan el móvil de su pose de la entrada (el translate del CSS) a la sesión. */
-export function hastaSesion(pos) {
-  const css = poseCss(pos), c = centroSesion();
-  return { x: c.x - css.x, y: c.y - css.y };
 }
 
 /** El rectángulo de una pieza grande en su sitio final, sin el transform que la encoge. */

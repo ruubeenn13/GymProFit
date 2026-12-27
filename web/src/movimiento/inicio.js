@@ -1,55 +1,82 @@
 // ============================================================
-// inicio.js — el único script que pide la página al cargar (PLAN-UN-DIA.md §3).
+// inicio.js — el único script que pide la página al cargar (PLAN-UN-DIA.md §1, «Movimiento»).
 //
-// Pequeño a propósito (objetivo ≤ 6 KB gzip): decide si hay movimiento, mueve el reloj de
-// la cabecera y pide con import() lo demás. La entrada ya corre en CSS desde el primer
-// pintado; lo diferido espera al load y a que acabe esa entrada (para no competir con el
-// LCP), o al primer gesto de scroll, lo que llegue antes:
-// · por cargar.js, GSAP pieza a pieza y escena-dia.js (la entrada al bajar y la transición de
-//   7:00 a 19:00), en cuanto se puede;
-// · escena-entreno.js, justo después, en una tarea aparte cuando el navegador está ocioso;
-// · con ratón, Lenis y escritorio.js (el cursor y el botón magnético).
-// GSAP, ScrollTrigger, SplitText y DrawSVG van en el trozo de motor.js, que comparten.
+// Pequeño a propósito (objetivo ≤ 6 KB gzip). Hace tres cosas:
+// · La página a cortes: mira por dónde va el scroll y enseña cada escena en su estado quieto
+//   (data-tramo en <html>; lo pinta el CSS). Así ninguna escena sale vacía mientras llega GSAP,
+//   ni si no llega.
+// · Pide lo diferido con import(): GSAP y las escenas por cargar.js y, con ratón, Lenis y
+//   escritorio.js. Espera al load y a que acabe la entrada, que corre en CSS, o al primer
+//   scroll. Si tarda más de 8 s o falla, la página se queda a cortes: las alturas son las
+//   mismas, así que el visitante no se mueve del sitio.
+// · Los titulares que entran al verse.
 //
 // · ?debug=motion carga el panel de medida (depurar.js), también con movimiento reducido;
 //   con &control, además, la página se queda quieta y no se pide nada más (modo de control).
 // · Con prefers-reduced-motion: reduce sale aquí: ni GSAP ni Lenis se descargan.
 // ============================================================
 
+const raiz = document.documentElement;
+const $ = (s) => document.querySelector(s);
 const parametros = new URLSearchParams(location.search);
 const depurar = parametros.get('debug') === 'motion';
 // ?debug=motion&control: la página quieta, como con movimiento reducido (el CSS del viaje
 // exige html:not(.control)), para medir con el mismo panel solo el scroll del documento.
 const control = depurar && parametros.has('control');
-if (control) document.documentElement.classList.add('control');
-const estado = { escena: 'entrada', hora: '07:00' };
+if (control) raiz.classList.add('control');
+const estado = { escena: 'entrada', hora: '07:00', motor: 'cortes' };
 if (depurar) import('./depurar.js').then((m) => m.iniciar(estado, control));
 
-const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!reducido && !control) arrancar();
+// La misma condición que el @media del viaje en un-dia.css.
+const viaje = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)');
+const LIMITE = 8000;
+// El reparto del recorrido, en svh de scroll: dónde empieza cada tramo y cuánto dura.
+const TRAMOS = { entrada: [0, 60], viaje: [60, 130], sesion: [190, 540], total: 730 };
+const RECORD = 0.77; // en qué punto de la sesión se marca la serie 3
+
+if (!control && viaje.matches) arrancar();
 
 function arrancar() {
-  const cabecera = document.querySelector('.reloj-cabecera');
-
-  // El reloj de la cabecera aparece con la sesión, cuando el gigante ya ha llegado a las 19:00:
-  // la sesión cruza la línea de arriba de la pantalla.
-  new IntersectionObserver(([e]) => {
-    cabecera.classList.toggle('visible', e.isIntersecting);
-  }, { rootMargin: '0px 0px -99% 0px' }).observe(document.querySelector('.entreno'));
-
-  // La hora de la sección que ocupa el centro de la pantalla.
-  const centro = new IntersectionObserver((entradas) => {
-    for (const e of entradas) {
-      if (!e.isIntersecting) continue;
-      estado.escena = e.target.dataset.escena || 'entrada';
-      ponerHora(e.target.dataset.hora);
+  // ── La página a cortes ──────────────────────────────────────────────────
+  const horas = { entrada: $('.entrada').dataset.hora, sesion: $('.entreno').dataset.hora, record: $('.record-escena').dataset.hora };
+  /** Los px de scroll que dura la pista. */
+  const largo = () => $('.cierre').offsetTop - $('.escenario').offsetHeight;
+  function situar() {
+    const p = (scrollY / largo()) * TRAMOS.total;
+    const s = (p - TRAMOS.sesion[0]) / TRAMOS.sesion[1];
+    const tramo = p < 35 ? 'entrada' : s < -0.01 ? 'viaje' : s < RECORD ? 'sesion' : 'record';
+    estado.escena = p > TRAMOS.total + 20 ? 'cierre' : tramo;
+    estado.progreso = Math.max(0, Math.min(100, Math.round((p / TRAMOS.total) * 100)));
+    raiz.classList.toggle('cerrando', p > TRAMOS.total + 4);
+    if (raiz.classList.contains('en-marcha')) return;
+    if (raiz.dataset.tramo !== tramo) {
+      raiz.dataset.tramo = tramo;
+      estado.hora = horas[tramo] || horas.sesion;
+      const reloj = $('.reloj-dia');
+      reloj.classList.toggle('oro', tramo === 'record');
+      [...estado.hora.replace(':', '')].forEach((d, i) => reloj.querySelectorAll(`[data-col="${i}"] .odo-tira`)
+        .forEach((t) => t.style.setProperty('--d', d)));
+      if (tramo !== 'entrada') raiz.classList.add('asentado');
     }
-  }, { rootMargin: '-50% 0px -50% 0px' });
-  document.querySelectorAll('section[data-hora]').forEach((s) => centro.observe(s));
+    if (tramo === 'sesion') {
+      const frases = [...document.querySelectorAll('.frases li')];
+      const actual = frases.findLast((li) => Number(li.dataset.en) <= Math.max(0, s));
+      frases.forEach((li) => li.classList.toggle('actual', li === actual));
+    }
+  }
+  addEventListener('scroll', situar, { passive: true });
+  situar();
 
-  const api = { ponerHora, oro: (si) => cabecera.classList.toggle('oro', si), estado };
+  // ── Los titulares, cuando se ven ────────────────────────────────────────
+  raiz.classList.add('anima');
+  const vistos = new IntersectionObserver((entradas) => entradas.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('visto');
+    vistos.unobserve(e.target);
+  }), { threshold: 0.6 });
+  document.querySelectorAll('.cierre h2').forEach((h) => vistos.observe(h));
 
-  // Cuándo se puede pedir lo diferido: tras el load y la entrada, o al primer scroll.
+  // ── Lo diferido ─────────────────────────────────────────────────────────
   let listo;
   const permiso = new Promise((r) => { listo = r; });
   addEventListener('scroll', listo, { once: true, passive: true });
@@ -57,44 +84,58 @@ function arrancar() {
   else addEventListener('load', () => setTimeout(listo, 900), { once: true });
 
   const raton = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const lenis = permiso.then(() => (raton ? import('./lenis.js').then((m) => new m.default({ autoRaf: false })) : null));
-
-  if (raton) permiso.then(() => import('./escritorio.js')).then((m) => m.iniciar());
-  // GSAP y las escenas llegan por cargar.js, una pieza por tarea. La transición se monta
-  // primero (comparte el móvil con la sesión); Torso A, después, en trozos y en tiempo libre,
-  // antes de que llegue al viewport: nada de montarla en pleno scroll.
-  const escena = document.querySelector('[data-escena="entreno"]');
   const ocioso = () => new Promise((r) => ('requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 60)));
-  permiso
-    .then(() => Promise.all([import('./cargar.js').then((m) => m.cargar()), lenis]))
-    .then(async ([{ dia, entreno }, l]) => {
-      const d = await dia.iniciar({ ...api, lenis: l });
-      await ocioso();
-      await entreno.iniciar(escena, { ...api, lenis: l }, d);
-    });
-}
+  // Lo que las escenas reescriben: se guarda para poder volver a la página a cortes.
+  const cajas = ['.escenario', '.transicion', '.entreno'].map((s) => $(s));
+  const sueltas = () => [...cajas, ...document.querySelectorAll('.luz-capa, .entrada, .entrada-texto > *, .cierre .accion-llena')];
+  let original = null, escenas = null, lenis = null, turno = 0;
 
-// El reloj de la cabecera rueda a la hora nueva: cada cifra que cambia sube un 100 % y
-// entra la nueva desde abajo, 420 ms con --recorrido. Es un corte, no un cronómetro.
-const RECORRIDO = 'cubic-bezier(0.77, 0, 0.175, 1)';
-function ponerHora(hora) {
-  if (!hora || hora === estado.hora) return;
-  estado.hora = hora;
-  const cifras = document.querySelectorAll('.reloj-cabecera .reloj-cifra');
-  const nuevas = hora.replace(':', '');
-  cifras.forEach((caja, i) => {
-    const vieja = caja.lastElementChild;
-    if (vieja.textContent === nuevas[i]) return;
-    const nueva = document.createElement('span');
-    nueva.textContent = nuevas[i];
-    nueva.style.position = 'absolute';
-    nueva.style.inset = '0';
-    caja.append(nueva);
-    const t = { duration: 420, easing: RECORRIDO, fill: 'forwards' };
-    vieja.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], t);
-    nueva.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], t).onfinish = () => {
-      nueva.style.position = '';
-      caja.replaceChildren(nueva);
-    };
+  async function montar() {
+    const mio = ++turno;
+    const vigente = () => mio === turno;
+    original ??= cajas.map((c) => c.innerHTML);
+    const [m, l] = await Promise.all([import('./cargar.js').then((c) => c.cargar()),
+      raton && !lenis ? import('./lenis.js').then((x) => new x.default({ autoRaf: false })) : lenis]);
+    lenis = l;
+    await ocioso();
+    if (!vigente()) return;
+    // Quien baja antes de que llegue esto da la entrada por vista.
+    if (scrollY > 0) raiz.classList.add('asentado');
+    const nuevas = await m.montar({ lenis, estado, TRAMOS, RECORD, largo, vigente, nivel: depurar ? parametros.get('nivel') : null });
+    if (!vigente()) { nuevas?.quitar(); return; }
+    escenas = nuevas;
+    estado.motor = 'gsap';
+  }
+  /** Vuelve a la página a cortes, sin tocar el scroll. */
+  function desmontar(motivo) {
+    turno++;
+    escenas?.quitar();
+    escenas = null;
+    raiz.classList.remove('en-marcha');
+    raiz.classList.add('asentado');
+    if (original) cajas.forEach((c, i) => { c.innerHTML = original[i]; });
+    sueltas().forEach((e) => e.removeAttribute('style'));
+    delete raiz.dataset.tramo;
+    estado.motor = motivo;
+    situar();
+  }
+  function intentar() {
+    let reloj;
+    const limite = new Promise((_, no) => { reloj = setTimeout(() => no(new Error('más de 8 s')), LIMITE); });
+    return Promise.race([montar(), limite])
+      .catch((e) => { console.warn('«Un día» sigue sin movimiento:', e.message); desmontar('cortes: ' + e.message); })
+      .finally(() => clearTimeout(reloj));
+  }
+  permiso.then(intentar);
+  if (raton) permiso.then(() => import('./escritorio.js')).then((m) => m.iniciar()).catch(() => { /* sin cursor propio: queda el del sistema */ });
+
+  // Un cambio de ancho (girar el móvil, la ventana) cambia dónde está todo: se vuelve a montar.
+  // El de alto no cuenta: es la barra del navegador, y las medidas van en svh.
+  let ancho = innerWidth, espera;
+  addEventListener('resize', () => {
+    if (innerWidth === ancho) return;
+    ancho = innerWidth;
+    clearTimeout(espera);
+    espera = setTimeout(() => { desmontar('cortes'); if (viaje.matches) intentar(); }, 250);
   });
 }

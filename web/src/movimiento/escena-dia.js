@@ -1,94 +1,112 @@
 // ============================================================
-// escena-dia.js — de las 7:00 a las 19:00 (PLAN-UN-DIA.md, «Política de impacto», 1 y 2).
+// escena-dia.js — de las 7:00 a las 19:00, y el cierre (PLAN-UN-DIA.md §1, «Movimiento»).
 //
-// La entrada ya ha corrido en CSS (la luz barre, el reloj rueda hasta las 07:00, el titular
-// sube letra a letra, el móvil sube y gira). Aquí, todo atado al scroll y en capas que se
-// mueven a la vez, cada una a su ritmo:
-// · Al bajar de la entrada: el móvil sube más despacio que el texto (parallax) y el reloj se
-//   asienta en el centro.
-// · La transición (120 svh): las horas ruedan de 07 a 19 como un cuentakilómetros (también
-//   dentro de la lente), los brillos de Inicio se funden en los de la Sesión y el móvil cruza
-//   al centro. La frase de la transición entra por caracteres y se queda quieta mientras se lee.
+// La entrada ya ha corrido en CSS (el reloj rueda hasta las 07:00, la lente lo cruza y se posa
+// en la hora, el titular sube letra a letra). Aquí, todo atado al scroll en una sola línea de
+// tiempo, la maestra, medida en svh: la entrada que se va, las horas que ruedan y la sesión,
+// que añade escena-entreno.js. Tocan las mismas piezas, y con una línea de tiempo cada una la
+// inercia del scrub decidía cuál pintaba la última. El cierre va aparte: solo mueve la lente
+// hasta el botón y apaga el móvil mientras el escenario se va con la página.
 // ============================================================
-import { gsap, SplitText, ceder, conectarLenis, cuentakilometros, hastaSesion, esEscritorio, RECORRIDO, SALIDA } from './motor.js';
+import { gsap, ScrollTrigger, SplitText, ceder, conectarLenis, cuentakilometros, ESTANDAR, RECORRIDO, SALIDA } from './motor.js';
+import { crearLente } from './lente.js';
 
 /**
- * @param {{lenis: object|null}} api
+ * @param {{lenis: object|null, estado: object, TRAMOS: object, largo: Function, nivel: string|null}} api
  */
-export async function iniciar(api) {
-  conectarLenis(api.lenis);
+export async function iniciar({ lenis, estado, TRAMOS, largo, nivel }) {
+  conectarLenis(lenis);
   const $ = (s) => document.querySelector(s);
   const reloj = $('.reloj-dia');
-  const ponerReloj = cuentakilometros(reloj);
-  const pos = $('.escenario .movil-pos');
-  const luzInicio = $('.luz-inicio');
-  const luzSesion = $('.luz-sesion');
-  const frase = $('.frase-transicion');
+  const ruedas = cuentakilometros(reloj);
+  const pos = $('.movil-pos');
+  const horasMovil = document.querySelectorAll('.escenario .pm-hora');
 
-  // Si se ha bajado antes de que llegara este módulo, la entrada en CSS se da por acabada.
-  if (scrollY > 0) document.getAnimations().forEach((a) => { if (a.playState === 'running') a.finish(); });
+  /** La hora del día en todas partes: el reloj gigante y la barra de estado del móvil. */
+  function ponerHora(minutos, conUnidades) {
+    ruedas(minutos, conUnidades);
+    const m = conUnidades ? Math.floor(minutos + 1e-6) : Math.floor(minutos / 10 + 1e-6) * 10;
+    const texto = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    if (texto === estado.hora) return;
+    estado.hora = texto;
+    horasMovil.forEach((h) => { h.textContent = texto; });
+  }
+  const enMinutos = (hora) => hora.split(':').reduce((h, m) => h * 60 + Number(m), 0);
+  const inicio = enMinutos($('.entrada').dataset.hora), entreno = enMinutos($('.entreno').dataset.hora);
+  estado.hora = '';
+  ponerHora(inicio);
+  const lente = crearLente(reloj, ruedas, largo, nivel);
 
-  // ── Una sola línea de tiempo para todo el viaje ────────────────────────
-  // La entrada al bajar, la transición y la sesión tocan las mismas piezas (el móvil, su
-  // pantalla, el reloj): con una línea de tiempo y un ScrollTrigger cada una, la inercia de
-  // cada scrub decidía cuál pintaba la última. Aquí van en una, medida en svh de scroll: cada
-  // tramo es una línea de tiempo propia (de duración 1) colocada en su sitio. La de la sesión
-  // la añade escena-entreno.js cuando llega (enSesion).
-  const vh = innerHeight;
-  const arriba = (el) => el.getBoundingClientRect().top + scrollY;
-  const pistaT = $('.transicion-pista'), pistaE = $('.entreno-pista');
-  const tramo = {
-    entrada: [0, arriba(pistaT) / vh],
-    transicion: [arriba(pistaT) / vh, (pistaT.offsetHeight - vh) / vh],
-    sesion: [arriba(pistaE) / vh, (pistaE.offsetHeight - vh) / vh],
-  };
-  const fin = tramo.sesion[0] + tramo.sesion[1];
-  const maestra = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: { trigger: document.body, start: 0, end: () => arriba(pistaE) + pistaE.offsetHeight - innerHeight,
-      scrub: 0.6, invalidateOnRefresh: true },
+  await ceder();
+  const maestra = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  maestra.to({}, { duration: 0.001 }, TRAMOS.total - 0.001);
+
+  // ── 0–60 · La entrada se va, de abajo arriba, antes de que suba el móvil ──
+  // Con autoAlpha: un botón que ya no se ve tampoco se puede pulsar.
+  ['.etiqueta', '.entrada-accion', '.entrada-linea', '.titular'].forEach((s, i) => {
+    maestra.to($(s), { autoAlpha: 0, y: 14, duration: 12 }, 4 + i * 6);
   });
-  maestra.to({}, { duration: 0.001 }, fin - 0.001);
-  const colocar = (sub, [desde, largo]) => { maestra.add(sub, desde); sub.timeScale(sub.duration() / largo); };
+  maestra.to(pos, { y: 0, duration: 100, ease: RECORRIDO }, 24)
+    // 2 grados sobre los -2 del CSS: el móvil acaba recto.
+    .to(pos, { rotation: 2, duration: 80, ease: 'sine.inOut' }, 30);
 
   await ceder();
 
-  // ── Al bajar de la entrada ──────────────────────────────────────────────
-  const entrada = gsap.timeline({ defaults: { ease: 'none' } })
-    .to(pos, { y: () => (esEscritorio() ? -0.12 : -0.22) * innerHeight, rotation: 1, duration: 1 }, 0)
-    .to(reloj, { y: () => (esEscritorio() ? 0 : innerHeight * 0.3), scale: 1.04, duration: 1 }, 0);
-  colocar(entrada, tramo.entrada);
-
-  await ceder();
-
-  // ── La transición: el día pasa bajo el pulgar ───────────────────────────
-  const reloj07 = 7 * 60, reloj19 = 19 * 60;
-  const hora = { min: reloj07 };
-  const partida = SplitText.create(frase.querySelector('.letras'), { type: 'chars,words', mask: 'chars', wordsClass: 'pal', aria: 'none' });
+  // ── 60–190 · El día pasa bajo el pulgar ─────────────────────────────────
+  const frase = $('.frase-transicion');
+  const partida = SplitText.create(frase.querySelector('.letras'), { type: 'chars,words', mask: 'chars', charsClass: 'car', wordsClass: 'pal', aria: 'none' });
+  gsap.set(partida.chars, { yPercent: 140 });
   gsap.set(frase, { opacity: 1 });
-  gsap.set(partida.chars, { yPercent: 110 });
-
-  await ceder();
-  const tl = gsap.timeline({ defaults: { ease: 'none' } });
-  tl.to(hora, { min: reloj19, duration: 1, ease: 'power1.inOut', onUpdate: () => ponerReloj(hora.min) }, 0)
+  const hora = { min: inicio };
+  const [t0] = TRAMOS.viaje;
+  maestra
+    .to(partida.chars, { yPercent: 0, duration: 10, stagger: 0.2, ease: SALIDA }, t0 - 18)
+    .to(partida.chars, { yPercent: -140, duration: 7, stagger: 0.1, ease: 'power2.in' }, t0 + 112)
+    .to(hora, { min: entreno, duration: 96, ease: 'power1.inOut', onUpdate: () => ponerHora(hora.min) }, t0 + 2)
+    // La lente acompaña a las horas: va a los minutos, que son los que vuelan, y vuelve.
+    .to(lente.L, { p: 1, duration: 46, ease: 'sine.inOut' }, t0 + 4)
+    .to(lente.L, { p: 0, duration: 44, ease: 'sine.inOut' }, t0 + 54)
     // Los brillos de una pantalla se funden en los de la otra.
-    .to(luzInicio, { opacity: 0, duration: 0.7 }, 0.15)
-    .to(luzSesion, { opacity: 1, duration: 0.7 }, 0.15)
-    // El reloj, al centro.
-    .to(reloj, { y: () => (esEscritorio() ? 0 : innerHeight * 0.35), scale: 1, duration: 0.6, ease: RECORRIDO }, 0)
-    // El móvil cruza al centro y se endereza.
-    .to(pos, { x: () => hastaSesion(pos).x, y: () => hastaSesion(pos).y, rotation: 2, duration: 0.85, ease: RECORRIDO }, 0.05)
-    // La frase entra por caracteres, se queda quieta y se va al final.
-    .to(partida.chars, { yPercent: 0, duration: 0.18, stagger: 0.004, ease: SALIDA }, 0.08)
-    .to(partida.chars, { yPercent: -110, duration: 0.12, stagger: 0.002, ease: 'power2.in' }, 0.86);
-  // Rotation 2 sobre el -2 del CSS: el móvil acaba recto en la sesión.
-  colocar(tl, tramo.transicion);
+    .to($('.luz-inicio'), { opacity: 0, duration: 84 }, t0 + 8)
+    .to($('.luz-sesion'), { opacity: 1, duration: 84 }, t0 + 8);
 
+  // Con el reloj ya en las 19:00, «Empezar» se pulsa y la sesión sube desde abajo. Inicio se
+  // recorta por el mismo canto y a la vez: ni se pisan los textos ni queda hueco entre las dos.
+  const capaHoy = $('.capa-hoy'), empezar = $('.capa-hoy [data-pieza="empezar"]');
+  let pulsado = false;
+  maestra.fromTo($('.capa-sesion'), { yPercent: 100 }, { yPercent: 0, duration: 18, ease: RECORRIDO }, t0 + 102)
+    .fromTo(capaHoy, { clipPath: 'inset(0% 0% 0% 0% round 40px)' }, { clipPath: 'inset(0% 0% 100% 0% round 40px)', duration: 18, ease: RECORRIDO }, t0 + 102)
+    .set(capaHoy, { visibility: 'hidden' }, t0 + 120);
+  maestra.eventCallback('onUpdate', () => {
+    // La lente cambia de luz a mitad de camino, cuando cruza deprisa.
+    reloj.classList.toggle('tarde', maestra.time() >= t0 + 50);
+    const si = maestra.time() >= t0 + 98;
+    if (si && !pulsado && empezar) gsap.fromTo(empezar, { scale: 1 }, { scale: 0.94, duration: 0.14, ease: ESTANDAR, yoyo: true, repeat: 1 });
+    pulsado = si;
+  });
+
+  let viaje = null, cierre = null;
   return {
-    /** Coloca la línea de tiempo de la sesión (duración cualquiera) en su tramo. */
-    // Sin refresh: la duración de la maestra ya cuenta con el tramo de la sesión, y un refresh
-    // la pintaba entera de una vez (84–127 ms con la CPU a ×4). Así cada tween se prepara
-    // cuando el scroll llega a él, repartido entre fotogramas.
-    enSesion: (sub) => colocar(sub, tramo.sesion),
+    lente, lenis, ponerHora, entreno,
+    /** Coloca la línea de tiempo de la sesión (de 0 a 100) en su tramo. */
+    enSesion(sub) { maestra.add(sub, TRAMOS.sesion[0]); sub.timeScale(sub.duration() / TRAMOS.sesion[1]); },
+    /** Engancha todo al scroll, ya en el punto en que está el visitante, y releva a la página a cortes. */
+    enMarcha() {
+      viaje = ScrollTrigger.create({ animation: maestra, start: 0, end: () => largo(), scrub: 0.6 });
+      const baja = gsap.timeline({ defaults: { ease: 'none' } })
+        .to(lente.L, { c: 1, duration: 100 }, 0)
+        .to($('.movil-ventana'), { opacity: 0, duration: 36 }, 8)
+      cierre = ScrollTrigger.create({ animation: baja, start: () => largo(),
+        // El botón está hecho un poco antes de que el cierre llene la pantalla.
+        end: () => Math.min(ScrollTrigger.maxScroll(window), largo() + $('.cierre').offsetHeight * 0.94),
+        scrub: 0.3, onRefresh: () => lente.medir() });
+      for (const st of [viaje, cierre]) { st.getTween()?.progress(1).kill(); st.animation.progress(st.progress); }
+      document.documentElement.classList.add('en-marcha');
+    },
+    quitar() {
+      for (const st of [viaje, cierre]) { st?.animation.kill(); st?.kill(); }
+      maestra.kill();
+      lente.quitar();
+    },
   };
 }

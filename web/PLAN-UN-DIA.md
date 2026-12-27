@@ -34,7 +34,7 @@ Lo que se ha comprobado en `main` y obliga a ajustar el guion que venía en el e
    `gold-row` (`#2A2414` en oscuro), sale el aviso «¡Récord! <marca>» con «Tu mejor marca era <marca>»
    sobre `gold-container`, y el trofeo crece de 0,5 a 1 (`Movimiento.celebrarRecord`, momento 25). En la
    app ese crecimiento va con `REBOTE`; la web no rebota (`MovimientoWebTest.ningunaCurvaRebota`), así que
-   aquí va con la enfatizada. La demo no tiene un récord «en directo»: el de las 19:40 es el del día de
+   aquí va con la enfatizada. La demo no tiene un récord «en directo»: el de las 19:05 es el del día de
    ejemplo, y se lee como tal.
 5. **«La semana por zonas» no está en Progreso, está en Inicio**: la tarjeta «Tu semana»
    (`fragment_inicio.xml`, `cardMusculos`: «<n> de <m> zonas», la silueta `SiluetaMuscularView` y las barras
@@ -66,7 +66,7 @@ Lo que se ha comprobado en `main` y obliga a ajustar el guion que venía en el e
     igualar no es récord; con peso, sin peso y por tiempo no compiten. `LogicaRecordVivo.alMarcar` lo
     celebra **una sola vez por ejercicio y sesión**, en la primera serie que supera la marca. No es un 1RM
     estimado ni el volumen. La versión anterior de este plan subía las series 1 y 2 a +2,5 kg: con esa
-    regla el récord saltaba ya en la serie 1, no en la 3. Se corrige en las 19:00 y las 19:40 (§1).
+    regla el récord saltaba ya en la serie 1, no en la 3. Se corrige en las 19:00 y las 19:05 (§1).
 13. **El descanso no dice «Después:»**: el texto de la app es «Siguiente: …» (`envivo_descanso_siguiente_*`
     de `values/strings.xml`). La web usa el de la app.
 
@@ -80,8 +80,12 @@ Se queda la idea: el scroll como un día de uso, el reloj gigante y la coreograf
 el material, porque la app ya es Liquid Glass (DEC-070). Donde este apartado y el resto del plan no
 coincidan, manda este. Propuesta de decisión: DEC-071, sin aceptar hasta validar la prueba.
 
-**Cinco escenas**: 7:00, 14:00, 19:00, 19:40 y 23:00. Las de las 8:00, las 11:00, las 17:00 y las 20:10
-se quitan. La prueba (GP-323) solo rehace 7:00 y Torso A con el récord (19:00–19:40).
+**Cinco escenas**: 7:00, 14:00, 19:00, 19:05 y 23:00. Las de las 8:00, las 11:00, las 17:00 y las 20:10
+se quitan. La prueba (GP-323) solo rehace 7:00 y Torso A con el récord (19:00–19:05).
+
+**La hora del récord no se elige, se calcula**: la sesión empieza a las 19:00 y la serie 3 acaba en el
+5:38 del reloj de la sesión, así que son las 19:05. La escribe `scripts/dia-ejemplo-web.py`
+(`hora_tras`) y la cruza `UnDiaWebTest`.
 
 **Regla del cristal.** Cristal solo en las piezas de la app y en la lente. Ninguna tarjeta, menú ni
 texto de la web lleva cristal.
@@ -102,11 +106,11 @@ se enseña (`Ambiente.java`), a tamaño de página y con su misma geometría, cu
 |---|---|---|
 | 7:00 | `Ambiente.inicio` | naranja arriba a la derecha, rojo a la izquierda, azul abajo a la derecha |
 | 19:00 | `Ambiente.sesion` | naranja en la esquina de arriba a la derecha, dorado a la izquierda, azul abajo |
-| 19:40, récord | `Ambiente.sesion` con el dorado al frente | el dorado crece y los otros dos se apagan |
+| 19:05, récord | `Ambiente.sesion` con el dorado al frente | el dorado crece y los otros dos se apagan |
 
 El tope de luminancia de `LuzDelDiaWebTest` (0,045) no se mueve, y ahora se mide la mezcla de los tres
-brillos en el punto más claro, no una banda suelta. **Persiana**: dos opciones a elegir en la primera
-parada, con captura de cada una: (A) desaparece y quedan los brillos; (B) se queda, teñida con ellos.
+brillos en el punto más claro, no una banda suelta. La persiana de la fase 1 desaparece (decisión del
+propietario, 27-12-2026): quedan los brillos solos.
 
 **La lente.** Una cápsula de cristal con la forma de la barra de la app. Cruza el reloj y lo agranda,
 marca la hora (dentro de ella la cifra va encendida; fuera, en silueta) y acaba siendo el botón de la beta.
@@ -114,7 +118,11 @@ marca la hora (dentro de ella la cifra va encendida; fuera, en silueta) y acaba 
 - *Base, para todos*: otra copia del reloj dentro de la lente, ampliada y recortada, con borde y
   brillo. Solo DOM y `transform`.
 - *Alta*: refracción en el canto con WebGL, con la cuenta de `cristal_refraccion.agsl`. Solo en equipos
-  capaces y cargada después. Si no mejora a la vista a la base, no entra.
+  capaces y cargada después. Aprobada por el propietario el 27-12-2026.
+- *Quieta no corta nada.* Mide 1,264 × 1,04 em y los dos puntos llevan 0,11 em de aire a cada lado: las
+  dos cifras de la hora (o de los minutos) caben enteras y los dos puntos quedan fuera. Quieta no
+  aumenta; el aumento y la refracción crecen al moverse, y por eso el cambio de la base a la alta no se
+  nota. Lo mide `scripts/probar-un-dia.py`.
 
 **La serie se marca.** A las 19:00 quien visita puede marcar la serie con el dedo, el ratón o el
 teclado, y empieza el descanso. Si no la toca, avanza sola con el scroll. Al volver hacia arriba, todo
@@ -135,11 +143,56 @@ sale del móvil pasa a ser el panel, y el anillo del cursor deja de imitar al ar
 - *Lente alta.* Mejora a la base: la cifra se dobla en el canto en vez de cortarse. El desplazamiento va
   al revés que en la app (hacia fuera): con el de la app, a este tamaño, la cifra se repetía y la hora
   no se leía. Pesa 2,7 KB gzip sin minificar. `lente-alta.js` se conecta con el movimiento.
-- *Persiana.* La opción (B) es la clase `persiana` en `<html>`. Se recomienda la (A): la app no tiene
-  persiana, las rayas compiten con la lente y pasan por detrás del texto. La que pierda se borra.
 
-**Movimiento.** El reparto (quién manda, quién acompaña, qué se queda quieto y los tiempos) se escribe
-aquí antes de la segunda mitad de la prueba, tras el visto bueno de las piezas quietas.
+**Cada escena enseña su momento.** A las 19:00 el móvil marca las 19:00, con la serie 1 por hacer y sin
+rastro del récord. El estado final sale solo en la escena del récord, en su propio móvil. Vale también
+sin JavaScript y con movimiento reducido.
+
+**Escritorio (desde 1024 px).** El reloj se alinea con el titular y termina antes del móvil: quieto se
+lee entero de 1024 a 2560. Reloj y texto a la izquierda y móvil a la derecha en todas las escenas; solo
+se cruzan mientras se mueven.
+
+#### Movimiento: el reparto (27-12-2026)
+
+Escrito antes de programarlo. Manda sobre «Política de impacto» y sobre los tiempos por escena de abajo.
+
+**Cómo está montado.**
+
+- Las alturas las pone el CSS desde el primer pintado: una sola pista de 830 svh con cuatro capas fijas
+  encima (`position: sticky`): el escenario (reloj, móvil, piezas que se escapan y lente), la entrada,
+  la transición y la sesión. Ningún script cambia una altura.
+- Mientras GSAP no está (o si no llega), la página avanza igual, a cortes: `inicio.js` mira el scroll y
+  enseña cada escena en su estado quieto. Si lo diferido tarda más de 8 s o falla, se queda así; el
+  visitante no se mueve del sitio.
+- Lo atado al scroll va en una línea de tiempo; lo que en la app es un toque dura lo que dura en la app
+  y se deshace al subir.
+- La lente la escribe un solo módulo (`lente.js`): posición, aumento y paso a botón. Dos líneas de
+  tiempo nunca la mueven a la vez.
+
+**Quién manda en cada tramo.** Los números son svh de scroll.
+
+| Tramo | Manda | Acompaña | Quieto | Tiempos |
+|---|---|---|---|---|
+| Entrada, al cargar | el reloj, que rueda a las 07:00, y la lente, que lo cruza una vez de derecha a izquierda y se para en la hora | el titular sube por caracteres; el móvil asoma | la frase, el botón y la luz | rueda 900 ms (escalón 60); lente 1500 ms; titular 640 ms; móvil 1100 ms. Sin JavaScript de por medio |
+| 0–60, se va la entrada | el texto, que se apaga de abajo arriba | el móvil empieza a subir cuando ya no hay texto en su camino | el reloj y la lente | atado al scroll |
+| 60–190, de 7:00 a 19:00 | las horas, que ruedan | la lente va a los minutos y vuelve; la luz de Inicio se funde en la de la Sesión; el móvil llega a su sitio y pasa de «Hoy toca» a la sesión | la frase «Comes y lo apuntas…» desde que entra hasta que sale | atado al scroll; «Empezar» se pulsa 140 ms |
+| 190–340, serie 1 | la fila, que sale del móvil a tamaño de página | el móvil se oscurece detrás; los números entran cifra a cifra | el reloj, la lente y la frase | salir y volver, 22 svh cada uno; el check, 260 ms |
+| 340–510, descanso | el panel, que sale del móvil, y su cuenta atrás | la barra se vacía; los minutos pasan de 19:00 a 19:03 | la lente y la frase | cuenta atada al scroll; «+15 s» a mitad |
+| 510–600, series 2 y 3 | las filas dentro del móvil | los minutos llegan a 19:05 | la lente y la frase | escribir, 8 svh |
+| 600–730, récord | la lente, que pasa a los minutos | el dorado se abre desde ella; la fila y el aviso se vuelven de oro; la marca nueva entra y la de antes se tacha | el móvil | lente 22 svh; dorado 32 svh; tachado 16 svh; aviso 350 ms |
+| 730–final, cierre | la lente, que baja del reloj al botón | el escenario se va hacia arriba con la página; el naranja se abre desde la lente hasta llenar el botón | el botón de verdad, en su sitio y pulsable todo el rato | atado al scroll |
+
+**La serie 1.** El ✓ de la fila que ha salido es un `<button>` de 48 px o más. Entre que la fila está
+fuera y el 26 % de la sesión, quien visita puede marcarla con el dedo, el ratón o el teclado: se marca,
+sube la cabecera y empieza el descanso, que corre en segundos de verdad hasta que el scroll lo alcanza.
+Si no la toca, la marca el scroll. Marcada a mano, seguir bajando no la repite; subir la deshace. Al
+llegar con el tabulador, la página va al momento en que se puede marcar.
+
+**Qué no pasa nunca.** Dos textos que se pisan; una pantalla sin nada que leer; un botón que se mueve en
+bucle; una cifra cortada con la lente quieta. Los titulares se animan cuando se ven, no antes.
+
+**Se quita** el reloj pequeño de la cabecera de `/un-dia`: el gigante se lee ya en todas las escenas y
+decía la hora dos veces. En las páginas secundarias se queda.
 
 ### Política de impacto (25-11-2026, segunda vuelta de la fase 1)
 
@@ -157,7 +210,7 @@ otro y un hueco en medio, el reloj en una esquina y la luz casi invisible) por s
 - **La interfaz se sale del móvil.** La fila de la serie, el aro del descanso y el check escapan del
   teléfono, crecen a escala de página, hacen su momento y vuelven a su sitio exacto (se calculan con
   la pose del móvil, `rectEnEscenario`). El móvil es un plano más: se aparta y se apaga mientras.
-- **La luz es un motivo.** *(El 27-12-2026 el color pasa a ser el de los brillos de la app y la persiana queda a decidir: §1, «La luz sale de la pantalla».)* Luz de ventana por las lamas de una persiana: bandas proyectadas sobre el
+- **La luz es un motivo.** *(El 27-12-2026 el color pasa a ser el de los brillos de la app y la persiana desaparece: §1, «La luz sale de la pantalla».)* Luz de ventana por las lamas de una persiana: bandas proyectadas sobre el
   carbón (`Luz.astro`) que giran, se alargan y cambian de color con la hora: baja y dorada a las
   7:00, lateral y naranja a las 19:00, dorada en el récord. Capas con transform y opacity; el
   degradado se pinta una vez. Tope de luminancia 0,045 (`LuzDelDiaWebTest`): las bandas de una capa
@@ -181,7 +234,7 @@ escalón de 60 ms, el titular por caracteres, el móvil sube 120 px y gira de �
 el móvil cruza al centro y se enciende en «Hoy toca»); 19:00, Torso A (fijada: la fila de la serie 1
 sale y crece, la pista deja sitio a los números cifra a cifra, un check gigante de un trazo; el aro
 del descanso enmarca la pantalla con la cuenta atrás gigante atada al scroll y «+15 s» a mitad); y
-19:40, el récord (luz dorada en toda la escena, la marca nueva enorme, la de antes tachada con un
+19:05, el récord (luz dorada en toda la escena, la marca nueva enorme, la de antes tachada con un
 trazo, el trofeo, 16 chispas DOM solo donde el equipo da la talla, y los dos relojes en oro).
 
 ### Reglas comunes a todas las escenas
@@ -205,10 +258,11 @@ trazo, el trofeo, 16 chispas DOM solo donde el equipo da la talla, y los dos rel
   volver hacia arriba.
 - ~~Una cosa se mueve cada vez~~: sustituida el 25-11-2026 por la **Política de impacto** (abajo). Sigue en pie la otra mitad: lo que se lee no se mueve mientras se lee.
 - **Rangos de ancho.** Móvil, 320–599 px: versión corta, una columna, la interfaz a todo el ancho menos
-  20 px por lado y **sin marco de móvil** (a 360 px un marco dejaría la interfaz a 300 y no se leería).
-  Tableta, 600–1199 px: versión larga, marco de móvil centrado a 360 px de pantalla, texto encima.
-  Escritorio, 1200 px o más: versión larga, texto a la izquierda y móvil fijo a la derecha, pantalla de
-  390 × 844. Desde 1600 px el contenido se queda en su ancho máximo y solo crece el reloj.
+  20 px por lado. **Con marco de móvil** desde la fase 1 (`a1eb6462`): lo que hay que leer sale de él a
+  tamaño de página, así que el marco no le quita ancho.
+  Tableta, 600–1023 px: la misma composición que en móvil, con el móvil centrado.
+  Escritorio, 1024 px o más: reloj y texto a la izquierda y móvil fijo a la derecha, pantalla de
+  390 × 844. El margen crece con la pantalla (5 %).
 - **La luz tiene que notarse.** Las opacidades de la primera versión (4–10 %) no se veían en un móvil.
   Ahora cada hora usa casi todo el margen hasta el tope de luminancia relativa **0,045** que fija
   `LuzDelDiaWebTest` (§5), medido en el punto más claro de su capa sobre el carbón `#0B0C0E`
@@ -220,7 +274,7 @@ trazo, el trofeo, 16 chispas DOM solo donde el equipo da la talla, y los dos rel
   | 7:00 amanecer | `#FFB27A` | 0,26 | **0,24** | baja, desde la izquierda |
   | 14:00 mediodía | `#F2F2F3` | 0,205 | **0,18** | cenital, la más blanca |
   | 19:00 gimnasio | `#FF6A00` | 0,355 | **0,33** | lateral derecha, la más cálida |
-  | 19:40 récord | `#E8B84B` | 0,27 | **0,25** | la de las 19:00 funde a esta |
+  | 19:05 récord | `#E8B84B` | 0,27 | **0,25** | la de las 19:00 funde a esta |
   | 23:00 noche | `#56C2D6` | 0,285 | **0,14** | la más oscura, a propósito |
 
   Lo que distingue una hora de otra es el color, la forma y la posición de la capa, no solo la opacidad.
@@ -317,10 +371,10 @@ Abreviaturas: **M** = versión móvil, **E** = escritorio (vale para tableta sal
     «+15 s» se pulsa y el aro recupera ese trozo: es la forma de enseñar los botones sin explicarlos.
   - 55–65 %: el aviso de fin («¡A por la serie 2!») baja y se va (`ESTANDAR`, 250 ms); serie 2 igual que
     la 1, más corta.
-  - 65–100 %: lo sigue la escena de las 19:40, dentro del mismo pin.
-- **Altura.** M: 320 svh (con las 19:40). E: 420 vh.
+  - 65–100 %: lo sigue la escena de las 19:05, dentro del mismo pin.
+- **Altura.** M: 320 svh (con las 19:05). E: 420 vh.
 
-### 19:40 · El récord
+### 19:05 · El récord
 
 - **Pantalla.** La misma sesión, serie 3 del press de banca.
 - **Dato.** La serie 3 de hoy, **82,5 kg × 8**, que supera la mejor marca guardada de la demo,
@@ -366,7 +420,7 @@ Abreviaturas: **M** = versión móvil, **E** = escritorio (vale para tableta sal
 |---|---|---|
 | 7:00 entrada | sí | sí |
 | 14:00 copiar la comida | sí | sí |
-| 19:00 Torso A + 19:40 récord | sí, fijada | sí, fijada |
+| 19:00 Torso A + 19:05 récord | sí, fijada | sí, fijada |
 | 23:00 peso y zonas | sí | sí |
 | cierre | sí | sí |
 
@@ -393,8 +447,8 @@ Medidas: 1 dp = 1 px CSS a 360 px de pantalla.
 | 4 | Barra de macro | `view_macro_barra.xml` (×3) | nombre, g de g, barra | `macro-proteinas` `#6BA6F5`, `macro-carbos` `#E8A94B`, `macro-grasas` `#B295E8`; `meter-track` `#353A43`; `body` 16, `caption` 14 | 14:00 |
 | 5 | Comida con «Copiar la de ayer» | `activity_comida.xml` + `view_profi_copiar.xml`; filas de alimento | propuesta, botón, filas que entran | `surface`, `primary`, `fila` 16; radio 24; botón píldora | 14:00 |
 | 6 | Cabecera de la sesión en vivo | `activity_sesion_en_vivo.xml` (`Cabecera.Sesion`) | tiempo, volumen, «n de m», barra de progreso | `number-hero` 56; `label` 14/+0,12 em; `primary-container`; `BarraProgreso` | 19:00 |
-| 7 | Ejercicio en vivo | `item_envivo_ejercicio.xml` | nombre, pauta, «Tu récord», «La última vez», rótulos de columna, aviso de récord | `display` 26; `caption` 14; `gold-text` `#E8B84B`; `gold-container` `#3A2E12`; trofeo `ic_ms_trophy_fill` | 19:00, 19:40 |
-| 8 | Fila de serie | `item_envivo_serie.xml` | número, «Anterior», campo kg, campo reps (con pista), ✓ | `Number`; `bg_envivo_campo`; `colorOnSurfaceVariant` (pista); `primary` (✓); `gold-row` `#2A2414` (récord); columna de 48 | 19:00, 19:40 |
+| 7 | Ejercicio en vivo | `item_envivo_ejercicio.xml` | nombre, pauta, «Tu récord», «La última vez», rótulos de columna, aviso de récord | `display` 26; `caption` 14; `gold-text` `#E8B84B`; `gold-container` `#3A2E12`; trofeo `ic_ms_trophy_fill` | 19:00, 19:05 |
+| 8 | Fila de serie | `item_envivo_serie.xml` | número, «Anterior», campo kg, campo reps (con pista), ✓ | `Number`; `bg_envivo_campo`; `colorOnSurfaceVariant` (pista); `primary` (✓); `gold-row` `#2A2414` (récord); columna de 48 | 19:00, 19:05 |
 | 9 | Descanso | `view_descanso.xml` | aro (`CircularProgressIndicator`), cuenta atrás, «Después: …», −15 s, +15 s, Saltar, aviso de fin | `primary`; `meter-track`; cifra 46 (`envivo_descanso_numero`); `headline`, `label`; `BotonPildora` | 19:00 |
 | 12 | Gráfica de peso | `fragment_progreso.xml` (`cardCuerpo`, `chartPesoProgreso`) | peso, cambio, línea y puntos (hoy MPAndroidChart; aquí SVG) | `primary` en la línea; `divider` en la rejilla; `display` 26; tarjeta radio 24 | 23:00 |
 | 13 | Tu semana por zonas | `fragment_inicio.xml` (`cardMusculos`), filas de `item_zona_semana.xml` | «n de 6 zonas», silueta, barra por zona | `primary-container` (hecha), `meter-track`; `Apoyo`; silueta desde los trazados de `SiluetaMuscularView` | 23:00 |

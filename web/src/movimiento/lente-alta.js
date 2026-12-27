@@ -6,14 +6,15 @@
 // (t al cuadrado), con el rojo y el azul un poco distintos. Aquí el desplazamiento va hacia fuera,
 // al revés que en la app: el canto comprime la cifra en vez de repetirla, y la hora se lee
 // entera. Las cifras salen de un atlas que se pinta una vez; mover la lente o rodar el reloj
-// solo cambia uniformes.
+// solo cambia uniformes. Quieta dobla lo justo para que la hora se lea como en la base; al
+// moverse, la fuerza y el aumento crecen (viveza).
 //
 // Se monta encima de la versión base (la copia del reloj en DOM) y se funde: si algo falla, la
 // base sigue ahí.
 // ============================================================
 const VERTICE = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}';
 const FRAGMENTO = `precision highp float;
-varying vec2 v;uniform vec2 tam,centro;uniform float k,ancho,dos;uniform vec4 ruedas;uniform vec3 luz;uniform sampler2D atlas;
+varying vec2 v;uniform vec2 tam,centro;uniform float k,fuerza,ancho,dos;uniform vec4 ruedas;uniform vec3 luz;uniform sampler2D atlas;
 float caja(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float glifo(float n,vec2 c){return c.x<0.||c.x>1.||c.y<0.||c.y>1.?0.:texture2D(atlas,vec2((n+c.x)/11.,c.y)).a;}
 float rueda(float pos,float vuelta,vec2 c){float y=c.y+pos;float n=floor(y);
@@ -26,15 +27,15 @@ float reloj(vec2 p){p.y+=.5;float x=p.x+2.*ancho+.5*dos;
   return rueda(ruedas.w,10.,vec2(x/ancho,p.y));}
 void main(){vec2 b=tam*.5;vec2 p=v*b*vec2(1.,-1.);float r=b.y;float d=-caja(p,b,r);if(d<0.){gl_FragColor=vec4(0.);return;}
   vec2 e=vec2(.002,0.);vec2 n=vec2(caja(p+e,b,r)-caja(p-e,b,r),caja(p+e.yx,b,r)-caja(p-e.yx,b,r));n/=max(length(n),1e-4);
-  float t=clamp(1.-d/.3,0.,1.);float q=t*t*.13;
+  float t=clamp(1.-d/.3,0.,1.);float q=t*t*fuerza;
   vec3 c=vec3(reloj(centro+(p+n*q*1.06)/k),reloj(centro+(p+n*q)/k),reloj(centro+(p+n*q*.94)/k));
   float a=max(c.r,max(c.g,c.b));
   float filo=pow(t,3.)*(.10+.22*max(0.,-n.y))+smoothstep(.93,1.,t)*(.12+.4*max(0.,-n.y));
   vec3 col=c*luz*(1.-.35*t*t)+filo*(1.-a);
   gl_FragColor=vec4(col,max(a,filo))*smoothstep(0.,.006,d);}`;
 
-/** El aumento del centro: como el canto encoge, con 1,2 la cifra mide lo que en la base (1,08). */
-export const AUMENTO = 1.2;
+/** Quieta y en movimiento: el aumento del centro y la fuerza del canto. */
+const QUIETA = { k: 1.02, fuerza: 0.02 }, VIVA = { k: 1.26, fuerza: 0.16 };
 
 /**
  * Monta la refracción sobre una lente. Devuelve null si el equipo no puede (y se queda la base).
@@ -89,13 +90,14 @@ export function montar(reloj) {
   gl.uniform2f(u('tam'), lente.offsetWidth / cuerpo, lente.offsetHeight / cuerpo);
   gl.uniform1f(u('ancho'), ancho);
   gl.uniform1f(u('dos'), dos);
-  const uCentro = u('centro'), uK = u('k'), uRuedas = u('ruedas'), uLuz = u('luz');
+  const uCentro = u('centro'), uK = u('k'), uFuerza = u('fuerza'), uRuedas = u('ruedas'), uLuz = u('luz');
   lente.append(lienzo);
 
   return {
     /** Pinta la lente centrada en (lx, ly) em, con las cuatro ruedas en su posición. */
-    pintar(lx, ly, k, ruedas, luz) {
-      gl.uniform2f(uCentro, lx, ly); gl.uniform1f(uK, k); gl.uniform4f(uRuedas, ...ruedas); gl.uniform3f(uLuz, ...luz);
+    pintar(lx, ly, viveza, ruedas, luz) {
+      const de = (n) => QUIETA[n] + (VIVA[n] - QUIETA[n]) * viveza;
+      gl.uniform2f(uCentro, lx, ly); gl.uniform1f(uK, de('k')); gl.uniform1f(uFuerza, de('fuerza')); gl.uniform4f(uRuedas, ...ruedas); gl.uniform3f(uLuz, ...luz);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       lente.classList.add('alta');
     },

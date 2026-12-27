@@ -1,9 +1,8 @@
 // ============================================================
 // escritorio.js — lo que solo tiene sentido con ratón (PLAN-UN-DIA.md, «Política de impacto»).
 //
-// · El cursor propio: un anillo pequeño que sigue al ratón con algo de inercia y que, durante
-//   el descanso, se vuelve el aro (se vacía con la cuenta atrás que le pasa escena-entreno.js
-//   con el evento «undia:aro»). En enlaces, botones y campos se aparta y vuelve el del sistema.
+// · El cursor propio: un anillo pequeño que sigue al ratón con algo de inercia. En enlaces,
+//   botones y campos se aparta y vuelve el del sistema.
 // · El botón de la beta, magnético: se acerca al puntero cuando pasa cerca, sin rebote.
 //
 // Sin GSAP: un requestAnimationFrame que solo corre mientras algo se mueve. Lo pide inicio.js
@@ -20,10 +19,7 @@ export function iniciar() {
   const cursor = document.createElement('div');
   cursor.className = 'cursor';
   cursor.setAttribute('aria-hidden', 'true');
-  cursor.innerHTML = '<svg viewBox="0 0 36 36"><circle class="cursor-pista" cx="18" cy="18" r="16"/>'
-    + '<circle class="cursor-lleno" cx="18" cy="18" r="16" pathLength="1"/></svg>';
   document.body.append(cursor);
-  const lleno = cursor.querySelector('.cursor-lleno');
   document.documentElement.classList.add('cursor-propio');
 
   const destino = { x: innerWidth / 2, y: innerHeight / 2 };
@@ -31,7 +27,7 @@ export function iniciar() {
   let corriendo = false;
   let visto = false;
 
-  const botones = [...document.querySelectorAll('.accion')].map((el) => ({ el, x: 0, y: 0, ax: 0, ay: 0 }));
+  const botones = [...document.querySelectorAll('.accion')].map((el) => ({ el, textos: el.querySelectorAll('.accion-txt'), x: 0, y: 0, ax: 0, ay: 0 }));
 
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -51,12 +47,6 @@ export function iniciar() {
   document.addEventListener('pointerleave', () => cursor.classList.remove('visible'));
   document.addEventListener('pointerenter', () => { if (visto) cursor.classList.add('visible'); });
 
-  // El descanso: el anillo crece y se vacía con la cuenta atrás.
-  document.addEventListener('undia:aro', (e) => {
-    cursor.classList.toggle('aro', e.detail.activo);
-    lleno.style.strokeDashoffset = e.detail.activo ? String(1 - e.detail.lleno) : '1';
-  });
-
   function arrancar() {
     if (corriendo) return;
     corriendo = true;
@@ -73,7 +63,7 @@ export function iniciar() {
       b.y += (b.ay - b.y) * 0.18;
       b.el.style.translate = `${b.x.toFixed(2)}px ${b.y.toFixed(2)}px`;
       // El texto se mueve un poco más que el botón: da profundidad sin otra capa.
-      b.el.firstElementChild.style.translate = `${(b.x * 0.4).toFixed(2)}px ${(b.y * 0.4).toFixed(2)}px`;
+      b.textos.forEach((x) => { x.style.translate = `${(b.x * 0.4).toFixed(2)}px ${(b.y * 0.4).toFixed(2)}px`; });
       if (Math.abs(b.ax - b.x) > 0.05 || Math.abs(b.ay - b.y) > 0.05) quieto = false;
     }
     if (quieto) { corriendo = false; return; }
