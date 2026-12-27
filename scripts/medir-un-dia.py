@@ -14,8 +14,8 @@ Qué hace:
   quitada rompe un script), con una traza de devtools.timeline. Apunta el primer «Layout» de la
   página (no el de about:blank), su primer recálculo de estilos y la suma de sus Layout hasta
   1,5 s después del load. Lo repite con la página
-  recortada: vacía, y añadiendo una pieza cada vez (luz y reloj gigante, escenario del móvil,
-  entrada, transición, entreno, cierre); la diferencia entre dos pasos es lo que añade esa pieza.
+  recortada: vacía, y añadiendo una pieza cada vez (luz, entrada, transición, escenario con el
+  reloj y el móvil, entreno, cierre); la diferencia entre dos pasos es lo que añade esa pieza.
   Dos variantes más, para preparar la contención de la fase 3 (tope: ≤ 130 ms la página entera):
   content-visibility: auto en las escenas que no se ven al cargar, con la altura que ya les da el
   CSS como contain-intrinsic-size; y content-visibility: hidden en las capas del móvil que no se
@@ -42,24 +42,20 @@ ESCRITORIO = dict(viewport={"width": 1920, "height": 1080}, device_scale_factor=
 
 # Piezas del HTML de dist, por la marca con la que empiezan; cada una acaba donde empieza la siguiente.
 PIEZAS = [
-    ("luz", '<div class="luz', '<div class="reloj-dia'),
-    ("reloj gigante", '<div class="reloj-dia', "<header"),
-    ("escenario (móvil y fugas)", '<div class="escenario', '<section class="hora entrada'),
+    ("luz", '<div class="luz', "<header"),
     ("entrada", '<section class="hora entrada', '<section class="hora transicion'),
-    ("transición", '<section class="hora transicion', '<section class="hora entreno'),
+    ("transición", '<section class="hora transicion', '<div class="escenario'),
+    ("escenario (reloj, móvil y fugas)", '<div class="escenario', '<section class="hora entreno'),
     ("entreno", '<section class="hora entreno', '<section class="hora cierre'),
     ("cierre", '<section class="hora cierre', "</main>"),
 ]
 
-# Las escenas que no se ven al cargar, con su altura del CSS del viaje (un-dia.css): la transición
-# mide 220svh de pista; el entreno, 640svh (sube 100svh con su margen negativo); el cierre sale de
-# su contenido, y con «auto» el navegador recuerda la altura real en cuanto lo pinta una vez.
+# Lo que no se ve al cargar. La pista fija su alto en el CSS y las escenas son capas de una
+# pantalla, así que contenerlas no cambia ninguna caja; el cierre ocupa una pantalla.
 CONTENCION = """<style id="contencion">
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 480px) {
   .transicion, .entreno, .cierre { content-visibility: auto; }
-  .transicion { contain-intrinsic-size: auto none auto 220svh; }
-  .entreno { contain-intrinsic-size: auto none auto 640svh; }
-  .cierre { contain-intrinsic-size: auto none auto 560px; }
+  .cierre { contain-intrinsic-size: auto none auto 100svh; }
 }
 </style>"""
 
