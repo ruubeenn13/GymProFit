@@ -375,7 +375,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   gsap.set(luzOro, { clipPath: `circle(0px ${centro})`, opacity: 1 });
   tl.to(dia.lente.L, { p: 1, duration: 4, ease: 'sine.inOut' }, 77)
     .fromTo(luzOro, { clipPath: `circle(0px ${centro})` }, { clipPath: `circle(${lejos.toFixed(0)}px ${centro})`, duration: 6, ease: 'power1.in', immediateRender: false }, 80)
-    .to(luzSesion, { opacity: 0.25, duration: 5 }, 80)
+    .to(luzSesion, { opacity: 0, duration: 5 }, 80)
     .to(recordRotulo, { opacity: 1, duration: 1 }, 88)
     .to(marcaPartida.chars, { yPercent: 0, duration: 1.8, stagger: 0.12, ease: SALIDA }, 88)
     .to(recordAntes, { opacity: 1, duration: 1 }, 90.5)

@@ -156,7 +156,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 
 /* ── El escenario: el móvil y lo que se escapa de él ───────────────────── */
 .dia { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 2; overflow-x: clip; }
-.dia > * { position: relative; }
+.dia > *, .pista > * { position: relative; }
 .escenario { z-index: 1; }
 .escenario > .reloj-dia, .fugas, .velo, .capa-hoy, .escenario .capa-descanso { display: none; }
 
@@ -457,7 +457,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
         .record { opacity: 1; }
         .movil-ventana { visibility: hidden; }
         .record-movil { visibility: visible; }
-        .luz-sesion { opacity: .25; }
+        .luz-sesion { opacity: 0; }
         .luz-oro { opacity: 1; }
       }
     }
