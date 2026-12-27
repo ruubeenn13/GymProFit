@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  item_alimento_busqueda — una fila de Añadir y de Buscar (tableros 4, 5 y 8, lotes 1.6.1 y 1.6.3).
+  item_alimento_busqueda — una fila de Añadir y de Buscar (tableros 4, 5 y 8, lotes 1.6.1 y 1.6.3);
+  sobre cristal desde GP-285, lote 3b-1.
   Icono de su categoría, nombre con la insignia azul de «datos revisados» y, debajo, las kcal
   por 100 g y la proteína, o la marca y su ración si es un producto. Tocarla abre la
-  ficha; mantenerla pulsada, si es tuya, editar o eliminar. Las filas de un grupo forman
-  su tarjeta con bg_grupo_* (primera, media, última o sola), que pone el adaptador, y
-  una raya las separa. A la derecha, el «+» de 44 dp (lote 1.6.3), que añade sin preguntar
-  y se vuelve ✓; tocar el ✓ lo quita.
+  ficha; mantenerla pulsada, si es tuya, editar o eliminar. Las filas de un grupo hacen una sola
+  tarjeta de cristal que pinta la lista por detrás (TarjetaGrupoCristal): la fila no lleva más
+  fondo que su capa de pulsar, con la forma de su lado de la tarjeta (bg_cristal_fila_*, que pone
+  el adaptador), y una raya la separa de la siguiente. Los textos son TextoSinPartir: con letra
+  grande no parten una palabra. A la derecha, el «+» de 48 dp (lote 1.6.3), que añade sin
+  preguntar y se vuelve ✓; tocar el ✓ lo quita.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -16,7 +19,7 @@
     android:layout_marginStart="@dimen/margen_pantalla"
     android:layout_marginEnd="@dimen/margen_pantalla"
     android:orientation="vertical"
-    android:background="@drawable/bg_grupo_solo"
+    android:background="@drawable/bg_cristal_fila_solo"
     android:clickable="true"
     android:focusable="true">
 
@@ -31,72 +34,66 @@
         android:paddingTop="10dp"
         android:paddingBottom="10dp">
 
-    <!-- El icono en su círculo de 40 dp sobre superficie 2 (DESIGN.md «Fila de lista»). -->
-    <ImageView
-        android:id="@+id/ivIconoFila"
-        style="@style/Widget.GymProFit.Fila.Icono"
-        android:src="@drawable/ic_ms_restaurant" />
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:layout_marginStart="@dimen/fila_icono_a_texto"
-        android:orientation="vertical">
+        <!-- El icono en su círculo de 40 dp sobre cristal (DESIGN.md «Fila de lista»). -->
+        <ImageView
+            android:id="@+id/ivIconoFila"
+            style="@style/Widget.GymProFit.Fila.Icono"
+            android:background="@drawable/bg_icono_cristal"
+            android:src="@drawable/ic_ms_restaurant" />
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/fila_icono_a_texto"
+            android:orientation="vertical">
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 android:id="@+id/tvNombreFila"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="2"
-                android:ellipsize="end"
+                android:maxLines="4"
                 android:textSize="@dimen/text_fila"
                 android:textColor="?attr/colorOnSurface" />
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvDetalleFila"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="3"
+                android:textSize="@dimen/text_caption"
+                android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvDetalleFila"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:maxLines="2"
-            android:ellipsize="end"
-            android:textSize="@dimen/text_caption"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+        <!-- El «+» (o el ✓): un círculo de 44 dp dentro de una zona de toque de 48 (bg_mas_fila lo
+             inserta 2 dp). Sobre cristal, translúcido y con su canto, como el «+» de una comida; su
+             fondo lo tiñe el adaptador. -->
+        <FrameLayout
+            android:id="@+id/btnMasFila"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_mas_fila"
+            android:backgroundTint="@color/gp_cristal_boton"
+            android:foreground="@drawable/bg_mas_canto"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/ivMasFila"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_ms_add"
+                app:tint="?attr/colorOnSurface" />
+        </FrameLayout>
     </LinearLayout>
 
-    <!-- El «+» (o el ✓): un círculo de 44 dp, como el tablero, dentro de una zona de toque
-         de 48 (bg_mas_fila lo inserta 2 dp). Su fondo lo tiñe el adaptador. -->
-    <FrameLayout
-        android:id="@+id/btnMasFila"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/bg_mas_fila"
-        android:backgroundTint="@color/gp_surface_2"
-        android:clickable="true"
-        android:focusable="true">
-
-        <ImageView
-            android:id="@+id/ivMasFila"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_ms_add"
-            app:tint="?attr/colorOnSurface" />
-    </FrameLayout>
-    </LinearLayout>
-
-    <!-- Hasta el texto, 70 dp (GP-225). -->
+    <!-- Hasta el texto, 70 dp (GP-225), en el color de las rayas del cristal. -->
     <View
         android:id="@+id/rayaFila"
-        style="@style/Widget.GymProFit.Separador" />
+        style="@style/Widget.GymProFit.Separador"
+        android:background="@color/gp_cristal_divisor" />
 </LinearLayout>

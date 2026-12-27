@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El texto y el icono del botón de marca: casi negro sobre el naranja; desactivado, el
+     secundario sobre el cristal plano (GP-285, lote 4a). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="@color/gp_cristal_texto_2" />
+    <item android:color="@color/gp_marca_texto" />
+</selector>

@@ -26,6 +26,19 @@ public class FilaQueBaja extends ViewGroup {
     private boolean abajo;
     // En la misma línea, centrados en vez de por abajo: un título junto a un botón (GP-241).
     private boolean centrados;
+    // En la misma línea, alineados por la línea base de su texto y no por abajo
+    // (app:filaPorLineaBase): una cifra grande y el apoyo de su lado.
+    private final boolean porLineaBase;
+    // Si no es 0, el primero se queda junto al segundo mientras le quede al menos este ancho
+    // (app:filaMinimoPrimero), y se estrecha para caber: un bloque de texto que se parte en líneas.
+    private final int minimoPrimero;
+    // Lo que se mete a la izquierda el segundo cuando baja (app:filaSangriaAbajo); 0, a ras del primero.
+    private final int sangriaAbajo;
+    // Con ancho «lo que ocupe», mide lo que ocupan sus hijos y no todo el que le dan
+    // (app:filaAjustada): para ir dentro de otra fila sin echar abajo a su vecino (GP-285).
+    private final boolean ajustada;
+    // Dónde cae esa línea base dentro de la fila (sin el relleno), calculada al medir; -1, no aplica.
+    private int lineaBase = -1;
 
     public FilaQueBaja(@NonNull Context context) { this(context, null); }
 
@@ -33,6 +46,13 @@ public class FilaQueBaja extends ViewGroup {
         super(context, attrs);
         hueco = getResources().getDimensionPixelSize(R.dimen.espacio_12);
         separacion = getResources().getDimensionPixelSize(R.dimen.espacio_8);
+        android.content.res.TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.FilaQueBaja);
+        porLineaBase = a.getBoolean(R.styleable.FilaQueBaja_filaPorLineaBase, false);
+        minimoPrimero = a.getDimensionPixelSize(R.styleable.FilaQueBaja_filaMinimoPrimero, 0);
+        sangriaAbajo = a.getDimensionPixelSize(R.styleable.FilaQueBaja_filaSangriaAbajo, 0);
+        centrados = a.getBoolean(R.styleable.FilaQueBaja_filaCentrados, false);
+        ajustada = a.getBoolean(R.styleable.FilaQueBaja_filaAjustada, false);
+        a.recycle();
     }
 
     /** Centra los dos hijos en vertical cuando van en la misma línea (por defecto, por abajo). */
@@ -54,17 +74,38 @@ public class FilaQueBaja extends ViewGroup {
         View barras = getChildCount() > 1 ? getChildAt(1) : null;
         int mide = sinLimite ? MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
                 : MeasureSpec.makeMeasureSpec(Math.max(0, disponible), MeasureSpec.AT_MOST);
-        measureChild(kilos, mide, heightMeasureSpec);
         boolean hayBarras = barras != null && barras.getVisibility() != GONE;
         if (hayBarras) measureChild(barras, mide, heightMeasureSpec);
-
         int anchoBarras = hayBarras ? barras.getMeasuredWidth() : 0;
         int altoBarras = hayBarras ? barras.getMeasuredHeight() : 0;
-        abajo = hayBarras && !sinLimite && kilos.getMeasuredWidth() + hueco + anchoBarras > disponible;
+        if (minimoPrimero > 0 && hayBarras && !sinLimite) {
+            // El primero se estrecha hasta lo que deja el segundo; si queda menos que su mínimo,
+            // se mide a todo el ancho y el segundo baja.
+            int resto = disponible - hueco - anchoBarras;
+            boolean junto = resto >= minimoPrimero;
+            measureChild(kilos, MeasureSpec.makeMeasureSpec(Math.max(0, junto ? resto : disponible),
+                    MeasureSpec.AT_MOST), heightMeasureSpec);
+            abajo = !junto;
+        } else {
+            measureChild(kilos, mide, heightMeasureSpec);
+            abajo = hayBarras && !sinLimite && kilos.getMeasuredWidth() + hueco + anchoBarras > disponible;
+        }
         int alto = abajo ? kilos.getMeasuredHeight() + separacion + altoBarras
                 : Math.max(kilos.getMeasuredHeight(), altoBarras);
+        lineaBase = -1;
+        if (porLineaBase && hayBarras && !abajo && kilos.getBaseline() >= 0 && barras.getBaseline() >= 0) {
+            lineaBase = Math.max(kilos.getBaseline(), barras.getBaseline());
+            alto = Math.max(lineaBase - kilos.getBaseline() + kilos.getMeasuredHeight(),
+                    lineaBase - barras.getBaseline() + altoBarras);
+        }
         int ancho = sinLimite ? kilos.getMeasuredWidth() + (hayBarras ? hueco + anchoBarras : 0)
                 : MeasureSpec.getSize(widthMeasureSpec);
+        if (ajustada && MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.AT_MOST) {
+            int ocupa = !hayBarras ? kilos.getMeasuredWidth()
+                    : abajo ? Math.max(kilos.getMeasuredWidth(), sangriaAbajo + anchoBarras)
+                    : kilos.getMeasuredWidth() + hueco + anchoBarras;
+            ancho = Math.min(ancho, ocupa + getPaddingLeft() + getPaddingRight());
+        }
         setMeasuredDimension(resolveSize(ancho + (sinLimite ? getPaddingLeft() + getPaddingRight() : 0), widthMeasureSpec),
                 resolveSize(alto + getPaddingTop() + getPaddingBottom(), heightMeasureSpec));
     }
@@ -80,7 +121,15 @@ public class FilaQueBaja extends ViewGroup {
         if (abajo) {
             kilos.layout(izq, arriba, izq + kilos.getMeasuredWidth(), arriba + kilos.getMeasuredHeight());
             int y = arriba + kilos.getMeasuredHeight() + separacion;
-            barras.layout(izq, y, izq + barras.getMeasuredWidth(), y + barras.getMeasuredHeight());
+            barras.layout(izq + sangriaAbajo, y, izq + sangriaAbajo + barras.getMeasuredWidth(),
+                    y + barras.getMeasuredHeight());
+            return;
+        }
+        if (lineaBase >= 0 && hayBarras) {
+            int yk = arriba + lineaBase - kilos.getBaseline();
+            int yb = arriba + lineaBase - barras.getBaseline();
+            kilos.layout(izq, yk, izq + kilos.getMeasuredWidth(), yk + kilos.getMeasuredHeight());
+            barras.layout(der - barras.getMeasuredWidth(), yb, der, yb + barras.getMeasuredHeight());
             return;
         }
         int fondo = arriba + Math.max(kilos.getMeasuredHeight(), hayBarras ? barras.getMeasuredHeight() : 0);

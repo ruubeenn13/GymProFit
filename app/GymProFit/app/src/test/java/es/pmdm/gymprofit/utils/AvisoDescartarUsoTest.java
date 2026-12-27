@@ -46,7 +46,10 @@ public class AvisoDescartarUsoTest {
             faltan.add("EscanerActivity (escribir el código)");
         }
         if (!leer(JAVA.resolve("utils/InputDialog.java")).contains("AvisoDescartar.instalarEnDialogo(")) {
-            faltan.add("InputDialog (diálogo de mediciones)");
+            faltan.add("InputDialog (un número suelto)");
+        }
+        if (!leer(JAVA.resolve("ui/widget/HojaCampo.java")).contains("preguntarAlSalir(AvisoDescartar.distinto(")) {
+            faltan.add("HojaCampo (el peso, una medida o una nota)");
         }
         if (!faltan.isEmpty()) fail("Sin aviso de descartar:\n" + String.join("\n", faltan));
     }

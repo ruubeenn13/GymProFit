@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Atributos del cristal de Liquid Glass (GP-285, DEC-070).
+  Cristal es el drawable del cristal estático (<drawable class=…> en bg_cristal*.xml);
+  CristalVivo, la vista que desenfoca lo que tiene detrás.
+-->
+<resources>
+    <!-- Radio de las esquinas; sin él, la mitad del alto (píldora). -->
+    <attr name="cristalRadio" format="dimension" />
+    <attr name="cristalSombra" format="boolean" />
+
+    <declare-styleable name="Cristal">
+        <attr name="cristalRadio" />
+        <!-- Falso: sin la sombra que ese cristal tendría (la lente en claro). -->
+        <attr name="cristalSombra" />
+        <!-- Qué cristal es: ver Cristal.java. -->
+        <attr name="cristalTipo" format="enum">
+            <enum name="tarjeta" value="0" />
+            <enum name="lente" value="1" />
+            <enum name="oro" value="2" />
+            <enum name="oro_fila" value="3" />
+            <enum name="vivo_opaco" value="5" />
+            <enum name="marca" value="7" />
+            <enum name="campo" value="8" />
+            <enum name="campo_foco" value="9" />
+            <enum name="campo_resaltado" value="10" />
+            <enum name="busqueda" value="11" />
+        </attr>
+    </declare-styleable>
+
+    <!-- Los colores de una gráfica dibujada a mano (BarrasKilosView, BarrasVecesView): la barra
+         destacada y las demás. En el tema, el naranja y el borde; sobre cristal, los medidos ahí. -->
+    <attr name="gpGraficoMarca" format="color" />
+    <attr name="gpGraficoTenue" format="color" />
+    <attr name="gpGraficoOro" format="color" />
+    <!-- El gris del cuerpo de la silueta muscular (SiluetaMuscularView). -->
+    <attr name="gpSilueta" format="color" />
+    <!-- El color de sus zonas trabajadas, a pleno color (con menos series va con menos alfa). -->
+    <attr name="gpSiluetaMarca" format="color" />
+    <!-- La gráfica de kilos (BarrasKilosView): la semana en curso, las demás y el filo de cada
+         barra (transparente: sin filo). -->
+    <attr name="gpGraficoKilos" format="color" />
+    <attr name="gpGraficoKilosTenue" format="color" />
+    <attr name="gpGraficoKilosFilo" format="color" />
+
+    <!-- BotonCristal encima de un cristal vivo (el panel del descanso): cristal estático también
+         en el nivel 3, donde el panel ya es opaco y un botón opaco no se distinguiría de él. -->
+    <declare-styleable name="BotonCristal">
+        <attr name="cristalSobreVivo" format="boolean" />
+        <!-- BotonCristal sobre la cámara (el escáner, GP-285 lote 3b-2a): siempre la superficie opaca
+             del cristal (la del nivel 3), porque detrás hay una imagen en movimiento y el texto tiene
+             que leerse sin depender de ella. Sin desenfoque. -->
+        <attr name="cristalOpaco" format="boolean" />
+    </declare-styleable>
+
+    <!-- BotonMarca que no parte palabras (la regla de TextoSinPartir): si la palabra más ancha no
+         cabe, el texto encoge lo justo, nunca por debajo de su tamaño a letra 1,0. -->
+    <declare-styleable name="BotonMarca">
+        <attr name="sinPartirPalabras" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="CristalVivo">
+        <attr name="cristalRadio" />
+        <!-- Sombra suave por fuera. El padre no puede recortar a sus hijos. -->
+        <attr name="cristalSombra" />
+        <!-- Tinte con más cuerpo (gp_vivo_hoja_*): la hoja del «+», que lleva texto secundario. -->
+        <attr name="cristalGrueso" format="boolean" />
+    </declare-styleable>
+
+    <!-- La tarjeta de cristal estático. En claro lleva sombra por fuera, salvo que vaya dentro
+         de otra tarjeta: cristalSombra="false". -->
+    <declare-styleable name="TarjetaCristal">
+        <attr name="cristalSombra" />
+    </declare-styleable>
+</resources>

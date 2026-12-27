@@ -21,7 +21,7 @@
 
     <ImageButton
         android:id="@+id/btnPasoMenos"
-        style="@style/Widget.GymProFit.BotonRedondo"
+        style="@style/Widget.GymProFit.BotonRedondo.Cristal"
         android:src="@drawable/ic_ms_remove" />
 
     <TextView
@@ -35,6 +35,6 @@
 
     <ImageButton
         android:id="@+id/btnPasoMas"
-        style="@style/Widget.GymProFit.BotonRedondo"
+        style="@style/Widget.GymProFit.BotonRedondo.Cristal"
         android:src="@drawable/ic_ms_add" />
 </LinearLayout>

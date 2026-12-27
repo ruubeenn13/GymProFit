@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  estilos_cristal — Liquid Glass (GP-285, DEC-070): los estilos del sistema visual nuevo.
+  Referencia: documentacion/diseno/2026-11-25-liquid-glass/README.md; reglas y cifras, en DESIGN.md.
+
+  Dos clases de cristal. El ESTÁTICO (tarjetas, tiles, chips) es un relleno translúcido sobre
+  el fondo ambiental y es igual en todas las versiones de Android: estos estilos. El VIVO (la
+  barra, la barra de la sesión, la hoja del «+») desenfoca lo que tiene detrás: la vista
+  ui/cristal/CristalVivo.
+
+  Widget.GymProFit.Card, la tarjeta de siempre, NO cambia: las pantallas que aún no tienen el
+  fondo ambiental siguen con ella. Una pantalla pasa al sistema nuevo poniendo
+  ThemeOverlay.GymProFit.Cristal en su raíz y estas tarjetas en lugar de aquellas.
+-->
+<resources>
+
+    <!-- ══ El tema de una pantalla sobre el fondo ambiental ═══════════════════
+         Lo de dentro lee de aquí el texto (principal y secundario), la pista de las barras de
+         progreso y los colores de las gráficas, que sobre cristal no son los de la tarjeta
+         opaca: están medidos sobre el punto más desfavorable de fondo + brillo + cristal
+         (ContrasteCristalTest). El naranja de los botones no cambia. -->
+    <style name="ThemeOverlay.GymProFit.Cristal" parent="">
+        <item name="colorOnSurface">@color/gp_cristal_texto</item>
+        <item name="colorOnSurfaceVariant">@color/gp_cristal_texto_2</item>
+        <item name="android:textColorPrimary">@color/gp_cristal_texto</item>
+        <item name="android:textColorSecondary">@color/gp_cristal_texto_2</item>
+        <!-- El cursor y el tirador de un campo: Material los saca de colorSecondary, que aquí es el
+             dorado, y el dorado es solo para lo conseguido (DEC-018). -->
+        <item name="colorControlActivated">@color/gp_cristal_acento</item>
+        <item name="android:colorControlActivated">@color/gp_cristal_acento</item>
+        <!-- La superficie suelta (el bocadillo de Profi) y el contorno de un botón. -->
+        <item name="colorSurface">@color/gp_cristal_boton</item>
+        <item name="colorSurfaceVariant">@color/gp_cristal_pista</item>
+        <item name="colorOutline">@color/gp_cristal_texto_2</item>
+        <item name="colorOutlineVariant">@color/gp_cristal_borde</item>
+        <item name="gpSelectorPista">@color/gp_cristal_selector_pista</item>
+        <item name="gpGraficoMarca">@color/gp_cristal_grafico</item>
+        <item name="gpGraficoTenue">@color/gp_cristal_barra_tenue</item>
+        <item name="gpGraficoOro">@color/gp_cristal_oro</item>
+        <item name="gpSilueta">@color/gp_cristal_silueta</item>
+        <item name="gpSiluetaMarca">@color/gp_cristal_silueta_marca</item>
+        <item name="gpGraficoKilos">@color/gp_cristal_kilos</item>
+        <item name="gpGraficoKilosTenue">@color/gp_cristal_kilos_tenue</item>
+        <item name="gpGraficoKilosFilo">@color/gp_cristal_kilos_filo</item>
+    </style>
+
+    <!-- ══ Tarjetas de cristal estático ═══════════════════════════════════════
+         Siguen siendo MaterialCardView (su capa de pulsar, su recorte y su anillo de foco): la
+         tarjeta va transparente y sin borde, y el cristal lo pinta el fondo de su primer hijo
+         (bg_cristal, bg_cristal_heroe o bg_cristal_tile, con el mismo radio). -->
+    <style name="Widget.GymProFit.Card.Cristal">
+        <item name="cardBackgroundColor">@android:color/transparent</item>
+        <item name="cardCornerRadius">@dimen/radio_cristal</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!-- La tarjeta héroe: «Hoy toca». -->
+    <style name="Widget.GymProFit.Card.Cristal.Heroe">
+        <item name="cardCornerRadius">@dimen/radio_cristal_heroe</item>
+    </style>
+
+    <!-- Un tile: los tres de «Tu día», un entreno del carrusel. -->
+    <style name="Widget.GymProFit.Card.Cristal.Tile">
+        <item name="cardCornerRadius">@dimen/radio_cristal_tile</item>
+    </style>
+
+    <!-- La miniatura de la foto de un ejercicio dentro de una fila de cristal (GP-285, lote 4a): plana,
+         sin brillo ni borde; mientras no hay foto se ve la silueta sobre el fondo de un icono. -->
+    <style name="Widget.GymProFit.Miniatura.Cristal" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/gp_cristal_icono_fondo</item>
+        <item name="cardCornerRadius">@dimen/radio_miniatura</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!-- La fila de un récord: el degradado dorado (bg_cristal_oro en su primer hijo). -->
+    <style name="Widget.GymProFit.Card.Cristal.Oro">
+        <item name="cardCornerRadius">@dimen/radio_tarjeta_pequena</item>
+    </style>
+
+    <!-- ══ Chip ══════════════════════════════════════════════════════════════
+         Un dato corto en una píldora de cristal: informativo, no se pulsa. Texto principal. -->
+    <style name="Widget.GymProFit.ChipCristal" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_cristal_pildora</item>
+        <item name="android:paddingStart">@dimen/espacio_12</item>
+        <item name="android:paddingEnd">@dimen/espacio_12</item>
+        <item name="android:paddingTop">@dimen/chip_cristal_relleno</item>
+        <item name="android:paddingBottom">@dimen/chip_cristal_relleno</item>
+        <item name="android:textAppearance">@style/TextAppearance.GymProFit.Apoyo.Pequeno</item>
+        <item name="android:textColor">@color/gp_cristal_texto</item>
+    </style>
+
+    <!-- ══ Botones ═══════════════════════════════════════════════════════════
+         Regla (DEC-070): el principal y el «+» son sólidos de marca con acabado; el secundario,
+         cristal estático; nunca dos principales en la misma vista. Ninguno cambia de forma al
+         pulsarlo: se hunde a 0,94 (Hundir). Solo en lo que ya es Liquid Glass: el resto de la
+         app los adopta con su lote.
+
+         El principal (BotonMarca): el naranja macizo con su acabado y su sombra (bg_marca),
+         texto e icono casi negros en los dos temas. Sin el fondo propio de Material. -->
+    <style name="Widget.GymProFit.Boton.Marca" parent="Widget.GymProFit.BotonPildora.Expresivo">
+        <item name="android:background">@drawable/bg_marca</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/marca_texto</item>
+        <item name="iconTint">@color/marca_texto</item>
+    </style>
+
+    <!-- El secundario (BotonCristal): cristal estático en píldora, con los tokens de las
+         tarjetas; en el nivel 3, la superficie opaca del cristal vivo. El fondo lo pone la
+         vista según el nivel. -->
+    <style name="Widget.GymProFit.Boton.Cristal" parent="Widget.GymProFit.BotonPildora.Contorno">
+        <item name="backgroundTint">@null</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/gp_cristal_texto</item>
+        <item name="iconTint">@color/gp_cristal_texto</item>
+    </style>
+
+    <!-- El redondo de siempre (− y + de una hoja) con el círculo de cristal y su canto (GP-285,
+         lote 4a). -->
+    <style name="Widget.GymProFit.BotonRedondo.Cristal">
+        <item name="android:background">@drawable/bg_circulo_cristal</item>
+        <item name="tint">@color/gp_cristal_texto</item>
+    </style>
+
+    <!-- Los chips que se eligen sobre cristal (GP-285, lote 4a): en reposo, el cristal plano del
+         botón con el canto de un campo (3:1); elegido, el naranja de la marca con su texto,
+         como la pastilla de SelectorPildora. -->
+    <style name="Widget.GymProFit.Chip.Cristal">
+        <item name="chipBackgroundColor">@color/chip_cristal_fondo</item>
+        <item name="android:textColor">@color/chip_cristal_texto</item>
+        <item name="chipStrokeColor">@color/chip_cristal_canto</item>
+        <item name="chipIconTint">@color/chip_cristal_texto</item>
+        <item name="closeIconTint">@color/chip_cristal_texto</item>
+        <item name="checkedIconTint">?attr/colorOnPrimary</item>
+    </style>
+    <style name="Widget.GymProFit.Chip.Biblioteca.Cristal">
+        <item name="chipBackgroundColor">@color/chip_cristal_fondo</item>
+        <item name="android:textColor">@color/chip_cristal_texto</item>
+        <item name="chipStrokeColor">@color/chip_cristal_canto</item>
+        <item name="chipIconTint">@color/chip_cristal_texto</item>
+    </style>
+
+    <!-- ══ Cabecera de sección sobre el fondo ambiental ═══════════════════════
+         El enlace va sobre el fondo, sin cristal debajo: su naranja es el medido ahí. -->
+    <style name="Widget.GymProFit.CabeceraSeccion.Enlace.Cristal">
+        <item name="android:textColor">@color/gp_cristal_enlace</item>
+    </style>
+
+    <!-- Rótulo en mayúsculas dentro de una tarjeta de cristal («HOY TOCA»): el acento claro. -->
+    <style name="Widget.GymProFit.Seccion.Cristal">
+        <item name="android:textColor">@color/gp_cristal_acento</item>
+    </style>
+
+    <!-- El error de un campo de un formulario sobre cristal (crear un alimento o un plato; GP-285,
+         lote 3b-2a): el icono y el texto lo dicen, y el color acompaña, nunca solo (DEC-019). Va en
+         gp_cristal_error_texto, medido sobre la tarjeta en el peor punto. Se pone visible cuando hay error. -->
+    <style name="Widget.GymProFit.ErrorCampo.Cristal" parent="">
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:drawableTint">@color/gp_cristal_error_texto</item>
+        <item name="android:drawableStart">@drawable/ic_ms_error</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/gp_cristal_error_texto</item>
+        <item name="android:textSize">@dimen/text_eyebrow</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <!-- ══ Lo de dentro de un cristal vivo (la hoja del «+», la barra de la sesión) ══ -->
+    <style name="ThemeOverlay.GymProFit.CristalVivo" parent="">
+        <item name="colorOnSurface">@color/gp_cristal_texto</item>
+        <item name="colorOnSurfaceVariant">@color/gp_cristal_texto_2</item>
+        <!-- El asa de la hoja (bg_asa_hoja): con el separador del tema quedaba a 1,03:1. -->
+        <item name="colorOutlineVariant">@color/gp_cristal_texto_2</item>
+        <item name="android:textColorPrimary">@color/gp_cristal_texto</item>
+        <item name="android:textColorSecondary">@color/gp_cristal_texto_2</item>
+    </style>
+</resources>

@@ -106,9 +106,11 @@ public class CimientosTest {
         String p = estilo(s, "Widget.GymProFit.Card.Protagonista");
         assertTrue(p.contains("@dimen/radio_protagonista"));
         assertTrue(p.contains("<item name=\"cardBackgroundColor\">@color/gp_hero</item>"));
-        assertTrue("«Hoy toca» es la tarjeta protagonista",
-                leer(RES.resolve("layout/fragment_inicio.xml"))
-                        .contains("android:id=\"@+id/cardHoyToca\"\n                style=\"@style/Widget.GymProFit.Card.Protagonista\""));
+        // «Hoy toca» dejó de serlo en GP-285 (ahora es la tarjeta héroe de cristal, CristalTest);
+        // la protagonista sigue en las pantallas que aún no tienen el fondo ambiental.
+        assertTrue("los avisos siguen en la tarjeta protagonista (lote 5)",
+                leer(RES.resolve("layout/activity_notificaciones.xml"))
+                        .contains("style=\"@style/Widget.GymProFit.Card.Protagonista\""));
     }
 
     @Test
@@ -198,11 +200,12 @@ public class CimientosTest {
         };
         for (String[] b : botones) {
             String x = leer(RES.resolve(b[0]));
-            Matcher m = Pattern.compile("<es\\.pmdm\\.gymprofit\\.ui\\.widget\\.BotonExpresivo[^>]*android:id=\"@\\+id/" + b[1] + "\"").matcher(x);
-            assertTrue(b[1] + " tiene que ser un BotonExpresivo", m.find());
+            Matcher m = Pattern.compile("<es\\.pmdm\\.gymprofit\\.ui\\.widget\\.Boton(Expresivo|Marca)[^>]*android:id=\"@\\+id/" + b[1] + "\"").matcher(x);
+            assertTrue(b[1] + " tiene que ser un BotonExpresivo (o un BotonMarca, que lo es)", m.find());
         }
-        assertTrue(leer(JAVA.resolve("es/pmdm/gymprofit/ui/widget/BarraNavegacion.java")).contains("BotonExpresivo.alPulsar(btnAcciones)"));
-        assertTrue(leer(RES.resolve("drawable/bg_boton_acciones.xml")).contains("@dimen/boton_radio_reposo"));
+        // El «+» de la barra no cambia de forma: es el botón de marca y se hunde (GP-285, lote 1c;
+        // PulsadoSinCambioDeFormaTest).
+        assertTrue(leer(JAVA.resolve("es/pmdm/gymprofit/ui/widget/BarraNavegacion.java")).contains("Hundir.alPulsar(btnAcciones)"));
         // El tiempo es el del toque, no un número escrito.
         String c = leer(JAVA.resolve("es/pmdm/gymprofit/ui/widget/BotonExpresivo.java"));
         assertTrue(c.contains("Movimiento.TOQUE"));
@@ -291,8 +294,13 @@ public class CimientosTest {
         // «SERIE» y «ANTERIOR» ya no se pegan: la columna de la serie mide 48 dp.
         assertEquals("48dp", dimen(dimens(), "envivo_col_serie"));
         // La cabecera de la sesión en vivo usa su propio título de fila, no el de 22 sp de la barra.
-        assertTrue(leer(RES.resolve("layout/activity_sesion_en_vivo.xml")).contains("Widget.GymProFit.Cabecera.Sesion"));
-        assertTrue(leer(RES.resolve("values/themes.xml")).contains("TextAppearance.GymProFit.Seccion.Fila"));
+        // Desde GP-285 (lote 2) no es una barra de Material sino una píldora de cristal vivo: el
+        // título lleva ese estilo en el propio layout.
+        String sesion = leer(RES.resolve("layout/activity_sesion_en_vivo.xml"));
+        int titulo = sesion.indexOf("android:id=\"@+id/tvTituloSesion\"");
+        assertTrue(titulo >= 0);
+        assertTrue(sesion.substring(titulo, sesion.indexOf("/>", titulo))
+                .contains("@style/TextAppearance.GymProFit.Seccion.Fila"));
     }
 
     // GP-219 y el pendiente del encargo: los campos de la sesión en vivo tienen nombre y «SERIE»

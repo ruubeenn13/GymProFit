@@ -2,9 +2,10 @@
 <!--
   item_sin_favoritos — debajo de la propuesta de favorito, cuando aún no hay ninguno
   (GP-184, lote 1.6.4): lo mismo que dice la pestaña vacía. Al aceptar la propuesta, el
-  favorito entra en la lista y esto se va.
+  favorito entra en la lista y esto se va. Sobre el fondo (sin tarjeta), con la voz del vacío del
+  diario: el texto secundario del cristal (GP-285, lote 3b-1).
 -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.widget.TextoSinPartir xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/tvSinFavoritos"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

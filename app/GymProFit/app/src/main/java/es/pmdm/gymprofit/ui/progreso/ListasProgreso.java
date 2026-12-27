@@ -137,8 +137,8 @@ final class ListasProgreso {
             // Dorado solo el más reciente, como en la lista de Récords: el mismo récord no puede ir
             // celebrado en una y apagado en la otra (revisor, GP-225; DEC-018).
             boolean dorado = i == 0;
-            View fila = dorado ? fila(lista, R.drawable.ic_ms_trophy_fill, R.drawable.bg_fila_icono_oro, R.color.gp_gold)
-                    : fila(lista, R.drawable.ic_ms_trophy, R.drawable.bg_fila_icono, R.color.gp_text_secondary);
+            View fila = dorado ? fila(lista, R.drawable.ic_ms_trophy_fill, R.drawable.bg_circulo_oro, R.color.gp_gold_container)
+                    : fila(lista, R.drawable.ic_ms_trophy, R.drawable.bg_icono_cristal, R.color.gp_cristal_texto);
             String nombre = r.nombre(idioma);
             String anterior = Marcas.anteriorSolo(ctx, r);
             String apoyo = FilaRecord.apoyo(TiempoRelativo.texto(ctx, r.getFecha()),
@@ -150,7 +150,7 @@ final class ListasProgreso {
             textoOculto(fila.findViewById(R.id.tvApoyoFila), apoyo);
             TextView valor = fila.findViewById(R.id.tvValorFila);
             valor.setText(marca);
-            if (!dorado) valor.setTextColor(ContextCompat.getColor(ctx, R.color.gp_on_surface));
+            if (!dorado) valor.setTextColor(ContextCompat.getColor(ctx, R.color.gp_cristal_texto));
             Marcas.iconoTiempo(valor, r);
             valor.setVisibility(View.VISIBLE);
             // Un récord por tiempo dice que es un tiempo: el cronómetro solo se ve (igual que la lista).
@@ -208,10 +208,10 @@ final class ListasProgreso {
             View item = inflater.inflate(R.layout.item_logro_carrusel, lista, false);
             boolean si = l.isConseguido();
             item.findViewById(R.id.medallonLogro).setBackgroundResource(
-                    si ? R.drawable.bg_medallon_conseguido : R.drawable.bg_medallon_pendiente);
+                    si ? R.drawable.bg_circulo_oro : R.drawable.bg_medallon_pendiente);
             ImageView icono = item.findViewById(R.id.ivLogro);
             icono.setImageResource(LogroAdapter.glifo(l.getTipo(), si));
-            icono.setImageTintList(ColorStateList.valueOf(si ? ContextCompat.getColor(ctx, R.color.gp_gold)
+            icono.setImageTintList(ColorStateList.valueOf(si ? ContextCompat.getColor(ctx, R.color.gp_gold_container)
                     : MaterialColors.getColor(icono, com.google.android.material.R.attr.colorOnSurfaceVariant)));
             ((TextView) item.findViewById(R.id.tvNombreLogro)).setText(l.getNombre());
             String estado = si ? ctx.getString(R.string.logro_conseguido) : LogroAdapter.textoProgreso(ctx, l);
@@ -262,7 +262,7 @@ final class ListasProgreso {
         Context ctx = raiz.getContext();
         LinearLayout lista = raiz.findViewById(R.id.listaHistorial);
         lista.removeAllViews();
-        TextosTarjeta textos = new TextosTarjeta(ctx);
+        TextosTarjeta textos = TextosTarjeta.sobreCristal(ctx);
         for (int i = 0; i < ultimas.size(); i++) {
             es.pmdm.gymprofit.model.sesion.PaginaHistorial.Sesion s = ultimas.get(i);
             if (i > 0) separadorSesion(lista);
@@ -310,6 +310,7 @@ final class ListasProgreso {
         ViewGroup.MarginLayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 lista.getResources().getDimensionPixelSize(R.dimen.separador_alto));
         lp.setMarginStart(lista.getResources().getDimensionPixelSize(R.dimen.fila_padding_horizontal));
+        sep.setBackgroundResource(R.color.gp_cristal_divisor);
         sep.setLayoutParams(lp);
         sep.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         lista.addView(sep);
@@ -332,6 +333,7 @@ final class ListasProgreso {
         ViewGroup.MarginLayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 lista.getResources().getDimensionPixelSize(R.dimen.separador_alto));
         lp.setMarginStart(lista.getResources().getDimensionPixelSize(R.dimen.fila_sangria_separador));
+        sep.setBackgroundResource(R.color.gp_cristal_divisor);
         sep.setLayoutParams(lp);
         sep.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         lista.addView(sep);

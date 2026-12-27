@@ -19,8 +19,6 @@ import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.color.MaterialColors;
 
 import java.util.List;
@@ -75,10 +73,11 @@ public final class HojaElegir {
      * @param nota     la línea de debajo, o 0 si no hay.
      * @param alElegir lo que se hace al tocar una.
      */
-    public static void mostrar(@NonNull Context ctx, @StringRes int titulo, @NonNull List<Opcion> opciones,
+    public static void mostrar(@NonNull Context de, @StringRes int titulo, @NonNull List<Opcion> opciones,
                                int elegida, @StringRes int nota, @NonNull AlElegir alElegir) {
-        BottomSheetDialog hoja = new BottomSheetDialog(ctx);
-        View contenido = LayoutInflater.from(ctx).inflate(R.layout.dialog_hoja_elegir, null, false);
+        HojaCristal hoja = new HojaCristal(de);
+        Context ctx = hoja.contexto();
+        View contenido = hoja.ponerContenido(R.layout.dialog_hoja_elegir);
         ((TextView) contenido.findViewById(R.id.tvTituloHoja)).setText(titulo);
         TextView tvNota = contenido.findViewById(R.id.tvNotaHoja);
         if (nota == 0) tvNota.setVisibility(View.GONE);
@@ -87,9 +86,10 @@ public final class HojaElegir {
         LinearLayout grid = contenido.findViewById(R.id.gridOpciones);
         LayoutInflater inflater = LayoutInflater.from(ctx);
         int separacion = ctx.getResources().getDimensionPixelSize(R.dimen.espacio_12);
+        int porFila = porFila(ctx, opciones);
         LinearLayout fila = null;
         for (int i = 0; i < opciones.size(); i++) {
-            if (i % 2 == 0) {
+            if (i % porFila == 0) {
                 fila = new LinearLayout(ctx);
                 fila.setOrientation(LinearLayout.HORIZONTAL);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -99,36 +99,48 @@ public final class HojaElegir {
             }
             View op = inflater.inflate(R.layout.item_opcion_hoja, fila, false);
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) op.getLayoutParams();
-            if (i % 2 == 1) lp.setMarginStart(separacion);
+            if (i % porFila == 1) lp.setMarginStart(separacion);
             prepararOpcion(ctx, op, opciones.get(i), i == elegida);
             final int indice = i;
             op.setOnClickListener(v -> {
                 Movimiento.vibrar(v, Movimiento.Vibracion.LIGERA);
-                hoja.dismiss();
+                hoja.cerrar();
                 alElegir.elegida(indice);
             });
             fila.addView(op);
         }
         // Con un número impar, la última fila deja su hueco para que la opción no se estire a todo el ancho.
-        if (fila != null && opciones.size() % 2 == 1) {
+        if (fila != null && opciones.size() % porFila == 1) {
             View hueco = new View(ctx);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 0, 1f);
             lp.setMarginStart(separacion);
             fila.addView(hueco, lp);
         }
 
-        hoja.setContentView(contenido);
-        // La hoja lleva la superficie de la app (#1B1E24 / blanco) y no el lila por defecto de Material.
-        // El comportamiento de la hoja vuelve a poner su fondo de Material en su primer layout, y
-        // se queda el lila: se repone al mostrarla, ya con la hoja puesta en pantalla.
-        hoja.setOnShowListener(d -> {
-            View contenedor = hoja.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-            if (contenedor != null) contenedor.post(() -> contenedor.setBackgroundResource(R.drawable.bg_hoja_escaner));
-        });
-        BottomSheetBehavior<?> b = hoja.getBehavior();
-        b.setSkipCollapsed(true);
-        b.setState(BottomSheetBehavior.STATE_EXPANDED);
-        hoja.show();
+        hoja.mostrar();
+    }
+
+    /**
+     * Cuántas opciones van por fila: dos, o una si en media hoja alguna palabra no cabe entera (un
+     * móvil estrecho o la letra grande). Las que llevan miniatura, siempre de dos en dos.
+     */
+    public static int porFila(@NonNull Context ctx, @NonNull List<Opcion> opciones) {
+        android.content.res.Resources r = ctx.getResources();
+        float d = r.getDisplayMetrics().density;
+        // La hoja flota a 12 dp de cada lado y lleva el margen de pantalla; entre dos opciones, 12.
+        float media = (r.getConfiguration().screenWidthDp * d - 2 * r.getDimension(R.dimen.margen_pantalla)
+                - 3 * r.getDimension(R.dimen.espacio_12)) / 2;
+        // Dentro de la opción: su relleno, el radio de 24 dp y el hueco hasta el texto.
+        float texto = media - 2 * r.getDimension(R.dimen.espacio_12) - 24 * d - r.getDimension(R.dimen.espacio_8);
+        TextView muestra = LayoutInflater.from(ctx).inflate(R.layout.item_opcion_hoja, null, false)
+                .findViewById(R.id.tvTextoOpcion);
+        for (Opcion o : opciones) {
+            if (o.miniatura != null) return 2;
+            for (String palabra : o.texto.split(" ")) {
+                if (muestra.getPaint().measureText(palabra) > texto) return 1;
+            }
+        }
+        return 2;
     }
 
     private static void prepararOpcion(Context ctx, View op, Opcion o, boolean elegida) {
@@ -136,8 +148,8 @@ public final class HojaElegir {
         ImageView radio = op.findViewById(R.id.ivRadioOpcion);
         radio.setImageResource(elegida ? R.drawable.ic_ms_radio_button_checked : R.drawable.ic_ms_radio_button_unchecked);
         radio.setImageTintList(android.content.res.ColorStateList.valueOf(MaterialColors.getColor(op, elegida
-                ? androidx.appcompat.R.attr.colorPrimary : com.google.android.material.R.attr.colorOutline)));
-        op.setBackgroundResource(elegida ? R.drawable.bg_opcion_hoja_elegida : R.drawable.bg_opcion_hoja);
+                ? R.attr.gpGraficoMarca : com.google.android.material.R.attr.colorOutline)));
+        op.setSelected(elegida);
         op.setContentDescription(o.texto);
         ViewCompat.setAccessibilityDelegate(op, new AccessibilityDelegateCompat() {
             @Override

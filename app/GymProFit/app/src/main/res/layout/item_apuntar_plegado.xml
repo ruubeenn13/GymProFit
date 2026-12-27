@@ -2,7 +2,7 @@
 <!--
   item_apuntar_plegado — un ejercicio sin empezar en «Apuntar entreno» (GP-241, tablero Entreno-B):
   plegado, con su nombre, su pauta corta y «Sin empezar». Se abre al tocarlo. Los plegados seguidos
-  van juntos en una tarjeta de filas (bg_tarjeta_filas), separados por una raya.
+  van juntos en una tarjeta de filas (item_apuntar_grupo), separados por una raya.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -19,32 +19,39 @@
     android:paddingEnd="@dimen/espacio_12"
     android:paddingBottom="@dimen/espacio_8">
 
-    <LinearLayout
+    <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvNombrePlegado"
+                style="@style/Widget.GymProFit.Fila.Titulo"
+                android:layout_width="match_parent"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPautaPlegado"
+                style="@style/Widget.GymProFit.Fila.Apoyo"
+                android:layout_width="match_parent"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/tvNombrePlegado"
-            style="@style/Widget.GymProFit.Fila.Titulo"
-            android:layout_width="match_parent"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvPautaPlegado"
-            style="@style/Widget.GymProFit.Fila.Apoyo"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/espacio_8"
+            android:text="@string/apuntar_sin_empezar"
+            android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
             android:textColor="?attr/colorOnSurfaceVariant" />
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/espacio_8"
-        android:text="@string/apuntar_sin_empezar"
-        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+    </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
     <ImageView
         android:layout_width="24dp"

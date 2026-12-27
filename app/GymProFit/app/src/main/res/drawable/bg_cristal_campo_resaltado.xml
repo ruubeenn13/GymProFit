@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_campo_resaltado — el campo de kg, reps o tiempo en una fila resaltada: la dorada
+     de un récord o la lente de la serie en curso (GP-285, lote 2). Como bg_cristal_campo, con el
+     canto de esas filas (Cristal, tipo «campo_resaltado»: gp_cristal_campo_borde_resaltado). En
+     oscuro son mucho más claras que la tarjeta, y un solo canto que pasara 3:1 sobre ellas
+     quedaba a más de 6:1 en las demás filas, por encima del aro de la serie y de «Añadir serie»;
+     en claro los dos cantos son el mismo color. Con foco, el canto de foco de todos los campos.
+     Lo pone la lista al pintar la fila (SesionEnVivoAdapter). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:state_focused="true">
+        <drawable
+            class="es.pmdm.gymprofit.ui.cristal.Cristal"
+            app:cristalRadio="@dimen/radio_campo_serie"
+            app:cristalTipo="campo_foco" />
+    </item>
+    <item>
+        <drawable
+            class="es.pmdm.gymprofit.ui.cristal.Cristal"
+            app:cristalRadio="@dimen/radio_campo_serie"
+            app:cristalTipo="campo_resaltado" />
+    </item>
+</selector>

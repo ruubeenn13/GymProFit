@@ -6,6 +6,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ImageSpan;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
@@ -29,11 +30,23 @@ public final class Insignia {
      */
     @NonNull
     public static CharSequence nombre(@NonNull Context ctx, @NonNull String nombre, boolean revisado, int tamanoDp) {
+        return nombre(ctx, nombre, revisado, tamanoDp, R.color.gp_revisado);
+    }
+
+    /**
+     * Lo mismo con el color que se pida: sobre cristal (GP-285, lote 3b-1) el azul es el del texto
+     * de la proteína sobre cristal, que se mide en el peor punto del fondo.
+     *
+     * @param color el color de la insignia.
+     */
+    @NonNull
+    public static CharSequence nombre(@NonNull Context ctx, @NonNull String nombre, boolean revisado, int tamanoDp,
+                                      @ColorRes int color) {
         if (!revisado) return nombre;
         Drawable d = ContextCompat.getDrawable(ctx, R.drawable.ic_ms_verified_fill);
         if (d == null) return nombre;
         d = d.mutate();
-        d.setTint(ContextCompat.getColor(ctx, R.color.gp_revisado));
+        d.setTint(ContextCompat.getColor(ctx, color));
         int lado = Math.round(tamanoDp * ctx.getResources().getDisplayMetrics().density);
         d.setBounds(0, 0, lado, lado);
         SpannableStringBuilder sb = new SpannableStringBuilder(nombre).append("  ");

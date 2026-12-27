@@ -9,7 +9,6 @@ import android.provider.Settings;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -98,7 +97,7 @@ public class EscanerActivity extends BaseActivity {
     private MarcoEscaner marco;
     private TextView aviso;
     private View hoja;
-    private ImageButton btnLinterna;
+    private MaterialButton btnLinterna;
     @Nullable private Camera camara;
     private boolean linterna;
 
@@ -302,7 +301,8 @@ public class EscanerActivity extends BaseActivity {
         if (camara == null) return;
         linterna = !linterna;
         camara.getCameraControl().enableTorch(linterna);
-        btnLinterna.setImageResource(linterna ? R.drawable.ic_ms_flashlight_on : R.drawable.ic_ms_flashlight_off);
+        btnLinterna.setIcon(ContextCompat.getDrawable(this,
+                linterna ? R.drawable.ic_ms_flashlight_on : R.drawable.ic_ms_flashlight_off));
         btnLinterna.setContentDescription(getString(linterna ? R.string.escaner_linterna_apagar : R.string.escaner_linterna_encender));
     }
 
@@ -313,9 +313,18 @@ public class EscanerActivity extends BaseActivity {
         analizar = false;
         Movimiento.vibrar(marco, Movimiento.Vibracion.EXITO);
         marco.leer();
-        aviso.setText(R.string.escaner_leido);
-        aviso.setTextColor(ContextCompat.getColor(this, R.color.gp_escaner_leido));
+        avisoLeido();
         consultar();
+    }
+
+    // «Leído»: la palabra y el ✓ lo dicen, y el verde acompaña (DEC-019). El verde del cristal, medido
+    // sobre la superficie opaca de la pantalla, no el de la cámara. Vale igual para el código escrito a mano.
+    private void avisoLeido() {
+        aviso.setText(R.string.escaner_leido);
+        int exito = ContextCompat.getColor(this, R.color.gp_cristal_exito);
+        aviso.setTextColor(exito);
+        aviso.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_ms_check_circle_fill, 0, 0, 0);
+        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(aviso, android.content.res.ColorStateList.valueOf(exito));
     }
 
     private void escribirCodigo() {
@@ -351,6 +360,7 @@ public class EscanerActivity extends BaseActivity {
             if (!estado.escrito(codigo)) return;
             analizar = false;
             marco.leer();
+            avisoLeido();
             consultar();
         }));
         d.show();
@@ -409,8 +419,6 @@ public class EscanerActivity extends BaseActivity {
         TextView titulo = findViewById(R.id.tvTituloHoja);
         TextView texto = findViewById(R.id.tvTextoHoja);
         View tile = findViewById(R.id.tileHoja);
-        findViewById(R.id.pildoraEncontrado).setVisibility(
-                estado.estado() == EstadoEscaner.Estado.PRODUCTO ? View.VISIBLE : View.GONE);
 
         EstadoEscaner.Estado e = estado.estado();
         progreso.setVisibility(e == EstadoEscaner.Estado.CONSULTANDO ? View.VISIBLE : View.GONE);
@@ -420,6 +428,10 @@ public class EscanerActivity extends BaseActivity {
         tile.setVisibility(e == EstadoEscaner.Estado.PRODUCTO ? View.VISIBLE : View.GONE);
         secundario.setVisibility(e == EstadoEscaner.Estado.PRODUCTO ? View.VISIBLE : View.GONE);
 
+        // Esquinas verdes solo con producto: en un fallo se leyó el código, pero no hay acierto que celebrar.
+        if (e == EstadoEscaner.Estado.NO_EXISTE || e == EstadoEscaner.Estado.SIN_CUPO || e == EstadoEscaner.Estado.SIN_RED) {
+            marco.fallar();
+        }
         switch (e) {
             case CONSULTANDO:
                 hoja.setContentDescription(getString(R.string.escaner_consultando));
@@ -450,13 +462,18 @@ public class EscanerActivity extends BaseActivity {
                 break;
         }
         if (e != EstadoEscaner.Estado.CONSULTANDO) {
-            cabeza.setContentDescription(titulo.getText() + ". " + texto.getText());
+            // Con el producto, TalkBack empieza por «¡Encontrado!» (antes era una cápsula verde aparte:
+            // un rótulo de color sobre el alimento que sobraba a la vista y ahora solo se dice).
+            cabeza.setContentDescription((e == EstadoEscaner.Estado.PRODUCTO ? getString(R.string.escaner_encontrado) + " " : "")
+                    + titulo.getText() + ". " + texto.getText());
             cabeza.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
         }
         if (nueva && !Movimiento.quieto(this)) {
             // La hoja sube (momento 17).
             hoja.post(() -> {
-                hoja.setTranslationY(hoja.getHeight());
+                // Su alto y el margen de abajo: la hoja flota, y la primera posición es fuera de la pantalla.
+                hoja.setTranslationY(hoja.getHeight()
+                        + ((android.view.ViewGroup.MarginLayoutParams) hoja.getLayoutParams()).bottomMargin);
                 hoja.animate().translationY(0f).setDuration(Movimiento.HOJA).setInterpolator(Movimiento.ENFATIZADA).start();
             });
         }
@@ -486,6 +503,7 @@ public class EscanerActivity extends BaseActivity {
                 ContextCompat.getColor(this, R.color.gp_macro_proteinas));
         cifra(R.id.cifraHojaCarb, getString(R.string.ficha_gramos_valor, nf.format(c)), R.string.ficha_carb, 0);
         cifra(R.id.cifraHojaGrasa, getString(R.string.ficha_gramos_valor, nf.format(gr)), R.string.ficha_grasa, 0);
+        ((es.pmdm.gymprofit.ui.widget.FilaCifras) findViewById(R.id.cifrasHoja)).releer();
         findViewById(R.id.cifrasHoja).setContentDescription(getString(R.string.ficha_cifras_a11y,
                 nf.format(kcal), nf.format(p), nf.format(c), nf.format(gr)));
 
@@ -591,7 +609,9 @@ public class EscanerActivity extends BaseActivity {
         if (camara != null) {
             marco.buscar();
             aviso.setText(lectorListo ? R.string.escaner_apunta : R.string.escaner_preparando);
-            aviso.setTextColor(ContextCompat.getColor(this, R.color.gp_escaner_texto));
+            aviso.setTextColor(com.google.android.material.color.MaterialColors.getColor(aviso,
+                    com.google.android.material.R.attr.colorOnSurface));
+            aviso.setCompoundDrawablesRelative(null, null, null, null);
             analizar = true;
         }
     }

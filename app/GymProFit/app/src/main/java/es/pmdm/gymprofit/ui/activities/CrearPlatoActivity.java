@@ -40,6 +40,9 @@ import java.util.List;
 import java.util.Map;
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.cristal.FondoAmbiental;
+import es.pmdm.gymprofit.ui.cristal.VeloAmbiente;
+import es.pmdm.gymprofit.ui.cristal.VentanaCristal;
 import es.pmdm.gymprofit.model.alimento.Alimento;
 import es.pmdm.gymprofit.model.comida.AlimentoComida;
 import es.pmdm.gymprofit.model.comida.AnadirRespuesta;
@@ -144,6 +147,16 @@ public class CrearPlatoActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_crear_plato);
+        // Liquid Glass (GP-285, lote 3b-2a): el fondo ambiental de Nutrición sigue bajo las barras del
+        // sistema, y va en la ventana porque InsetsUtils separa de ellas el contenido entero. Lo que
+        // se desplaza se desvanece antes de la cabecera y del pie (VeloAmbiente).
+        FondoAmbiental fondo = FondoAmbiental.nutricion(this);
+        getWindow().setBackgroundDrawable(fondo);
+        VentanaCristal.barrasTransparentes(this);
+        View scrollPlato = findViewById(R.id.scrollPlato);
+        View ventana = getWindow().getDecorView();
+        ((VeloAmbiente) findViewById(R.id.veloCabecera)).seguir(scrollPlato, fondo, ventana, true);
+        ((VeloAmbiente) findViewById(R.id.veloBarra)).seguir(scrollPlato, fondo, ventana, false);
         nf = NumberFormat.getNumberInstance(FechaUtils.localeDeLaApp(this));
         nf.setMaximumFractionDigits(1);
         nfEntero = NumberFormat.getIntegerInstance(FechaUtils.localeDeLaApp(this));
@@ -428,16 +441,24 @@ public class CrearPlatoActivity extends BaseActivity {
         Double valido = error == null ? peso : null;
         CuentaPlato.Cifras total = ingredientes.total();
         TextView ayuda = findViewById(R.id.tvAyudaPeso);
+        // El error lleva su icono delante además del color (DEC-019).
+        int neutro = color(com.google.android.material.R.attr.colorOnSurfaceVariant);
+        int rojo = ContextCompat.getColor(this, R.color.gp_cristal_error_texto);
         if (peso == null) {
             ayuda.setText(R.string.plato_peso_ayuda_vacio);
-            ayuda.setTextColor(color(com.google.android.material.R.attr.colorOnSurfaceVariant));
+            ayuda.setTextColor(neutro);
         } else if (error != null) {
             ayuda.setText(error);
-            ayuda.setTextColor(ContextCompat.getColor(this, R.color.gp_error));
+            ayuda.setTextColor(rojo);
         } else {
             ayuda.setText(getString(R.string.plato_peso_ayuda, nfEntero.format(CuentaPlato.guardado(total, raciones, peso).kcal)));
-            ayuda.setTextColor(color(com.google.android.material.R.attr.colorOnSurfaceVariant));
+            ayuda.setTextColor(neutro);
         }
+        boolean conError = peso != null && error != null;
+        ayuda.setCompoundDrawablePadding(Math.round(6 * getResources().getDisplayMetrics().density));
+        ayuda.setCompoundDrawablesRelativeWithIntrinsicBounds(conError ? R.drawable.ic_ms_error : 0, 0, 0, 0);
+        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(ayuda,
+                conError ? ColorStateList.valueOf(rojo) : null);
 
         CuentaPlato.Cifras r = CuentaPlato.porRacion(total, raciones, valido);
         ((TextView) findViewById(R.id.tvTituloPorRacion)).setText(raciones == 1 ? getString(R.string.plato_el_plato_entero)
@@ -603,8 +624,9 @@ public class CrearPlatoActivity extends BaseActivity {
             pintarIngredientes();
         });
         // Invertido, como en una comida.
-        aviso.setBackgroundTint(color(com.google.android.material.R.attr.colorOnSurface));
-        aviso.setTextColor(color(com.google.android.material.R.attr.colorSurface));
+        // Con los colores del tema de la actividad: el de cristal tiene la superficie translúcida.
+        aviso.setBackgroundTint(colorTema(com.google.android.material.R.attr.colorOnSurface));
+        aviso.setTextColor(colorTema(com.google.android.material.R.attr.colorSurface));
         aviso.setActionTextColor(ContextCompat.getColor(this, R.color.gp_accion_inversa));
         aviso.addCallback(new BaseTransientBottomBar.BaseCallback<Snackbar>() {
             @Override
@@ -756,6 +778,9 @@ public class CrearPlatoActivity extends BaseActivity {
             principal.setOnClickListener(v -> terminarGuardado());
             verPlatos.setVisibility(View.GONE);
         }
+        // El plato ya está guardado: «Guardar plato» no pinta nada debajo del velo, y así en pantalla hay un solo
+        // principal (el de la hoja; DEC-070) y TalkBack no lo recorre.
+        findViewById(R.id.pieCrearPlato).setVisibility(View.GONE);
         Movimiento.subirHojaPlato(findViewById(R.id.veloPlato), findViewById(R.id.hojaPlato), findViewById(R.id.okPlato));
         findViewById(R.id.tvTituloHojaPlato).sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
     }
@@ -834,7 +859,13 @@ public class CrearPlatoActivity extends BaseActivity {
         return BigDecimal.valueOf(valor).stripTrailingZeros().toPlainString();
     }
 
+    // Del tema de la pantalla de cristal (el de la actividad no lo lleva).
     private int color(int attr) {
+        return com.google.android.material.color.MaterialColors.getColor(findViewById(R.id.contenidoPlato), attr);
+    }
+
+    // Del tema de la actividad, sin el de cristal: el aviso invertido de «Deshacer».
+    private int colorTema(int attr) {
         android.util.TypedValue tv = new android.util.TypedValue();
         getTheme().resolveAttribute(attr, tv, true);
         return tv.data;

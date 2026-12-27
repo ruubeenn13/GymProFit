@@ -6,13 +6,18 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Parcelable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
 import android.util.SparseArray;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -62,6 +67,38 @@ public class SelectorPildoraTest {
         assertEquals(-1, s.getElegida());
         assertEquals(3, s.getCuantas());
         for (int i = 0; i < 3; i++) assertFalse("opción " + i, nodo(s.getOpcion(i)).isChecked());
+    }
+
+    // «75+ / min», con la cifra más grande que el texto de la opción (la hoja de seguir un programa):
+    // a letra 2,0 en 320 dp la cifra no cabía, partía en dos y «min» acababa en «…».
+    @Test
+    public void una_cifra_grande_encoge_en_lugar_de_cortarse() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            Context base = InstrumentationRegistry.getInstrumentation().getTargetContext();
+            Configuration grande = new Configuration(base.getResources().getConfiguration());
+            grande.fontScale = 2f;
+            SelectorPildora s = new SelectorPildora(
+                    new ContextThemeWrapper(base.createConfigurationContext(grande), R.style.Theme_GymProFit));
+            CharSequence[] textos = new CharSequence[4];
+            String[] cifras = {"30", "45", "60", "75+"};
+            for (int i = 0; i < 4; i++) {
+                SpannableString t = new SpannableString(cifras[i] + "\nmin");
+                t.setSpan(new RelativeSizeSpan(1.5f), 0, cifras[i].length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                textos[i] = t;
+            }
+            s.setOpciones(textos);
+            float densidad = base.getResources().getDisplayMetrics().density;
+            // Desde el ancho de la hoja en un móvil de 320 dp.
+            for (int ancho = 232; ancho <= 400; ancho += 4) {
+                s.measure(View.MeasureSpec.makeMeasureSpec(Math.round(ancho * densidad), View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                for (int i = 0; i < 4; i++) {
+                    TextView o = (TextView) s.getOpcion(i);
+                    assertEquals("a " + ancho + " dp", cifras[i] + "\nmin", o.getText().toString());
+                    assertEquals("a " + ancho + " dp, " + cifras[i], 2, o.getLayout().getLineCount());
+                }
+            }
+        });
     }
 
     @Test

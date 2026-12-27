@@ -23,6 +23,7 @@ import es.pmdm.gymprofit.model.sesion.SesionEntrenamiento;
 import es.pmdm.gymprofit.utils.VacioRecords;
 import java.util.List;
 import es.pmdm.gymprofit.ui.adapters.RecordAdapter;
+import es.pmdm.gymprofit.ui.widget.FilaALaVista;
 import es.pmdm.gymprofit.utils.EjercicioNavHelper;
 import es.pmdm.gymprofit.utils.UiFeedback;
 import es.pmdm.gymprofit.utils.VistaEstado;
@@ -57,6 +58,7 @@ public class RecordsFragment extends BaseFragment {
         rvRecords   = findViewById(R.id.rvRecords);
         estado      = new VistaEstado(findViewById(R.id.estadoRecords));
         rvRecords.setLayoutManager(new LinearLayoutManager(requireContext()));
+        FilaALaVista.instalar(rvRecords);
     }
 
     @Override
@@ -81,7 +83,11 @@ public class RecordsFragment extends BaseFragment {
                     pintarVacio();
                     return;
                 }
-                rvRecords.setAdapter(new RecordAdapter(r.getRecords(), RecordsFragment.this::abrirEjercicio));
+                RecordAdapter adapter = new RecordAdapter(r.getRecords(), RecordsFragment.this::abrirEjercicio);
+                rvRecords.setAdapter(adapter);
+                // Las tarjetas son del adaptador: con una lista nueva, las suyas.
+                while (rvRecords.getItemDecorationCount() > 0) rvRecords.removeItemDecorationAt(0);
+                rvRecords.addItemDecoration(adapter.tarjetas(rvRecords.getContext()));
                 rvRecords.setVisibility(View.VISIBLE);
                 estado.oculto();
             }

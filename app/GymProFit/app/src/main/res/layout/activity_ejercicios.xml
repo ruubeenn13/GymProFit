@@ -4,157 +4,207 @@
   el buscador en píldora y los chips de grupo con su icono (filtran en el servidor). Debajo, una
   sola lista que se desplaza entera: «Los que más haces», el rótulo con cuántos hay y las filas
   dentro de una tarjeta. Se abre desde Entrenar, ya filtrada o con el teclado abierto.
+  En Liquid Glass desde GP-285, lote 4a: el buscador y los chips van en un panel de cristal vivo y la
+  lista pasa por detrás; la tarjeta de las filas la pinta TarjetaGrupoCristal, de una pieza.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/android:colorBackground"
-    android:orientation="vertical">
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:title="@string/biblioteca_titulo" />
+        android:layout_height="match_parent">
 
-    <!-- Buscador: píldora de 56 dp -->
+        <View
+            android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+
+        <FrameLayout
+            android:id="@id/contenidoPantalla"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvEjercicios"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipChildren="false" />
+
+            <FrameLayout
+                android:id="@id/estadoPantalla"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false">
+
+                <include
+                    android:id="@+id/estadoEjercicios"
+                    layout="@layout/view_estado"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginStart="@dimen/margen_pantalla"
+                    android:layout_marginTop="120dp"
+                    android:layout_marginEnd="@dimen/margen_pantalla" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+
+    <!-- Arriba: volver y el título sueltos y, debajo, el buscador y los filtros en un panel de cristal
+         vivo, con la lista por detrás. -->
     <LinearLayout
-        android:id="@+id/campoBuscarBiblioteca"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/buscador_alto"
-        android:layout_marginStart="@dimen/margen_pantalla"
-        android:layout_marginTop="@dimen/espacio_12"
-        android:layout_marginEnd="@dimen/margen_pantalla"
-        android:background="@drawable/bg_buscador_pildora"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="18dp"
-        android:paddingEnd="@dimen/espacio_8">
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_ms_search"
-            app:tint="?attr/colorOnSurfaceVariant" />
-
-        <EditText
-            android:id="@+id/etBuscar"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:background="@null"
-            android:hint="@string/ejercicios_buscar"
-            android:imeOptions="actionSearch"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:maxLines="1"
-            android:textColor="?attr/colorOnSurface"
-            android:textColorHint="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/text_body" />
-
-        <ImageButton
-            android:id="@+id/btnLimpiarBusqueda"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/ejercicios_limpiar_busqueda"
-            android:src="@drawable/ic_ms_close"
-            android:visibility="gone"
-            app:tint="?attr/colorOnSurfaceVariant" />
-    </LinearLayout>
-
-    <!-- Grupo muscular: un chip por grupo, con su icono -->
-    <HorizontalScrollView
+        android:id="@id/cabeceraPantalla"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:clipChildren="false"
         android:clipToPadding="false"
-        android:paddingStart="@dimen/margen_pantalla"
-        android:paddingTop="@dimen/espacio_16"
-        android:paddingEnd="@dimen/margen_pantalla"
-        android:paddingBottom="@dimen/espacio_4"
-        android:scrollbars="none">
+        android:orientation="vertical">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupFiltros"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="@dimen/espacio_8"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipTodos"
-                style="@style/Widget.GymProFit.Chip.Biblioteca"
-                android:checked="true"
-                android:text="@string/ejercicios_todos"
-                app:chipIcon="@drawable/ic_ms_splitscreen" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipPecho"
-                style="@style/Widget.GymProFit.Chip.Biblioteca"
-                android:text="@string/ejercicios_pecho"
-                app:chipIcon="@drawable/ic_ms_fitness_center" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipEspalda"
-                style="@style/Widget.GymProFit.Chip.Biblioteca"
-                android:text="@string/ejercicios_espalda"
-                app:chipIcon="@drawable/ic_ms_accessibility_new" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipPiernas"
-                style="@style/Widget.GymProFit.Chip.Biblioteca"
-                android:text="@string/ejercicios_piernas"
-                app:chipIcon="@drawable/ic_ms_directions_run" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipHombros"
-                style="@style/Widget.GymProFit.Chip.Biblioteca"
-                android:text="@string/ejercicios_hombros"
-                app:chipIcon="@drawable/ic_ms_bolt" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipBrazos"
-                style="@style/Widget.GymProFit.Chip.Biblioteca"
-                android:text="@string/ejercicios_brazos"
-                app:chipIcon="@drawable/ic_ms_target" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCore"
-                style="@style/Widget.GymProFit.Chip.Biblioteca"
-                android:text="@string/ejercicios_core"
-                app:chipIcon="@drawable/ic_ms_spa" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
-
-    <!-- Lista + su estado superpuesto -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvEjercicios"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="@dimen/espacio_28" />
-
-        <!-- Carga, vacío y error con «Reintentar» (GP-064): sobre la lista, debajo de la cabecera de
-             «Los que más haces» -->
         <include
-            android:id="@+id/estadoEjercicios"
-            layout="@layout/view_estado"
+            android:id="@id/filaTituloPantalla"
+            layout="@layout/view_cabecera_cristal" />
+
+        <es.pmdm.gymprofit.ui.cristal.CristalVivo
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginStart="@dimen/margen_pantalla"
-            android:layout_marginTop="120dp"
-            android:layout_marginEnd="@dimen/margen_pantalla" />
-    </FrameLayout>
-</LinearLayout>
+            android:layout_marginStart="@dimen/pie_cristal_lado"
+            android:layout_marginTop="@dimen/espacio_4"
+            android:layout_marginEnd="@dimen/pie_cristal_lado"
+            android:clickable="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:theme="@style/ThemeOverlay.GymProFit.CristalVivo"
+            app:cristalRadio="@dimen/radio_cristal_heroe"
+            app:cristalSombra="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/espacio_8"
+                android:paddingBottom="@dimen/espacio_8">
+
+                <LinearLayout
+                    android:id="@+id/campoBuscarBiblioteca"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/buscador_alto"
+                    android:layout_marginStart="@dimen/espacio_8"
+                    android:layout_marginEnd="@dimen/espacio_8"
+                    android:background="@drawable/bg_campo_en_cristal"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="@dimen/espacio_8"
+                    android:addStatesFromChildren="true">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_ms_search"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <es.pmdm.gymprofit.ui.widget.CampoQueEncoge
+                        android:id="@+id/etBuscar"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:hint="@string/ejercicios_buscar"
+                        android:imeOptions="actionSearch"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/text_body"
+                        app:campoSoloPista="true" />
+
+                    <ImageButton
+                        android:id="@+id/btnLimpiarBusqueda"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/ejercicios_limpiar_busqueda"
+                        android:src="@drawable/ic_ms_close"
+                        android:visibility="gone"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <es.pmdm.gymprofit.ui.widget.CarruselView
+                    android:focusable="false"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:paddingStart="@dimen/espacio_12"
+                    android:paddingTop="@dimen/espacio_4"
+                    android:paddingEnd="@dimen/espacio_12">
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupFiltros"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:chipSpacingHorizontal="@dimen/espacio_8"
+                        app:selectionRequired="true"
+                        app:singleLine="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipTodos"
+                            style="@style/Widget.GymProFit.Chip.Biblioteca.Cristal"
+                            android:checked="true"
+                            android:text="@string/ejercicios_todos"
+                            app:chipIcon="@drawable/ic_ms_splitscreen" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipPecho"
+                            style="@style/Widget.GymProFit.Chip.Biblioteca.Cristal"
+                            android:text="@string/ejercicios_pecho"
+                            app:chipIcon="@drawable/ic_ms_fitness_center" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipEspalda"
+                            style="@style/Widget.GymProFit.Chip.Biblioteca.Cristal"
+                            android:text="@string/ejercicios_espalda"
+                            app:chipIcon="@drawable/ic_ms_accessibility_new" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipPiernas"
+                            style="@style/Widget.GymProFit.Chip.Biblioteca.Cristal"
+                            android:text="@string/ejercicios_piernas"
+                            app:chipIcon="@drawable/ic_ms_directions_run" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipHombros"
+                            style="@style/Widget.GymProFit.Chip.Biblioteca.Cristal"
+                            android:text="@string/ejercicios_hombros"
+                            app:chipIcon="@drawable/ic_ms_bolt" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipBrazos"
+                            style="@style/Widget.GymProFit.Chip.Biblioteca.Cristal"
+                            android:text="@string/ejercicios_brazos"
+                            app:chipIcon="@drawable/ic_ms_target" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCore"
+                            style="@style/Widget.GymProFit.Chip.Biblioteca.Cristal"
+                            android:text="@string/ejercicios_core"
+                            app:chipIcon="@drawable/ic_ms_spa" />
+                    </com.google.android.material.chip.ChipGroup>
+                </es.pmdm.gymprofit.ui.widget.CarruselView>
+            </LinearLayout>
+        </es.pmdm.gymprofit.ui.cristal.CristalVivo>
+    </LinearLayout>
+</FrameLayout>

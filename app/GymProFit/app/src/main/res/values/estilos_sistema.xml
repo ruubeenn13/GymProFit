@@ -72,9 +72,6 @@
     <style name="TextAppearance.GymProFit.Hero.Titulo" parent="TextAppearance.GymProFit.Headline">
         <item name="android:textColor">@color/gp_on_hero</item>
     </style>
-    <style name="TextAppearance.GymProFit.Hero.Apoyo" parent="TextAppearance.GymProFit.Apoyo">
-        <item name="android:textColor">@color/gp_on_hero_variant</item>
-    </style>
 
     <!-- ══ Tarjetas ═════════════════════════════════════════════════════════════
          La estándar es Widget.GymProFit.Card (themes.xml, radio 24). Las otras dos solo

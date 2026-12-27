@@ -40,7 +40,8 @@ import es.pmdm.gymprofit.utils.Zonas;
 // Arma con FrasesTarjeta, ComparacionSesion y CuandoTarjeta (lógica pura, probada en la JVM) los
 // textos de cada tarjeta y les pone lo que no se puede probar sin Android: el «kg» pequeño junto
 // a la cifra, el récord en dorado de texto, la subida en verde con su flecha y la frase entera
-// para TalkBack. Ningún color nuevo: gp_gold_text, gp_success y gp_text_secondary.
+// para TalkBack. Colores, los medidos sobre cristal: gp_cristal_oro, gp_cristal_exito y
+// gp_cristal_texto_2.
 // Uno por pantalla: lee los recursos y el idioma una vez.
 // ============================================================
 public final class TextosTarjeta {
@@ -56,7 +57,16 @@ public final class TextosTarjeta {
     private final int verde;
     private final int neutro;
 
-    public TextosTarjeta(@NonNull Context ctx) {
+    /**
+     * Para tarjetas de cristal, que ya son todas (GP-285): el dorado, el verde y el secundario
+     * medidos sobre el cristal.
+     */
+    @NonNull
+    public static TextosTarjeta sobreCristal(@NonNull Context ctx) {
+        return new TextosTarjeta(ctx, R.color.gp_cristal_oro, R.color.gp_cristal_exito, R.color.gp_cristal_texto_2);
+    }
+
+    private TextosTarjeta(@NonNull Context ctx, int colorOro, int colorVerde, int colorNeutro) {
         this.ctx = ctx;
         this.idioma = FechaUtils.localeDeLaApp(ctx);
         this.numeros = NumberFormat.getIntegerInstance(idioma);
@@ -64,9 +74,9 @@ public final class TextosTarjeta {
         this.cuando = CuandoTarjeta.Textos.de(ctx);
         this.cifras = CifraTarjeta.Textos.de(ctx, idioma);
         this.hoy = TiempoRelativo.hoy();
-        this.oro = ContextCompat.getColor(ctx, R.color.gp_gold_text);
-        this.verde = ContextCompat.getColor(ctx, R.color.gp_success);
-        this.neutro = ContextCompat.getColor(ctx, R.color.gp_text_secondary);
+        this.oro = ContextCompat.getColor(ctx, colorOro);
+        this.verde = ContextCompat.getColor(ctx, colorVerde);
+        this.neutro = ContextCompat.getColor(ctx, colorNeutro);
     }
 
     // ── Cifras ───────────────────────────────────────────────────────────────

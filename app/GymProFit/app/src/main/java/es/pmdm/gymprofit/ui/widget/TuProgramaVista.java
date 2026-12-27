@@ -1,17 +1,15 @@
 package es.pmdm.gymprofit.ui.widget;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.annotation.AttrRes;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -201,9 +199,9 @@ public class TuProgramaVista {
         lista.removeAllViews();
         if (!hay) return;
         // Una tarjeta por rutina (GP-232): cuándo toca, zonas, pauta y la última vez con sus barras.
-        int primario = color(androidx.appcompat.R.attr.colorPrimary);
-        int apagado = color(com.google.android.material.R.attr.colorOnSurfaceVariant);
-        es.pmdm.gymprofit.ui.tarjetas.TextosTarjeta textos = new es.pmdm.gymprofit.ui.tarjetas.TextosTarjeta(ctx);
+        int acento = ContextCompat.getColor(ctx, R.color.gp_cristal_acento);
+        int apagado = ContextCompat.getColor(ctx, R.color.gp_cristal_texto_2);
+        es.pmdm.gymprofit.ui.tarjetas.TextosTarjeta textos = es.pmdm.gymprofit.ui.tarjetas.TextosTarjeta.sobreCristal(ctx);
         for (int i = 0; i < rutinas.size(); i++) {
             RutinaConEjercicios r = rutinas.get(i);
             boolean enCurso = enCurso(r);
@@ -218,8 +216,8 @@ public class TuProgramaVista {
             java.util.List<es.pmdm.gymprofit.model.sesion.VezRutina> u = ultimas.get(r.getId());
             d.ultimas = u != null ? u : java.util.Collections.emptyList();
             d.cuando = enCurso ? ctx.getString(R.string.envivo_en_curso) : cuando(c);
-            // El de hoy, en el naranja de la marca; los demás, apagados.
-            d.colorCuando = c.tipo == CuandoTocaRutina.Tipo.HOY || enCurso ? primario : apagado;
+            // El de hoy, en el acento; los demás, apagados.
+            d.colorCuando = c.tipo == CuandoTocaRutina.Tipo.HOY || enCurso ? acento : apagado;
             View tarjeta = es.pmdm.gymprofit.ui.tarjetas.TarjetaRutina.pintar(lista, d, textos, entrada, null);
             tarjeta.setOnClickListener(v -> acciones.abrirRutina(r, v));
             tarjeta.setOnLongClickListener(v -> {
@@ -294,8 +292,8 @@ public class TuProgramaVista {
         LinearLayout barra = raiz.findViewById(R.id.barraCiclo);
         barra.removeAllViews();
         float dp = ctx.getResources().getDisplayMetrics().density;
-        int primario = color(androidx.appcompat.R.attr.colorPrimary);
-        int apagado = color(com.google.android.material.R.attr.colorOutline);
+        int marca = ContextCompat.getColor(ctx, R.color.gp_cristal_grafico);
+        int apagado = ContextCompat.getColor(ctx, R.color.gp_cristal_barra_tenue);
         for (int i = 0; i < dias.size(); i++) {
             View tramo = new View(ctx);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
@@ -304,11 +302,11 @@ public class TuProgramaVista {
             fondo.setCornerRadius(4 * dp);
             switch (dias.get(i)) {
                 case HECHA:
-                    fondo.setColor(primario);
+                    fondo.setColor(marca);
                     break;
                 case HOY:
-                    fondo.setColor(ColorStateList.valueOf(color(com.google.android.material.R.attr.colorSurface)));
-                    fondo.setStroke(Math.round(2 * dp), primario);
+                    // Hueco: se ve el cristal de la tarjeta.
+                    fondo.setStroke(Math.round(2 * dp), marca);
                     break;
                 case BORRADA:
                     fondo.setColor(apagado);
@@ -331,14 +329,15 @@ public class TuProgramaVista {
                             int hechas, int diaHoy) {
         LinearLayout tira = raiz.findViewById(R.id.tiraCiclo);
         tira.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(ctx);
+        LayoutInflater inflater = LayoutInflater.from(tira.getContext());
         float dp = ctx.getResources().getDisplayMetrics().density;
-        int primario = color(androidx.appcompat.R.attr.colorPrimary);
-        int sobrePrimario = color(com.google.android.material.R.attr.colorOnPrimary);
-        int contenedor = color(com.google.android.material.R.attr.colorPrimaryContainer);
-        int sobreContenedor = color(com.google.android.material.R.attr.colorOnPrimaryContainer);
-        int neutro = color(com.google.android.material.R.attr.colorSurfaceVariant);
-        int apoyo = color(com.google.android.material.R.attr.colorOnSurfaceVariant);
+        int marca = ContextCompat.getColor(ctx, R.color.gp_cristal_principal);
+        int sobreMarca = ContextCompat.getColor(ctx, R.color.gp_cristal_sobre_principal);
+        int toca = ContextCompat.getColor(ctx, R.color.gp_cristal_toca);
+        int canto = ContextCompat.getColor(ctx, R.color.gp_cristal_grafico);
+        int texto = ContextCompat.getColor(ctx, R.color.gp_cristal_texto);
+        int neutro = ContextCompat.getColor(ctx, R.color.gp_cristal_pista);
+        int apoyo = ContextCompat.getColor(ctx, R.color.gp_cristal_texto_2);
         StringBuilder voz = new StringBuilder();
         java.util.List<String> delCiclo = new java.util.ArrayList<>();
         for (ProgramaQueSigue.DiaCiclo d : ciclo) delCiclo.add(d.getRutinaNombre());
@@ -356,14 +355,14 @@ public class TuProgramaVista {
             int estadoTxt;
             switch (dias.get(i)) {
                 case HECHA:
-                    fondo.setColor(primario);
-                    siglas.setTextColor(sobrePrimario);
+                    fondo.setColor(marca);
+                    siglas.setTextColor(sobreMarca);
                     estadoTxt = R.string.tu_programa_estado_hecha;
                     break;
                 case HOY:
-                    fondo.setColor(contenedor);
-                    fondo.setStroke(Math.round(2 * dp), primario);
-                    siglas.setTextColor(sobreContenedor);
+                    fondo.setColor(toca);
+                    fondo.setStroke(Math.round(2 * dp), canto);
+                    siglas.setTextColor(texto);
                     estadoTxt = R.string.tu_programa_estado_hoy;
                     break;
                 case BORRADA:
@@ -408,11 +407,5 @@ public class TuProgramaVista {
         if (Programa.MANCUERNAS.equals(codigo)) return ctx.getString(R.string.equipamiento_mancuernas);
         if (Programa.PESO_CORPORAL.equals(codigo)) return ctx.getString(R.string.equipamiento_peso_corporal);
         return ctx.getString(R.string.equipamiento_gimnasio);
-    }
-
-    private int color(@AttrRes int attr) {
-        TypedValue tv = new TypedValue();
-        ctx.getTheme().resolveAttribute(attr, tv, true);
-        return tv.data;
     }
 }

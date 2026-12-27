@@ -25,7 +25,6 @@
     <color name="gp_gold_container">#3A2E12</color>
     <!-- Fila de la serie que batió el récord en la sesión en vivo (GP-210, momento 25).
          El texto (gp_text_primary) da 13,79:1 encima y el secundario 6,51:1. -->
-    <color name="gp_gold_fila">#2A2414</color>
 
     <!-- ── Superficies ───────────────────────────────────────────────────── -->
     <!-- Mismo problema que en claro, peor: surface estaba a 1,10:1 del fondo y
@@ -106,4 +105,169 @@
     <color name="gp_objetivo_contorno">#808897</color>
     <!-- GP-045: el halo de la caja activa del código (naranja al 25 %). -->
     <color name="gp_codigo_halo">#40FF6A00</color>
+    <!-- ── Liquid Glass (GP-285, DEC-070) ─────────────────────────────────────
+         Valores de documentacion/diseno/2026-11-25-liquid-glass/README.md. El contraste de cada
+         texto está medido sobre el punto más claro de fondo + brillo + cristal compuestos
+         (ContrasteCristalTest); las cifras de cada par, en DESIGN.md. -->
+    <!-- Fondo ambiental: la base y sus tres brillos (FondoAmbiental, Ambiente). El naranja va al
+         26 % y no al 55 % de la maqueta: con el 55 %, el texto secundario sobre una tarjeta que
+         pasa por encima del brillo se quedaba en 3,19:1 y el acento en 2,87:1 (regla 1 del diseño:
+         ningún brillo intenso detrás de texto pequeño). Al 26 % el peor par da 4,65:1. -->
+    <color name="gp_ambiente_base">#08090B</color>
+    <color name="gp_ambiente_brillo_1">#42FF6A00</color>
+    <color name="gp_ambiente_brillo_2">#73BE2814</color>
+    <color name="gp_ambiente_brillo_3">#593C5AC8</color>
+    <color name="gp_ambiente_brillo_4">#00000000</color>
+    <!-- Fondo de la Sesión en vivo (lote 2; Ambiente.sesion): naranja arriba a la derecha, dorado
+         a la izquierda y azul abajo a la derecha. -->
+    <color name="gp_ambiente_sesion_1">#42FF6A00</color>
+    <color name="gp_ambiente_sesion_2">#2EE8B84B</color>
+    <color name="gp_ambiente_sesion_3">#663C5AC8</color>
+    <!-- «Descartar la sesión», texto sobre el fondo, sin cristal debajo. -->
+    <color name="gp_cristal_error">@color/gp_error</color>
+    <!-- El mensaje de error dentro de una tarjeta (lote 3b-2a): el rojo claro de Material, que pasa 4,5:1 sobre
+         el punto más azul de la tarjeta (el gp_error se quedaba en 2,96:1). -->
+    <color name="gp_cristal_error_texto">#FFB4AB</color>
+    <!-- La fila dorada de un récord en la Sesión en vivo: un surco oscuro bajo el tinte dorado y
+         el dorado claro de la maqueta para lo que se escribe encima. -->
+    <color name="gp_cristal_oro_surco">#40000000</color>
+    <color name="gp_cristal_oro_fila">#F0DDA8</color>
+    <!-- El acento sobre la lente de la serie en curso (su número, sus kilos y su aro). -->
+    <color name="gp_cristal_lente_acento">#FFC9A3</color>
+    <!-- La barra del descanso que se vacía: del acento claro al naranja, como en la maqueta. -->
+    <color name="gp_cristal_descanso_alto">#FFB27A</color>
+    <color name="gp_cristal_descanso_bajo">#FF6A00</color>
+    <!-- El campo de una serie: en oscuro, el surco de siempre (la pista de las barras). Su canto
+         es blanco translúcido y hay dos, cada uno el mínimo que pasa 3:1 con margen sobre su peor
+         fondo (ContrasteCristalTest, que también falla si alguno pasa de 4,5:1): al 49 % en una
+         fila normal (3,36:1 sobre la tarjeta) y al 58 % en una fila resaltada, la dorada de un
+         récord o la lente de la serie en curso, que en oscuro son mucho más claras que la
+         tarjeta (3,35:1 y 3,57:1). Uno solo que pasara en la fila dorada quedaba a más de 6:1 en
+         una fila normal, por encima del aro de la serie y de «Añadir serie». -->
+    <color name="gp_cristal_campo_alto">@color/gp_cristal_pista</color>
+    <color name="gp_cristal_campo_medio">@color/gp_cristal_pista</color>
+    <color name="gp_cristal_campo_bajo">@color/gp_cristal_pista</color>
+    <color name="gp_cristal_campo_borde">#96FFFFFF</color>
+    <!-- Más marcado que antes (lote 3b-2a): sobre una tarjeta de cristal, el de #7C se quedaba en 2,71:1. El del
+         buscador y el de una fila resaltada se quedan donde estaban (sus topes de 4,5:1 miden contra otro fondo). -->
+    <color name="gp_cristal_campo_borde_resaltado">#94FFFFFF</color>
+    <!-- Cristal estático: relleno a 160° blanco 16 % → 5 % (al 55 %) → 9 %, borde 18 % y brillo
+         superior 35 %. -->
+    <color name="gp_cristal_alto">#29FFFFFF</color>
+    <color name="gp_cristal_medio">#0DFFFFFF</color>
+    <color name="gp_cristal_bajo">#17FFFFFF</color>
+    <color name="gp_cristal_borde">#2EFFFFFF</color>
+    <color name="gp_cristal_brillo">#59FFFFFF</color>
+    <!-- Solo del tema claro: la línea inferior, el filo exterior y la sombra del cristal
+         estático. En oscuro no se pintan (la sombra no se distingue sobre #08090B). -->
+    <color name="gp_cristal_brillo_bajo">#00000000</color>
+    <color name="gp_cristal_filo">#00000000</color>
+    <color name="gp_cristal_sombra">#00000000</color>
+    <!-- Texto sobre el fondo ambiental y sobre el cristal. -->
+    <color name="gp_cristal_texto">#F2F2F3</color>
+    <color name="gp_cristal_texto_2">#C9CDD6</color>
+    <!-- Acento de texto pequeño sobre cristal, y el de enlaces sobre el fondo y la selección
+         de la barra. -->
+    <color name="gp_cristal_acento">#FFB27A</color>
+    <color name="gp_cristal_enlace">#FF8A3D</color>
+    <!-- La marca de una gráfica o de una barra de progreso sobre cristal: el del enlace. -->
+    <color name="gp_cristal_grafico">#FF8A3D</color>
+    <!-- El cuerpo de la silueta muscular sobre cristal: en oscuro, el de siempre. -->
+    <color name="gp_cristal_silueta">@color/body_silhouette</color>
+    <!-- Y su zona trabajada: en oscuro, el naranja de siempre. -->
+    <color name="gp_cristal_silueta_marca">@color/gp_primary</color>
+    <!-- La gráfica de kilos y los rellenos de proteína y agua: en oscuro, los de siempre. -->
+    <color name="gp_cristal_kilos">@color/gp_cristal_grafico</color>
+    <color name="gp_cristal_kilos_tenue">@color/gp_cristal_barra_tenue</color>
+    <color name="gp_cristal_kilos_filo">#00000000</color>
+    <color name="gp_cristal_proteinas">@color/gp_macro_proteinas</color>
+    <color name="gp_cristal_agua">@color/gp_agua</color>
+    <color name="gp_cristal_exito">#8FE3B0</color>
+    <!-- El relleno del círculo de una serie hecha sobre cristal: el mismo verde, tenue. -->
+    <color name="gp_cristal_exito_fondo">#298FE3B0</color>
+    <!-- Dorado de texto sobre cristal (4,65:1) y la cifra de 26 sp sobre la fila de un récord
+         (#E8B84B se quedaba en 2,85:1 sobre su propio degradado; #F0DDA8 da 3,90:1). -->
+    <color name="gp_cristal_oro">#E8B84B</color>
+    <color name="gp_cristal_oro_cifra">#F0DDA8</color>
+    <!-- Pista de una barra de progreso: un surco oscuro. La maqueta la pone en blanco al 14 %,
+         pero contra ella el relleno se quedaba en 2,56:1; contra el surco pasa de 3:1 (GP-078:
+         la pista se mide contra su relleno). Y las barras apagadas de una gráfica: blanco al
+         45 % y no al 20 %, para que cada barra dé 3:1 contra el cristal. -->
+    <color name="gp_cristal_pista">#66000000</color>
+    <color name="gp_cristal_busqueda_borde">#7CFFFFFF</color>
+    <color name="gp_cristal_barra_tenue">#73FFFFFF</color>
+    <!-- Cristal vivo (barra, barra de sesión, hoja del «+»): el tinte sobre el desenfoque
+         (niveles 1 y 2) y la superficie opaca del nivel 3. El tinte va al 72–62 % y no al
+         55–40 % de la maqueta: con el círculo dorado del trofeo de «Tu progreso» pasando por
+         detrás, la etiqueta de la pestaña activa bajaba a 4,15:1 (revisor de UI, 26-11-2026). -->
+    <color name="gp_vivo_alto">#B8282A30</color>
+    <!-- Sin tono medio: el tinte va recto del alto al bajo (en claro lleva el del estático). -->
+    <color name="gp_vivo_medio">#00000000</color>
+    <color name="gp_vivo_bajo">#9E14161A</color>
+    <!-- Nivel 3: opaco del todo. Al 98 % el texto que pasaba por detrás se entreveía, nítido
+         (ahí no hay desenfoque): eran los «píxeles detrás» de Android 11 o menos (lote 1b). -->
+    <color name="gp_vivo_opaco_alto">#282A30</color>
+    <color name="gp_vivo_opaco_bajo">#14161A</color>
+    <!-- En oscuro la hoja del «+» lleva el tinte de la barra, y la acción de la barra de la
+         sesión, el acento. -->
+    <color name="gp_vivo_hoja_alto">@color/gp_vivo_alto</color>
+    <color name="gp_vivo_hoja_bajo">@color/gp_vivo_bajo</color>
+    <color name="gp_vivo_accion">@color/gp_vivo_acento</color>
+    <color name="gp_vivo_texto">#E4E6EB</color>
+    <color name="gp_vivo_acento">#FFB27A</color>
+    <color name="gp_vivo_sombra">#59000000</color>
+    <!-- El velo del «+» sobre un lienzo de cristal: en oscuro, el de siempre (gp_velo). -->
+    <color name="gp_velo_cristal">#9E000000</color>
+    <!-- Selección «lente»: cápsula blanco 7 %, brillo superior 40 % y resplandor 8 %. La maqueta
+         pone el relleno al 14 % y el icono y la etiqueta en #FF8A3D: sobre la barra daban 3,19:1
+         (3,74:1 en el nivel 3). Con el acento claro, #FFB27A, y el relleno al 7 % (al 10 % la
+         etiqueta quedaba en 4,87:1 con el trofeo dorado pasando por detrás; al 7 %, 5,45:1 medido
+         en captura). -->
+    <color name="gp_lente">#12FFFFFF</color>
+    <color name="gp_lente_brillo">#66FFFFFF</color>
+    <color name="gp_lente_resplandor">#14FFFFFF</color>
+    <!-- La lente solo lleva sombra en claro. -->
+    <color name="gp_lente_sombra">#00000000</color>
+    <!-- Récord sobre cristal: degradado dorado 28 % → 8 % y brillo. -->
+    <color name="gp_cristal_oro_alto">#47E8B84B</color>
+    <color name="gp_cristal_oro_bajo">#14E8B84B</color>
+    <color name="gp_cristal_oro_brillo">#66FFECBE</color>
+    <!-- Botón secundario y chip: cristal estático plano. -->
+    <color name="gp_cristal_boton">#1FFFFFFF</color>
+    <!-- En oscuro el botón secundario lleva el borde del cristal (se ve: 3,8:1). -->
+    <color name="gp_cristal_boton_borde">#00000000</color>
+    <!-- ── Nutrición y una comida (GP-285, lote 3a) ───────────────────────────
+         Fondo de su maqueta: naranja arriba a la izquierda, azul a la derecha a media altura y
+         verde abajo a la izquierda. La maqueta los pone al 45 %, 45 % y 30 %: así, sobre una
+         tarjeta que pasa por el naranja, el texto secundario quedaba en 3,80:1 y el aro del
+         anillo en 2,11:1. Naranja al 26 % (como en Inicio), azul al 38 % y verde al 22 %. -->
+    <color name="gp_ambiente_nutricion_1">#42FF6A00</color>
+    <color name="gp_ambiente_nutricion_2">#612E6CCB</color>
+    <color name="gp_ambiente_nutricion_3">#384CC3A0</color>
+    <!-- Datos sobre cristal: en oscuro, los de siempre; el texto azul de la proteína, más claro. -->
+    <color name="gp_cristal_carbos">@color/gp_macro_carbos</color>
+    <color name="gp_cristal_grasas">@color/gp_macro_grasas</color>
+    <color name="gp_cristal_proteinas_texto">#A9C9F8</color>
+    <!-- Carbohidratos y grasa como texto sobre una tarjeta de cristal oscura (GP-285, lote 3b-1): los
+         del dato (#E8A94B y #B295E8) se quedaban en 3,98:1 y 3,26:1 en su peor punto. -->
+    <color name="gp_cristal_carbos_texto">#F5CE85</color>
+    <color name="gp_cristal_grasas_texto">#D6C6FA</color>
+    <color name="gp_cristal_selector_pista">@color/gp_cristal_pista</color>
+    <!-- El anillo del día: el naranja de la maqueta, y el disco de dentro con su brillo. -->
+    <color name="gp_cristal_anillo">#FF6A00</color>
+    <color name="gp_cristal_disco">#D10E0F12</color>
+    <color name="gp_cristal_disco_brillo">#26FFFFFF</color>
+    <!-- La fila de la comida que toca: tinte naranja y su línea de luz. -->
+    <color name="gp_cristal_toca">#24FF6A00</color>
+    <color name="gp_cristal_toca_brillo">#59FFB27A</color>
+    <!-- La raya entre las filas de una tarjeta de cristal. -->
+    <color name="gp_cristal_divisor">#1AFFFFFF</color>
+    <!-- El círculo del icono de un alimento: en oscuro, el surco. -->
+    <color name="gp_cristal_icono_fondo">@color/gp_cristal_pista</color>
+    <!-- El canto del «+» de una fila (una comida pendiente, una idea): en claro, tinta al 20 %, el
+         del botón secundario; con el blanco del cristal su forma quedaba a 1,05:1. -->
+    <color name="gp_cristal_mas_canto">@color/gp_cristal_borde</color>
+    <!-- La barra y el trofeo de «Proteína conseguida»: un dorado que no se confunda con la barra
+         de los carbohidratos (quedaban a ΔE76 de 10 o menos). -->
+    <color name="gp_cristal_oro_barra">@color/gp_cristal_oro_fila</color>
 </resources>

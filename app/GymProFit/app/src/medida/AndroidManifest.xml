@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AndroidManifest.xml (variante MEDIDA) — solo se fusiona en la variante de medida de
+  fotogramas (GP-290, DEC-070), que se instala en el móvil del propietario junto a su app.
+
+  - Perfilable por el shell: gfxinfo y Perfetto leen sus fotogramas sin que sea depurable.
+  - Sin Firebase: se quita el proveedor que lo inicia y el servicio de push. Así no sale
+    nada hacia el proyecto de producción y PushTokenManager se salta el token.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+
+        <profileable android:shell="true" tools:targetApi="29" />
+
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
+
+        <service
+            android:name="es.pmdm.gymprofit.services.GymFirebaseMessagingService"
+            tools:node="remove" />
+
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
+
+    </application>
+
+</manifest>

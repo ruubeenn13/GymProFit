@@ -86,7 +86,8 @@ public final class ChartStyler {
 
     // Aplica el color de marca (naranja) y el acabado suave a una serie de línea.
     public static void styleLineDataSet(LineDataSet ds, Context ctx) {
-        int marca = attr(ctx, androidx.appcompat.R.attr.colorPrimary, Color.parseColor("#FF6A00"));
+        // El color de los trazos del tema (GP-285): sobre cristal no es el de la marca.
+        int marca = attr(ctx, R.attr.gpGraficoMarca, Color.parseColor("#FF6A00"));
 
         ds.setColor(marca);
         ds.setLineWidth(2.4f);
@@ -107,7 +108,8 @@ public final class ChartStyler {
 
     // Aplica el color de marca a una serie de barras.
     public static void styleBarDataSet(BarDataSet ds, Context ctx) {
-        int marca = attr(ctx, androidx.appcompat.R.attr.colorPrimary, Color.parseColor("#FF6A00"));
+        // El color de las barras del tema (GP-285): sobre cristal no es el de la marca.
+        int marca = attr(ctx, R.attr.gpGraficoMarca, Color.parseColor("#FF6A00"));
         Typeface tf = fuente(ctx);
 
         ds.setColor(marca);

@@ -3,14 +3,14 @@
   item_ingrediente_plato — un ingrediente en la pantalla del plato (tablero 10, lote 1.6.6):
   el icono de su categoría, su nombre y su cantidad, y sus kcal a la derecha. Tocarlo abre
   su cantidad en la ficha («Actualizar»); deslizarlo lo quita, con «Deshacer». Una raya lo
-  separa del siguiente (la de debajo del último la tapa «Añadir ingrediente»).
+  separa del siguiente. Sobre cristal (GP-285, lote 3b-2a): sin fondo propio, la tarjeta del plato es
+  el cristal, y su raya es el divisor de las tarjetas.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/filaIngrediente"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/colorSurface"
     android:orientation="vertical">
 
     <LinearLayout
@@ -33,45 +33,53 @@
             android:src="@drawable/ic_ms_restaurant"
             app:tint="?attr/colorOnSurfaceVariant" />
 
-        <LinearLayout
+        <!-- El nombre y la cantidad a un lado y las kcal al otro; con letra grande, si el nombre se queda sin
+             sitio (menos de 112 dp), las kcal bajan bajo la cantidad y ninguna palabra se parte. -->
+        <es.pmdm.gymprofit.ui.widget.FilaQueBaja
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
-            android:orientation="vertical">
+            android:layout_weight="1"
+            app:filaMinimoPrimero="112dp">
 
-            <TextView
-                android:id="@+id/tvNombreIngrediente"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="2"
+                android:orientation="vertical">
+
+                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                    android:id="@+id/tvNombreIngrediente"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="@dimen/text_fila" />
+
+                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                    android:id="@+id/tvCantidadIngrediente"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="@dimen/text_caption" />
+            </LinearLayout>
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvKcalIngrediente"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="@dimen/text_fila" />
-
-            <TextView
-                android:id="@+id/tvCantidadIngrediente"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="@dimen/text_caption" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvKcalIngrediente"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFeatureSettings="tnum"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/text_body" />
+                android:textSize="@dimen/text_body" />
+        </es.pmdm.gymprofit.ui.widget.FilaQueBaja>
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
         android:importantForAccessibility="no"
-        android:background="?attr/colorOutlineVariant" />
+        android:background="@color/gp_cristal_divisor" />
 </LinearLayout>

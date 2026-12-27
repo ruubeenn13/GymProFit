@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- chip_cristal_texto — chips que se eligen sobre cristal (GP-285, lote 4a): texto e iconos: el «sobre primario» sobre el naranja, el del cristal en reposo. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="?attr/colorOnPrimary" />
+    <item android:color="@color/gp_cristal_texto" />
+</selector>

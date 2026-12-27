@@ -2,7 +2,6 @@ package es.pmdm.gymprofit.ui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -11,14 +10,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 // ============================================================
 // BetaWebTest — el formulario de /beta envía a Brevo y la política cuenta ese
@@ -218,12 +215,9 @@ public class BetaWebTest {
     @Test
     public void elEnlaceDePlaySoloEstaEnEntrarYElDelGrupoEnDentroYEntrar() throws IOException {
         Path web = WebDist.dist();
-        List<Path> ficheros;
-        try (Stream<Path> todos = Files.walk(web)) {
-            ficheros = todos.filter(Files::isRegularFile)
-                    .filter(f -> !f.toString().matches(".*\\.(woff2|webp|png|ico|jpg|svg)$"))
-                    .collect(Collectors.toList());
-        }
+        List<Path> ficheros = ArbolWeb.ficheros(web).stream()
+                .filter(f -> !f.toString().matches(".*\\.(woff2|webp|png|ico|jpg|svg)$"))
+                .collect(Collectors.toList());
         assertTrue("no hay ficheros de texto en web/", ficheros.size() >= 8);
         for (Path f : ficheros) {
             String nombre = web.relativize(f).toString().replace('\\', '/');
@@ -304,9 +298,10 @@ public class BetaWebTest {
         assertTrue("Brevo no está en la tabla de proveedores", brevo.find());
         assertTrue("Brevo no figura para la lista de espera", brevo.group(1).contains("lista de espera"));
         assertTrue("no dice que Brevo recibe los datos de conexión", brevo.group(1).contains("datos de conexión"));
-        // La fecha es la del último cambio de la política: hoy, los recuentos del alta (GP-019).
+        // La fecha es la del último cambio de la política: los proveedores reales
+        // (ProveedoresPrivacidadWebTest).
         assertEquals("la fecha de la política no es la de su último cambio",
-                1, ocurrencias(texto, "Última actualización: 12 de noviembre de 2026"));
+                1, ocurrencias(texto, "Última actualización: 26 de noviembre de 2026"));
     }
 
     // GP-019 (DEC-064): la política cuenta los recuentos del alta y de la primera semana,
@@ -374,11 +369,4 @@ public class BetaWebTest {
         return new String(Files.readAllBytes(fichero), StandardCharsets.UTF_8);
     }
 
-    // La raíz del repositorio: la primera carpeta hacia arriba que contiene web/.
-    private static Path raiz() {
-        Path raiz = Paths.get("").toAbsolutePath();
-        while (raiz != null && !Files.isDirectory(raiz.resolve("web"))) raiz = raiz.getParent();
-        assertNotNull("no se encuentra la carpeta web", raiz);
-        return raiz;
-    }
 }

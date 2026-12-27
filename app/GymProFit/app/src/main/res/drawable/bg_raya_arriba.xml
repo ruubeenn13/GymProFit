@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- bg_raya_arriba — una raya de 1 arriba y nada más (lote 1.6.2), para separar dentro de una tarjeta. -->
+<!-- bg_raya_arriba — una raya de 1 arriba y nada más (lote 1.6.2), para separar dentro de una tarjeta
+     de cristal (GP-285, lote 3b-2a: el divisor de las tarjetas, gp_cristal_divisor). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:gravity="top" android:height="1dp">
         <shape android:shape="rectangle">
-            <solid android:color="?attr/colorSurfaceVariant" />
+            <solid android:color="@color/gp_cristal_divisor" />
         </shape>
     </item>
 </layer-list>

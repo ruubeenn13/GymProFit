@@ -3,14 +3,17 @@ package es.pmdm.gymprofit.ui.activities;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
-
-import com.google.android.material.appbar.MaterialToolbar;
+import androidx.fragment.app.FragmentManager;
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.fragments.HistorialFragment;
 import es.pmdm.gymprofit.ui.fragments.LogrosFragment;
 import es.pmdm.gymprofit.ui.fragments.MedidasFragment;
@@ -52,9 +55,18 @@ public class SeccionProgresoActivity extends BaseActivity {
         setContentView(R.layout.activity_seccion_progreso);
         int seccion = getIntent().getIntExtra(EXTRA_SECCION, ProgresoFragment.RECORDS);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setTitle(titulo(seccion));
-        toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        PantallaCristal pantalla = PantallaCristal.montar(this, null)
+                .titulo(getString(titulo(seccion)))
+                .alVolver(() -> getOnBackPressedDispatcher().onBackPressed());
+        // Lo que se desplaza es del fragment: se sigue en cuanto tiene vista, también al recrearse.
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull View v,
+                                              @Nullable Bundle estado) {
+                View lista = v.findViewById(desplazable(seccion));
+                if (lista != null) pantalla.seguir(lista);
+            }
+        }, false);
 
         // Al recrearse (tema, idioma, giro) el fragment ya está y la hoja no se vuelve a abrir.
         if (savedInstanceState != null) return;
@@ -76,6 +88,16 @@ public class SeccionProgresoActivity extends BaseActivity {
             case ProgresoFragment.MEDIDAS:   return new MedidasFragment();
             case ProgresoFragment.HISTORIAL: return new HistorialFragment();
             default:                         return new RecordsFragment();
+        }
+    }
+
+    @IdRes
+    private static int desplazable(int seccion) {
+        switch (seccion) {
+            case ProgresoFragment.LOGROS:    return R.id.rvLogros;
+            case ProgresoFragment.MEDIDAS:   return R.id.scrollMediciones;
+            case ProgresoFragment.HISTORIAL: return R.id.rvSesiones;
+            default:                         return R.id.rvRecords;
         }
     }
 

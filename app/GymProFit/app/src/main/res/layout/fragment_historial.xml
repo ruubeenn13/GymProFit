@@ -3,13 +3,13 @@
   fragment_historial — el Historial completo de Progreso (GP-232, tablero «Historial»): las
   sesiones por semanas, cada semana con su cabecera, en tarjetas que se borran deslizando a la
   izquierda. Carga, error y vacío van en view_estado dentro de la sección, sin toast (la parte
-  del Historial de GP-064).
+  del Historial de GP-064). Tarjetas de cristal estático sobre el fondo ambiental (GP-285, lote 4b).
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/raizHistorial"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/android:colorBackground">
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvSesiones"

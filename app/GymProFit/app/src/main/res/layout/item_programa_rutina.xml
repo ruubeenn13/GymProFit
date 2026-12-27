@@ -28,7 +28,7 @@
             android:id="@+id/tvRutinaNumero"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:background="@drawable/bg_circulo_superficie"
+            android:background="@drawable/bg_icono_cristal"
             android:gravity="center"
             android:importantForAccessibility="no"
             android:textAppearance="@style/TextAppearance.GymProFit.Number"
@@ -86,6 +86,6 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/separador_alto"
         android:layout_marginStart="@dimen/fila_sangria_separador"
-        android:background="?attr/colorSurfaceVariant"
+        android:background="@color/gp_cristal_divisor"
         android:importantForAccessibility="no" />
 </LinearLayout>

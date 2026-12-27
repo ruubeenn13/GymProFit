@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_circulo_cristal — el «+» de una comida pendiente (GP-285, lote 3a): un círculo de cristal
+     plano con su canto (gp_cristal_mas_canto, el mismo del «+» de las ideas). Con foco, el anillo
+     de FocoVisible. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/tarjeta_capa">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/gp_cristal_boton" />
+            <stroke android:width="@dimen/cristal_borde" android:color="@color/gp_cristal_mas_canto" />
+        </shape>
+    </item>
+</ripple>

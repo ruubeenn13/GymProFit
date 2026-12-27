@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_campo_en_cristal — un buscador dentro de un panel de cristal vivo (GP-285, lote 4a): plano, que
+     un cristal no va sobre otro. Con el canto de un control (3:1) y, con el foco, 2 dp en el naranja
+     de los gráficos. El contenedor toma el foco del campo (addStatesFromChildren). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gp_cristal_boton" />
+            <corners android:radius="@dimen/buscador_radio" />
+            <stroke android:width="2dp" android:color="@color/gp_cristal_grafico" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gp_cristal_boton" />
+            <corners android:radius="@dimen/buscador_radio" />
+            <stroke android:width="@dimen/cristal_borde" android:color="@color/gp_cristal_busqueda_borde" />
+        </shape>
+    </item>
+</selector>

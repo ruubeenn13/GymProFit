@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_campo_texto — un campo de texto o de cifra de crear un alimento o un plato sobre cristal
+     (GP-285, lote 3b-2a). Lo dibuja Cristal (tipo «campo»): el relleno de un campo y el canto de un
+     control, el mismo de los campos de la Sesión en vivo (gp_cristal_campo_borde, que pasa 3:1 contra la
+     tarjeta y contra lo de dentro). Con foco, el canto de 2 dp en el naranja de los gráficos. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:state_focused="true">
+        <drawable
+            class="es.pmdm.gymprofit.ui.cristal.Cristal"
+            app:cristalRadio="@dimen/radio_campo_texto"
+            app:cristalTipo="campo_foco" />
+    </item>
+    <item>
+        <drawable
+            class="es.pmdm.gymprofit.ui.cristal.Cristal"
+            app:cristalRadio="@dimen/radio_campo_texto"
+            app:cristalTipo="campo" />
+    </item>
+</selector>

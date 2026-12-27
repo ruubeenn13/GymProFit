@@ -35,8 +35,10 @@ import es.pmdm.gymprofit.utils.Movimiento;
 //
 // Pinta lo que arma GruposBusqueda: cabeceras de sección (con «Ver todos» o cuántos),
 // filas de alimento, la propuesta de favorito y, al final de una búsqueda, «¿No lo
-// encuentras?». Las filas de un grupo hacen su tarjeta con los fondos bg_grupo_*
-// (primera, media, última o sola) y una raya entre ellas.
+// encuentras?». Las filas de un grupo hacen una sola tarjeta de cristal estático, pintada por
+// detrás de todas (TarjetaGrupoCristal, GP-285 lote 3b-1); cada fila lleva solo su capa de pulsar
+// con la forma de su lado de la tarjeta (bg_cristal_fila_*: primera, media, última o sola) y una
+// raya entre ellas.
 // Cada fila lleva el icono de su categoría (sin categoría, el de producto), el nombre
 // con la insignia azul si los datos están revisados y, debajo, lo que diga quien la usa
 // (Acciones.detalle): la última cantidad, lo añadido o las kcal por 100 g. A la derecha,
@@ -55,7 +57,8 @@ import es.pmdm.gymprofit.utils.Movimiento;
 // Las tarjetas entran en cascada la primera vez que sale (momento 16) y su barra se llena con
 // BARRA. Tocar un «+» repinta las tarjetas en su sitio: el carrusel no se recrea.
 // ============================================================
-public class BusquedaAlimentoAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+public class BusquedaAlimentoAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
+        implements TarjetaGrupoCristal.Roles {
 
     /** Lo que se puede hacer desde la lista. */
     public interface Acciones {
@@ -137,6 +140,49 @@ public class BusquedaAlimentoAdapter extends RecyclerView.Adapter<RecyclerView.V
 
     public BusquedaAlimentoAdapter(@NonNull Acciones acciones) {
         this.acciones = acciones;
+    }
+
+    /**
+     * La decoración que pinta, por detrás de cada grupo de filas, su tarjeta de cristal estático.
+     *
+     * @param contexto el de la pantalla: lleva el tema de cristal.
+     */
+    @NonNull
+    public RecyclerView.ItemDecoration decoracionCristal(@NonNull Context contexto) {
+        return new TarjetaGrupoCristal(contexto, this);
+    }
+
+    /** Qué papel tiene cada posición en su tarjeta: primera, media, última, sola o ninguno. */
+    @Override
+    public int rolTarjeta(int pos) {
+        if (pos < 0 || pos >= elementos.size() || !hacenTarjeta(elementos.get(pos).tipo)) {
+            return TarjetaGrupoCristal.SIN_TARJETA;
+        }
+        int tipo = grupo(elementos.get(pos).tipo);
+        boolean antes = pos > 0 && grupo(elementos.get(pos - 1).tipo) == tipo;
+        boolean despues = pos + 1 < elementos.size() && grupo(elementos.get(pos + 1).tipo) == tipo;
+        if (antes && despues) return TarjetaGrupoCristal.MEDIA;
+        if (antes) return TarjetaGrupoCristal.ULTIMA;
+        if (despues) return TarjetaGrupoCristal.PRIMERA;
+        return TarjetaGrupoCristal.SOLA;
+    }
+
+    // Lo que va sobre una tarjeta de cristal: las filas, la propuesta de favorito, las comidas
+    // recientes y la caja de «¿No lo encuentras?». Las cabeceras, el texto de «sin favoritos» y el
+    // carrusel (que tiene las suyas, una por sugerencia) van sobre el fondo.
+    private static boolean hacenTarjeta(@NonNull GruposBusqueda.Tipo tipo) {
+        switch (tipo) {
+            case ALIMENTO:
+            case SIN_PLATOS:
+            case CREAR_PLATO:
+            case CREAR_ALIMENTO:
+            case COMIDA_RECIENTE:
+            case PROPUESTA:
+            case NO_LO_ENCUENTRAS:
+                return true;
+            default:
+                return false;
+        }
     }
 
     /**
@@ -313,7 +359,7 @@ public class BusquedaAlimentoAdapter extends RecyclerView.Adapter<RecyclerView.V
         } else if (e.alimento != null && e.tipo == GruposBusqueda.Tipo.ALIMENTO && e.alimento.getId() == resaltarId) {
             resaltarId = -1;
             Movimiento.resaltar(holder.itemView, ContextCompat.getColor(holder.itemView.getContext(),
-                    R.color.gp_primary_container));
+                    R.color.gp_cristal_toca));
         } else {
             holder.itemView.setAlpha(1f);
             holder.itemView.setTranslationY(0f);
@@ -383,8 +429,10 @@ public class BusquedaAlimentoAdapter extends RecyclerView.Adapter<RecyclerView.V
     private void pintarReciente(@NonNull View v, @NonNull ComidaReciente c, int fondo) {
         Context ctx = v.getContext();
         v.setBackgroundResource(fondo);
-        v.findViewById(R.id.rayaReciente).setVisibility(fondo == R.drawable.bg_grupo_media
-                || fondo == R.drawable.bg_grupo_primera ? View.VISIBLE : View.INVISIBLE);
+        // El botón, centrado junto a los textos; si no caben juntos, baja (FilaQueBaja).
+        ((es.pmdm.gymprofit.ui.widget.FilaQueBaja) v.findViewById(R.id.filaReciente)).setCentrados(true);
+        v.findViewById(R.id.rayaReciente).setVisibility(fondo == R.drawable.bg_cristal_fila_media
+                || fondo == R.drawable.bg_cristal_fila_primera ? View.VISIBLE : View.INVISIBLE);
         ((ImageView) v.findViewById(R.id.ivIconoReciente)).setImageResource(
                 es.pmdm.gymprofit.ui.nutricion.ElegirComida.icono(c.getTipoComida()));
         String nombre = es.pmdm.gymprofit.ui.nutricion.CopiarComida.nombre(ctx, c);
@@ -397,14 +445,15 @@ public class BusquedaAlimentoAdapter extends RecyclerView.Adapter<RecyclerView.V
 
         com.google.android.material.button.MaterialButton boton = v.findViewById(R.id.btnCopiarReciente);
         boolean copiada = acciones.copiada(c);
-        int texto = copiada ? ContextCompat.getColor(ctx, R.color.gp_success) : color(ctx,
-                com.google.android.material.R.attr.colorOnSurface);
+        // «Copiar» es un botón secundario de cristal (BotonCristal); ya copiada, solo cambia el texto
+        // y el icono al verde de «apuntado», y no se vuelve a tocar: la forma lo dice, no solo el color.
+        // El texto, siempre en el principal (el verde sobre el botón se quedaba en 3,89:1 en oscuro);
+        // solo el ✓ va en verde.
+        int texto = color(ctx, com.google.android.material.R.attr.colorOnSurface);
         boton.setText(copiada ? R.string.reciente_copiada : R.string.reciente_copiar);
         boton.setIconResource(copiada ? R.drawable.ic_ms_check : R.drawable.ic_ms_content_copy);
-        boton.setIconTint(ColorStateList.valueOf(texto));
+        boton.setIconTint(ColorStateList.valueOf(copiada ? ContextCompat.getColor(ctx, R.color.gp_cristal_exito) : texto));
         boton.setTextColor(texto);
-        boton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx,
-                copiada ? R.color.gp_success_container : R.color.gp_surface_2)));
         // Copiada no se vuelve a tocar: lo copiado se quita con el ✓ de cada alimento.
         boton.setEnabled(!copiada);
         boton.setContentDescription(copiada ? ctx.getString(R.string.reciente_copiada_a11y, nombre)
@@ -442,10 +491,10 @@ public class BusquedaAlimentoAdapter extends RecyclerView.Adapter<RecyclerView.V
         int tipo = grupo(elementos.get(pos).tipo);
         boolean antes = pos > 0 && grupo(elementos.get(pos - 1).tipo) == tipo;
         boolean despues = pos + 1 < elementos.size() && grupo(elementos.get(pos + 1).tipo) == tipo;
-        if (antes && despues) return R.drawable.bg_grupo_media;
-        if (antes) return R.drawable.bg_grupo_ultima;
-        if (despues) return R.drawable.bg_grupo_primera;
-        return R.drawable.bg_grupo_solo;
+        if (antes && despues) return R.drawable.bg_cristal_fila_media;
+        if (antes) return R.drawable.bg_cristal_fila_ultima;
+        if (despues) return R.drawable.bg_cristal_fila_primera;
+        return R.drawable.bg_cristal_fila_solo;
     }
 
     private static int tituloSeccion(@Nullable GruposBusqueda.Seccion s) {
@@ -502,9 +551,9 @@ public class BusquedaAlimentoAdapter extends RecyclerView.Adapter<RecyclerView.V
     public static void pintarMas(@NonNull View boton, @NonNull ImageView icono, boolean marcado) {
         Context ctx = boton.getContext();
         boton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx,
-                marcado ? R.color.gp_success_container : R.color.gp_surface_2)));
+                marcado ? R.color.gp_cristal_exito_fondo : R.color.gp_cristal_boton)));
         icono.setImageResource(marcado ? R.drawable.ic_ms_check : R.drawable.ic_ms_add);
-        icono.setImageTintList(marcado ? ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.gp_success))
+        icono.setImageTintList(marcado ? ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.gp_cristal_exito))
                 : ColorStateList.valueOf(color(ctx, com.google.android.material.R.attr.colorOnSurface)));
     }
 
@@ -537,9 +586,10 @@ public class BusquedaAlimentoAdapter extends RecyclerView.Adapter<RecyclerView.V
             Context ctx = itemView.getContext();
             pintarIcono(icono, a);
             nombre.setText(es.pmdm.gymprofit.ui.nutricion.MarcaPlato.nombre(ctx,
-                    es.pmdm.gymprofit.ui.nutricion.Insignia.nombre(ctx, a.getNombre(), a.isRevisado(), 18), a.esPlato()));
+                    es.pmdm.gymprofit.ui.nutricion.Insignia.nombre(ctx, a.getNombre(), a.isRevisado(), 18,
+                            R.color.gp_cristal_proteinas_texto), a.esPlato()));
             itemView.setBackgroundResource(fondo);
-            raya.setVisibility(fondo == R.drawable.bg_grupo_media || fondo == R.drawable.bg_grupo_primera
+            raya.setVisibility(fondo == R.drawable.bg_cristal_fila_media || fondo == R.drawable.bg_cristal_fila_primera
                     ? View.VISIBLE : View.INVISIBLE);
             itemView.setOnClickListener(v -> acciones.abrir(a, v));
             if (acciones.tieneOpciones(a, seccion)) {

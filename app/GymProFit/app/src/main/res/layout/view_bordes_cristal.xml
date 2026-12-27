@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  view_bordes_cristal — lo último del lienzo en una pantalla de cristal (PantallaCristal; GP-285,
+  lote 4a): los velos junto al panel de arriba (bajo su canto y a sus lados) y al de abajo (CantoVivo) y los dos bordes del sistema
+  (BordesSistema). Dentro del lienzo, para que el cristal vivo desenfoque lo de detrás ya
+  desvanecido. El sitio y el alto se los da PantallaCristal.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <View
+        android:id="@id/veloBajoCabecera"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <View
+        android:id="@id/veloLadoIzquierdo"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <View
+        android:id="@id/veloLadoDerecho"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <View
+        android:id="@id/veloPie"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:importantForAccessibility="no"
+        android:visibility="invisible" />
+
+    <View
+        android:id="@+id/bordeSuperior"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:id="@+id/bordeInferior"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="bottom"
+        android:importantForAccessibility="no" />
+</merge>

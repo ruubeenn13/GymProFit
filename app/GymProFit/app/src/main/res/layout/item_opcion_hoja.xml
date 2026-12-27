@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   item_opcion_hoja — una opción de la hoja de elegir (GP-216, tablero 22): una miniatura opcional
-  (solo la del tema) y debajo el radio con el nombre. Elegida lleva el borde naranja. Un radio para
+  (solo la del tema) y debajo el radio con el nombre. Elegida lleva el borde naranja (bg_cristal_opcion). Un radio para
   TalkBack: la fila entera es la opción y dice su estado.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -9,7 +9,7 @@
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_weight="1"
-    android:background="@drawable/bg_opcion_hoja"
+    android:background="@drawable/bg_cristal_opcion"
     android:clickable="true"
     android:focusable="true"
     android:minHeight="56dp"
@@ -40,7 +40,7 @@
             android:src="@drawable/ic_ms_radio_button_unchecked"
             app:tint="?attr/colorOutline" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvTextoOpcion"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

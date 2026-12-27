@@ -8,7 +8,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/android:colorBackground">
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
     <!-- Listado de logros conseguidos -->
     <androidx.recyclerview.widget.RecyclerView
