@@ -13,8 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.android.material.color.MaterialColors;
 
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -35,6 +34,10 @@ import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.ComidaApi;
 import es.pmdm.gymprofit.network.DiarioApi;
+import es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal;
+import es.pmdm.gymprofit.ui.cristal.FondoAmbiental;
+import es.pmdm.gymprofit.ui.cristal.VeloAmbiente;
+import es.pmdm.gymprofit.ui.cristal.VentanaCristal;
 import es.pmdm.gymprofit.ui.widget.BarrasSemanaView;
 import es.pmdm.gymprofit.utils.Agua;
 import es.pmdm.gymprofit.utils.DiaCompleto;
@@ -59,6 +62,7 @@ import es.pmdm.gymprofit.utils.VistaEstado;
 // /diario: siete valores por cuenta. «Lo que más has comido» sí viene del servidor
 // (/diario/mas-apuntados), y si falla la tarjeta no sale: la semana está completa sin ella.
 // Cargando, error con reintentar y vacío, con VistaEstado.
+// En Liquid Glass desde GP-285, lote 3b-2b: solo cambia cómo se ve.
 // ============================================================
 public class SemanaNutricionActivity extends AppCompatActivity {
 
@@ -98,7 +102,14 @@ public class SemanaNutricionActivity extends AppCompatActivity {
         prefs = new PreferencesManager(this);
         setContentView(R.layout.activity_semana_nutricion);
 
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        // El fondo ambiental de Nutrición, en la ventana (InsetsUtils separa de las barras el
+        // contenido entero); lo que se desplaza se desvanece antes de la cabecera.
+        FondoAmbiental fondo = FondoAmbiental.nutricion(this);
+        getWindow().setBackgroundDrawable(fondo);
+        VentanaCristal.barrasTransparentes(this);
+        ((VeloAmbiente) findViewById(R.id.veloCabecera)).seguir(findViewById(R.id.scrollSemana), fondo,
+                getWindow().getDecorView(), true);
+        findViewById(R.id.btnAtrasSemana).setOnClickListener(v -> finish());
         estado = new VistaEstado(findViewById(R.id.estadoSemana));
         contenido = findViewById(R.id.contenidoSemana);
         tvRango = findViewById(R.id.tvRangoSemana);
@@ -280,8 +291,10 @@ public class SemanaNutricionActivity extends AppCompatActivity {
     }
 
     private void pintarProteina(SemanaNutricion s, String[] letras, String[] nombres) {
-        int oro = ContextCompat.getColor(this, R.color.gp_gold);
-        int azul = ContextCompat.getColor(this, R.color.gp_macro_proteinas);
+        BarrasSemanaView barras = findViewById(R.id.barrasProteina);
+        // Dorado, solo la proteína conseguida (DEC-018).
+        int oro = MaterialColors.getColor(barras, R.attr.gpGraficoOro);
+        int azul = ContextCompat.getColor(this, R.color.gp_cristal_proteinas);
         float[] valores = new float[7];
         boolean[] hay = new boolean[7];
         boolean[] entreno = new boolean[7];
@@ -294,7 +307,6 @@ public class SemanaNutricionActivity extends AppCompatActivity {
             entreno[i] = s.haLlegado(e) && e.entreno;
             colores[i] = s.hayObjetivoProteina() && e.proteina >= s.objetivoProteinas() ? oro : azul;
         }
-        BarrasSemanaView barras = findViewById(R.id.barrasProteina);
         barras.formato(120, 8, 4, true);
         barras.poner(valores, hay, colores, entreno, letras, s.objetivoProteinas(),
                 s.hayObjetivoProteina() ? getString(R.string.sn_objetivo_g, s.objetivoProteinas()) : null);
@@ -316,8 +328,8 @@ public class SemanaNutricionActivity extends AppCompatActivity {
             medalla.setVisibility(View.GONE);
         }
         // El dorado es de lo conseguido (DEC-018): con 0 días conseguidos, el color de siempre.
-        dias_.setTextColor(s.hayObjetivoProteina() && s.proteinaConseguida() > 0
-                ? ContextCompat.getColor(this, R.color.gp_gold_text) : color(com.google.android.material.R.attr.colorOnSurface));
+        dias_.setTextColor(ContextCompat.getColor(this, s.hayObjetivoProteina() && s.proteinaConseguida() > 0
+                ? R.color.gp_cristal_oro : R.color.gp_cristal_texto));
 
         Integer media = s.mediaProteina();
         TextView tvMedia = findViewById(R.id.tvProteinaMedia);
@@ -352,60 +364,48 @@ public class SemanaNutricionActivity extends AppCompatActivity {
                     ? getResources().getQuantityString(R.plurals.sn_obs_entreno, o.valor, o.valor)
                     : getString(R.string.sn_obs_finde, o.valor);
             lista.addView(observacion(texto, entreno_ ? R.drawable.ic_ms_fitness_center : R.drawable.ic_ms_calendar_month,
-                    entreno_ ? attrPrimario() : color(com.google.android.material.R.attr.colorOnPrimaryContainer)));
+                    entreno_ ? R.color.gp_cristal_acento : R.color.gp_cristal_texto_2));
         }
         lista.setVisibility(lista.getChildCount() == 0 ? View.GONE : View.VISIBLE);
     }
 
+    // Se infla dentro de su lista, que es la que lleva el tema de cristal.
     private View observacion(String texto, int icono, int tinte) {
-        LinearLayout fila = new LinearLayout(this);
-        fila.setOrientation(LinearLayout.HORIZONTAL);
-        int arriba = (int) (6 * getResources().getDisplayMetrics().density);
-        fila.setPadding(0, arriba, 0, arriba);
-        ImageView iv = new ImageView(this);
-        int lado = (int) (20 * getResources().getDisplayMetrics().density);
-        iv.setLayoutParams(new LinearLayout.LayoutParams(lado, lado));
+        LinearLayout lista = findViewById(R.id.observacionesSemana);
+        View fila = getLayoutInflater().cloneInContext(lista.getContext())
+                .inflate(R.layout.item_semana_observacion, lista, false);
+        ImageView iv = fila.findViewById(R.id.ivObservacion);
         iv.setImageResource(icono);
-        iv.setImageTintList(android.content.res.ColorStateList.valueOf(tinte));
-        iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        TextView tv = new TextView(this);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMarginStart((int) (10 * getResources().getDisplayMetrics().density));
-        tv.setLayoutParams(lp);
-        tv.setText(texto);
-        tv.setTextColor(color(com.google.android.material.R.attr.colorOnSurface));
-        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_body));
-        tv.setLineSpacing(0, 1.1f);
-        fila.addView(iv);
-        fila.addView(tv);
+        iv.setImageTintList(ContextCompat.getColorStateList(this, tinte));
+        ((TextView) fila.findViewById(R.id.tvObservacion)).setText(texto);
         return fila;
+    }
+
+    // La inicial de un día, bajo su punto. A su ancho: en una columna vertical tomaba el del punto
+    // (14 dp) y con letra grande la M o la W salían cortadas.
+    static TextView letraDia(android.content.Context c, String inicial) {
+        TextView letra = new TextView(c);
+        letra.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        letra.setText(inicial);
+        letra.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, c.getResources().getDimension(R.dimen.text_eyebrow));
+        letra.setTextColor(ContextCompat.getColor(c, R.color.gp_cristal_texto_2));
+        letra.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return letra;
     }
 
     private void pintarCompletos(SemanaNutricion s, String[] nombres) {
         int llegados = s.diasQueHanLlegado(), completos = s.diasCompletos();
         TextView tvCompletos = findViewById(R.id.tvCompletosDias);
         tvCompletos.setText(getString(R.string.sn_proteina_dias, completos, llegados));
-        tvCompletos.setTextColor(completos > 0 ? ContextCompat.getColor(this, R.color.gp_success)
-                : color(com.google.android.material.R.attr.colorOnSurface));
+        tvCompletos.setTextColor(ContextCompat.getColor(this,
+                completos > 0 ? R.color.gp_cristal_exito : R.color.gp_cristal_texto));
         LinearLayout puntos = findViewById(R.id.puntosCompletos);
         puntos.removeAllViews();
-        // Con letra grande (1,3 o más) el texto no cabía al lado de los siete puntos y se cortaba:
-        // los puntos pasan debajo, como el anillo de Nutrición.
-        LinearLayout fila = findViewById(R.id.filaCompletos);
-        View texto = findViewById(R.id.textoCompletos);
-        boolean apilar = getResources().getConfiguration().fontScale >= 1.3f;
-        fila.setOrientation(apilar ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        fila.setGravity(apilar ? android.view.Gravity.START : android.view.Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams lpTexto = (LinearLayout.LayoutParams) texto.getLayoutParams();
-        lpTexto.width = apilar ? LinearLayout.LayoutParams.MATCH_PARENT : 0;
-        lpTexto.weight = apilar ? 0 : 1;
-        texto.setLayoutParams(lpTexto);
-        LinearLayout.LayoutParams lpPuntos = (LinearLayout.LayoutParams) puntos.getLayoutParams();
-        lpPuntos.topMargin = apilar ? Math.round(12 * getResources().getDisplayMetrics().density) : 0;
-        puntos.setLayoutParams(lpPuntos);
         String[] letras = getResources().getStringArray(R.array.dias_semana_iniciales);
-        int verde = ContextCompat.getColor(this, R.color.gp_success);
-        int ambar = ContextCompat.getColor(this, R.color.gp_macro_carbos);
+        int verde = ContextCompat.getColor(this, R.color.gp_cristal_exito);
+        int ambar = ContextCompat.getColor(this, R.color.gp_cristal_carbos);
+        int gris = ContextCompat.getColor(this, R.color.gp_cristal_barra_tenue);
         List<String> completosLista = new ArrayList<>();
         List<String> aMediasLista = new ArrayList<>();
         List<SemanaNutricion.Entrada> dias = s.dias();
@@ -413,14 +413,14 @@ public class SemanaNutricionActivity extends AppCompatActivity {
         for (int i = 0; i < 7; i++) {
             SemanaNutricion.Entrada e = dias.get(i);
             boolean llego = s.haLlegado(e);
-            LinearLayout col = new LinearLayout(this);
+            LinearLayout col = new LinearLayout(puntos.getContext());
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
             LinearLayout.LayoutParams lpCol = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
             if (i > 0) lpCol.setMarginStart((int) (6 * dp));
             col.setLayoutParams(lpCol);
-            View punto = new View(this);
+            View punto = new View(puntos.getContext());
             punto.setLayoutParams(new LinearLayout.LayoutParams((int) (14 * dp), (int) (14 * dp)));
             android.graphics.drawable.GradientDrawable fondo = new android.graphics.drawable.GradientDrawable();
             fondo.setShape(android.graphics.drawable.GradientDrawable.OVAL);
@@ -429,7 +429,7 @@ public class SemanaNutricionActivity extends AppCompatActivity {
             // y el ámbar de un día a medias no se confunde con el dorado de lo conseguido.
             if (!llego) {
                 fondo.setColor(android.graphics.Color.TRANSPARENT);
-                fondo.setStroke((int) dp, color(com.google.android.material.R.attr.colorOutline));
+                fondo.setStroke((int) dp, gris);
             } else if (e.completo) {
                 fondo.setColor(verde);
             } else {
@@ -438,11 +438,7 @@ public class SemanaNutricionActivity extends AppCompatActivity {
             }
             punto.setBackground(fondo);
             punto.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            TextView letra = new TextView(this);
-            letra.setText(letras[i]);
-            letra.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_eyebrow));
-            letra.setTextColor(color(com.google.android.material.R.attr.colorOnSurfaceVariant));
-            letra.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            TextView letra = letraDia(puntos.getContext(), letras[i]);
             col.addView(punto);
             col.addView(letra);
             puntos.addView(col);
@@ -472,8 +468,8 @@ public class SemanaNutricionActivity extends AppCompatActivity {
         float[] valores = new float[7];
         boolean[] hay = new boolean[7];
         int[] colores = new int[7];
-        int naranja = androidx.core.graphics.ColorUtils.setAlphaComponent(
-                color(androidx.appcompat.R.attr.colorPrimary), 217);
+        BarrasSemanaView barras = findViewById(R.id.barrasKcal);
+        int naranja = MaterialColors.getColor(barras, R.attr.gpGraficoMarca);
         StringBuilder a11y = new StringBuilder();
         List<SemanaNutricion.Entrada> dias = s.dias();
         for (int i = 0; i < 7; i++) {
@@ -485,7 +481,6 @@ public class SemanaNutricionActivity extends AppCompatActivity {
             a11y.append(hay[i] ? getString(R.string.sn_a11y_dia_valor, nombres[i], e.kcal)
                     : getString(R.string.sn_a11y_dia_sin_datos, nombres[i]));
         }
-        BarrasSemanaView barras = findViewById(R.id.barrasKcal);
         barras.formato(80, 6, 3, false);
         barras.poner(valores, hay, colores, null, letras, s.objetivoKcal(), null);
         barras.animarEntrada(300);
@@ -509,7 +504,10 @@ public class SemanaNutricionActivity extends AppCompatActivity {
         TextView tvMedia = findViewById(R.id.tvAguaMedia);
         TextView unidad = findViewById(R.id.tvAguaUnidad);
         TextView dias = findViewById(R.id.tvAguaDias);
-        LinearProgressIndicator barra = findViewById(R.id.progresoAgua);
+        BarraProgresoCristal barra = findViewById(R.id.progresoAgua);
+        barra.setColorRelleno(ContextCompat.getColor(this, R.color.gp_cristal_agua));
+        // Lo que dice la barra no lo repite ningún texto en litros contra litros: se anuncia.
+        barra.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         // A cien en cien mililitros: «1,9 L» y no «1,89 L», como en el lienzo.
         int mediaRedondeada = media == null ? 0 : (int) (Math.round(media / 100.0) * 100);
         String litros = getString(R.string.sn_agua_litros, Agua.litros(mediaRedondeada, idioma));
@@ -522,7 +520,7 @@ public class SemanaNutricionActivity extends AppCompatActivity {
             dias.setText(getString(R.string.sn_agua_dias, s.diasConAguaCumplida(), s.diasQueHanLlegado()));
             int pct = media == null ? 0 : DiaNutricion.porcentaje(media, s.objetivoAguaMl());
             barra.setVisibility(View.VISIBLE);
-            barra.setProgressCompat(pct, !Movimiento.quieto(this));
+            barra.setProgreso(pct, true);
             barra.setContentDescription(getString(R.string.sn_agua_a11y_objetivo,
                     Agua.litros(mediaRedondeada, idioma), Agua.litros(s.objetivoAguaMl(), idioma)));
         } else {
@@ -541,46 +539,20 @@ public class SemanaNutricionActivity extends AppCompatActivity {
             return;
         }
         tarjeta.setVisibility(View.VISIBLE);
+        android.view.LayoutInflater inflador = getLayoutInflater().cloneInContext(lista.getContext());
+        int raya1dp = Math.round(getResources().getDisplayMetrics().density);
         for (int i = 0; i < masApuntados.size(); i++) {
             AlimentoApuntado a = masApuntados.get(i);
-            LinearLayout fila = new LinearLayout(this);
-            fila.setOrientation(LinearLayout.HORIZONTAL);
-            fila.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            float dp = getResources().getDisplayMetrics().density;
-            fila.setMinimumHeight((int) (48 * dp));
-            fila.setPadding(0, (int) (6 * dp), 0, (int) (6 * dp));
-            ImageView iv = new ImageView(this);
-            iv.setLayoutParams(new LinearLayout.LayoutParams((int) (24 * dp), (int) (24 * dp)));
-            iv.setImageResource(R.drawable.ic_ms_nutrition);
-            iv.setImageTintList(android.content.res.ColorStateList.valueOf(
-                    color(com.google.android.material.R.attr.colorOnSurfaceVariant)));
-            iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            TextView nombre = new TextView(this);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMarginStart((int) (12 * dp));
-            nombre.setLayoutParams(lp);
-            nombre.setText(a.getNombre());
-            nombre.setTextColor(color(com.google.android.material.R.attr.colorOnSurface));
-            nombre.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_fila));
-            TextView veces = new TextView(this);
-            LinearLayout.LayoutParams lv = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lv.setMarginStart((int) (12 * dp));
-            veces.setLayoutParams(lv);
-            veces.setText(getResources().getQuantityString(R.plurals.sn_veces, a.getVeces(), a.getVeces()));
-            veces.setTextColor(color(com.google.android.material.R.attr.colorOnSurfaceVariant));
-            veces.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_body));
-            fila.addView(iv);
-            fila.addView(nombre);
-            fila.addView(veces);
-            fila.setFocusable(true);
-            fila.setContentDescription(a.getNombre() + ", "
-                    + getResources().getQuantityString(R.plurals.sn_veces, a.getVeces(), a.getVeces()));
+            View fila = inflador.inflate(R.layout.item_semana_comido, lista, false);
+            String veces = getResources().getQuantityString(R.plurals.sn_veces, a.getVeces(), a.getVeces());
+            ((TextView) fila.findViewById(R.id.tvComidoNombre)).setText(a.getNombre());
+            ((TextView) fila.findViewById(R.id.tvComidoVeces)).setText(veces);
+            fila.setContentDescription(a.getNombre() + ", " + veces);
             lista.addView(fila);
             if (i < masApuntados.size() - 1) {
-                View raya = new View(this);
-                raya.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) dp));
-                raya.setBackgroundColor(color(com.google.android.material.R.attr.colorSurfaceVariant));
+                View raya = new View(lista.getContext());
+                raya.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, raya1dp));
+                raya.setBackgroundColor(ContextCompat.getColor(this, R.color.gp_cristal_divisor));
                 raya.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 lista.addView(raya);
             }
@@ -604,15 +576,5 @@ public class SemanaNutricionActivity extends AppCompatActivity {
     // «lunes, miércoles y viernes».
     private String unir(List<String> nombres) {
         return Enumeracion.unir(nombres, getString(R.string.enumeracion_y));
-    }
-
-    private int attrPrimario() {
-        return color(androidx.appcompat.R.attr.colorPrimary);
-    }
-
-    private int color(int atributo) {
-        android.util.TypedValue tv = new android.util.TypedValue();
-        getTheme().resolveAttribute(atributo, tv, true);
-        return tv.data;
     }
 }

@@ -18,7 +18,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 // ============================================================
 // BetaWebTest — el formulario de /beta envía a Brevo y la política cuenta ese
@@ -218,12 +217,9 @@ public class BetaWebTest {
     @Test
     public void elEnlaceDePlaySoloEstaEnEntrarYElDelGrupoEnDentroYEntrar() throws IOException {
         Path web = raiz().resolve("web");
-        List<Path> ficheros;
-        try (Stream<Path> todos = Files.walk(web)) {
-            ficheros = todos.filter(Files::isRegularFile)
-                    .filter(f -> !f.toString().matches(".*\\.(woff2|webp|png|ico|jpg|svg)$"))
-                    .collect(Collectors.toList());
-        }
+        List<Path> ficheros = ArbolWeb.ficheros(web).stream()
+                .filter(f -> !f.toString().matches(".*\\.(woff2|webp|png|ico|jpg|svg)$"))
+                .collect(Collectors.toList());
         assertTrue("no hay ficheros de texto en web/", ficheros.size() >= 8);
         for (Path f : ficheros) {
             String nombre = web.relativize(f).toString().replace('\\', '/');

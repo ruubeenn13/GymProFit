@@ -3,6 +3,7 @@ package es.pmdm.gymprofit.utils;
 import android.content.Context;
 import android.util.Log;
 
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import java.util.HashMap;
@@ -37,6 +38,10 @@ public final class PushTokenManager {
 
         // Sin sesión (o sin id) no hay a quién asociar el token.
         if (prefs.getUsuarioId() == -1) return;
+
+        // Sin Firebase iniciado no hay token que pedir: es la variante de medida (GP-290), que
+        // quita el proveedor que lo inicia. En las demás siempre está; getInstance() reventaría.
+        if (FirebaseApp.getApps(context.getApplicationContext()).isEmpty()) return;
 
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
             if (!task.isSuccessful() || task.getResult() == null) {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- bg_check_completo — el círculo del ✓ de «Día completo» (lote 1.6.8, tablero 3): verde suave. -->
+<!-- bg_check_completo — el círculo del ✓ de «Día completo» (lote 1.6.8, tablero 3): verde suave sobre
+     cristal. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="@color/gp_success_container" />
+    <solid android:color="@color/gp_cristal_exito_fondo" />
 </shape>

@@ -20,7 +20,7 @@ import es.pmdm.gymprofit.utils.Movimiento;
 //
 // Tres tramos seguidos, proteína, carbohidratos y grasa, con un hueco de 2 dp entre ellos
 // y las esquinas redondeadas, sobre una pista. Sustituye al anillo de la 1.6.2: la tarjeta
-// protagonista lleva la cifra grande y esta barra debajo. Al entrar se dibuja de izquierda
+// protagonista (de cristal desde GP-285, lote 3a) lleva la cifra grande y esta barra debajo. Al entrar se dibuja de izquierda
 // a derecha (BARRA); al quitar o deshacer, cada tramo pasa a su tamaño nuevo. Con «Quitar
 // animaciones», en su sitio.
 // Es dibujo: lo que dice lo dice la vista que lo contiene (DEC-019).
@@ -44,8 +44,9 @@ public class BarraReparto extends View {
         super(context, attrs);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         hueco = getResources().getDimension(R.dimen.reparto_hueco);
-        pista.setColor(0x33FFFFFF);
-        int[] colores = {R.color.gp_hero_macro_proteinas, R.color.gp_hero_macro_carbos, R.color.gp_hero_macro_grasas};
+        // Sobre cristal (GP-285, lote 3a): la pista de las barras y los colores de dato medidos ahí.
+        pista.setColor(ContextCompat.getColor(context, R.color.gp_cristal_pista));
+        int[] colores = {R.color.gp_cristal_proteinas, R.color.gp_cristal_carbos, R.color.gp_cristal_grasas};
         for (int i = 0; i < 3; i++) {
             tramos[i] = new Paint(Paint.ANTI_ALIAS_FLAG);
             tramos[i].setColor(ContextCompat.getColor(context, colores[i]));

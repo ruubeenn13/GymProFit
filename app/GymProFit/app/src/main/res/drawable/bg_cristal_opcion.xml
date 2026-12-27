@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_opcion — una opción de HojaElegir sobre cristal (GP-285, lote 4a): el cristal plano del
+     botón con el canto de un campo (3:1); la elegida (state_selected), con el borde naranja y su velo. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/tarjeta_capa">
+    <item>
+        <selector>
+            <item android:state_selected="true">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/gp_cristal_toca" />
+                    <corners android:radius="@dimen/radio_tarjeta_pequena" />
+                    <stroke android:width="@dimen/opcion_borde" android:color="@color/gp_cristal_grafico" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/gp_cristal_boton" />
+                    <corners android:radius="@dimen/radio_tarjeta_pequena" />
+                    <stroke android:width="@dimen/cristal_borde" android:color="@color/gp_cristal_busqueda_borde" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

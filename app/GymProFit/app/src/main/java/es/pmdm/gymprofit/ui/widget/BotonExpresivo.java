@@ -2,12 +2,7 @@ package es.pmdm.gymprofit.ui.widget;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.util.AttributeSet;
-import android.view.MotionEvent;
-import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -23,7 +18,8 @@ import es.pmdm.gymprofit.utils.Movimiento;
 // Cambia de forma al pulsarlo: las esquinas pasan de 26 dp a 12 dp en 120 ms con la curva
 // estándar (Movimiento.TOQUE) y vuelven al soltar. Es un MaterialButton normal: el radio de
 // reposo lo da cornerRadius (Widget.GymProFit.Button.Expresivo, 26 dp) y el de pulsado el
-// dimen boton_radio_pulsado. Lo usan «Empezar», «Hecho» y el «+».
+// dimen boton_radio_pulsado. Lo usan «Empezar» y «Hecho». El «+» de la barra no: es cristal,
+// y un botón de cristal no cambia de forma al pulsarlo (Hundir, BotonMarca, GP-285).
 //
 // Material 1.14 trae su propio cambio de forma, pero lo mueve con un resorte que no da los
 // 120 ms de DEC-039; aquí el tiempo es el de Movimiento y no hay nada nuevo que añadir.
@@ -51,7 +47,7 @@ public class BotonExpresivo extends MaterialButton {
     public void setPressed(boolean pulsado) {
         boolean cambia = pulsado != isPressed();
         super.setPressed(pulsado);
-        if (cambia) moverForma(pulsado ? radioPulsado : getResources().getDimensionPixelSize(R.dimen.boton_radio_reposo));
+        if (cambia && cambiaForma()) moverForma(pulsado ? radioPulsado : getResources().getDimensionPixelSize(R.dimen.boton_radio_reposo));
     }
 
     // De la esquina de ahora a la de destino, en TOQUE ms. Si ya iba hacia otra, parte de donde estaba.
@@ -65,41 +61,11 @@ public class BotonExpresivo extends MaterialButton {
     }
 
     /**
-     * Lo mismo para un botón que no es un MaterialButton y cuyo fondo es una forma con esquinas
-     * (el «+» de la barra, un ImageButton con bg_boton_acciones): al tocarlo, sus esquinas pasan de
-     * boton_radio_reposo a boton_radio_pulsado en TOQUE ms, y vuelven al soltar. No consume el toque.
+     * Si cambia de forma al pulsarlo (Material 3 Expressive, DEC-039). Los botones de Liquid
+     * Glass (BotonMarca, BotonCristal) no: se hunden (Hundir, DEC-070).
      */
-    public static void alPulsar(@NonNull View boton) {
-        GradientDrawable forma = formaDe(boton.getBackground());
-        if (forma == null) return;
-        forma = (GradientDrawable) forma.mutate();
-        GradientDrawable f = forma;
-        float reposo = boton.getResources().getDimension(R.dimen.boton_radio_reposo);
-        float pulsado = boton.getResources().getDimension(R.dimen.boton_radio_pulsado);
-        ValueAnimator[] animador = new ValueAnimator[1];
-        boton.setOnTouchListener((v, e) -> {
-            int accion = e.getActionMasked();
-            boolean baja = accion == MotionEvent.ACTION_DOWN;
-            if (baja || accion == MotionEvent.ACTION_UP || accion == MotionEvent.ACTION_CANCEL) {
-                if (animador[0] != null) animador[0].cancel();
-                animador[0] = ValueAnimator.ofFloat(f.getCornerRadius(), baja ? pulsado : reposo);
-                animador[0].setDuration(Movimiento.TOQUE);
-                animador[0].setInterpolator(Movimiento.ESTANDAR);
-                animador[0].addUpdateListener(a -> f.setCornerRadius((float) a.getAnimatedValue()));
-                animador[0].start();
-            }
-            return false;
-        });
-    }
-
-    // La forma de un fondo, tanto si es la forma sola como si va dentro de una onda o de capas.
-    @Nullable
-    private static GradientDrawable formaDe(@Nullable Drawable fondo) {
-        if (fondo instanceof GradientDrawable) return (GradientDrawable) fondo;
-        if (fondo instanceof LayerDrawable && ((LayerDrawable) fondo).getNumberOfLayers() > 0) {
-            return formaDe(((LayerDrawable) fondo).getDrawable(0));
-        }
-        return null;
+    protected boolean cambiaForma() {
+        return true;
     }
 
     @Override

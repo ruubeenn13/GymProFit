@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_fila_ultima — la última fila de un grupo de la lista de Añadir (GP-285, lote 3b-1). Solo la capa de pulsar, con la forma de su lado de la
+     tarjeta de cristal: el cristal lo pinta la lista de una pieza, por detrás de todas las filas del
+     grupo (adapters/TarjetaGrupoCristal), así que la fila no lleva relleno ni borde propios. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/tarjeta_capa">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <corners
+                android:topLeftRadius="0dp"
+                android:topRightRadius="0dp"
+                android:bottomLeftRadius="@dimen/radio_protagonista"
+                android:bottomRightRadius="@dimen/radio_protagonista" />
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+</ripple>

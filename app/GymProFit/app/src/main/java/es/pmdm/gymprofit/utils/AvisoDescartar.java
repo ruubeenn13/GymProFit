@@ -111,8 +111,8 @@ public final class AvisoDescartar {
         });
     }
 
-    // «¿Descartar lo que has apuntado?» u otra pregunta (Descartar / Seguir editando).
-    private static void preguntar(android.app.Activity act, @StringRes int titulo, Runnable descartar) {
+    /** «¿Descartar lo que has apuntado?» u otra pregunta (Descartar / Seguir editando). */
+    public static void preguntar(android.app.Activity act, @StringRes int titulo, Runnable descartar) {
         UIHelper.mostrarDialogoConIcono(act,
                 act.getString(titulo),
                 act.getString(R.string.descartar_mensaje),

@@ -3,24 +3,56 @@
   activity_seccion_progreso — una lista completa de Progreso en su propia pantalla (GP-216,
   lote 4): Récords, Logros, Medidas o Historial, con su cabecera y «Volver». La lista es el
   fragment de siempre, que se aloja aquí sin cambiar.
+  En Liquid Glass desde GP-285, lote 4b: cabecera suelta y tarjetas de cristal estático sobre el
+  fondo ambiental de Progreso (PantallaCristal). Nada flota sobre la lista: el único cristal vivo es
+  el de la hoja de anotar una medida.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/android:colorBackground"
-    android:orientation="vertical">
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:navigationContentDescription="@string/btn_volver" />
+        android:layout_height="match_parent">
 
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/contenedorSeccion"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-</LinearLayout>
+        <View
+            android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:id="@id/contenidoPantalla"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <include layout="@layout/view_cabecera_cristal" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <androidx.fragment.app.FragmentContainerView
+                    android:id="@+id/contenedorSeccion"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                    android:id="@id/veloCabecera"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/borde_sistema_desvanecido"
+                    android:layout_gravity="top"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+</FrameLayout>

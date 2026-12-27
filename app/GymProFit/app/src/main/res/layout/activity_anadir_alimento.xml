@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  activity_anadir_alimento — Añadir y Buscar (tableros 4 y 5, lotes 1.6.1 y 1.6.2).
-  Cabecera con cerrar, «Añadir alimento» y la etiqueta de la comida (view_etiqueta_comida),
-  que abre la hoja «¿A qué comida?». Si la etiqueta no cabe al lado del título, baja a la
-  ranura de debajo (ElegirComida.colocarEtiqueta).
-  Debajo, el buscador y el botón naranja del escáner. La lista es la de Añadir
-  (Recientes y Habituales) sin escribir, y la de la búsqueda con 2 letras o más.
+  activity_anadir_alimento — Añadir y Buscar (tableros 4 y 5, lotes 1.6.1 y 1.6.2); en Liquid Glass
+  desde GP-285, lote 3b-1. El fondo ambiental de Nutrición (lo pone AnadirAlimentoActivity en la
+  ventana). Sin maqueta propia: sigue el sistema y toma como referencia el diario y una comida.
+  Cabecera suelta con atrás y «Añadir a la merienda ⌄» (tocar el título cambia de comida: la hoja
+  «¿A qué comida?» es del lote 5), el buscador, de cristal, y el escáner, solo su punto de entrada:
+  un botón secundario. Debajo, las pestañas y la lista. La lista es la de Añadir (Recientes y
+  Habituales) sin escribir, y la de la búsqueda con 2 letras o más; sus grupos de filas son
+  tarjetas de cristal estático pintadas de una pieza por detrás (TarjetaGrupoCristal) y se
+  desvanece antes de la cabecera y de lo de abajo (VeloAmbiente): nada pasa por detrás de ellas,
+  así que no hay cristal vivo.
   Cargando, error con reintentar y vacío, con view_estado.
   Lote 1.6.3: sin texto, las pestañas «Todo» y «Favoritos» (tablero 4), y abajo la barra de
   «Hecho» con lo añadido, que sube con el primero. Lote 1.6.6: la tercera pestaña, «Mis
   platos» (tablero 9); al elegir ingredientes de un plato no hay etiqueta ni esa pestaña.
+  La barra de «Hecho» va bajo la lista y no sobre ella: es una tarjeta de cristal estático, y la
+  lista ya no pasa por detrás. «Hecho» es el único botón principal de la pantalla.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -17,7 +23,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?android:attr/colorBackground">
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
     <!-- La cabecera (tablero 25): atrás y «Añadir a la merienda ⌄»; tocar el título cambia de comida. -->
     <LinearLayout
@@ -26,24 +32,29 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="4dp"
+        android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingTop="8dp">
 
-        <ImageButton
+        <es.pmdm.gymprofit.ui.widget.BotonCristal
             android:id="@+id/btnCerrarAnadir"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            style="@style/Widget.GymProFit.Boton.Cristal"
+            android:layout_width="@dimen/zona_tactil"
+            android:layout_height="@dimen/zona_tactil"
             android:contentDescription="@string/ficha_atras"
-            android:src="@drawable/ic_ms_arrow_back"
-            app:tint="?attr/colorOnSurface" />
+            android:minWidth="0dp"
+            android:padding="0dp"
+            app:icon="@drawable/ic_ms_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="24dp" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvTituloAnadir"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:drawableEnd="@drawable/ic_ms_keyboard_arrow_down"
@@ -51,6 +62,7 @@
             android:drawablePadding="4dp"
             android:focusable="true"
             android:gravity="center_vertical"
+            android:maxLines="2"
             android:minHeight="48dp"
             android:accessibilityHeading="true"
             android:text="@string/anadir_titulo"
@@ -70,56 +82,73 @@
         android:paddingTop="12dp"
         android:paddingBottom="4dp">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilBuscarAnadir"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+        <!-- El buscador: una píldora de cristal con su lupa, lo escrito y «borrar». El canto de un
+             campo pasa 3:1 contra el fondo; con foco, 2 dp en el naranja de los gráficos. El estado
+             de foco del campo llega a la píldora (addStatesFromChildren). -->
+        <LinearLayout
+            android:id="@+id/campoBuscarAnadir"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="@string/anadir_buscar_hint"
-            app:hintEnabled="false"
-            app:boxCornerRadiusTopStart="@dimen/buscador_radio"
-            app:boxCornerRadiusTopEnd="@dimen/buscador_radio"
-            app:boxCornerRadiusBottomStart="@dimen/buscador_radio"
-            app:boxCornerRadiusBottomEnd="@dimen/buscador_radio"
-            app:boxStrokeColor="@color/sel_borde_campo"
-            app:boxBackgroundColor="?attr/colorSurface"
-            app:startIconDrawable="@drawable/ic_ms_search"
-            app:startIconTint="?attr/colorOnSurfaceVariant"
-            app:endIconMode="clear_text"
-            app:endIconDrawable="@drawable/ic_ms_close"
-            app:endIconContentDescription="@string/buscar_borrar"
-            app:errorIconDrawable="@drawable/ic_ms_error">
+            android:addStatesFromChildren="true"
+            android:background="@drawable/bg_cristal_busqueda"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/buscador_alto"
+            android:orientation="horizontal"
+            android:paddingStart="16dp">
 
-            <com.google.android.material.textfield.TextInputEditText
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_ms_search"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <!-- La pista no se corta: encoge lo justo con letra grande o pantalla estrecha. -->
+            <es.pmdm.gymprofit.ui.widget.CampoQueEncoge
                 android:id="@+id/etBuscarAnadir"
-                android:layout_width="match_parent"
+                app:campoSoloPista="true"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@null"
                 android:minHeight="@dimen/buscador_alto"
+                android:paddingStart="12dp"
+                android:paddingEnd="4dp"
                 android:hint="@string/anadir_buscar_hint"
-                android:textColorHint="@color/gp_text_secondary"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:singleLine="true"
                 android:textSize="@dimen/text_subtitle" />
-        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.button.MaterialButton
+            <!-- Solo con algo escrito (lo decide AnadirAlimentoActivity). -->
+            <ImageButton
+                android:id="@+id/btnBorrarBusqueda"
+                android:layout_width="@dimen/zona_tactil"
+                android:layout_height="@dimen/zona_tactil"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/buscar_borrar"
+                android:src="@drawable/ic_ms_close"
+                android:visibility="gone"
+                app:tint="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+
+        <!-- Solo el punto de entrada del escáner: secundario. La pantalla del escáner es del lote 3b-2. -->
+        <es.pmdm.gymprofit.ui.widget.BotonCristal
             android:id="@+id/btnEscanear"
-            style="@style/Widget.Material3.Button.Icon"
+            style="@style/Widget.GymProFit.Boton.Cristal"
             android:layout_width="@dimen/buscador_alto"
             android:layout_height="@dimen/buscador_alto"
             android:layout_marginStart="8dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:padding="0dp"
             android:contentDescription="@string/anadir_escanear"
+            android:minWidth="0dp"
+            android:padding="0dp"
             app:icon="@drawable/ic_ms_barcode_scanner"
             app:iconGravity="textStart"
             app:iconPadding="0dp"
-            app:iconSize="24dp"
-            app:iconTint="?attr/colorOnPrimary"
-            android:backgroundTint="?attr/colorPrimary" />
+            app:iconSize="24dp" />
     </LinearLayout>
 
     <es.pmdm.gymprofit.ui.widget.SelectorPildora
@@ -137,34 +166,61 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
+        <!-- Sin recortar al relleno: ahí cae la sombra de las tarjetas, en claro. -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvAnadir"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="24dp" />
+            android:paddingBottom="@dimen/borde_sistema_desvanecido" />
 
+        <!-- La lista se desvanece antes de las pestañas y de lo que haya debajo. -->
+        <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+            android:id="@+id/veloCabecera"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/borde_sistema_desvanecido"
+            android:importantForAccessibility="no" />
+
+        <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+            android:id="@+id/veloBarra"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/borde_sistema_desvanecido"
+            android:layout_gravity="bottom"
+            android:importantForAccessibility="no" />
+
+        <!-- Con su margen: el texto del error llegaba a 11 dp del borde. -->
         <include
             android:id="@+id/estadoAnadir"
-            layout="@layout/view_estado" />
-
-        <!-- La barra de «Hecho»: lo añadido sin salir de aquí (tablero 4, B3). -->
-        <LinearLayout
-            android:id="@+id/barraHecho"
+            layout="@layout/view_estado"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:layout_margin="12dp"
-            android:orientation="horizontal"
+            android:layout_marginStart="@dimen/espacio_12"
+            android:layout_marginEnd="@dimen/espacio_12" />
+    </FrameLayout>
+
+    <!-- La barra de «Hecho»: lo añadido sin salir de aquí (tablero 4, B3). Una tarjeta de cristal
+         estático bajo la lista: la lista no pasa por detrás. -->
+    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+        android:id="@+id/barraHecho"
+        style="@style/Widget.GymProFit.Card.Cristal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margen_pantalla"
+        android:layout_marginEnd="@dimen/margen_pantalla"
+        android:layout_marginBottom="12dp"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_cristal"
             android:gravity="center_vertical"
-            android:background="@drawable/bg_barra_hecho"
-            android:elevation="8dp"
+            android:orientation="horizontal"
             android:paddingStart="20dp"
             android:paddingEnd="12dp"
             android:paddingTop="14dp"
-            android:paddingBottom="14dp"
-            android:accessibilityLiveRegion="polite"
-            android:visibility="gone">
+            android:paddingBottom="14dp">
 
             <LinearLayout
                 android:id="@+id/textosBarraHecho"
@@ -174,60 +230,55 @@
                 android:orientation="vertical"
                 android:focusable="true">
 
-                <TextView
+                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                     android:id="@+id/tvResumenHecho"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
                     android:textSize="@dimen/text_fila"
                     android:textStyle="bold"
                     android:textColor="?attr/colorOnSurface" />
 
-                <TextView
+                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                     android:id="@+id/tvKcalHecho"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFeatureSettings="tnum"
+                    android:importantForAccessibility="no"
                     android:textSize="@dimen/text_caption"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <FrameLayout
+                <es.pmdm.gymprofit.ui.cristal.BarraProgresoCristal
+                    android:id="@+id/progresoProteinaHecho"
                     android:layout_width="match_parent"
                     android:layout_height="6dp"
                     android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_barra_redonda"
-                    android:backgroundTint="@color/gp_meter_track"
-                    android:importantForAccessibility="no">
+                    android:importantForAccessibility="no" />
 
-                    <View
-                        android:id="@+id/progresoProteinaHecho"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/bg_barra_redonda"
-                        android:backgroundTint="@color/gp_macro_proteinas"
-                        android:scaleX="0" />
-                </FrameLayout>
-
-                <TextView
+                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                     android:id="@+id/tvFaltaHecho"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:importantForAccessibility="no"
                     android:textSize="@dimen/text_caption"
                     android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
-            <es.pmdm.gymprofit.ui.widget.BotonExpresivo
+            <!-- El único principal de la pantalla (DEC-070). -->
+            <es.pmdm.gymprofit.ui.widget.BotonMarca
                 android:id="@+id/btnHecho"
-                style="@style/Widget.GymProFit.Button.Expresivo"
+                style="@style/Widget.GymProFit.Boton.Marca"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="52dp"
                 android:layout_marginStart="12dp"
+                android:maxLines="2"
+                android:minHeight="52dp"
                 android:paddingStart="28dp"
                 android:paddingEnd="28dp"
                 android:text="@string/barra_hecho"
                 android:textSize="@dimen/text_subtitle"
                 android:textStyle="bold" />
         </LinearLayout>
-    </FrameLayout>
+    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
 </LinearLayout>

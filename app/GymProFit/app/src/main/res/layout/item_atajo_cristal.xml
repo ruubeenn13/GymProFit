@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  item_atajo_cristal — un atajo de la cantidad en la ficha del alimento (½, 1, 2 o 100, 150, 200 g;
+  GP-285, lote 3b-1): un botón secundario de cristal. El que coincide con la cantidad va marcado
+  con su ✓ delante, su texto en negrita y el acento (FichaAlimentoActivity.pintarAtajos): no solo
+  por el color (DEC-019). Lo pone todo el código: texto, tamaño y márgenes.
+-->
+<es.pmdm.gymprofit.ui.widget.BotonCristal xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.GymProFit.Boton.Cristal"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/zona_tactil"
+    android:minWidth="@dimen/zona_tactil"
+    android:minHeight="0dp"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:textSize="@dimen/text_body"
+    app:iconSize="18dp" />

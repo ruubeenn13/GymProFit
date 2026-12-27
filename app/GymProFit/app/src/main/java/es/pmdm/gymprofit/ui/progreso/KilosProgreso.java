@@ -220,7 +220,7 @@ final class KilosProgreso {
         tv.setVisibility(View.VISIBLE);
         if (a.supera) {
             tv.setText(ctx.getString(R.string.progreso_kilos_sube, a.porcentaje));
-            tv.setTextColor(ContextCompat.getColor(ctx, R.color.gp_success));
+            tv.setTextColor(ContextCompat.getColor(ctx, R.color.gp_cristal_exito));
             return ctx.getString(R.string.progreso_kilos_sube_a11y, a.porcentaje);
         }
         tv.setText(ctx.getString(R.string.progreso_kilos_de_la_pasada, a.porcentaje));

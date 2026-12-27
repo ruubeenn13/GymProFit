@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  item_programa_carrusel — un programa de «Más programas» en Entrenar (GP-216, tablero 14): una
-  franja con el color de su material y el nombre, y debajo los días y minutos. 200 dp de ancho.
+  item_programa_carrusel — un programa de «Más programas» en Entrenar (GP-216, tablero 14): el color
+  de su material con su nombre, y debajo el del programa, los días y los minutos. 200 dp de ancho.
+  Tarjeta de cristal (GP-285, lote 4a): el color no va de lado a lado, es una pieza redondeada dentro
+  del cristal, con su mismo canto claro (MaterialPrograma).
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/Widget.GymProFit.Card.Pequena"
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.GymProFit.Card.Cristal.Tile"
     android:layout_width="200dp"
     android:layout_height="wrap_content"
     android:clickable="true"
@@ -13,12 +15,14 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:background="@drawable/bg_cristal_tile">
 
         <FrameLayout
             android:id="@+id/franjaPrograma"
             android:layout_width="match_parent"
-            android:layout_height="96dp"
+            android:layout_height="88dp"
+            android:layout_margin="@dimen/espacio_8"
             android:padding="@dimen/espacio_12">
 
             <TextView
@@ -35,14 +39,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/espacio_12">
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingTop="@dimen/espacio_4"
+            android:paddingEnd="@dimen/espacio_16"
+            android:paddingBottom="@dimen/espacio_16">
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 android:id="@+id/tvProgramaNombre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="2"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_fila"
                 android:textStyle="bold" />
@@ -56,4 +61,4 @@
                 android:textSize="@dimen/text_eyebrow" />
         </LinearLayout>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

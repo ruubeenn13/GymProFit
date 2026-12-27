@@ -6,6 +6,8 @@
   Desde la 1.6.8 (tablero 1), debajo, el punto del día (verde completo, ámbar a medias, aro
   si es hoy y va en curso) y la marca naranja del día de entreno. Los dos son dibujo: lo
   que dicen va en la descripción de la celda.
+  Las celdas van pegadas, sin margen: toda la tira es zona táctil (GP-297). El hueco entre
+  días es del dibujo, el inset de 4 dp de bg_dia_elegido y bg_dia_pulsable.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="0dp"
@@ -14,8 +16,6 @@
     android:paddingTop="6dp"
     android:paddingBottom="8dp"
     android:layout_weight="1"
-    android:layout_marginStart="2dp"
-    android:layout_marginEnd="2dp"
     android:orientation="vertical"
     android:gravity="center"
     android:clickable="true"

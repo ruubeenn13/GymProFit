@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_mas_canto — el canto del «+» de una idea sobre cristal (GP-285, lote 3a): va por encima
+     del círculo, que cambia de color al apuntar (bg_mas_fila), a sus mismos 2 dp de margen. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="2dp">
+    <shape android:shape="oval">
+        <stroke android:width="@dimen/cristal_borde" android:color="@color/gp_cristal_mas_canto" />
+    </shape>
+</inset>

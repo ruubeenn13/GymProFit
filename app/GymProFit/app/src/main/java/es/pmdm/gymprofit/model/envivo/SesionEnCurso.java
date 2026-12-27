@@ -133,6 +133,8 @@ public class SesionEnCurso implements java.io.Serializable {
         /**
          * La serie que batió la marca y se celebró. Una sola por ejercicio y sesión
          * (DEC-039, decisión 4 de la firma visual): que esté puesta ya es haberla celebrado.
+         * No dice qué fila es el récord ahora: eso sale de los valores de las series
+         * ({@code LogicaRecordVivo.serieRecord}, GP-293).
          */
         @Nullable public Long recordSerieId;
     }

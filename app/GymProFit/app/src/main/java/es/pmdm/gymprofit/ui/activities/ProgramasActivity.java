@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
@@ -25,6 +24,7 @@ import es.pmdm.gymprofit.model.programa.Recomendado;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.ProgramaApi;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.widget.TuProgramaVista;
 import es.pmdm.gymprofit.utils.Transiciones;
 import es.pmdm.gymprofit.utils.UIHelper;
@@ -57,13 +57,14 @@ public class ProgramasActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_programas);
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        PantallaCristal.montar(this, findViewById(R.id.scrollProgramas))
+                .titulo(getString(R.string.programas_titulo)).alVolver(this::finish);
         estado = new VistaEstado(findViewById(R.id.estadoProgramas));
 
         chipsEquipamiento = findViewById(R.id.chipsEquipamiento);
         chipsDias = findViewById(R.id.chipsDias);
         for (int dias = 2; dias <= 6; dias++) {
-            Chip chip = (Chip) LayoutInflater.from(this).inflate(R.layout.item_chip_filtro, chipsDias, false);
+            Chip chip = (Chip) LayoutInflater.from(chipsDias.getContext()).inflate(R.layout.item_chip_filtro, chipsDias, false);
             chip.setId(View.generateViewId());
             chip.setTag(dias);
             chip.setText(String.valueOf(dias));
@@ -183,9 +184,9 @@ public class ProgramasActivity extends BaseActivity {
     }
 
     // Un programa (GP-232): el nivel con su punto y en frase, «Lo sigues» y la tira de su ciclo. El
-    // recomendado, en la tarjeta protagonista y con su porqué.
+    // recomendado, en la tarjeta héroe y con su porqué.
     private View tarjeta(ViewGroup padre, Programa p, @Nullable String motivo, boolean recomendado) {
-        View card = LayoutInflater.from(this).inflate(
+        View card = LayoutInflater.from(padre.getContext()).inflate(
                 recomendado ? R.layout.item_programa_recomendado : R.layout.item_programa, padre, false);
         String frase = frase(this, p);
         boolean loSigue = p.getCodigo().equals(codigoSeguido);
@@ -198,14 +199,13 @@ public class ProgramasActivity extends BaseActivity {
         android.view.ViewGroup.MarginLayoutParams lpPunto = (android.view.ViewGroup.MarginLayoutParams) punto.getLayoutParams();
         lpPunto.topMargin = Math.max(0, (resumen.getLineHeight() - lpPunto.height) / 2);
         punto.setLayoutParams(lpPunto);
-        card.findViewById(R.id.puntoNivel).setBackgroundTintList(android.content.res.ColorStateList.valueOf(recomendado
-                ? es.pmdm.gymprofit.utils.NivelColor.sobreHero(this, p.getNivel())
-                : androidx.core.content.ContextCompat.getColor(this, es.pmdm.gymprofit.utils.NivelColor.de(p.getNivel()))));
+        card.findViewById(R.id.puntoNivel).setBackgroundTintList(androidx.core.content.ContextCompat
+                .getColorStateList(this, es.pmdm.gymprofit.utils.NivelColor.sobreCristal(p.getNivel())));
         card.findViewById(R.id.tvLoSigues).setVisibility(loSigue ? View.VISIBLE : View.GONE);
         TextView tvMotivo = card.findViewById(R.id.tvProgramaMotivo);
         tvMotivo.setText(motivo);
         tvMotivo.setVisibility(motivo == null || motivo.isEmpty() ? View.GONE : View.VISIBLE);
-        List<String> nombres = tiraCiclo(card.findViewById(R.id.tiraCiclo), p, recomendado);
+        List<String> nombres = tiraCiclo(card.findViewById(R.id.tiraCiclo), p);
 
         StringBuilder a11y = new StringBuilder(p.getNombre());
         if (recomendado) a11y.append(getString(R.string.programa_recomendado_a11y));
@@ -227,15 +227,14 @@ public class ProgramasActivity extends BaseActivity {
 
     // La tira del ciclo: un círculo con las siglas de cada rutina, en su orden, y el icono de que
     // se repite. Devuelve los nombres, para TalkBack.
-    private List<String> tiraCiclo(LinearLayout tira, Programa p, boolean recomendado) {
+    private List<String> tiraCiclo(LinearLayout tira, Programa p) {
         List<String> nombres = new ArrayList<>();
         List<es.pmdm.gymprofit.model.programa.DiaPrograma> semana =
                 p.getSemana() != null ? new ArrayList<>(p.getSemana()) : new ArrayList<>();
         java.util.Collections.sort(semana, (a, b) -> Integer.compare(a.getPosicion(), b.getPosicion()));
         int lado = getResources().getDimensionPixelSize(R.dimen.sigla_ciclo);
         int hueco = getResources().getDimensionPixelSize(R.dimen.espacio_8);
-        int texto = recomendado ? androidx.core.content.ContextCompat.getColor(this, R.color.gp_on_hero)
-                : com.google.android.material.color.MaterialColors.getColor(tira, com.google.android.material.R.attr.colorOnSurface);
+        int texto = com.google.android.material.color.MaterialColors.getColor(tira, com.google.android.material.R.attr.colorOnSurface);
         android.graphics.Typeface condensada = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.barlow_condensed);
         List<String> delCiclo = new ArrayList<>();
         for (es.pmdm.gymprofit.model.programa.DiaPrograma d : semana) delCiclo.add(d.getRutinaNombre());
@@ -247,7 +246,7 @@ public class ProgramasActivity extends BaseActivity {
             lp.setMarginEnd(hueco);
             c.setLayoutParams(lp);
             c.setGravity(android.view.Gravity.CENTER);
-            c.setBackgroundResource(recomendado ? R.drawable.bg_sigla_ciclo_hero : R.drawable.bg_sigla_ciclo);
+            c.setBackgroundResource(R.drawable.bg_icono_cristal);
             c.setText(siglas.get(d.getRutinaNombre()));
             c.setTextColor(texto);
             c.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_sigla_ciclo));
@@ -260,9 +259,7 @@ public class ProgramasActivity extends BaseActivity {
             int veinte = getResources().getDimensionPixelSize(R.dimen.espacio_20);
             repite.setLayoutParams(new LinearLayout.LayoutParams(veinte, veinte));
             repite.setImageResource(R.drawable.ic_ms_autorenew);
-            repite.setImageTintList(android.content.res.ColorStateList.valueOf(recomendado
-                    ? androidx.core.content.ContextCompat.getColor(this, R.color.gp_on_hero_variant)
-                    : androidx.core.content.ContextCompat.getColor(this, R.color.gp_text_secondary)));
+            repite.setImageTintList(androidx.core.content.ContextCompat.getColorStateList(this, R.color.gp_cristal_texto_2));
             repite.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             tira.addView(repite);
         }

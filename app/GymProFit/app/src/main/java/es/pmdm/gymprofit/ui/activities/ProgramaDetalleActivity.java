@@ -2,7 +2,6 @@ package es.pmdm.gymprofit.ui.activities;
 
 import android.content.Intent;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -32,6 +31,8 @@ import es.pmdm.gymprofit.model.rutina.RutinaEjercicio;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.ProgramaApi;
+import es.pmdm.gymprofit.ui.cristal.MaterialPrograma;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.ui.widget.SeguirProgramaHoja;
 import es.pmdm.gymprofit.ui.widget.TuProgramaVista;
 import es.pmdm.gymprofit.utils.NavTabs;
@@ -59,6 +60,7 @@ public class ProgramaDetalleActivity extends BaseActivity {
 
     private String codigo;
     private VistaEstado estado;
+    private PantallaCristal pantalla;
     @Nullable private ProgramaDetalle detalle;
     @Nullable private ProgramaQueSigue seguido;
     private boolean seguidoListo, fallo;
@@ -71,8 +73,7 @@ public class ProgramaDetalleActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_programa_detalle);
         codigo = getIntent().getStringExtra(EXTRA_CODIGO);
-        findViewById(R.id.btnAtras).setOnClickListener(v -> finish());
-        es.pmdm.gymprofit.ui.widget.BarraSuperior.enlazar(findViewById(R.id.scrollPantalla), findViewById(R.id.barraSuperior));
+        pantalla = PantallaCristal.montar(this, findViewById(R.id.scrollPantalla)).soloVolver().alVolver(this::finish);
         estado = new VistaEstado(findViewById(R.id.estadoDetalle));
         cargar();
     }
@@ -84,7 +85,7 @@ public class ProgramaDetalleActivity extends BaseActivity {
         fallo = false;
         estado.cargando();
         findViewById(R.id.contenidoDetalle).setVisibility(View.GONE);
-        findViewById(R.id.barraSeguir).setVisibility(View.GONE);
+        pantalla.pieVisible(false);
 
         api.detalle(codigo).enqueue(new ApiCallback<ProgramaDetalle>() {
             @Override public void onOk(ProgramaDetalle d) {
@@ -117,7 +118,7 @@ public class ProgramaDetalleActivity extends BaseActivity {
         if (fallo || detalle == null || !seguidoListo || (isFinishing() || isDestroyed())) return;
         estado.oculto();
         findViewById(R.id.contenidoDetalle).setVisibility(View.VISIBLE);
-        findViewById(R.id.barraSeguir).setVisibility(View.VISIBLE);
+        pantalla.pieVisible(true);
         ProgramaDetalle p = detalle;
 
         pintarCabecera(p);
@@ -142,14 +143,8 @@ public class ProgramaDetalleActivity extends BaseActivity {
                         es.pmdm.gymprofit.utils.FechaUtils.localeDeLaApp(this))));
         ((TextView) findViewById(R.id.tvDetalleNombre)).setText(p.getNombre());
 
-        int color = ContextCompat.getColor(this, TuProgramaVista.colorDe(p.getEquipamiento()));
-
-        // Sólido y con el borde de abajo redondeado: un degradado hasta el fondo dejaba el título claro sobre un fondo claro en el tema claro.
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        float r = getResources().getDimension(R.dimen.radio_protagonista);
-        g.setCornerRadii(new float[]{0, 0, 0, 0, r, r, r, r});
-        findViewById(R.id.cabeceraPrograma).setBackground(g);
+        findViewById(R.id.cabeceraPrograma).setBackground(MaterialPrograma.fondo(this,
+                TuProgramaVista.colorDe(p.getEquipamiento()), R.dimen.radio_cristal_heroe));
 
         ChipGroup chips = findViewById(R.id.chipsPrograma);
         chips.removeAllViews();
@@ -185,7 +180,7 @@ public class ProgramaDetalleActivity extends BaseActivity {
         LinearLayout ciclo = findViewById(R.id.listaCiclo);
         ciclo.removeAllViews();
         List<DiaPrograma> semana = p.getSemana() != null ? p.getSemana() : new ArrayList<>();
-        LayoutInflater inflater = LayoutInflater.from(this);
+        LayoutInflater inflater = LayoutInflater.from(ciclo.getContext());
         StringBuilder voz = new StringBuilder();
         List<String> delCiclo = new ArrayList<>();
         for (DiaPrograma d : semana) delCiclo.add(d.getRutinaNombre());
@@ -244,7 +239,7 @@ public class ProgramaDetalleActivity extends BaseActivity {
 
     // Una rutina plegable: la cabecera abre y cierra la lista de sus ejercicios; solo una abierta.
     private View rutina(LinearLayout padre, RutinaConEjercicios r, int numero) {
-        View fila = LayoutInflater.from(this).inflate(R.layout.item_programa_rutina, padre, false);
+        View fila = LayoutInflater.from(padre.getContext()).inflate(R.layout.item_programa_rutina, padre, false);
         String resumen = TuProgramaVista.resumen(this, r);
         ((TextView) fila.findViewById(R.id.tvRutinaNumero)).setText(String.valueOf(numero));
         ((TextView) fila.findViewById(R.id.tvRutinaNombre)).setText(r.getNombre());

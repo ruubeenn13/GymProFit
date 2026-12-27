@@ -15,6 +15,9 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.android.material.color.MaterialColors;
+
+import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.utils.Movimiento;
 
 // ============================================================
@@ -63,9 +66,10 @@ public class BarrasSemanaView extends View {
 
     public BarrasSemanaView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
-        colorObjetivo = tema(com.google.android.material.R.attr.colorOutline);
-        colorTexto = tema(com.google.android.material.R.attr.colorOnSurfaceVariant);
-        colorEntreno = tema(androidx.appcompat.R.attr.colorPrimary);
+        // Los de las gráficas del tema (GP-285): en la tarjeta opaca y sobre cristal no son los mismos.
+        colorObjetivo = MaterialColors.getColor(this, R.attr.gpGraficoTenue);
+        colorTexto = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant);
+        colorEntreno = MaterialColors.getColor(this, R.attr.gpGraficoMarca);
         raya.setStyle(Paint.Style.STROKE);
         raya.setStrokeWidth(dp(2));
         raya.setColor(colorObjetivo);
@@ -207,12 +211,5 @@ public class BarrasSemanaView extends View {
 
     private float sp(float v) {
         return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, getResources().getDisplayMetrics());
-    }
-
-    @ColorInt
-    private int tema(int atributo) {
-        TypedValue tv = new TypedValue();
-        getContext().getTheme().resolveAttribute(atributo, tv, true);
-        return tv.data;
     }
 }

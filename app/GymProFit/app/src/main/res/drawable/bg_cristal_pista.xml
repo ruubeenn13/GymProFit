@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_cristal_pista — la pista de una barra sobre cristal (GP-285, lote 4a). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/gp_cristal_pista" />
+    <corners android:radius="4dp" />
+</shape>

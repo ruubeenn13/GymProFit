@@ -5,30 +5,45 @@
   hoy y sus rutinas); «Mis rutinas» (las propias, que no están en el tablero pero se conservan);
   «Por tu cuenta» (entreno libre y crear una rutina) y «Más programas» en un carrusel.
   La biblioteca de ejercicios se abre con el buscador de arriba; sus zonas, con los chips de dentro.
+
+  En Liquid Glass desde GP-285, lote 4a (DEC-070): sin fondo propio, detrás se ve el fondo ambiental
+  de la sesión, que pinta MainActivity, y las tarjetas son cristal estático. El único principal es
+  ▶ de «Hoy»; los demás ▶ son de cristal.
 -->
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<es.pmdm.gymprofit.ui.cristal.ScrollCristal xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="false">
+    android:fillViewport="false"
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingBottom="@dimen/espacio_24">
 
         <LinearLayout style="@style/Widget.GymProFit.CabeceraPestana">
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 style="@style/Widget.GymProFit.TituloPestana"
+                android:maxLines="1"
                 android:text="@string/entrenar_titulo" />
 
-            <ImageButton
+            <es.pmdm.gymprofit.ui.widget.BotonCristal
                 android:id="@+id/btnBuscarEjercicios"
-                style="@style/Widget.GymProFit.BotonRedondo"
+                style="@style/Widget.GymProFit.Boton.Cristal"
+                android:layout_width="@dimen/zona_tactil"
+                android:layout_height="@dimen/zona_tactil"
                 android:contentDescription="@string/entrenar_buscar_a11y"
-                android:src="@drawable/ic_ms_search" />
+                android:minWidth="0dp"
+                android:padding="0dp"
+                app:icon="@drawable/ic_ms_search"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="24dp" />
 
             <include
                 android:id="@+id/avatarCabecera"
@@ -91,7 +106,7 @@
         </LinearLayout>
 
         <!-- Por tu cuenta -->
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/margen_pantalla"
@@ -110,9 +125,9 @@
             android:orientation="horizontal">
 
             <!-- Entreno libre -->
-            <com.google.android.material.card.MaterialCardView
+            <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
                 android:id="@+id/btnSinRutina"
-                style="@style/Widget.GymProFit.Card.Pequena"
+                style="@style/Widget.GymProFit.Card.Cristal.Tile"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -125,21 +140,22 @@
                     android:layout_height="wrap_content"
                     android:minHeight="104dp"
                     android:orientation="vertical"
-                    android:padding="@dimen/espacio_16">
+                    android:padding="@dimen/espacio_16"
+                    android:background="@drawable/bg_cristal_tile">
 
                     <ImageView
                         android:layout_width="28dp"
                         android:layout_height="28dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_ms_bolt_fill"
-                        app:tint="?attr/colorPrimary" />
+                        app:tint="@color/gp_cristal_acento" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_weight="1" />
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/espacio_8"
@@ -149,7 +165,7 @@
                         android:textSize="@dimen/text_fila"
                         android:textStyle="bold" />
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:importantForAccessibility="no"
@@ -157,12 +173,12 @@
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="@dimen/text_eyebrow" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
 
             <!-- Crear una rutina -->
-            <com.google.android.material.card.MaterialCardView
+            <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
                 android:id="@+id/btnCrearRutina"
-                style="@style/Widget.GymProFit.Card.Pequena"
+                style="@style/Widget.GymProFit.Card.Cristal.Tile"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/espacio_12"
@@ -176,7 +192,8 @@
                     android:layout_height="wrap_content"
                     android:minHeight="104dp"
                     android:orientation="vertical"
-                    android:padding="@dimen/espacio_16">
+                    android:padding="@dimen/espacio_16"
+                    android:background="@drawable/bg_cristal_tile">
 
                     <ImageView
                         android:layout_width="28dp"
@@ -190,7 +207,7 @@
                         android:layout_height="0dp"
                         android:layout_weight="1" />
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/espacio_8"
@@ -200,7 +217,7 @@
                         android:textSize="@dimen/text_fila"
                         android:textStyle="bold" />
 
-                    <TextView
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:importantForAccessibility="no"
@@ -208,7 +225,7 @@
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="@dimen/text_eyebrow" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
         </LinearLayout>
 
         <!-- Más programas -->
@@ -217,10 +234,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/espacio_36"
+            android:clipChildren="false"
             android:orientation="vertical"
             android:visibility="gone">
 
-            <LinearLayout
+            <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                 style="@style/Widget.GymProFit.CabeceraSeccion"
                 android:paddingStart="@dimen/margen_pantalla"
                 android:paddingEnd="@dimen/margen_pantalla">
@@ -231,25 +249,27 @@
 
                 <TextView
                     android:id="@+id/btnVerTodosProgramas"
-                    style="@style/Widget.GymProFit.CabeceraSeccion.Enlace"
+                    style="@style/Widget.GymProFit.CabeceraSeccion.Enlace.Cristal"
                     android:text="@string/entrenar_ver_todos" />
-            </LinearLayout>
+            </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
-            <HorizontalScrollView
+            <es.pmdm.gymprofit.ui.widget.CarruselView
+                android:focusable="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_12"
+                android:layout_marginBottom="@dimen/separacion_pestana_fuera"
+                android:paddingTop="@dimen/espacio_12"
+                android:paddingBottom="@dimen/separacion_pestana"
                 android:clipToPadding="false"
                 android:paddingStart="@dimen/margen_pantalla"
-                android:paddingEnd="@dimen/margen_pantalla"
-                android:scrollbars="none">
+                android:paddingEnd="@dimen/margen_pantalla">
 
                 <LinearLayout
                     android:id="@+id/listaMasProgramas"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal" />
-            </HorizontalScrollView>
+            </es.pmdm.gymprofit.ui.widget.CarruselView>
         </LinearLayout>
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</es.pmdm.gymprofit.ui.cristal.ScrollCristal>

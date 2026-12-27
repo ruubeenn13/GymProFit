@@ -571,29 +571,35 @@ public class SesionEnCursoRepositorio {
         return null;
     }
 
-    /** Kilos tecleados. Se escriben al fichero sin repintar nada. */
+    /**
+     * Kilos tecleados. Se escriben al fichero; solo se repinta si la serie está marcada
+     * (GP-293).
+     */
     public void escribirPeso(long serieId, @NonNull String texto) {
-        SesionEnCurso s = editando();
-        SesionEnCurso.Serie serie = s != null ? serie(s, serieId) : null;
-        if (serie == null || serie.peso.equals(texto)) return;
-        serie.peso = texto;
-        almacen.escribir(s);
+        escribir(serieId, serie -> serie.peso, (serie, t) -> serie.peso = t, texto);
     }
 
     public void escribirRepeticiones(long serieId, @NonNull String texto) {
-        SesionEnCurso s = editando();
-        SesionEnCurso.Serie serie = s != null ? serie(s, serieId) : null;
-        if (serie == null || serie.repeticiones.equals(texto)) return;
-        serie.repeticiones = texto;
-        almacen.escribir(s);
+        escribir(serieId, serie -> serie.repeticiones, (serie, t) -> serie.repeticiones = t, texto);
     }
 
     public void escribirSegundos(long serieId, @NonNull String texto) {
+        escribir(serieId, serie -> serie.segundos, (serie, t) -> serie.segundos = t, texto);
+    }
+
+    // Lo tecleado en una serie sin marcar va al fichero sin repintar: no cambia nada de lo que
+    // se ve. En una serie marcada sí (GP-293): de sus valores salen la fila dorada, «Tu récord»,
+    // la banda y el volumen, y sin repintar la pantalla seguía celebrando unos kilos que ya no
+    // estaban. El repintado deja el campo con su foco y su cursor (la lista no anima los cambios
+    // y no reescribe un texto que ya es el mismo). Celebrar no: eso solo pasa al marcar.
+    private void escribir(long serieId, java.util.function.Function<SesionEnCurso.Serie, String> leer,
+                          java.util.function.BiConsumer<SesionEnCurso.Serie, String> poner, String texto) {
         SesionEnCurso s = editando();
         SesionEnCurso.Serie serie = s != null ? serie(s, serieId) : null;
-        if (serie == null || serie.segundos.equals(texto)) return;
-        serie.segundos = texto;
-        almacen.escribir(s);
+        if (serie == null || leer.apply(serie).equals(texto)) return;
+        poner.accept(serie, texto);
+        if (serie.hecha) publicar(s);
+        else almacen.escribir(s);
     }
 
     /** Marca o desmarca una serie; marcar confirma las pistas (ver LogicaSesion). */

@@ -2,9 +2,7 @@
 <!-- bg_fila_comida_ultima — la última fila de una comida (lote 1.6.2): como bg_fila_comida, sin raya. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="@color/tarjeta_capa">
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/colorSurface" />
-        </shape>
+    <item android:id="@android:id/mask">
+        <color android:color="@android:color/white" />
     </item>
 </ripple>

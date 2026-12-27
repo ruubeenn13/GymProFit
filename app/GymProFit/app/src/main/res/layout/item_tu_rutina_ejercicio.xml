@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   item_tu_rutina_ejercicio — un ejercicio de «Tu rutina» (GP-244, tablero Mezcla-3): el asa
-  para arrastrar (48 dp, en gp_stroke), el nombre y su pauta («3 series de 8 a 12»), y ⋮ con
+  para arrastrar (48 dp), el nombre y su pauta («3 series de 8 a 12»), y ⋮ con
   cambiar la pauta, subir, bajar y quitar. Para TalkBack, la fila lleva esas mismas acciones:
   se ordena sin arrastrar.
 -->
@@ -10,7 +10,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/espacio_8"
-    android:background="@drawable/bg_fila_tu_rutina"
+    android:background="@drawable/bg_cristal_tile"
     android:focusable="true"
     android:gravity="center_vertical"
     android:minHeight="64dp"
@@ -27,7 +27,7 @@
         android:importantForAccessibility="no"
         android:padding="12dp"
         android:src="@drawable/ic_ms_drag_indicator"
-        app:tint="@color/gp_stroke" />
+        app:tint="?attr/colorOnSurfaceVariant" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -36,7 +36,7 @@
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical">
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvTuNombre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

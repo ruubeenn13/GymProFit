@@ -51,7 +51,7 @@ android {
     def firmaConSubida = pideBundleRelease && !releaseCi
 
     namespace 'es.pmdm.gymprofit'
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         // Identidad de la app en Play y en cada instalación. NO es el paquete Java:
@@ -189,6 +189,33 @@ android {
                 }
             }
         }
+        // Medida de fotogramas en el móvil del propietario (GP-290, DEC-070). Es la release
+        // (R8, sin depurar: lo que ve el usuario) pero otra app (.medida), para instalarla al
+        // lado de la GymProFit que ya tiene sin tocarla ni a ella ni a sus datos. Perfilable
+        // por el shell (src/medida/AndroidManifest.xml) para gfxinfo y Perfetto. Apunta a la
+        // API local por `adb reverse tcp:8080 tcp:8080` y no habla con Firebase: no se procesa
+        // google-services (ver abajo) y el manifiesto quita el proveedor que lo inicia.
+        medida {
+            initWith release
+            applicationIdSuffix ".medida"
+            versionNameSuffix "-medida"
+            debuggable false
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+            buildConfigField "String", "BASE_URL", "\"http://127.0.0.1:8080/api/\""
+            firebaseCrashlytics {
+                mappingFileUploadEnabled false
+            }
+        }
+    }
+
+    // La variante de medida no lleva Firebase: sin estas tareas no entra la configuración del
+    // proyecto (google-services.json no tiene cliente para .medida) ni el id de Crashlytics.
+    tasks.configureEach { tarea ->
+        if (tarea.name.contains('Medida') &&
+                (tarea.name.contains('GoogleServices') || tarea.name.contains('Crashlytics'))) {
+            tarea.enabled = false
+        }
     }
 
     // Solo los dos idiomas de la app (GP-240). Sin el filtro, la APK lleva las traducciones
@@ -217,7 +244,7 @@ dependencies {
     implementation 'androidx.viewpager2:viewpager2:1.1.0'
     // EXIF de la foto de perfil (GP-188); ya llegaba con CameraX, aqui declarada con su version.
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
-    implementation 'androidx.fragment:fragment:1.9.1'
+    implementation 'androidx.fragment:fragment:1.9.2'
     // ViewModel + SavedStateHandle + LiveData: el borrador de Registrar sesión sobrevive a
     // girar y a que Android mate el proceso (GP-016). Ya llegaban por activity y fragment;
     // se declaran porque se usan directamente, a la versión que ya se resolvía.
@@ -262,7 +289,7 @@ dependencies {
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
 
-    implementation platform('com.google.firebase:firebase-bom:34.19.0')
+    implementation platform('com.google.firebase:firebase-bom:35.3.0')
     // Sin firebase-analytics (GP-019, DEC-064): la medición del alta es propia y anónima, y
     // así la app no lleva el ID de publicidad. Crashlytics y FCM no lo necesitan.
     // Cloud Messaging: recepción de notificaciones push (versión fijada por el BOM)

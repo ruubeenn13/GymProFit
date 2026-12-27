@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  item_apuntar_grupo — la tarjeta de cristal de los ejercicios plegados seguidos en «Apuntar entreno»
+  (GP-285, lote 4a). Las filas (item_apuntar_plegado) van en grupoPlegados, recortadas a su forma.
+-->
+<es.pmdm.gymprofit.ui.cristal.TarjetaCristal xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.GymProFit.Card.Cristal"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/espacio_12">
+
+    <LinearLayout
+        android:id="@+id/grupoPlegados"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_cristal"
+        android:clipToOutline="true"
+        android:orientation="vertical" />
+</es.pmdm.gymprofit.ui.cristal.TarjetaCristal>

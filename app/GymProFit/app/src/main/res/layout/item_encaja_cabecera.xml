@@ -3,7 +3,8 @@
   item_encaja_cabecera — la cabecera de «Lo que te encaja», arriba de Mis platos (lote 1.6.7,
   tablero 9). La cara de Profi y el título a 17 sp (tablero 25, GP-225; encabezado para TalkBack) y, debajo,
   lo que queda del día: «Te quedan 1.161 kcal y 54 g de proteína», con las cifras en negrita.
-  Sin proteína pendiente, solo las kcal.
+  Sin proteína pendiente, solo las kcal. Sobre el fondo ambiental (GP-285, lote 3b-1): sus textos
+  son TextoSinPartir y salen del tema de cristal.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -30,7 +31,7 @@
             android:src="@drawable/profi_cara"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.GymProFit.Circulo" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvTituloEncaja"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -43,7 +44,7 @@
             android:textColor="?attr/colorOnSurface" />
     </LinearLayout>
 
-    <TextView
+    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
         android:id="@+id/tvQuedanEncaja"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

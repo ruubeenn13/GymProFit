@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_icono_cristal — el círculo del icono de un alimento sobre cristal (GP-285, lote 3a). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/gp_cristal_icono_fondo" />
+</shape>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- view_raya_cristal — la raya antes de lo destructivo en HojaMenu (GP-285, lote 4a). -->
+<View xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/separador_alto"
+    android:layout_marginStart="@dimen/margen_pantalla"
+    android:layout_marginTop="@dimen/espacio_4"
+    android:layout_marginEnd="@dimen/margen_pantalla"
+    android:layout_marginBottom="@dimen/espacio_4"
+    android:background="@color/gp_cristal_divisor"
+    android:importantForAccessibility="no" />

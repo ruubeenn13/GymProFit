@@ -42,6 +42,16 @@
         <item name="colorOnSurfaceVariant">@color/gp_text_secondary</item>
         <item name="colorOutline">@color/gp_stroke</item>
         <item name="colorOutlineVariant">@color/gp_divider</item>
+        <!-- Gráficas dibujadas a mano: la barra destacada y las demás (GP-285; sobre cristal
+             los cambia ThemeOverlay.GymProFit.Cristal). -->
+        <item name="gpGraficoMarca">@color/gp_primary</item>
+        <item name="gpGraficoTenue">@color/gp_stroke</item>
+        <item name="gpGraficoOro">@color/gp_gold</item>
+        <item name="gpSilueta">@color/body_silhouette</item>
+        <item name="gpSiluetaMarca">@color/gp_primary</item>
+        <item name="gpGraficoKilos">@color/gp_primary</item>
+        <item name="gpGraficoKilosTenue">@color/gp_stroke</item>
+        <item name="gpGraficoKilosFilo">@android:color/transparent</item>
         <item name="colorError">@color/gp_error</item>
         <item name="android:colorBackground">@color/gp_background</item>
         <item name="android:windowBackground">@color/gp_background</item>
@@ -357,13 +367,6 @@
          pulsable del tema; sin esto, con foco salía un círculo gris a 1,18:1 (revisor, GP-228). -->
     <style name="Widget.GymProFit.Cabecera.Volver" parent="Widget.AppCompat.Toolbar.Button.Navigation">
         <item name="android:background">@drawable/fondo_pulsable_redondo</item>
-    </style>
-
-    <!-- Cabecera de la sesión en vivo: el nombre de la rutina como título de fila (16, Barlow
-         SemiBold) y el programa debajo como apoyo, y no el título de 20 de la barra (GP-210). -->
-    <style name="Widget.GymProFit.Cabecera.Sesion">
-        <item name="titleTextAppearance">@style/TextAppearance.GymProFit.Seccion.Fila</item>
-        <item name="subtitleTextAppearance">@style/TextAppearance.GymProFit.Apoyo.Pequeno</item>
     </style>
 
     <!-- Botón de icono dentro de una cabecera o fila: 48 dp de zona táctil (GP-062) -->

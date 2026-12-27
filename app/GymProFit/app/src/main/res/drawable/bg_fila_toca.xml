@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_fila_toca — la fila de la comida que toca ahora en Nutrición (GP-285, lote 3a, la maqueta):
+     un tinte naranja con una línea de luz arriba. Lo que se escribe encima está medido sobre él
+     (ContrasteCristalTest). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/tarjeta_capa">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/gp_cristal_toca" />
+                </shape>
+            </item>
+            <item android:gravity="top" android:height="@dimen/cristal_borde">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/gp_cristal_toca_brillo" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

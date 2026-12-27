@@ -6,7 +6,6 @@ import android.content.Intent;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.model.envivo.SesionEnCurso;
@@ -68,29 +67,26 @@ public final class EmpezarSesion {
         String actual = nombre(act, enCurso.rutinaNombre);
         String nueva = nombre(act, nombre);
         int minutos = LogicaSesion.minutosReloj(enCurso.inicioMs, repo.ahora());
-        android.view.View v = android.view.LayoutInflater.from(act).inflate(R.layout.dialog_ya_hay_sesion, null, false);
+        es.pmdm.gymprofit.ui.widget.HojaCristal hoja = new es.pmdm.gymprofit.ui.widget.HojaCristal(act);
+        android.view.View v = hoja.ponerContenido(R.layout.dialog_ya_hay_sesion);
         ((android.widget.TextView) v.findViewById(R.id.tvMensajeYaHay))
                 .setText(act.getString(R.string.envivo_ya_hay, actual, minutos));
-        androidx.appcompat.app.AlertDialog dialogo = new MaterialAlertDialogBuilder(act)
-                .setTitle(R.string.envivo_ya_hay_titulo)
-                .setView(v)
-                .create();
         android.widget.Button volver = v.findViewById(R.id.btnVolverA);
         volver.setText(act.getString(R.string.envivo_volver_a, actual));
         volver.setOnClickListener(b -> {
-            dialogo.dismiss();
+            hoja.cerrar();
             abrir(act);
         });
         android.widget.Button descartar = v.findViewById(R.id.btnDescartarYEmpezar);
         descartar.setText(act.getString(R.string.envivo_descartar_y_empezar, nueva));
         descartar.setOnClickListener(b -> {
-            dialogo.dismiss();
+            hoja.cerrar();
             repo.descartar();
             if (repo.empezar(rutinaId, nombre, programa) != SesionEnCursoRepositorio.Empezar.YA_HAY_OTRA) {
                 abrir(act);
             }
         });
-        v.findViewById(R.id.btnCancelarYaHay).setOnClickListener(b -> dialogo.dismiss());
-        dialogo.show();
+        v.findViewById(R.id.btnCancelarYaHay).setOnClickListener(b -> hoja.cerrar());
+        hoja.mostrar();
     }
 }

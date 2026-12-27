@@ -1,44 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   item_record.xml — un récord vigente en Progreso › Récords (GP-088; GP-105 según
-  04-progreso.png). Las filas de una zona forman una tarjeta: el fondo lo pone el
-  adapter según la fila sea la primera, una intermedia o la última. Trofeo, nombre,
-  «hace 2 días · antes 82,5 kg × 10» y la marca a la derecha; el trofeo y la marca van
-  en dorado en el récord más reciente. La fila abre la ficha del ejercicio.
+  04-progreso.png). Las filas de una zona forman una tarjeta de cristal, que pinta la lista por
+  detrás de todas con la raya entre ellas (TarjetaGrupoCristal, GP-285 lote 4b); la fila lleva solo
+  su capa de pulsar. Trofeo, nombre, «hace 2 días · antes 82,5 kg × 10» y la marca a la derecha, que
+  con la letra grande baja bajo el nombre; el trofeo y la marca van en dorado en el récord más
+  reciente. La fila abre la ficha del ejercicio.
 -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
+    android:minHeight="@dimen/fila_alto_min"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp"
     android:clickable="true"
     android:focusable="true">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="@dimen/fila_alto_min"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp">
+    <!-- El trofeo en su círculo, como en «Récords recientes» de Progreso (Fila.Icono): el mismo
+         récord no puede ir con círculo en una vista y sin él en la otra (revisor, lote 7). El
+         fondo, dorado o no, lo pone quien pinta la fila. -->
+    <ImageView
+        android:id="@+id/ivTrofeoRecord"
+        style="@style/Widget.GymProFit.Fila.Icono"
+        android:background="@drawable/bg_icono_cristal" />
 
-        <!-- El trofeo en su círculo, como en «Récords recientes» de Progreso (Fila.Icono): el mismo
-             récord no puede ir con círculo en una vista y sin él en la otra (revisor, lote 7). El
-             fondo, dorado o no, lo pone quien pinta la fila. -->
-        <ImageView
-            android:id="@+id/ivTrofeoRecord"
-            style="@style/Widget.GymProFit.Fila.Icono" />
+    <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="@dimen/fila_icono_a_texto"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="12dp"
             android:orientation="vertical">
 
             <TextView
@@ -48,7 +50,8 @@
                 android:textSize="@dimen/text_fila"
                 android:textColor="?attr/colorOnSurface" />
 
-            <TextView
+            <!-- «antes 82,5 kg × 10» va unido: a letra 2,0 en 320 dp encoge antes que partirse. -->
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 android:id="@+id/tvDetalleRecord"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -60,16 +63,8 @@
             android:id="@+id/tvMarcaRecord"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:textAppearance="@style/TextAppearance.GymProFit.Display"
             android:textSize="@dimen/text_title" />
-    </LinearLayout>
-
-    <View
-        android:id="@+id/divRecord"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginStart="1dp"
-        android:layout_marginEnd="1dp"
-        android:background="?attr/colorSurfaceVariant"
-        android:importantForAccessibility="no" />
+    </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 </LinearLayout>

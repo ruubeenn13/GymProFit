@@ -1,6 +1,7 @@
 package es.pmdm.gymprofit.ui.widget;
 
 import android.app.Activity;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,7 +15,6 @@ import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.List;
 
@@ -51,11 +51,12 @@ public final class ElegirRutinaHoja {
      *
      * @param orden las rutinas ya ordenadas (OrdenRutinas.ordenar).
      */
-    public static void mostrar(Activity act, OrdenRutinas.Orden orden, Eleccion eleccion) {
-        BottomSheetDialog hoja = new BottomSheetDialog(act);
-        View raiz = LayoutInflater.from(act).inflate(R.layout.dialog_elegir_rutina, null, false);
+    public static void mostrar(Activity de, OrdenRutinas.Orden orden, Eleccion eleccion) {
+        HojaCristal hoja = new HojaCristal(de);
+        Context act = hoja.contexto();
+        View raiz = hoja.ponerContenido(R.layout.dialog_elegir_rutina);
         LinearLayout lista = raiz.findViewById(R.id.listaRutinas);
-        TextosTarjeta textos = new TextosTarjeta(act);
+        TextosTarjeta textos = TextosTarjeta.sobreCristal(act);
         EntradaTarjeta entrada = new EntradaTarjeta();
 
         for (Rutina r : orden.todas()) {
@@ -65,18 +66,17 @@ public final class ElegirRutinaHoja {
             f.setContentDescription(act.getString(R.string.empezar_rutina_a11y, r.getNombre())
                     + resto(act, r, toca, textos));
             f.setOnClickListener(v -> {
-                hoja.dismiss();
+                hoja.cerrar();
                 eleccion.elegida(r);
             });
             lista.addView(f);
         }
         lista.addView(sinRutina(act, lista, R.string.btn_empezar_sin_rutina, 0, () -> {
-            hoja.dismiss();
+            hoja.cerrar();
             eleccion.elegida(null);
         }));
 
-        hoja.setContentView(raiz);
-        hoja.show();
+        hoja.mostrar();
     }
 
     /**
@@ -86,16 +86,17 @@ public final class ElegirRutinaHoja {
      * @param orden     las rutinas ya ordenadas (OrdenRutinas.ordenar).
      * @param elegidaId la rutina elegida ahora, o null si es un entreno libre.
      */
-    public static void mostrarParaApuntar(Activity act, OrdenRutinas.Orden orden, @Nullable Integer elegidaId,
+    public static void mostrarParaApuntar(Activity de, OrdenRutinas.Orden orden, @Nullable Integer elegidaId,
                                           Eleccion eleccion) {
-        BottomSheetDialog hoja = new BottomSheetDialog(act);
-        View raiz = LayoutInflater.from(act).inflate(R.layout.dialog_elegir_rutina, null, false);
+        HojaCristal hoja = new HojaCristal(de);
+        Context act = hoja.contexto();
+        View raiz = hoja.ponerContenido(R.layout.dialog_elegir_rutina);
         ((TextView) raiz.findViewById(R.id.tvTituloHojaRutina)).setText(R.string.elegir_que_entrenaste);
         View cerrar = raiz.findViewById(R.id.btnCerrarHojaRutina);
         cerrar.setVisibility(View.VISIBLE);
-        cerrar.setOnClickListener(v -> hoja.dismiss());
+        cerrar.setOnClickListener(v -> hoja.cerrar());
         LinearLayout lista = raiz.findViewById(R.id.listaRutinas);
-        TextosTarjeta textos = new TextosTarjeta(act);
+        TextosTarjeta textos = TextosTarjeta.sobreCristal(act);
         EntradaTarjeta entrada = new EntradaTarjeta();
 
         if (!orden.programa.isEmpty()) {
@@ -111,7 +112,7 @@ public final class ElegirRutinaHoja {
 
         if (!orden.programa.isEmpty() || !orden.propias.isEmpty()) lista.addView(raya(act, lista));
         View libre = sinRutina(act, lista, R.string.apuntar_libre, R.string.apuntar_libre_sub, () -> {
-            hoja.dismiss();
+            hoja.cerrar();
             eleccion.elegida(null);
         });
         apuntarEstilo(act, libre, elegidaId == null);
@@ -121,19 +122,17 @@ public final class ElegirRutinaHoja {
         rayo.getLayoutParams().width = lado;
         rayo.getLayoutParams().height = lado;
         rayo.setPadding(dentro, dentro, dentro, dentro);
-        rayo.setBackgroundResource(R.drawable.bg_icono_libre);
-        rayo.setImageTintList(android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors
-                .getColor(rayo, com.google.android.material.R.attr.colorOnPrimaryContainer)));
+        rayo.setBackgroundResource(R.drawable.bg_icono_cristal);
+        rayo.setImageTintList(androidx.core.content.ContextCompat.getColorStateList(act, R.color.gp_cristal_acento));
         lista.addView(libre);
 
-        hoja.setContentView(raiz);
-        hoja.show();
+        hoja.mostrar();
     }
 
     // Las filas de una sección de «¿Qué entrenaste?».
-    private static void opciones(Activity act, LinearLayout lista, List<Rutina> rutinas, @Nullable Integer hoyId,
+    private static void opciones(Context act, LinearLayout lista, List<Rutina> rutinas, @Nullable Integer hoyId,
                                  @Nullable Integer elegidaId, TextosTarjeta textos, EntradaTarjeta entrada,
-                                 BottomSheetDialog hoja, Eleccion eleccion) {
+                                 HojaCristal hoja, Eleccion eleccion) {
         for (Rutina r : rutinas) {
             boolean toca = hoyId != null && hoyId == r.getId();
             boolean elegida = elegidaId != null && elegidaId == r.getId();
@@ -144,7 +143,7 @@ public final class ElegirRutinaHoja {
             f.setContentDescription(r.getNombre() + resto(act, r, toca, textos));
             apuntarEstilo(act, f, elegida);
             f.setOnClickListener(v -> {
-                hoja.dismiss();
+                hoja.cerrar();
                 eleccion.elegida(r);
             });
             lista.addView(f);
@@ -152,7 +151,7 @@ public final class ElegirRutinaHoja {
     }
 
     // Una fila de rutina: nombre, «Toca hoy», zonas, la última vez y sus barras pequeñas.
-    private static View fila(Activity act, ViewGroup padre, Rutina r, boolean toca, TextosTarjeta textos,
+    private static View fila(Context act, ViewGroup padre, Rutina r, boolean toca, TextosTarjeta textos,
                              EntradaTarjeta entrada) {
         View f = LayoutInflater.from(act).inflate(R.layout.item_elegir_rutina, padre, false);
         ((TextView) f.findViewById(R.id.tvTitulo)).setText(r.getNombre());
@@ -169,7 +168,7 @@ public final class ElegirRutinaHoja {
     }
 
     // «, la que toca hoy. Pecho, espalda y brazos. La última vez, hace 6 días.»
-    private static String resto(Activity act, Rutina r, boolean toca, TextosTarjeta textos) {
+    private static String resto(Context act, Rutina r, boolean toca, TextosTarjeta textos) {
         StringBuilder a11y = new StringBuilder();
         if (toca) a11y.append(act.getString(R.string.tarjeta_toca_hoy_a11y));
         a11y.append(". ");
@@ -180,7 +179,7 @@ public final class ElegirRutinaHoja {
     }
 
     // «Empezar sin rutina» o «Entreno libre»: el rayo delante y, en el de apuntar, su explicación.
-    private static View sinRutina(Activity act, ViewGroup padre, int titulo, int sub, Runnable accion) {
+    private static View sinRutina(Context act, ViewGroup padre, int titulo, int sub, Runnable accion) {
         View f = LayoutInflater.from(act).inflate(R.layout.item_elegir_rutina, padre, false);
         f.setMinimumHeight(act.getResources().getDimensionPixelSize(R.dimen.fila_alto_min));
         ((TextView) f.findViewById(R.id.tvTitulo)).setText(titulo);
@@ -195,7 +194,7 @@ public final class ElegirRutinaHoja {
 
     // En «¿Qué entrenaste?» cada fila es un botón de opción, con 8 dp a los lados para que la
     // elegida enseñe su fondo redondeado.
-    private static void apuntarEstilo(Activity act, View f, boolean elegida) {
+    private static void apuntarEstilo(Context act, View f, boolean elegida) {
         int lado = act.getResources().getDimensionPixelSize(R.dimen.espacio_8);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -204,7 +203,7 @@ public final class ElegirRutinaHoja {
         f.setLayoutParams(lp);
         f.setPaddingRelative(act.getResources().getDimensionPixelSize(R.dimen.espacio_12), f.getPaddingTop(),
                 act.getResources().getDimensionPixelSize(R.dimen.espacio_12), f.getPaddingBottom());
-        if (elegida) f.setBackgroundResource(R.drawable.bg_fila_elegida);
+        if (elegida) f.setBackgroundResource(R.drawable.bg_cristal_elegida);
         ViewCompat.setAccessibilityDelegate(f, new AccessibilityDelegateCompat() {
             @Override
             public void onInitializeAccessibilityNodeInfo(@NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
@@ -216,11 +215,11 @@ public final class ElegirRutinaHoja {
         });
     }
 
-    private static View titulo(Activity act, ViewGroup padre, String texto, boolean conAire) {
+    private static View titulo(Context act, ViewGroup padre, String texto, boolean conAire) {
         TextView tv = new TextView(act);
         tv.setText(texto);
         tv.setTextAppearance(R.style.TextAppearance_GymProFit_Apoyo_Pequeno);
-        tv.setTextColor(androidx.core.content.ContextCompat.getColor(act, R.color.gp_text_secondary));
+        tv.setTextColor(androidx.core.content.ContextCompat.getColor(act, R.color.gp_cristal_texto_2));
         tv.setTypeface(tv.getTypeface(), android.graphics.Typeface.BOLD);
         ViewCompat.setAccessibilityHeading(tv, true);
         int lado = act.getResources().getDimensionPixelSize(R.dimen.margen_pantalla);
@@ -234,9 +233,9 @@ public final class ElegirRutinaHoja {
         return tv;
     }
 
-    private static View raya(Activity act, ViewGroup padre) {
+    private static View raya(Context act, ViewGroup padre) {
         View v = new View(act);
-        v.setBackgroundColor(androidx.core.content.ContextCompat.getColor(act, R.color.gp_divider));
+        v.setBackgroundColor(androidx.core.content.ContextCompat.getColor(act, R.color.gp_cristal_divisor));
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         int lado = act.getResources().getDimensionPixelSize(R.dimen.margen_pantalla);
         int arriba = act.getResources().getDimensionPixelSize(R.dimen.espacio_12);

@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
@@ -38,6 +37,7 @@ import es.pmdm.gymprofit.network.RecordApi;
 import es.pmdm.gymprofit.network.SesionApi;
 import es.pmdm.gymprofit.ui.adapters.BibliotecaCabeceraAdapter;
 import es.pmdm.gymprofit.ui.adapters.EjercicioAdapter;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.utils.EjercicioNavHelper;
 import es.pmdm.gymprofit.utils.Marcas;
 import es.pmdm.gymprofit.utils.PaginacionScrollListener;
@@ -98,7 +98,8 @@ public class EjerciciosActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ejercicios);
 
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        PantallaCristal.montar(this, findViewById(R.id.rvEjercicios)).titulo(getString(R.string.biblioteca_titulo))
+                .alVolver(this::finish);
         rvEjercicios = findViewById(R.id.rvEjercicios);
         etBuscar = findViewById(R.id.etBuscar);
         btnLimpiar = findViewById(R.id.btnLimpiarBusqueda);
@@ -132,6 +133,7 @@ public class EjerciciosActivity extends AppCompatActivity {
         LinearLayoutManager layoutManager = new LinearLayoutManager(this);
         rvEjercicios.setLayoutManager(layoutManager);
         rvEjercicios.setAdapter(new ConcatAdapter(cabecera, adapter));
+        rvEjercicios.addItemDecoration(adapter.tarjeta(rvEjercicios.getContext(), cabecera.getItemCount()));
         rvEjercicios.addOnScrollListener(new PaginacionScrollListener(layoutManager) {
             @Override protected void cargarMas() { cargarPagina(paginaActual + 1); }
             @Override protected boolean isCargando() { return cargando; }

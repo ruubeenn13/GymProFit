@@ -233,7 +233,7 @@
     <string name="detalle_progresion_a11y">%1$s, best of each day: from %2$s on %3$s to %4$s on %5$s</string>
     <string name="stats_periodo_semana">Week</string>
     <string name="stats_periodo_mes">Month</string>
-    <string name="stats_kpi_media">Avg kcal/day</string>
+    <string name="stats_kpi_media">Avg kcal/\u2060day</string>
     <string name="stats_kpi_dias">Days logged</string>
     <string name="stats_kpi_objetivo">On target</string>
     <string name="stats_kpi_adherencia">Adherence</string>
@@ -748,6 +748,8 @@
     <string name="semana_error">Your week couldn\'t be loaded.</string>
     <string name="ultimo_record">Latest record</string>
     <string name="ultimo_record_sub">Before: %1$s · %2$s</string>
+    <!-- La línea de detalle del último récord de Inicio: «Último récord · hace 6 días · antes 95 × 12». -->
+    <string name="inicio_record_detalle">%1$s · before %2$s</string>
     <string name="nutricion_de_hoy">Today\'s nutrition</string>
     <string name="nutricion_de_kcal">of %1$s\u00A0kcal</string>
     <string name="macro_prot_corto">Protein %1$d/%2$d\u00A0g</string>
@@ -803,7 +805,7 @@
     <string name="nutricion_te_pasas">Over by</string>
     <string name="nutricion_kcal_de">of %1$s\u00A0kcal</string>
     <string name="nutricion_kcal_valor">%1$s\u00A0kcal</string>
-    <string name="nutricion_macro_valor">%1$d / %2$d\u00A0g</string>
+    <string name="nutricion_macro_valor">%1$d/%2$d\u00A0g</string>
     <plurals name="comida_n_alimentos">
         <item quantity="one">%d food</item>
         <item quantity="other">%d foods</item>
@@ -1054,6 +1056,8 @@
     <!-- Registro por tiempo y por lado (GP-125) -->
     <!-- Live workout (GP-012) and last time (GP-014) -->
     <string name="envivo_minimizar">Minimize</string>
+    <!-- Lo que TalkBack lee del título de la sesión: la rutina y su programa. -->
+    <string name="envivo_titulo_a11y">%1$s, %2$s</string>
     <string name="envivo_terminar">Finish</string>
     <string name="envivo_tiempo">Time</string>
     <string name="envivo_series">Sets</string>
@@ -1075,6 +1079,7 @@
     <string name="envivo_record_tu">Your record: %1$s</string>
     <string name="envivo_record_tu_hoy">Your record: %1$s, from today</string>
     <string name="envivo_record_aviso">New record! %1$s</string>
+    <string name="envivo_record_fila">Record!</string>
     <string name="envivo_record_aviso_antes">Your best mark was %1$s</string>
     <string name="envivo_record_aviso_a11y">New record. %1$s. Your best mark was %2$s.</string>
     <string name="envivo_descanso_siguiente_serie">Next: set %1$d · %2$s</string>
@@ -1183,6 +1188,7 @@
     <string name="envivo_fin_texto">%1$s · rest is over</string>
     <string name="envivo_fin_cerrar">Dismiss</string>
     <string name="envivo_serie_siguiente_a11y">Set %1$d, up next</string>
+    <string name="envivo_serie_record_a11y">Set %1$d, record</string>
     <string name="envivo_barra_descanso">Rest · %1$s · %2$s</string>
     <string name="envivo_barra_descanso_a11y">Rest: %1$s left. %2$s. Back to the workout</string>
     <string name="envivo_barra_fin">%1$s · %2$s</string>
@@ -1673,7 +1679,7 @@
     <string name="comida_vacia_merienda">You haven\'t logged your snack yet</string>
     <string name="comida_vacia_cena">You haven\'t logged dinner yet</string>
     <string name="comida_es_la_que_toca">This is the meal for right now</string>
-    <string name="comida_error_lista">Couldn\'t load this meal</string>
+    <string name="comida_error_lista">Couldn\'t load this meal.</string>
     <string name="comida_quitar_error">Couldn\'t remove %1$s</string>
 
     <!-- Lote 1.6.2 (decisión 17): crear y editar un alimento como en la etiqueta -->
@@ -1855,8 +1861,8 @@
     <string name="plato_nombre">Name</string>
     <string name="plato_seccion_ingredientes">Ingredients</string>
     <plurals name="plato_total_ingredientes">
-        <item quantity="one">%1$d · %2$s kcal in total</item>
-        <item quantity="other">%1$d · %2$s kcal in total</item>
+        <item quantity="one">%1$d ingredient · %2$s kcal</item>
+        <item quantity="other">%1$d ingredients · %2$s kcal</item>
     </plurals>
     <string name="plato_anadir_ingrediente">Add ingredient</string>
     <string name="plato_escanear_a11y">Scan an ingredient</string>
@@ -1950,7 +1956,7 @@
     <string name="dia_completo_texto">All your meals, logged</string>
     <string name="dia_completo_a11y">Day complete: all your meals logged. %1$s</string>
     <string name="proteina_conseguida">Protein reached</string>
-    <string name="nutricion_te_faltan">%1$d\u00A0g to go</string>
+    <string name="nutricion_proteina_faltan">Protein: %1$d\u00A0g to go</string>
     <string name="nutricion_macro_a11y">%1$s: %2$d of %3$d grams</string>
     <plurals name="nutricion_macro_falta_a11y">
         <item quantity="one">%1$d gram to go</item>
@@ -2359,7 +2365,8 @@
     <string name="nutricion_semana_kcal_pie">kcal on average</string>
     <string name="agua_cifra">%1$s\u00A0L</string>
     <string name="agua_de">of %1$s</string>
-    <string name="nutricion_toca_proteina">Up next · %1$d\u00A0g of protein to go</string>
+    <string name="nutricion_toca_faltan">%1$d\u00A0g of protein to go</string>
+    <string name="nutricion_toca_ahora">Up now</string>
     <!-- El papel de una opción de SelectorPildora con semántica de pestañas (GP-224). -->
     <string name="selector_pestana">tab</string>
     <!-- El nombre de cada grupo de SelectorPildora para TalkBack (GP-224). -->

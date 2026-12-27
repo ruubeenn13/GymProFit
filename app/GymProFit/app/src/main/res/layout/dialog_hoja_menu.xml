@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  dialog_hoja_menu — las opciones de una rutina, un programa o un ejercicio en una hoja de cristal
+  (GP-285, lote 4a): su nombre y una fila por opción (item_hoja_menu). La rellena HojaMenu.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/espacio_12">
+
+        <TextView
+            android:id="@+id/tvTituloMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/margen_pantalla"
+            android:layout_marginEnd="@dimen/margen_pantalla"
+            android:layout_marginBottom="@dimen/espacio_8"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.GymProFit.Headline" />
+
+        <LinearLayout
+            android:id="@+id/listaMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

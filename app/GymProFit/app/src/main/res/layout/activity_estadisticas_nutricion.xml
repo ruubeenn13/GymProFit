@@ -1,332 +1,410 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  activity_estadisticas_nutricion.xml — Estadísticas de nutrición.
-  Selector de periodo (semana/mes) con navegación anterior/siguiente, tarjetas KPI
-  (media kcal, días registrados, en objetivo, adherencia) y gráfica de barras de
-  calorías por día. Descarga el diario de Nutrición llevando aquí el histórico.
+  activity_estadisticas_nutricion — Estadísticas de nutrición, en Liquid Glass desde GP-285, lote
+  3b-2b. Selector de periodo (semana/mes) con navegación anterior/siguiente; las cuatro cifras
+  (media kcal, días registrados, en objetivo, adherencia) en una sola tarjeta de cristal, sin
+  tarjeta dentro de tarjeta; las calorías por día, el reparto de macros y el mapa de días. El fondo
+  ambiental lo pone la actividad en la ventana. La cabecera va suelta y lo que se desplaza se
+  desvanece antes de llegar a ella (VeloAmbiente): no hay cristal vivo. Ningún botón principal.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/raizEstadisticas"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?attr/android:colorBackground">
+    android:theme="@style/ThemeOverlay.GymProFit.Cristal">
 
-    <!-- Cabecera -->
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:title="@string/nutricion_estadisticas" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="4dp">
 
-    <ScrollView
+        <es.pmdm.gymprofit.ui.widget.BotonCristal
+            android:id="@+id/btnAtrasEstadisticas"
+            style="@style/Widget.GymProFit.Boton.Cristal"
+            android:layout_width="@dimen/zona_tactil"
+            android:layout_height="@dimen/zona_tactil"
+            android:contentDescription="@string/ficha_atras"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            app:icon="@drawable/ic_ms_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="24dp" />
+
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:accessibilityHeading="true"
+            android:gravity="center_vertical"
+            android:maxLines="3"
+            android:minHeight="@dimen/zona_tactil"
+            android:text="@string/nutricion_estadisticas"
+            android:textAppearance="@style/TextAppearance.GymProFit.Headline"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="@dimen/text_display"
+            tools:targetApi="28" />
+    </LinearLayout>
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <LinearLayout
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollEstadisticas"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:layout_height="match_parent">
 
-            <!-- Selector de periodo -->
-            <es.pmdm.gymprofit.ui.widget.SelectorPildora
-                android:id="@+id/chipsPeriodo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:selectorOpciones="@array/selector_periodos"
-                app:selectorNombreGrupo="@string/selector_grupo_periodo"
-                app:selectorElegida="0" />
-
-            <!-- Navegación de periodo -->
+            <!-- Sin recortar al relleno: ahí cae la sombra de las tarjetas, en claro. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="8dp">
-
-                <ImageView
-                    android:id="@+id/btnPrev"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:src="@drawable/ic_ms_chevron_right"
-                    android:rotation="180"
-                    android:padding="12dp"
-                    app:tint="?attr/colorPrimary"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="@string/accion_periodo_anterior" />
-
-                <TextView
-                    android:id="@+id/tvPeriodo"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:textAppearance="@style/TextAppearance.GymProFit.Headline"
-                    android:textSize="@dimen/text_title" />
-
-                <ImageView
-                    android:id="@+id/btnNext"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:src="@drawable/ic_ms_chevron_right"
-                    android:padding="12dp"
-                    app:tint="?attr/colorPrimary"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="@string/accion_periodo_siguiente" />
-
-            </LinearLayout>
-
-            <!-- Carga y error con «Reintentar» del periodo (GP-064): antes un fallo se pintaba
-                 como un periodo sin comidas. El vacío del periodo lo dice cada gráfica. -->
-            <include
-                android:id="@+id/estadoEstadisticas"
-                layout="@layout/view_estado" />
-
-            <LinearLayout
-                android:id="@+id/contenidoEstadisticas"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical"
-                android:visibility="invisible">
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="32dp">
 
-            <!-- KPIs 2×2. Las dos tarjetas de cada fila, a la altura de la más alta (AltoIgual, en
-                 la pantalla): con letra 1,3 «DÍAS REGISTRADOS» va en dos líneas y la tarjeta de al
-                 lado se quedaba corta (GP-225). -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="12dp">
+                <!-- Selector de periodo -->
+                <es.pmdm.gymprofit.ui.widget.SelectorPildora
+                    android:id="@+id/chipsPeriodo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectorOpciones="@array/selector_periodos"
+                    app:selectorNombreGrupo="@string/selector_grupo_periodo"
+                    app:selectorElegida="0" />
 
-                <com.google.android.material.card.MaterialCardView android:id="@+id/cardKpiMedia"
-                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:orientation="vertical" android:padding="16dp">
-                        <TextView android:id="@+id/tvKpiMediaValor" android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.GymProFit.Number"
-                            android:textSize="@dimen/text_display" tools:text="1850" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="@string/stats_kpi_media" android:textAppearance="@style/TextAppearance.GymProFit.Label"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <Space android:layout_width="12dp" android:layout_height="1dp" />
-
-                <com.google.android.material.card.MaterialCardView android:id="@+id/cardKpiDias"
-                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:orientation="vertical" android:padding="16dp">
-                        <TextView android:id="@+id/tvKpiDiasValor" android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.GymProFit.Number"
-                            android:textSize="@dimen/text_display" tools:text="5" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="@string/stats_kpi_dias" android:textAppearance="@style/TextAppearance.GymProFit.Label"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="12dp">
-
-                <com.google.android.material.card.MaterialCardView android:id="@+id/cardKpiObjetivo"
-                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:orientation="vertical" android:padding="16dp">
-                        <TextView android:id="@+id/tvKpiObjetivoValor" android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.GymProFit.Number"
-                            android:textSize="@dimen/text_display" tools:text="3" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="@string/stats_kpi_objetivo" android:textAppearance="@style/TextAppearance.GymProFit.Label"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <Space android:layout_width="12dp" android:layout_height="1dp" />
-
-                <com.google.android.material.card.MaterialCardView android:id="@+id/cardKpiAdherencia"
-                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:orientation="vertical" android:padding="16dp">
-                        <TextView android:id="@+id/tvKpiAdherenciaValor" android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.GymProFit.Number"
-                            android:textSize="@dimen/text_display" tools:text="60%" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="@string/stats_kpi_adherencia" android:textAppearance="@style/TextAppearance.GymProFit.Label"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-            </LinearLayout>
-
-            <!-- Gráfica de barras kcal/día -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp">
-
+                <!-- Navegación de periodo -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <es.pmdm.gymprofit.ui.widget.BotonCristal
+                        android:id="@+id/btnPrev"
+                        style="@style/Widget.GymProFit.Boton.Cristal"
+                        android:layout_width="@dimen/zona_tactil"
+                        android:layout_height="@dimen/zona_tactil"
+                        android:contentDescription="@string/accion_periodo_anterior"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        android:rotation="180"
+                        app:icon="@drawable/ic_ms_chevron_right"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="24dp" />
+
+                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                        android:id="@+id/tvPeriodo"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/nutricion_grafica_kcal"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Label"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.GymProFit.Headline"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_title" />
 
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="200dp"
-                        android:layout_marginTop="8dp">
-
-                        <com.github.mikephil.charting.charts.BarChart
-                            android:id="@+id/chartKcal"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/tvVacia"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="@string/nutricion_grafica_vacia"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="@dimen/text_body"
-                            android:gravity="center"
-                            android:visibility="gone" />
-
-                    </FrameLayout>
-
+                    <es.pmdm.gymprofit.ui.widget.BotonCristal
+                        android:id="@+id/btnNext"
+                        style="@style/Widget.GymProFit.Boton.Cristal"
+                        android:layout_width="@dimen/zona_tactil"
+                        android:layout_height="@dimen/zona_tactil"
+                        android:contentDescription="@string/accion_periodo_siguiente"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        app:icon="@drawable/ic_ms_chevron_right"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="24dp" />
                 </LinearLayout>
 
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Donut de reparto de macros del periodo -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                <!-- Carga y error con «Reintentar» del periodo (GP-064): antes un fallo se pintaba
+                     como un periodo sin comidas. El vacío del periodo lo dice cada gráfica. -->
+                <include
+                    android:id="@+id/estadoEstadisticas"
+                    layout="@layout/view_estado" />
 
                 <LinearLayout
+                    android:id="@+id/contenidoEstadisticas"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:visibility="invisible">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/stats_macros_titulo"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Label"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
-
-                    <FrameLayout
+                    <!-- Las cuatro cifras, 2 × 2, en una sola tarjeta. TalkBack lee cada fila entera. -->
+                    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                        android:id="@+id/cardKpi"
+                        style="@style/Widget.GymProFit.Card.Cristal"
                         android:layout_width="match_parent"
-                        android:layout_height="240dp"
-                        android:layout_marginTop="8dp">
-
-                        <com.github.mikephil.charting.charts.PieChart
-                            android:id="@+id/chartMacros"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/tvMacrosVacia"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="@string/nutricion_grafica_vacia"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="@dimen/text_body"
-                            android:gravity="center"
-                            android:visibility="gone" />
-
-                    </FrameLayout>
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Heatmap de adherencia (una celda por día, coloreada según el objetivo) -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/stats_adherencia_titulo"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Label"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
-
-                    <GridLayout
-                        android:id="@+id/gridHeatmap"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:columnCount="7" />
-
-                    <!-- Leyenda -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
                         android:layout_marginTop="12dp">
 
-                        <View android:id="@+id/legNone" android:layout_width="18dp" android:layout_height="18dp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp" android:layout_marginEnd="14dp"
-                            android:text="@string/heatmap_sin_datos" android:textSize="@dimen/text_label"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_cristal"
+                            android:orientation="vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="16dp"
+                            android:paddingBottom="16dp">
 
-                        <View android:id="@+id/legOff" android:layout_width="18dp" android:layout_height="18dp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp" android:layout_marginEnd="14dp"
-                            android:text="@string/heatmap_fuera" android:textSize="@dimen/text_label"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                            <es.pmdm.gymprofit.ui.widget.FilaCifras
+                                android:id="@+id/filaKpiArriba"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:focusable="true"
+                                android:importantForAccessibility="yes"
+                                android:orientation="horizontal">
 
-                        <View android:id="@+id/legOn" android:layout_width="18dp" android:layout_height="18dp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:text="@string/heatmap_objetivo" android:textSize="@dimen/text_label"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                                <include
+                                    android:id="@+id/kpiMedia"
+                                    layout="@layout/item_cifra_plana" />
 
-                    </LinearLayout>
+                                <include
+                                    android:id="@+id/kpiDias"
+                                    layout="@layout/item_cifra_plana" />
+                            </es.pmdm.gymprofit.ui.widget.FilaCifras>
 
+                            <es.pmdm.gymprofit.ui.widget.FilaCifras
+                                android:id="@+id/filaKpiAbajo"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="16dp"
+                                android:focusable="true"
+                                android:importantForAccessibility="yes"
+                                android:orientation="horizontal">
+
+                                <include
+                                    android:id="@+id/kpiObjetivo"
+                                    layout="@layout/item_cifra_plana" />
+
+                                <include
+                                    android:id="@+id/kpiAdherencia"
+                                    layout="@layout/item_cifra_plana" />
+                            </es.pmdm.gymprofit.ui.widget.FilaCifras>
+                        </LinearLayout>
+                    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                    <!-- Gráfica de barras kcal/día -->
+                    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                        style="@style/Widget.GymProFit.Card.Cristal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_cristal"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                style="@style/Widget.GymProFit.Seccion.Cristal"
+                                android:layout_width="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:text="@string/nutricion_grafica_kcal"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Label"
+                                tools:targetApi="28" />
+
+                            <FrameLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="200dp"
+                                android:layout_marginTop="8dp">
+
+                                <com.github.mikephil.charting.charts.BarChart
+                                    android:id="@+id/chartKcal"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent" />
+
+                                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                    android:id="@+id/tvVacia"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:text="@string/nutricion_grafica_vacia"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:textSize="@dimen/text_body"
+                                    android:visibility="gone" />
+                            </FrameLayout>
+                        </LinearLayout>
+                    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                    <!-- Donut de reparto de macros del periodo -->
+                    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                        style="@style/Widget.GymProFit.Card.Cristal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_cristal"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                style="@style/Widget.GymProFit.Seccion.Cristal"
+                                android:layout_width="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:text="@string/stats_macros_titulo"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Label"
+                                tools:targetApi="28" />
+
+                            <FrameLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="240dp"
+                                android:layout_marginTop="8dp">
+
+                                <com.github.mikephil.charting.charts.PieChart
+                                    android:id="@+id/chartMacros"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent" />
+
+                                <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                    android:id="@+id/tvMacrosVacia"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:text="@string/nutricion_grafica_vacia"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:textSize="@dimen/text_body"
+                                    android:visibility="gone" />
+                            </FrameLayout>
+                        </LinearLayout>
+                    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
+
+                    <!-- Mapa de adherencia (una celda por día) -->
+                    <es.pmdm.gymprofit.ui.cristal.TarjetaCristal
+                        style="@style/Widget.GymProFit.Card.Cristal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_cristal"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                style="@style/Widget.GymProFit.Seccion.Cristal"
+                                android:layout_width="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:text="@string/stats_adherencia_titulo"
+                                android:textAppearance="@style/TextAppearance.GymProFit.Label"
+                                tools:targetApi="28" />
+
+                            <GridLayout
+                                android:id="@+id/gridHeatmap"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:columnCount="7" />
+
+                            <!-- Leyenda: si las tres no caben en una línea, bajan enteras. -->
+                            <es.pmdm.gymprofit.ui.widget.FilaAtajos
+                                android:id="@+id/leyendaMapa"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp">
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:paddingEnd="6dp">
+
+                                    <View
+                                        android:id="@+id/legNone"
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp" />
+
+                                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="6dp"
+                                        android:text="@string/heatmap_sin_datos"
+                                        android:textColor="?attr/colorOnSurfaceVariant"
+                                        android:textSize="@dimen/text_label" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:id="@+id/leyendaFuera"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:paddingEnd="6dp">
+
+                                    <View
+                                        android:id="@+id/legOff"
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp" />
+
+                                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="6dp"
+                                        android:text="@string/heatmap_fuera"
+                                        android:textColor="?attr/colorOnSurfaceVariant"
+                                        android:textSize="@dimen/text_label" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <View
+                                        android:id="@+id/legOn"
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp" />
+
+                                    <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="6dp"
+                                        android:text="@string/heatmap_objetivo"
+                                        android:textColor="?attr/colorOnSurfaceVariant"
+                                        android:textSize="@dimen/text_label" />
+                                </LinearLayout>
+                            </es.pmdm.gymprofit.ui.widget.FilaAtajos>
+                        </LinearLayout>
+                    </es.pmdm.gymprofit.ui.cristal.TarjetaCristal>
                 </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
             </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
 
-        </LinearLayout>
-
-    </ScrollView>
-
+        <!-- Lo que se desplaza se desvanece antes de la cabecera. -->
+        <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+            android:id="@+id/veloCabecera"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/borde_sistema_desvanecido"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
 </LinearLayout>

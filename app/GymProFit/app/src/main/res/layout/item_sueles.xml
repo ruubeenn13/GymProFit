@@ -26,6 +26,7 @@
         <ImageView
             android:id="@+id/ivIconoSueles"
             style="@style/Widget.GymProFit.Fila.Icono"
+            android:background="@drawable/bg_icono_cristal"
             app:tint="?attr/colorOnSurfaceVariant" />
 
         <LinearLayout
@@ -39,17 +40,16 @@
             android:focusable="true"
             android:orientation="vertical">
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 android:id="@+id/tvNombreSueles"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
                 android:importantForAccessibility="no"
-                android:maxLines="2"
+                android:maxLines="3"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_fila" />
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 android:id="@+id/tvCantidadSueles"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -59,14 +59,15 @@
                 android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
-        <!-- El «+»: un círculo de 44 en una zona de 48, como en Añadir. -->
+        <!-- El «+»: un círculo de 44 en una zona de 48, como en Añadir; sobre cristal, translúcido. -->
         <FrameLayout
             android:id="@+id/btnMasSueles"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="@dimen/espacio_8"
             android:background="@drawable/bg_mas_fila"
-            android:backgroundTint="@color/gp_surface_2"
+            android:backgroundTint="@color/gp_cristal_boton"
+            android:foreground="@drawable/bg_mas_canto"
             android:clickable="true"
             android:focusable="true">
 
@@ -84,5 +85,6 @@
     <!-- Hasta el texto, 70 dp (GP-225): antes, de lado a lado. -->
     <View
         android:id="@+id/rayaSueles"
-        style="@style/Widget.GymProFit.Separador" />
+        style="@style/Widget.GymProFit.Separador"
+        android:background="@color/gp_cristal_divisor" />
 </LinearLayout>

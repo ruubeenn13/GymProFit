@@ -61,16 +61,20 @@ public class PulidoTest {
     public void elBuscadorUsaSusMedidas() throws IOException {
         String a = leer(RES.resolve("layout/activity_anadir_alimento.xml"));
         assertFalse("sin el radio a mano", a.contains("boxCornerRadiusTopStart=\"26dp\""));
-        assertEquals(4, cuenta(a, "=\"@dimen/buscador_radio\""));
+        // Desde GP-285 (lote 3b-1) el buscador de Añadir es una píldora de cristal: el radio sale de
+        // su dibujo (campo y campo con foco), no de un TextInputLayout.
+        assertEquals(2, cuenta(leer(RES.resolve("drawable/bg_cristal_busqueda.xml")), "=\"@dimen/buscador_radio\""));
         assertTrue(a.contains("android:minHeight=\"@dimen/buscador_alto\""));
         assertTrue(leer(RES.resolve("layout/activity_ejercicios.xml")).contains("android:layout_height=\"@dimen/buscador_alto\""));
-        assertTrue(leer(RES.resolve("drawable/bg_buscador_pildora.xml")).contains("@dimen/buscador_radio"));
+        assertTrue(leer(RES.resolve("drawable/bg_campo_en_cristal.xml")).contains("@dimen/buscador_radio"));
     }
 
     @Test
     public void laInsigniaTieneSuToken() throws IOException {
         assertTrue(leer(RES.resolve("values/colors.xml")).contains("<color name=\"gp_revisado\">"));
-        assertTrue(leer(RES.resolve("layout/activity_ficha_alimento.xml")).contains("app:tint=\"@color/gp_revisado\""));
+        assertTrue(leer(RES.resolve("layout/activity_ficha_alimento.xml")).contains("app:tint=\"@color/gp_cristal_proteinas_texto\""));
+        // Sobre cristal (lote 3b-1) la insignia de la ficha lleva el azul del texto de la proteína
+        // sobre cristal, medido en el peor punto; Insignia sigue con gp_revisado por defecto.
         assertTrue(leer(JAVA.resolve("ui/nutricion/Insignia.java")).contains("R.color.gp_revisado"));
     }
 
@@ -109,9 +113,12 @@ public class PulidoTest {
             assertEquals(t + ": las tres cifras de macros dicen sus gramos", 3,
                     cuenta(m.group(1), t.equals("values") ? "gramos" : "grams"));
         }
-        assertTrue("el corazón con su margen", Pattern.compile(
-                "android:id=\"@\\+id/btnFavoritoFicha\"[^>]*android:layout_marginEnd=\"@dimen/espacio_16\"",
-                Pattern.DOTALL).matcher(leer(RES.resolve("layout/activity_ficha_alimento.xml"))).find());
+        // Sobre cristal (lote 3b-1) la cabecera lleva su propio margen de 16 dp y el corazón es el
+        // círculo de cristal de las filas.
+        String ficha = leer(RES.resolve("layout/activity_ficha_alimento.xml"));
+        assertTrue("el corazón con su margen", ficha.contains("android:paddingEnd=\"16dp\"")
+                && Pattern.compile("android:id=\"@\\+id/btnFavoritoFicha\"[^>]*android:background=\"@drawable/bg_circulo_cristal\"",
+                Pattern.DOTALL).matcher(ficha).find());
     }
 
     // La capa de foco de Material cambiaba el naranja del botón; el anillo ya lo pone FocoVisible.
@@ -138,7 +145,7 @@ public class PulidoTest {
     public void medidasYLasListasDeVerTodo() throws IOException {
         String m = leer(RES.resolve("layout/fragment_medidas.xml"));
         assertFalse("los chevrones sin alpha", m.contains("android:alpha=\"0.4\""));
-        assertEquals(8, cuenta(m, "app:tint=\"@color/gp_stroke\""));
+        assertEquals(8, cuenta(m, "app:tint=\"?attr/colorOnSurfaceVariant\""));
         for (String l : new String[]{ "fragment_records", "fragment_logros", "fragment_historial" }) {
             assertTrue(l, leer(RES.resolve("layout/" + l + ".xml")).contains("android:paddingStart=\"@dimen/margen_pantalla\""));
         }
@@ -181,12 +188,12 @@ public class PulidoTest {
 
     @Test
     public void primeraPasadaDelRevisorEnNutricion() throws IOException {
-        // El anillo de un día no toca al de al lado: el fondo va 2 dp hacia dentro y la celda sigue
-        // con 2 dp de margen (con 4, en la segunda pasada, bajó a 47 dp de ancho, menos de 48).
+        // El anillo de un día no toca al de al lado: el hueco es del dibujo (4 dp de inset) y la celda
+        // va sin margen, para que toda la tira sea zona táctil (GP-297; TiraDiasZonaTest la mide).
         String dia = leer(RES.resolve("layout/item_dia_semana.xml"));
-        assertTrue(dia.contains("android:layout_marginStart=\"2dp\""));
-        assertTrue(leer(RES.resolve("drawable/bg_dia_elegido.xml")).contains("android:left=\"2dp\" android:right=\"2dp\""));
-        assertTrue(leer(RES.resolve("drawable/bg_dia_pulsable.xml")).contains("android:left=\"2dp\" android:right=\"2dp\""));
+        assertFalse(dia.contains("android:layout_margin"  + "Start"));
+        assertTrue(leer(RES.resolve("drawable/bg_dia_elegido.xml")).contains("android:left=\"4dp\" android:right=\"4dp\""));
+        assertTrue(leer(RES.resolve("drawable/bg_dia_pulsable.xml")).contains("android:left=\"4dp\" android:right=\"4dp\""));
         assertTrue("la capa al pulsar un día, redondeada", leer(JAVA.resolve("ui/fragments/NutricionFragment.java"))
                 .contains("celda.setBackgroundResource(R.drawable.bg_dia_pulsable);"));
         assertTrue(leer(RES.resolve("drawable/bg_dia_pulsable.xml")).contains("@dimen/radio_miniatura"));
@@ -199,7 +206,6 @@ public class PulidoTest {
         assertTrue(en.contains("<string name=\"nutricion_grasas\">Fat</string>"));
         String est = leer(JAVA.resolve("ui/activities/EstadisticasNutricionActivity.java"));
         assertTrue("un solo día no es «entre 379 y 379»", est.contains("R.string.estadisticas_kcal_a11y_igual"));
-        assertTrue(est.contains("RolBoton.aplicar(findViewById(R.id.btnPrev))"));
         assertTrue(leer(JAVA.resolve("ui/activities/AnadirAlimentoActivity.java")).contains("RolBoton.aplicar(etiqueta);"));
         assertTrue(leer(JAVA.resolve("ui/activities/ComidaActivity.java"))
                 .contains("RolBoton.aplicar(tarjeta.findViewById(R.id.btnNoCopiar))"));
@@ -262,8 +268,8 @@ public class PulidoTest {
         // Los chips de Programas, los de la app y no el lavanda de Material.
         String prog = leer(RES.resolve("layout/activity_programas.xml"));
         assertFalse(prog.contains("Widget.Material3.Chip"));
-        // La hoja de seguir programa: el aviso en superficie 2 (su alto, en la segunda pasada).
-        assertTrue(leer(RES.resolve("layout/dialog_seguir_programa.xml")).contains("@drawable/bg_aviso_hoja"));
+        // La hoja de seguir programa: el aviso, en su bloque plano sobre el cristal (GP-285, lote 4a).
+        assertTrue(leer(RES.resolve("layout/dialog_seguir_programa.xml")).contains("@drawable/bg_cristal_en_hoja"));
         // La pista del selector se vuelve a medir con la píldora de ahora.
         assertTrue(leer(JAVA.resolve("ui/widget/SelectorPildora.java")).contains("post(this::requestLayout);"));
         assertTrue("la cola apunta a la cara en Tus datos", leer(RES.resolve("layout/activity_tus_datos.xml"))
@@ -285,9 +291,10 @@ public class PulidoTest {
         assertFalse("un solo entreno no es un récord: sin dorado", ficha.contains("ds.setCircleColor(oro);"));
         assertTrue("sin cambios, Tus datos enseña el objetivo guardado",
                 leer(JAVA.resolve("ui/activities/TusDatosActivity.java")).contains("plan.cifras(hayCambios(), hayAntes)"));
-        assertTrue("«Guardar entreno», en el pie fijo a margen_pantalla", Pattern.compile(
-                "bg_barra_inferior\"[^>]*android:paddingStart=\"@dimen/margen_pantalla\"", Pattern.DOTALL)
-                .matcher(leer(RES.resolve("layout/activity_registrar_sesion.xml"))).find());
+        // Desde GP-285 (lote 4a) el pie es un panel de cristal vivo que flota sobre la lista.
+        String apuntar = leer(RES.resolve("layout/activity_registrar_sesion.xml"));
+        assertTrue("«Guardar entreno», en el pie fijo", apuntar.indexOf("@id/piePantalla") > 0
+                && apuntar.indexOf("@id/piePantalla") < apuntar.indexOf("@+id/btnGuardar\""));
     }
 
     // Revisor en el grupo Progreso (primera pasada).

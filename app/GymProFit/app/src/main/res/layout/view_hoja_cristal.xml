@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  view_hoja_cristal — el armazón de la hoja inferior de cristal vivo (HojaCristal; GP-285, lote 4a).
+  Va por encima de todo el contenido de la pantalla y fuera de su LienzoCristal. Tocar fuera la
+  cierra. El marco es lo que se arrastra: con sus rellenos, el cristal flota a 12 dp de los bordes
+  y de la barra del sistema, como la hoja del «+». Nada recorta la sombra del cristal.
+-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/hojaCristal"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:importantForAccessibility="no"
+    android:soundEffectsEnabled="false">
+
+    <FrameLayout
+        android:id="@+id/marcoHoja"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <es.pmdm.gymprofit.ui.cristal.CristalVivo
+            android:id="@+id/cristalHoja"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cristalGrueso="true"
+            app:cristalRadio="@dimen/radio_protagonista"
+            app:cristalSombra="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="10dp">
+
+                <View
+                    android:layout_width="36dp"
+                    android:layout_height="4dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="@dimen/espacio_8"
+                    android:background="@drawable/bg_asa_hoja"
+                    android:importantForAccessibility="no" />
+
+                <FrameLayout
+                    android:id="@+id/huecoHoja"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </es.pmdm.gymprofit.ui.cristal.CristalVivo>
+    </FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

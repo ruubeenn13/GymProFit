@@ -1,5 +1,7 @@
 package es.pmdm.gymprofit.ui.fragments;
 
+import androidx.core.content.ContextCompat;
+import com.google.android.material.color.MaterialColors;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -34,13 +36,13 @@ import es.pmdm.gymprofit.utils.ChartStyler;
 import es.pmdm.gymprofit.utils.EjeFechas;
 import es.pmdm.gymprofit.utils.PuntosGrafica;
 import es.pmdm.gymprofit.utils.NombreMedida;
-import es.pmdm.gymprofit.utils.InputDialog;
 import es.pmdm.gymprofit.model.medicion.MedicionCorporal;
 import es.pmdm.gymprofit.model.usuario.Usuario;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.MedicionApi;
 import es.pmdm.gymprofit.network.UsuarioApi;
+import es.pmdm.gymprofit.ui.widget.HojaCampo;
 import es.pmdm.gymprofit.utils.FechaUtils;
 import es.pmdm.gymprofit.utils.LoadingDialog;
 import es.pmdm.gymprofit.utils.MedicionHoy;
@@ -398,7 +400,7 @@ public class MedidasFragment extends BaseFragment {
         });
 
         LineDataSet ds = new LineDataSet(entradas, "m");
-        ChartStyler.styleLineDataSet(ds, requireContext());
+        ChartStyler.styleLineDataSet(ds, chartPeso.getContext());
         PuntosGrafica.cuadricula(chartPeso, que);
         // El azul de dato, como «Tu cuerpo»: el naranja es de lo que se pulsa (GP-225).
         int azul = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.gp_linea_peso);
@@ -407,7 +409,7 @@ public class MedidasFragment extends BaseFragment {
         ds.setFillColor(azul);
         ds.setHighLightColor(azul);
         if (que == PuntosGrafica.Que.UN_PUNTO) {
-            PuntosGrafica.unPunto(ds, requireContext(), valorEscrito(metrica, puntos.get(0).y));
+            PuntosGrafica.unPunto(ds, chartPeso.getContext(), valorEscrito(metrica, puntos.get(0).y));
         }
         // El eje en pasos redondos y con los límites en múltiplos del paso (EjeY, lote 12): salían
         // pasos de 0,6 u 0,8 y, con un punto, un eje distinto en cada métrica. Un decimal como
@@ -544,7 +546,17 @@ public class MedidasFragment extends BaseFragment {
                 ? getString(R.string.unidad_cm_decimal, ultimaMedicion.getPiernas()) : anadir);
         tvNotasVal.setText(ultimaMedicion.getNotas() != null && !ultimaMedicion.getNotas().isEmpty()
                 ? ultimaMedicion.getNotas() : anadir);
+        for (TextView v : new TextView[]{ tvPesoVal, tvGrasaVal, tvMusculoVal, tvCinturaVal, tvPechoVal, tvBrazosVal,
+                tvPiernasVal, tvNotasVal }) {
+            colorearValor(v, anadir.contentEquals(v.getText()));
+        }
         nombrarFilas();
+    }
+
+    // «Añadir» es lo que se puede hacer y va en acento; un valor ya apuntado es un dato y no.
+    static void colorearValor(TextView valor, boolean anadir) {
+        valor.setTextColor(anadir ? ContextCompat.getColor(valor.getContext(), R.color.gp_cristal_acento)
+                : MaterialColors.getColor(valor, com.google.android.material.R.attr.colorOnSurface));
     }
 
     // Cada fila con su nombre (GP-227): «Peso, 79,2 kilos» en vez de leer «79,2 kg» letra a letra.
@@ -594,14 +606,14 @@ public class MedidasFragment extends BaseFragment {
         return FechaUtils.localeDeLaApp(requireContext());
     }
 
-    // Diálogo estilizado (InputDialog) para editar un campo numérico y guardarlo.
+    // La hoja (HojaCampo) para editar un campo numérico y guardarlo.
     // Título = nombre del campo; label del campo = instrucción (no se duplica el nombre);
     // la unidad va como sufijo dentro del input.
     private void editarCampoNumerico(String campo, String label, double valorActual) {
         if (ultimaMedicion == null) return;
 
         String inicial = valorActual > 0 ? String.format(FechaUtils.localeDeLaApp(requireContext()), "%.2f", valorActual) : null;
-        InputDialog.numerico(requireActivity(), label, getString(R.string.dialogo_nuevo_valor), inicial, unidadDe(campo), valor -> {
+        HojaCampo.numero(requireActivity(), label, inicial, unidadDe(campo), valor -> {
             if (valor.isEmpty()) {
                 if ("peso".equals(campo)) {
                     UIHelper.mostrarToastError(requireActivity(), getString(R.string.error_campo_requerido));
@@ -612,11 +624,11 @@ public class MedidasFragment extends BaseFragment {
         });
     }
 
-    // Diálogo estilizado (InputDialog) para editar un campo de texto (notas).
+    // La hoja (HojaCampo) para editar un campo de texto (notas).
     private void editarCampoTexto(String campo, String label, String valorActual) {
         if (ultimaMedicion == null) return;
 
-        InputDialog.texto(requireActivity(), label, getString(R.string.dialogo_escribe_nota), valorActual,
+        HojaCampo.texto(requireActivity(), label, valorActual,
                 valor -> patchCampo(campo, valor, true));
     }
 
@@ -709,10 +721,9 @@ public class MedidasFragment extends BaseFragment {
         };
     }
 
-    // Abre el diálogo para registrar la PRIMERA medición (peso) cuando no hay ninguna.
+    // Abre la hoja para registrar la PRIMERA medición (peso) cuando no hay ninguna.
     private void registrarPrimeraMedicion() {
-        InputDialog.numerico(requireActivity(), getString(R.string.perfil_peso),
-                getString(R.string.dialogo_nuevo_valor), null, "kg", valor -> {
+        HojaCampo.numero(requireActivity(), getString(R.string.perfil_peso), null, "kg", valor -> {
             if (valor.isEmpty()) return;
 
             // Misma lectura tolerante a la coma que en patchCampo.

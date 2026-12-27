@@ -6,7 +6,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.GridLayout;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.github.mikephil.charting.charts.BarChart;
@@ -30,6 +29,10 @@ import java.util.Locale;
 import java.util.Map;
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.cristal.FondoAmbiental;
+import es.pmdm.gymprofit.ui.cristal.VeloAmbiente;
+import es.pmdm.gymprofit.ui.cristal.VentanaCristal;
+import es.pmdm.gymprofit.ui.widget.FilaCifras;
 import es.pmdm.gymprofit.ui.widget.SelectorPildora;
 import es.pmdm.gymprofit.model.comida.ResumenDiarioNutricion;
 import es.pmdm.gymprofit.network.ApiCallback;
@@ -41,17 +44,18 @@ import es.pmdm.gymprofit.utils.VistaEstado;
 import es.pmdm.gymprofit.utils.ChartMarker;
 import es.pmdm.gymprofit.utils.ChartStyler;
 import es.pmdm.gymprofit.utils.PreferencesManager;
-import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.color.MaterialColors;
 
 // ============================================================
 // EstadisticasNutricionActivity — pantalla dedicada de estadísticas de nutrición.
 // Descarga el diario de Nutrición llevando aquí el histórico: selector de periodo
 // (semana/mes) con navegación anterior/siguiente, tarjetas KPI (media kcal, días
 // registrados, en objetivo, adherencia) y gráfica de barras de calorías por día.
+// En Liquid Glass desde GP-285, lote 3b-2b: solo cambia cómo se ve.
 // ============================================================
 public class EstadisticasNutricionActivity extends BaseActivity {
 
-    private ImageView btnNext;
+    private View btnNext;
     private TextView tvPeriodo, tvVacia;
     private TextView tvMedia, tvDias, tvObjetivo, tvAdherencia;
     private SelectorPildora chipsPeriodo;
@@ -64,9 +68,9 @@ public class EstadisticasNutricionActivity extends BaseActivity {
     private boolean pintado;
     private GridLayout gridHeatmap;
 
-    // Colores del sistema (GP-228, revisor): los macros con gp_macro_* (antes, hex a fuego con el
-    // naranja de lo pulsable para la proteína); el mapa, «en objetivo» en gp_success y «fuera» en
-    // gp_stroke, neutro (un día fuera no es un fallo, DEC-055); «sin datos», solo el contorno.
+    // Colores del sistema (GP-228, revisor), sobre cristal (GP-285): los macros con los suyos; el
+    // mapa, «en objetivo» en verde y «fuera» en gris neutro (un día fuera no es un fallo, DEC-055);
+    // «sin datos», solo el contorno.
     private int[] coloresMacros;
     private int colorOn, colorOff, colorSinDatos;
 
@@ -108,6 +112,13 @@ public class EstadisticasNutricionActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         prefs = new PreferencesManager(this);
         setContentView(R.layout.activity_estadisticas_nutricion);
+        // El fondo ambiental de Nutrición, en la ventana; lo que se desplaza se desvanece antes de
+        // la cabecera.
+        FondoAmbiental fondo = FondoAmbiental.nutricion(this);
+        getWindow().setBackgroundDrawable(fondo);
+        VentanaCristal.barrasTransparentes(this);
+        ((VeloAmbiente) findViewById(R.id.veloCabecera)).seguir(findViewById(R.id.scrollEstadisticas), fondo,
+                getWindow().getDecorView(), true);
 
         es.pmdm.gymprofit.utils.ResultadoNutricional objetivo = es.pmdm.gymprofit.utils.DiaNutricion.objetivo(prefs);
         conObjetivo = objetivo != null;
@@ -115,29 +126,31 @@ public class EstadisticasNutricionActivity extends BaseActivity {
 
         tvPeriodo    = findViewById(R.id.tvPeriodo);
         tvVacia      = findViewById(R.id.tvVacia);
-        tvMedia      = findViewById(R.id.tvKpiMediaValor);
-        tvDias       = findViewById(R.id.tvKpiDiasValor);
-        tvObjetivo   = findViewById(R.id.tvKpiObjetivoValor);
-        tvAdherencia = findViewById(R.id.tvKpiAdherenciaValor);
-        // Cada fila de cifras, a la altura de su tarjeta más alta (GP-225).
-        es.pmdm.gymprofit.utils.AltoIgual.fila(findViewById(R.id.cardKpiMedia), findViewById(R.id.cardKpiDias));
-        es.pmdm.gymprofit.utils.AltoIgual.fila(findViewById(R.id.cardKpiObjetivo), findViewById(R.id.cardKpiAdherencia));
+        tvMedia      = cifra(findViewById(R.id.kpiMedia), R.string.stats_kpi_media);
+        tvDias       = cifra(findViewById(R.id.kpiDias), R.string.stats_kpi_dias);
+        tvObjetivo   = cifra(findViewById(R.id.kpiObjetivo), R.string.stats_kpi_objetivo);
+        tvAdherencia = cifra(findViewById(R.id.kpiAdherencia), R.string.stats_kpi_adherencia);
         chipsPeriodo = findViewById(R.id.chipsPeriodo);
         chartKcal    = findViewById(R.id.chartKcal);
         chartMacros  = findViewById(R.id.chartMacros);
+        // Con letra grande la leyenda se comía la tarta (quedaba diminuta y «10401 g» se partía en
+        // su centro): la caja crece con la letra.
+        float letra = getResources().getConfiguration().fontScale;
+        if (letra > 1f) {
+            View caja = (View) chartMacros.getParent();
+            caja.getLayoutParams().height += Math.round((letra - 1f) * 200f
+                    * getResources().getDisplayMetrics().density);
+        }
         tvMacrosVacia = findViewById(R.id.tvMacrosVacia);
         estado = new VistaEstado(findViewById(R.id.estadoEstadisticas));
         contenido = findViewById(R.id.contenidoEstadisticas);
         gridHeatmap  = findViewById(R.id.gridHeatmap);
         btnNext      = findViewById(R.id.btnNext);
-        // Son ImageView pulsables: TalkBack los anuncia como botón (revisor, GP-225).
-        es.pmdm.gymprofit.utils.RolBoton.aplicar(findViewById(R.id.btnPrev));
-        es.pmdm.gymprofit.utils.RolBoton.aplicar(btnNext);
 
-        coloresMacros = new int[]{ ContextCompat.getColor(this, R.color.gp_macro_proteinas),
-                ContextCompat.getColor(this, R.color.gp_macro_carbos), ContextCompat.getColor(this, R.color.gp_macro_grasas) };
-        colorOn = ContextCompat.getColor(this, R.color.gp_success);
-        colorOff = ContextCompat.getColor(this, R.color.gp_stroke);
+        coloresMacros = new int[]{ ContextCompat.getColor(this, R.color.gp_cristal_proteinas),
+                ContextCompat.getColor(this, R.color.gp_cristal_carbos), ContextCompat.getColor(this, R.color.gp_cristal_grasas) };
+        colorOn = ContextCompat.getColor(this, R.color.gp_cristal_exito);
+        colorOff = ContextCompat.getColor(this, R.color.gp_cristal_barra_tenue);
         colorSinDatos = colorOff;
 
         // Swatches de la leyenda del heatmap.
@@ -148,9 +161,9 @@ public class EstadisticasNutricionActivity extends BaseActivity {
         // distingue solo por el color (revisor, lote 7).
         findViewById(R.id.legOn).setBackground(conCheck(findViewById(R.id.legOn).getBackground(), dp(1)));
         // Sin objetivo no hay «en objetivo» ni «fuera»: la leyenda no aplica.
-        if (!conObjetivo) ((View) findViewById(R.id.legOn).getParent()).setVisibility(View.GONE);
+        if (!conObjetivo) findViewById(R.id.leyendaMapa).setVisibility(View.GONE);
 
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        findViewById(R.id.btnAtrasEstadisticas).setOnClickListener(v -> finish());
 
         // Cambio de periodo (semana/mes): reinicia el desplazamiento al periodo actual.
         chipsPeriodo.setAlElegir(i -> {
@@ -164,6 +177,30 @@ public class EstadisticasNutricionActivity extends BaseActivity {
         btnNext.setOnClickListener(v -> { if (offset > 0) { offset--; cargar(); } });
 
         cargar();
+    }
+
+    // Una de las cuatro cifras: le pone su rótulo, que puede ir en dos líneas, y devuelve su número.
+    static TextView cifra(View celda, int rotulo) {
+        TextView tvRotulo = celda.findViewById(R.id.tvEtiquetaCifra);
+        tvRotulo.setMaxLines(3);
+        tvRotulo.setText(rotulo);
+        return celda.findViewById(R.id.tvValorCifra);
+    }
+
+    // Las dos filas de cifras vuelven a medir sus tamaños y dicen a TalkBack la fila entera.
+    private void decirCifras() {
+        for (int id : new int[]{ R.id.filaKpiArriba, R.id.filaKpiAbajo }) {
+            FilaCifras fila = findViewById(id);
+            StringBuilder frase = new StringBuilder();
+            for (int i = 0; i < fila.getChildCount(); i++) {
+                View celda = fila.getChildAt(i);
+                if (frase.length() > 0) frase.append(". ");
+                frase.append(((TextView) celda.findViewById(R.id.tvEtiquetaCifra)).getText()).append(": ")
+                        .append(((TextView) celda.findViewById(R.id.tvValorCifra)).getText());
+            }
+            fila.setContentDescription(frase);
+            fila.releer();
+        }
     }
 
     // Calcula la ventana [inicio, fin] del periodo actual, actualiza la etiqueta y pide los datos.
@@ -186,7 +223,10 @@ public class EstadisticasNutricionActivity extends BaseActivity {
         String inicioCorta = corta.format(cal.getTime());
         windowStartMillis = cal.getTimeInMillis();
 
-        tvPeriodo.setText(getString(R.string.fecha_rango, inicioCorta, finCorta));
+        // Cada fecha, de una pieza: con letra grande el rango baja por la raya y no entre el día y
+        // su mes.
+        tvPeriodo.setText(getString(R.string.fecha_rango, inicioCorta.replace(' ', '\u00a0'),
+                finCorta.replace(' ', '\u00a0')));
         inicioIso = inicio;
         inicioPeriodo = inicioCorta;
         finPeriodo = finCorta;
@@ -239,6 +279,7 @@ public class EstadisticasNutricionActivity extends BaseActivity {
         tvDias.setText(diasReg > 0 ? nf.format(diasReg) : nada);
         tvObjetivo.setText(conObjetivo && diasReg > 0 ? nf.format(enObjetivo) : nada);
         tvAdherencia.setText(conObjetivo && diasReg > 0 ? getString(R.string.estadisticas_porcentaje, adherencia) : nada);
+        decirCifras();
 
         renderMacros(lista);
         construirHeatmap(lista);
@@ -285,10 +326,11 @@ public class EstadisticasNutricionActivity extends BaseActivity {
         chartKcal.getAxisLeft().removeAllLimitLines();
         LimitLine meta = new LimitLine(objetivoKcal, getString(R.string.nutricion_meta_kcal));
         if (conObjetivo) {
-        meta.setLineColor(getColorTema(androidx.appcompat.R.attr.colorPrimary));
+        // En el gris de las gráficas: en naranja se perdía al cruzar una barra.
+        meta.setLineColor(MaterialColors.getColor(chartKcal, R.attr.gpGraficoTenue));
         meta.setLineWidth(1.4f);
         meta.enableDashedLine(12f, 8f, 0f);
-        meta.setTextColor(getColorTema(com.google.android.material.R.attr.colorOnSurfaceVariant));
+        meta.setTextColor(ContextCompat.getColor(this, R.color.gp_cristal_texto_2));
         meta.setTextSize(ChartStyler.textoSp(this));
         // La etiqueta, bajo la raya y separada de ella: encima, a 1,3 la línea pasaba por la base del
         // texto y, subida, se cortaba por arriba del área de la gráfica (revisor, lote 12).
@@ -304,7 +346,7 @@ public class EstadisticasNutricionActivity extends BaseActivity {
                 dia0 == null ? "" : EjeFechas.etiqueta(dia0 + e.getX(), idioma, patronMarcador)));
 
         BarDataSet ds = new BarDataSet(entradas, "kcal");
-        ChartStyler.styleBarDataSet(ds, this);
+        ChartStyler.styleBarDataSet(ds, chartKcal.getContext());
         BarData data = new BarData(ds);
         data.setBarWidth(0.6f);
         // El eje empieza en 0 y llega al objetivo: desde el mínimo, 139 kcal parecían diez veces 135 y la
@@ -412,7 +454,7 @@ public class EstadisticasNutricionActivity extends BaseActivity {
             int color;
             if (kcal == null) { color = colorSinDatos; sinDatos++; }
             // Sin objetivo (GP-103), un día con comidas es solo eso: registrado.
-            else if (!conObjetivo) { color = getColorTema(com.google.android.material.R.attr.colorOnSurfaceVariant); enObjetivo++; }
+            else if (!conObjetivo) { color = ContextCompat.getColor(this, R.color.gp_cristal_texto_2); enObjetivo++; }
             else if (Math.abs(kcal - objetivoKcal) <= margen) { color = colorOn; enObjetivo++; }
             else { color = colorOff; fuera++; }
 
@@ -446,14 +488,14 @@ public class EstadisticasNutricionActivity extends BaseActivity {
         return bg;
     }
 
-    // El fondo con el check encima, centrado y con aire, en el color de la superficie: sobre el
-    // verde de gp_success pasa 3:1 en los dos temas.
+    // El fondo con el check encima, centrado y con aire, en el color base del fondo ambiental:
+    // sobre el verde pasa 3:1 en los dos temas (ContrasteCristalTest).
     private android.graphics.drawable.Drawable conCheck(android.graphics.drawable.Drawable fondo, float aire) {
         android.graphics.drawable.Drawable check = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_ms_check);
         if (check == null) return fondo;
         check = androidx.core.graphics.drawable.DrawableCompat.wrap(check.mutate());
         androidx.core.graphics.drawable.DrawableCompat.setTint(check,
-                getColorTema(com.google.android.material.R.attr.colorSurface));
+                ContextCompat.getColor(this, R.color.gp_ambiente_base));
         android.graphics.drawable.LayerDrawable capas =
                 new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{fondo, check});
         int a = Math.round(aire);
@@ -471,12 +513,5 @@ public class EstadisticasNutricionActivity extends BaseActivity {
 
     private float dp(float v) {
         return v * getResources().getDisplayMetrics().density;
-    }
-
-    // Resuelve un color del tema.
-    private int getColorTema(int attrRes) {
-        android.util.TypedValue tv = new android.util.TypedValue();
-        getTheme().resolveAttribute(attrRes, tv, true);
-        return tv.data;
     }
 }

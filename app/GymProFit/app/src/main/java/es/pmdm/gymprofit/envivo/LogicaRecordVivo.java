@@ -28,6 +28,9 @@ import es.pmdm.gymprofit.utils.Numeros;
 // Y la de la decisión 4 de la firma visual: una sola celebración por ejercicio y sesión.
 // Que Ejercicio.recordSerieId esté puesto ya es haberla celebrado, y sobrevive a matar la
 // app porque va en el fichero de la sesión.
+// Qué fila es el récord no sale de ahí sino de lo que dicen las series ahora (serieRecord,
+// GP-293): corregir los kilos de una serie marcada le quita o le devuelve el récord, sin
+// volver a celebrarlo.
 //
 // Lógica pura, sin Android: se prueba con LogicaRecordVivoTest.
 // ============================================================
@@ -75,33 +78,63 @@ public final class LogicaRecordVivo {
 
     /**
      * La serie marcada acaba de batir la mejor marca del ejercicio: devuelve la marca nueva
-     * y deja puesto que ya se celebró. Null si no es récord o si este ejercicio ya celebró
-     * el suyo en esta sesión.
+     * y deja puesto que ya se celebró. Null si no es récord, si no es la mejor de hoy (otra
+     * corregida después de marcarla ya la supera: GP-293) o si este ejercicio ya celebró el
+     * suyo en esta sesión.
      */
     @Nullable
     public static SesionEnCurso.Marca alMarcar(@NonNull SesionEnCurso.Ejercicio e, long serieId) {
         if (e.recordSerieId != null || !e.marcaCargada || e.marca == null) return null;
+        Long record = serieRecord(e);
+        if (record == null || record != serieId) return null;
         for (SesionEnCurso.Serie s : e.series) {
-            if (s.id != serieId || !s.hecha) continue;
-            SesionEnCurso.Marca m = deSerie(e, s);
-            if (m == null || !supera(m, e.marca)) return null;
+            if (s.id != serieId) continue;
             e.recordSerieId = serieId;
-            return m;
+            return deSerie(e, s);
         }
         return null;
     }
 
-    // La mejor serie hecha hoy del tipo dado.
+    /**
+     * La serie que es el récord de hoy, con lo que dice ahora (GP-293): la mejor serie hecha
+     * que bate la marca de siempre; a igualdad, la primera, porque igualar no es récord.
+     * Es la misma que enseña «Tu récord» y la que la API dará en el resumen. Null si
+     * ninguna la bate o si el ejercicio no tiene historial.
+     *
+     * <p>No depende de {@code recordSerieId}: eso solo dice que ya se celebró. Bajar los
+     * kilos o las repeticiones le quita el récord a la fila, y subirlos se lo devuelve.
+     */
     @Nullable
-    private static SesionEnCurso.Marca mejorDeHoy(SesionEnCurso.Ejercicio e, String tipo) {
-        SesionEnCurso.Marca mejor = null;
+    public static Long serieRecord(@NonNull SesionEnCurso.Ejercicio e) {
+        if (e.marca == null) return null;
+        SesionEnCurso.Serie mejor = mejorSerieDeHoy(e, e.marca.tipo);
+        if (mejor == null) return null;
+        SesionEnCurso.Marca m = deSerie(e, mejor);
+        return m != null && supera(m, e.marca) ? mejor.id : null;
+    }
+
+    // La mejor serie hecha hoy del tipo dado; a igualdad, la primera.
+    @Nullable
+    private static SesionEnCurso.Serie mejorSerieDeHoy(SesionEnCurso.Ejercicio e, String tipo) {
+        SesionEnCurso.Serie mejor = null;
+        SesionEnCurso.Marca mejorMarca = null;
         for (SesionEnCurso.Serie s : e.series) {
             if (!s.hecha) continue;
             SesionEnCurso.Marca m = deSerie(e, s);
             if (m == null || !tipo.equals(m.tipo)) continue;
-            if (mejor == null || supera(m, mejor)) mejor = m;
+            if (mejorMarca == null || supera(m, mejorMarca)) {
+                mejor = s;
+                mejorMarca = m;
+            }
         }
         return mejor;
+    }
+
+    // La marca de la mejor serie hecha hoy del tipo dado.
+    @Nullable
+    private static SesionEnCurso.Marca mejorDeHoy(SesionEnCurso.Ejercicio e, String tipo) {
+        SesionEnCurso.Serie mejor = mejorSerieDeHoy(e, tipo);
+        return mejor != null ? deSerie(e, mejor) : null;
     }
 
     /**

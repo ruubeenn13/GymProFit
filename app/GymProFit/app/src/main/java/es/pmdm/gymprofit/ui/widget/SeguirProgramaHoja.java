@@ -18,8 +18,6 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.FragmentActivity;
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -74,15 +72,12 @@ public final class SeguirProgramaHoja {
     public static void mostrar(FragmentActivity act, String codigo, String nombre,
                                @Nullable ProgramaQueSigue seguido, Runnable alSeguir) {
         ProgramaApi api = ApiClient.service(ProgramaApi.class);
-        BottomSheetDialog hoja = new BottomSheetDialog(act);
-        View raiz = LayoutInflater.from(act).inflate(R.layout.dialog_seguir_programa, null, false);
-        hoja.setContentView(raiz);
+        HojaCristal hoja = new HojaCristal(act);
+        View raiz = hoja.ponerContenido(R.layout.dialog_seguir_programa);
         // Con un alto mínimo del 85 % de la ventana: al elegir otros minutos la vista previa cambia de
         // alto y, ajustada a su contenido, la hoja crecía hacia arriba y el selector se movía bajo el
         // dedo (revisor, GP-225). Así sube desde abajo, con sus esquinas, y no cambia de alto.
         raiz.setMinimumHeight(Math.round(act.getResources().getDisplayMetrics().heightPixels * 0.85f));
-        hoja.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
-        hoja.getBehavior().setSkipCollapsed(true);
 
         boolean mismo = seguido != null && seguido.getPrograma() != null
                 && codigo.equals(seguido.getPrograma().getCodigo());
@@ -122,14 +117,14 @@ public final class SeguirProgramaHoja {
             boton.setEnabled(false);
             api.vistaPrevia(codigo, minutos).enqueue(new ApiCallback<VistaPrevia>() {
                 @Override public void onOk(VistaPrevia vista) {
-                    if (esta != pedida[0] || !hoja.isShowing()) return;
+                    if (esta != pedida[0] || !hoja.abierta()) return;
                     estado.oculto();
                     pintarVista(act, raiz, vista, minutos);
                     pintarAviso(act, raiz, mismo, seguido, vista);
                     boton.setEnabled(true);
                 }
                 @Override public void onFail(int code, String message) {
-                    if (esta != pedida[0] || !hoja.isShowing()) return;
+                    if (esta != pedida[0] || !hoja.abierta()) return;
                     estado.error(VistaEstado.mensaje(act, R.string.seguir_error_vista, code, message), cargar[0]);
                 }
             });
@@ -147,7 +142,7 @@ public final class SeguirProgramaHoja {
             api.seguir(codigo, cuerpo).enqueue(new ApiCallback<Void>() {
                 @Override public void onOk(Void body) {
                     LoadingDialog.hide(act);
-                    hoja.dismiss();
+                    hoja.cerrar();
                     UIHelper.mostrarToastExito(act, act.getString(R.string.seguir_hecho, nombre));
                     alSeguir.run();
                 }
@@ -159,7 +154,7 @@ public final class SeguirProgramaHoja {
             });
         });
 
-        hoja.show();
+        hoja.mostrar();
         cargar[0].run();
     }
 
@@ -174,7 +169,7 @@ public final class SeguirProgramaHoja {
         android.graphics.Typeface barlow = ResourcesCompat.getFont(act, R.font.barlow_semibold);
         if (barlow != null) s.setSpan(new FuenteSpan(barlow), desde, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         if (destacar) {
-            s.setSpan(new ForegroundColorSpan(ContextCompat.getColor(act, R.color.gp_on_primary_container)),
+            s.setSpan(new ForegroundColorSpan(ContextCompat.getColor(act, R.color.gp_cristal_acento)),
                     desde, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return s;
@@ -248,7 +243,7 @@ public final class SeguirProgramaHoja {
 
         LinearLayout lista = raiz.findViewById(R.id.listaVistaPrevia);
         lista.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(act);
+        LayoutInflater inflater = LayoutInflater.from(lista.getContext());
         List<View> tarjetas = new ArrayList<>();
         if (vista.getRutinas() != null) {
             for (VistaPrevia.Rutina r : vista.getRutinas()) {
@@ -284,7 +279,7 @@ public final class SeguirProgramaHoja {
         String cifra = String.valueOf(r.getDuracionMinutos());
         SpannableString min = new SpannableString(act.getString(R.string.duracion_min, r.getDuracionMinutos()));
         min.setSpan(new RelativeSizeSpan(MIN_RUTINA), cifra.length(), min.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        min.setSpan(new ForegroundColorSpan(ContextCompat.getColor(act, R.color.gp_text_secondary)),
+        min.setSpan(new ForegroundColorSpan(ContextCompat.getColor(act, R.color.gp_cristal_texto_2)),
                 cifra.length(), min.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         // « min» en Barlow 500, no en la condensada de la cifra (Two Widths Rule, como el «kg»).
         android.graphics.Typeface barlow = ResourcesCompat.getFont(act, R.font.barlow_medium);
@@ -299,7 +294,7 @@ public final class SeguirProgramaHoja {
                 nombre, t.minutos(r.getDuracionMinutos()), linea));
 
         LinearLayout ejercicios = tarjeta.findViewById(R.id.listaVistaEjercicios);
-        LayoutInflater inflater = LayoutInflater.from(act);
+        LayoutInflater inflater = LayoutInflater.from(ejercicios.getContext());
         if (r.getEjercicios() != null) {
             for (RutinaEjercicio e : r.getEjercicios()) {
                 ejercicios.addView(filaEjercicio(act, inflater, ejercicios, e.getNombreEjercicio(),
@@ -340,8 +335,8 @@ public final class SeguirProgramaHoja {
         if (!queda) {
             ImageView icono = fila.findViewById(R.id.ivVistaEjercicio);
             icono.setImageResource(R.drawable.ic_ms_close);
-            icono.setImageTintList(ContextCompat.getColorStateList(act, R.color.gp_text_secondary));
-            tvNombre.setTextColor(ContextCompat.getColor(act, R.color.gp_text_secondary));
+            icono.setImageTintList(ContextCompat.getColorStateList(act, R.color.gp_cristal_texto_2));
+            tvNombre.setTextColor(ContextCompat.getColor(act, R.color.gp_cristal_texto_2));
             tvNombre.setPaintFlags(tvNombre.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         }
         fila.setContentDescription(act.getString(R.string.seguir_ejercicio_a11y, n, pauta));
