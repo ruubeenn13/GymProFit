@@ -30,7 +30,8 @@ import java.util.stream.Stream;
 //   escritorio y el 90 % en móvil; y cada cifra es una columna de cuentakilómetros.
 // · La luz son los brillos de la app: una capa por escena con sus degradados pintados una vez,
 //   que el movimiento solo funde. Ningún módulo de movimiento escribe un degradado.
-// · La lente (DEC-071) lleva otra copia del mismo reloj, ampliada, y solo se mueve con transform.
+// · La lente (DEC-071) lleva otra copia del mismo reloj y solo se mueve con transform. Quieta no
+//   amplía, para no cortar ninguna cifra; amplía al moverse.
 // · Sin JavaScript (o con movimiento reducido) cada escena está completa: el récord, la marca
 //   tachada y todas las frases están en el HTML, fuera de la interfaz decorativa.
 // · El cursor propio deja el del sistema en los enlaces, los botones y los campos.
@@ -42,7 +43,7 @@ public class UnDiaImpactoWebTest {
     @Test
     public void elRelojOcupaDel55Al70PorCientoEnEscritorioYEl90EnMovil() throws IOException {
         String css = css();
-        Matcher m = Pattern.compile("--reloj-ancho:\\s*([0-9.]+)vw").matcher(css);
+        Matcher m = Pattern.compile("--reloj-ancho:\\s*min\\(([0-9.]+)vw").matcher(css);
         List<Double> anchos = new ArrayList<>();
         while (m.find()) anchos.add(Double.parseDouble(m.group(1)));
         assertTrue("un-dia.css no fija --reloj-ancho en vw", !anchos.isEmpty());
@@ -83,7 +84,7 @@ public class UnDiaImpactoWebTest {
     }
 
     @Test
-    public void laLenteEnsenaElMismoRelojAmpliadoYSoloConTransform() throws IOException {
+    public void laLenteEnsenaElMismoRelojQuietaSinCortarYSoloConTransform() throws IOException {
         Matcher reloj = Pattern.compile("<div class=\"reloj-gigante [^\"]*\" aria-hidden=\"true\">(.*?)</div>", Pattern.DOTALL).matcher(pagina());
         int relojes = 0;
         while (reloj.find()) {
@@ -98,8 +99,10 @@ public class UnDiaImpactoWebTest {
         String css = css();
         Matcher aumento = Pattern.compile("--aumento:\\s*([0-9.]+)").matcher(css);
         assertTrue("la lente no dice cuánto amplía", aumento.find());
-        assertTrue("la lente tiene que ampliar", Double.parseDouble(aumento.group(1)) > 1.03);
-        Matcher lente = Pattern.compile("\\.lente(?:-copia)? \\{([^}]*)\\}").matcher(css);
+        assertEquals("quieta, la lente no amplía: cortaría las cifras", 1.0, Double.parseDouble(aumento.group(1)), 0.001);
+        Matcher despierta = Pattern.compile("DESPIERTA = ([0-9.]+)").matcher(leer(WebDist.web().resolve("src/movimiento/lente.js")));
+        assertTrue("la lente tiene que ampliar al moverse", despierta.find() && Double.parseDouble(despierta.group(1)) > 0.03);
+        Matcher lente = Pattern.compile("(?m)^\\.lente(?:-copia)? \\{([^}]*)\\}").matcher(css);
         int reglas = 0;
         while (lente.find()) {
             reglas++;
@@ -113,19 +116,33 @@ public class UnDiaImpactoWebTest {
     public void sinJavaScriptElRecordYLasFrasesEstanEnElHtml() throws IOException {
         String html = pagina();
         JsonObject sesion = datos().getAsJsonObject("sesion");
-        int figura = html.indexOf("<figure class=\"movil");
-        int fin = html.indexOf("</figure>", figura);
-        String fuera = html.substring(0, Math.max(0, figura)) + html.substring(Math.max(0, fin));
+        String fuera = html.replaceAll("(?s)<figure class=\"movil.*?</figure>", "");
+        assertTrue("no se encuentra la interfaz", fuera.length() < html.length());
         String marca = sesion.get("aviso").getAsString().replace("¡Récord! ", "").replace(" ", " ");
         assertTrue("la marca nueva («" + marca + "») tiene que leerse fuera de la interfaz",
                 texto(fuera).contains(marca));
-        String antes = sesion.get("avisoAntes").getAsString().replace(" ", " ");
-        Matcher tachada = Pattern.compile("<s[ >][^<]*" + Pattern.quote(antes))
-                .matcher(fuera.replace("&nbsp;", " ").replace(" ", " "));
+        // El tachado va solo sobre la marca, no sobre «Tu mejor marca era».
+        String antes = sesion.get("marcaAntes").getAsString().replace(" ", " ");
+        Matcher tachada = Pattern.compile("<s(?:\\s[^>]*)?>([^<]*)</s>").matcher(fuera.replace("&nbsp;", " ").replace(" ", " "));
         assertTrue("la marca de antes va tachada con <s> en el HTML", tachada.find());
+        assertEquals("se tacha algo más que la marca de antes", antes, tachada.group(1));
         Matcher frases = Pattern.compile("<ol class=\"frases\"[^>]*>(.*?)</ol>", Pattern.DOTALL).matcher(html);
         assertTrue("las frases de la escena van en una lista", frases.find());
         assertTrue("faltan frases: cada paso de la sesión tiene la suya", cuenta(frases.group(1), "<li") >= 6);
+    }
+
+    @Test
+    public void lasAlturasSonLasDefinitivasYNadaQuedaDeLaPersiana() throws IOException {
+        String css = css();
+        assertFalse("la persiana se quitó", Pattern.compile("persiana|lama").matcher(css).find());
+        assertTrue("la pista fija su alto en el CSS", Pattern.compile("\\.pista \\{[^}]*grid-template: 830svh").matcher(css).find());
+        assertTrue("las escenas se fijan con sticky", Pattern.compile("\\.escenario, \\.entreno \\{[^}]*position: sticky").matcher(css).find());
+        for (Path js : movimiento()) {
+            assertFalse(js.getFileName() + " cambia el alto de la página",
+                    Pattern.compile("style\\.(height|minHeight|paddingTop|marginTop)|\\b(minHeight|paddingBottom)\\s*:").matcher(leer(js)).find());
+        }
+        String inicio = leer(WebDist.web().resolve("src/movimiento/inicio.js"));
+        assertTrue("lo diferido tiene 8 s para llegar", inicio.contains("LIMITE = 8000") && inicio.contains("Promise.race"));
     }
 
     @Test

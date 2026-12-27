@@ -1,5 +1,6 @@
 package es.pmdm.gymprofit.ui;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -70,7 +71,12 @@ public class UnDiaClsWebTest {
         String html = leer(WebDist.dist().resolve("un-dia.html"));
         Matcher m = Pattern.compile("class=\"number cab-vol\"[^>]*style=\"--cifras: ?(\\d+)\"[^>]*>([^<]+)<").matcher(html);
         assertTrue("el volumen no lleva --cifras", m.find());
-        assertTrue("--cifras no es el largo de la cifra final", Integer.parseInt(m.group(1)) == m.group(2).length());
+        // El móvil del escenario empieza en 0: lo que reserva es lo que mide el volumen al acabar.
+        Matcher json = Pattern.compile("\"volumen\":\\s*\"([^\"]+)\"").matcher(leer(WebDist.web().resolve("src/datos/dia-ejemplo.json")));
+        int largo = 0;
+        while (json.find()) largo = Math.max(largo, json.group(1).length());
+        assertTrue("la cabecera tiene que empezar a cero", m.group(2).equals("0"));
+        assertEquals("--cifras no es el largo de la cifra final", largo, Integer.parseInt(m.group(1)));
         String css = hojas().stream().map(UnDiaClsWebTest::leerSinFallo).collect(Collectors.joining());
         assertTrue("el volumen no reserva su ancho",
                 Pattern.compile("\\.cab-vol[^{]*\\{[^}]*min-width:\\s*calc\\(var\\(--cifras\\)").matcher(css).find());

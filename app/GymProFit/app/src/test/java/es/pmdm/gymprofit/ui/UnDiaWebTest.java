@@ -39,6 +39,8 @@ import es.pmdm.gymprofit.model.record.Record;
 //   en dia-ejemplo.json.
 // · El récord con la regla de la app, no con una suposición: las series se pasan por
 //   LogicaRecordVivo.supera y alMarcar, y el récord tiene que caer en la serie 3.
+// · La hora del récord es la del inicio más el tiempo de su serie, y cada escena enseña su
+//   momento: a las 19:00 la serie 1 está por hacer y no hay rastro del récord.
 // · Las cargas de «Hoy toca» son creíbles: cada ejercicio con la suya, y las elevaciones
 //   laterales (mancuernas, aislamiento) muy por debajo de un básico con barra.
 // · El presupuesto de JS, medido en gzip sobre dist (DEC-069): inicial ≤ 6 KB (el objetivo;
@@ -105,6 +107,62 @@ public class UnDiaWebTest {
             if (celebra) record = n;
         }
         assertEquals("el récord tiene que caer en la serie 3", 3, record);
+    }
+
+    @Test
+    public void lasHorasDeLaSesionSalenDelInicioYDelTiempoDeCadaSerie() throws IOException {
+        JsonObject horas = datos().getAsJsonObject("horas");
+        int inicio = segundos(horas.get("entreno").getAsString() + ":00");
+        String record = null;
+        for (JsonElement el : datos().getAsJsonObject("sesion").getAsJsonArray("series")) {
+            JsonObject s = el.getAsJsonObject();
+            int t = inicio + segundos("0:" + s.get("tiempo").getAsString());
+            String hora = String.format("%02d:%02d", t / 3600, t % 3600 / 60);
+            assertEquals("la hora de la serie de " + s.get("tiempo").getAsString(), hora, s.get("hora").getAsString());
+            if (s.get("record").getAsBoolean()) record = hora;
+        }
+        assertEquals("la hora del récord", record, horas.get("record").getAsString());
+        assertTrue("la página no dice la hora del récord", pagina().contains("data-hora=\"" + record + "\""));
+        assertFalse("queda la hora escrita a mano", pagina().contains("19:40"));
+    }
+
+    @Test
+    public void cadaEscenaEnsenaSuMomento() throws IOException {
+        String html = pagina();
+        JsonObject horas = datos().getAsJsonObject("horas");
+        List<String> moviles = new java.util.ArrayList<>();
+        Matcher m = Pattern.compile("(?s)<figure class=\"movil.*?</figure>").matcher(html);
+        while (m.find()) {
+            if (m.group().contains("data-pieza=\"cabecera\"")) moviles.add(m.group());
+        }
+        assertEquals("la sesión sale a las 19:00 y en el récord", 2, moviles.size());
+        String empieza = moviles.get(0), acaba = moviles.get(1);
+        String record = horas.get("record").getAsString();
+        assertTrue("el móvil no marca la hora de empezar", texto(empieza).contains(horas.get("entreno").getAsString()));
+        for (String rastro : new String[]{"serie-record", "¡Récord!", "82,5", record, "de hoy"}) {
+            // El aviso va en el HTML, plegado y sin verse (.sin-record), para que nada cambie de sitio.
+            String visto = empieza.replaceAll("(?s)data-pieza=\"aviso-record\".*?data-pieza=\"filas\"", "")
+                    // La palabra de la fila la enseña .serie-record, que se busca aparte.
+                    .replaceAll("<b class=\"s-record\"[^>]*>[^<]*</b>", "");
+            assertFalse("a las 19:00 ya se ve «" + rastro + "»", visto.contains(rastro));
+        }
+        assertTrue("el aviso del récord no está plegado al empezar", empieza.contains("sin-record"));
+        assertEquals("a las 19:00 toca la serie 1 y nada más", 1, cuenta(sinCapasDespues(empieza), "s-marca toca"));
+        assertTrue("el final no marca la hora del récord", texto(acaba).contains(record));
+        assertTrue("el final no enseña el récord", acaba.contains("serie-record") && !acaba.contains("sin-record"));
+    }
+
+    @Test
+    public void laSerieSeMarcaConUnBotonDeVerdad() throws IOException {
+        Matcher b = Pattern.compile("<button[^>]*class=\"fuga-marcar\"[^>]*>").matcher(pagina());
+        assertTrue("falta el botón de la serie", b.find());
+        assertTrue("el botón no dice qué hace", b.group().contains("aria-label=\"") && b.group().contains("aria-pressed=\"false\""));
+        assertTrue("marcar no se anuncia", pagina().contains("role=\"status\""));
+        String css = new String(Files.readAllBytes(WebDist.web().resolve("src/estilos/un-dia.css")), StandardCharsets.UTF_8);
+        Matcher regla = Pattern.compile("\\.fuga-marcar \\{([^}]*)\\}").matcher(css);
+        boolean grande = false;
+        while (regla.find()) grande |= regla.group(1).contains("min-width: 48px") && regla.group(1).contains("min-height: 48px");
+        assertTrue("el botón de la serie mide menos de 44 px", grande);
     }
 
     @Test
@@ -186,6 +244,18 @@ public class UnDiaWebTest {
     }
 
     // ── Ayudantes ──────────────────────────────────────────────────────────
+
+    /** «h:mm:ss» en segundos. */
+    private static int segundos(String hora) {
+        int t = 0;
+        for (String p : hora.split(":")) t = t * 60 + Integer.parseInt(p);
+        return t;
+    }
+
+    private static String sinCapasDespues(String movil) {
+        int i = movil.indexOf("capa-descanso");
+        return i < 0 ? movil : movil.substring(0, i);
+    }
 
     private static String pagina() throws IOException {
         return new String(Files.readAllBytes(WebDist.dist().resolve("un-dia.html")), StandardCharsets.UTF_8);

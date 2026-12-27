@@ -99,7 +99,7 @@ public class CristalWebTest {
         assertEquals("el cristal vivo va solo donde la app lo lleva vivo", VIVAS, vivas);
         for (Path p : ficheros("src/estilos")) {
             if (!p.getFileName().toString().equals("tokens-app.css")) {
-                assertFalse(p.getFileName() + " usa backdrop-filter", leer(p).contains("backdrop-filter:"));
+                assertFalse(p.getFileName() + " usa backdrop-filter", Pattern.compile("backdrop-filter:(?!\\s*none)").matcher(leer(p)).find());
             }
         }
     }

@@ -1,0 +1,344 @@
+"""Prueba /un-dia en Chromium: lo que la página promete y un test sin navegador no ve.
+
+Uso, con web/dist construida y servida (scripts/servir-web.py), nunca producción:
+
+    python scripts/probar-un-dia.py http://127.0.0.1:8205/un-dia [prueba ...]
+
+Sin nombres pasa todas; con nombres, solo esas (sirve para lanzarlas en paralelo). Pruebas:
+
+· bajar      Quien baja nada más cargar no cambia de sección cuando llega lo diferido.
+· fallo      Si lo diferido falla o tarda más de 8 s, la página se queda a cortes sin moverse.
+· titulares  Los titulares están escondidos hasta que se ven, y entonces entran.
+· reloj      De 1024 a 2560 px nada tapa el reloj en reposo, con movimiento y quieta.
+· lente      En reposo la lente no corta ninguna cifra ni los dos puntos, y la base y la de
+             refracción pintan las mismas cifras en el mismo sitio.
+· textos     En todo el recorrido no hay dos textos de la página que se pisen ni un momento sin
+             nada que leer.
+· serie      La serie se marca con el dedo, el ratón y el teclado; al seguir no se repite y al
+             subir se deshace. Sin tocarla, la marca el scroll.
+· beta       El botón del cierre recibe el clic durante toda la animación, y el de la entrada
+             se ve entero en la primera pantalla. Todo lo pulsable mide 44 px o más.
+
+Falla (código 1) si alguna no se cumple.
+"""
+
+import io
+import sys
+import time
+
+import numpy as np
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+MOVIL = dict(viewport={"width": 390, "height": 664}, is_mobile=True, has_touch=True, device_scale_factor=2)
+MESA = dict(viewport={"width": 1440, "height": 900})
+TOTAL = 730  # svh de recorrido hasta el cierre (TRAMOS.total, inicio.js)
+fallos: list[str] = []
+
+
+def comprobar(bien: bool, que: str) -> None:
+    print(("  bien   " if bien else "  FALLO  ") + que)
+    if not bien:
+        fallos.append(que)
+
+
+def abrir(nav, url, opciones, espera=True, **extra):
+    """La página en un contexto nuevo; con espera, ya con el movimiento montado y la lente quieta."""
+    pagina = nav.new_context(**{"reduced_motion": "no-preference", **opciones, **extra}).new_page()
+    pagina.on("pageerror", lambda e: comprobar(False, f"error de JavaScript: {e}"))
+    pagina.goto(url, wait_until="load")
+    if espera:
+        pagina.wait_for_selector("html.en-marcha", timeout=9000)
+        pagina.wait_for_timeout(1000)
+    return pagina
+
+
+def ir(pagina, svh, espera=900):
+    pagina.evaluate("y => scrollTo({ top: y * innerHeight / 100, behavior: 'instant' })", svh)
+    pagina.wait_for_timeout(espera)
+
+
+def foto(pagina):
+    return np.asarray(Image.open(io.BytesIO(pagina.screenshot())).convert("RGB")).astype(int)
+
+
+SECCION = "document.documentElement.dataset.tramo"
+
+
+def bajar(nav, url):
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        for svh in (120, 420, 700):
+            p = nav.new_context(**opciones, reduced_motion="no-preference").new_page()
+            # Lo diferido llega 1,2 s tarde: da tiempo a bajar antes.
+            p.route("**/_astro/*.js", lambda r: (time.sleep(0.15), r.continue_()))
+            p.goto(url, wait_until="commit")
+            p.wait_for_selector(".cierre", state="attached")
+            alto = p.evaluate("document.documentElement.scrollHeight")
+            ir(p, svh, 250)
+            antes = p.evaluate("[scrollY, document.documentElement.scrollHeight]")
+            p.wait_for_selector("html.en-marcha", timeout=9000)
+            p.wait_for_timeout(700)
+            despues = p.evaluate("[scrollY, document.documentElement.scrollHeight]")
+            comprobar(antes == despues and alto == antes[1], f"{nombre}, {svh} svh: mismo sitio y mismo alto ({antes} → {despues}, alto al pintar {alto})")
+            p.context.close()
+
+
+def fallo(nav, url):
+    def esperar(p, svh, ms, nombre):
+        ir(p, svh, 300)
+        y = p.evaluate("scrollY")
+        p.wait_for_timeout(ms)
+        d = p.evaluate("""() => ({ y: scrollY, marcha: document.documentElement.classList.contains('en-marcha'),
+          tramo: document.documentElement.dataset.tramo, frase: [...document.querySelectorAll('.frases li')].filter((l) => getComputedStyle(l).opacity === '1').length })""")
+        comprobar(d["y"] == y and not d["marcha"] and d["tramo"] == "sesion" and d["frase"] == 1, f"{nombre}: quieta, en su sitio y con su frase ({d})")
+    p = nav.new_context(**MOVIL, reduced_motion="no-preference").new_page()
+    p.route("**/_astro/motor*.js", lambda r: r.abort())
+    p.goto(url, wait_until="load")
+    esperar(p, 400, 1500, "lo diferido falla")
+    ir(p, 700, 300)
+    comprobar(p.evaluate(SECCION) == "record" and p.locator(".record-movil").is_visible(), "sin GSAP, el récord sale con su móvil")
+    p.context.close()
+    p = nav.new_context(**MOVIL, reduced_motion="no-preference").new_page()
+    pendientes = []
+    p.route("**/_astro/motor*.js", lambda r: pendientes.append(r))
+    p.goto(url, wait_until="load")
+    esperar(p, 400, 8600, "lo diferido tarda más de 8 s")
+    for r in pendientes:
+        r.continue_()
+    p.wait_for_timeout(1500)
+    comprobar(not p.evaluate("document.documentElement.classList.contains('en-marcha')"), "lo que llega tarde ya no se monta")
+    p.context.close()
+
+
+def titulares(nav, url):
+    p = abrir(nav, url, MOVIL)
+    letra = "() => { const l = document.querySelector('.cierre h2 .tit-car > span').getBoundingClientRect(), m = document.querySelector('.cierre h2 .tit-car').getBoundingClientRect(); return l.top < m.bottom - 8; }"
+    comprobar(p.evaluate(letra) is False, "el titular del cierre espera escondido")
+    ir(p, 829, 1500)
+    comprobar(p.evaluate(letra) is True, "el titular del cierre entra al verse")
+    frase = "i => { const l = document.querySelectorAll('.frases li')[i].querySelector('.car'), r = l.getBoundingClientRect(), m = l.parentElement.getBoundingClientRect(); return r.top < m.bottom - 4 && r.bottom > m.top + 4; }"
+    for i, svh in ((1, 260), (3, 440), (6, 635)):
+        ir(p, 200)
+        antes = p.evaluate(frase, i)
+        ir(p, svh)
+        comprobar(antes is False and p.evaluate(frase, i) is True, f"la frase {i + 1} entra en su momento")
+    p.context.close()
+
+
+# Las cuatro columnas del reloj que se ve y qué hay encima de cada una, en una rejilla de puntos.
+TAPADO = """(raiz) => {
+  const r = document.querySelector(raiz), fuera = [];
+  r.querySelectorAll('.cara-llena [data-col]').forEach((c) => {
+    const b = c.getBoundingClientRect();
+    for (const fx of [.1, .5, .9]) for (const fy of [.25, .5, .85]) {
+      const x = b.x + b.width * fx, y = b.y + b.height * fy;
+      if (x < 0 || x > innerWidth) { fuera.push('se sale'); continue; }
+      for (const e of document.querySelectorAll('.movil, .entrada-texto, .frase-transicion, .fuga, .record')) {
+        const s = getComputedStyle(e); let op = 1; for (let n = e; n; n = n.parentElement) op *= getComputedStyle(n).opacity;
+        if (s.visibility === 'hidden' || op < .05) continue;
+        const q = e.getBoundingClientRect();
+        if (x > q.left && x < q.right && y > q.top && y < q.bottom) fuera.push(e.className);
+      }
+    }
+  });
+  return [...new Set(fuera)];
+}"""
+
+
+def reloj(nav, url):
+    for ancho, alto in ((1024, 768), (1280, 720), (1440, 900), (1920, 1080), (2560, 1440)):
+        p = abrir(nav, url, dict(viewport={"width": ancho, "height": alto}))
+        for svh, hora in ((0, "07:00"), (200, "19:00"), (320, "19:00"), (715, "19:05")):
+            ir(p, svh, 1000)
+            t = p.evaluate(TAPADO, ".reloj-dia")
+            comprobar(not t, f"{ancho}×{alto}, {hora} ({svh} svh): nada tapa el reloj {t or ''}")
+        p.context.close()
+        p = abrir(nav, url, dict(viewport={"width": ancho, "height": alto}), espera=False, reduced_motion="reduce")
+        for raiz in (".reloj-entrada", ".transicion .reloj-escena", ".record-hora"):
+            p.locator(raiz).first.scroll_into_view_if_needed()
+            t = p.evaluate(TAPADO, raiz)
+            comprobar(not t, f"{ancho}×{alto}, quieta, {raiz}: nada tapa el reloj {t or ''}")
+        p.context.close()
+
+
+# La tinta de cada cifra y de los dos puntos frente a la cápsula de la lente, en em del reloj.
+GEOMETRIA = """() => {
+  const r = document.querySelector('.reloj-dia'), l = r.querySelector('.lente').getBoundingClientRect(), em = parseFloat(getComputedStyle(r).fontSize);
+  const cols = [...r.querySelectorAll('.cara-llena [data-col]')].map((c) => c.getBoundingClientRect());
+  const dentro = (x, y) => { const R = l.height / 2, cx = Math.max(l.left + R, Math.min(l.right - R, x)); return Math.hypot(x - cx, y - (l.top + R)) <= R; };
+  const tinta = cols.map((b) => [b.left + .045 * em, b.top + .187 * em, b.left + .46 * em, b.top + .911 * em]);
+  const mitad = (cols[1].right + cols[2].left) / 2; tinta.push([mitad - .079 * em, cols[0].top + .4 * em, mitad + .079 * em, cols[0].top + .9 * em]);
+  return tinta.map(([a, b, c, d]) => { const n = [[a, b], [c, b], [a, d], [c, d]].filter(([x, y]) => dentro(x, y)).length; return n === 4 ? 'dentro' : (n === 0 && (c < l.left || a > l.right)) ? 'fuera' : 'cortada'; });
+}"""
+
+
+def lente(nav, url):
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        fotos = {}
+        for nivel in ("base", "alta"):
+            p = abrir(nav, url + "?debug=motion&nivel=" + nivel, opciones)
+            p.add_style_tag(content="[aria-label='Panel de medida']{display:none}")
+            comprobar((p.evaluate("document.documentElement.dataset.lente") == "alta") == (nivel == "alta"), f"{nombre}: la lente {nivel} es la que se pide")
+            for svh, donde in ((0, ["dentro", "dentro", "fuera", "fuera", "fuera"]), (715, ["fuera", "fuera", "dentro", "dentro", "fuera"])):
+                ir(p, svh, 1500)
+                g = p.evaluate(GEOMETRIA)
+                comprobar(g == donde, f"{nombre}, {nivel}, {svh} svh: cifras enteras y dos puntos fuera {g}")
+                b = p.evaluate("(() => { const r = document.querySelector('.reloj-dia .lente').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()")
+                e = opciones.get("device_scale_factor", 1)
+                x, y, w, h = [int(v * e) for v in b]
+                fotos[nivel, svh] = (foto(p)[max(0, y):y + h, max(0, x):x + w].sum(axis=2) > 480)
+            p.context.close()
+        for svh in (0, 715):
+            a, b = fotos["base", svh], fotos["alta", svh]
+            comun = (a & b).sum() / max(1, (a | b).sum())
+            comprobar(comun > 0.85, f"{nombre}, {svh} svh: base y refracción pintan las cifras en el mismo sitio ({comun:.0%} en común)")
+
+
+# Los textos de la página (no los de la interfaz del móvil) que se leen ahora mismo, letra a letra.
+LEGIBLES = """() => {
+  const fuera = [];
+  for (const [quien, s] of [['titular', '.titular'], ['linea', '.entrada-linea'], ['boton', '.entrada-accion'], ['etiqueta', '.etiqueta'], ['transicion', '.frase-transicion'],
+    ...[1,2,3,4,5,6,7].map((n) => ['frase ' + n, `.frases li:nth-child(${n})`]), ['record', '.record-cifra'], ['rotulo', '.record-rotulo'], ['antes', '.record-antes'],
+    ['fila', '.fuga-fila'], ['panel', '.fuga-descanso'], ['pista', '.fuga-pista'], ['movil', '.escenario .movil'], ['cierre', '.cierre h2'], ['beta', '.cierre .accion']]) {
+    const e = document.querySelector(s); if (!e) continue;
+    let op = 1; for (let n = e; n; n = n.parentElement) op *= getComputedStyle(n).opacity;
+    if (op < .06 || getComputedStyle(e).visibility === 'hidden') continue;
+    const cars = [...e.querySelectorAll('.car, .tit-car > span')];
+    const cajas = cars.length ? cars.map((c) => { const r = c.getBoundingClientRect(), m = c.parentElement.getBoundingClientRect(); return [Math.max(r.left, m.left), Math.max(r.top + r.height * .14, m.top + r.height * .14), r.right, Math.min(r.bottom - r.height * .14, m.bottom - r.height * .14)]; }).filter((b) => b[3] - b[1] > 3 && b[2] > b[0])
+      : (() => { const r = document.createRange(); r.selectNodeContents(e); const c = ['fila', 'panel', 'pista', 'movil', 'boton', 'beta'].includes(quien) ? [e.getBoundingClientRect()] : [...r.getClientRects()]; return c.filter((b) => b.width > 1).map((b) => [b.left, b.top + b.height * .12, b.right, b.bottom - b.height * .12]); })();
+    const vis = cajas.filter((b) => b[3] > 0 && b[1] < innerHeight); if (vis.length) fuera.push([quien, vis]);
+  }
+  return fuera;
+}"""
+# La pieza que ha salido del móvil va encima de él a propósito.
+ENCIMA = {frozenset(x) for x in (("fila", "movil"), ("panel", "movil"), ("pista", "movil"), ("fila", "panel"))}
+
+
+def textos(nav, url):
+    for nombre, opciones in (("móvil", MOVIL), ("móvil 360", {**MOVIL, "viewport": {"width": 360, "height": 640}}), ("escritorio", MESA), ("1024", dict(viewport={"width": 1024, "height": 768}))):
+        p = abrir(nav, url, opciones)
+        choques, vacios = {}, []
+        for svh in range(0, 832, 4):
+            ir(p, svh, 45)
+            t = p.evaluate(LEGIBLES)
+            if not t:
+                vacios.append(svh)
+            for i, (a, ca) in enumerate(t):
+                for b, cb in t[i + 1:]:
+                    if frozenset((a, b)) in ENCIMA:
+                        continue
+                    if any(min(x[2], y[2]) - max(x[0], y[0]) > 2 and min(x[3], y[3]) - max(x[1], y[1]) > 2 for x in ca for y in cb):
+                        choques.setdefault(f"{a} y {b}", []).append(svh)
+        comprobar(not choques, f"{nombre}: ningún texto pisa a otro {choques or ''}")
+        comprobar(not vacios, f"{nombre}: siempre hay algo en pantalla {vacios or ''}")
+        p.context.close()
+
+
+ESTADO = """() => ({ marcada: document.querySelector('.fuga-marcar').getAttribute('aria-pressed') === 'true',
+  series: document.querySelector('.capa-sesion [data-cifra=series]').textContent, volumen: document.querySelector('.capa-sesion [data-cifra=volumen]').textContent,
+  panel: document.querySelector('.capa-descanso').getBoundingClientRect().top < innerHeight && +(new DOMMatrix(getComputedStyle(document.querySelector('.capa-descanso')).transform).f) < 30,
+  record: !!document.querySelector('.capa-sesion .serie-record') })"""
+
+
+def serie(nav, url):
+    for modo, opciones in (("dedo", MOVIL), ("ratón", MESA), ("teclado", MESA)):
+        p = abrir(nav, url, opciones)
+        if modo == "teclado":
+            # Desde arriba del todo, con el tabulador: el foco lleva a la fila.
+            for _ in range(12):
+                p.keyboard.press("Tab")
+                if p.evaluate("document.activeElement.classList.contains('fuga-marcar')"):
+                    break
+            p.wait_for_timeout(1300)
+            comprobar(p.evaluate("getComputedStyle(document.querySelector('.fuga-fila')).opacity") == "1", "teclado: al llegar con el tabulador la fila está fuera")
+        else:
+            ir(p, 295, 1100)
+        comprobar(p.evaluate(ESTADO)["marcada"] is False, f"{modo}: la serie espera sin marcar")
+        b = p.locator(".fuga-marcar").bounding_box()
+        comprobar(b["width"] >= 44 and b["height"] >= 44, f"{modo}: el botón mide {b['width']:.0f} × {b['height']:.0f}")
+        x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+        {"dedo": lambda: p.touchscreen.tap(x, y), "ratón": lambda: p.mouse.click(x, y), "teclado": lambda: p.keyboard.press("Enter")}[modo]()
+        p.wait_for_timeout(700)
+        e = p.evaluate(ESTADO)
+        comprobar(e["marcada"] and e["series"] == "1" and e["volumen"] == "800" and e["panel"], f"{modo}: se marca y empieza el descanso ({e})")
+        cuenta = p.locator(".escenario .capa-descanso [data-cifra=cuenta]").text_content()
+        p.wait_for_timeout(1500)
+        comprobar(p.locator(".escenario .capa-descanso [data-cifra=cuenta]").text_content() != cuenta, f"{modo}: el descanso corre solo desde {cuenta}")
+        # Al seguir bajando, ni se repite ni salta.
+        p.evaluate("""() => { window.__n = 0; new MutationObserver((l) => { window.__n += l.length; }).observe(document.querySelector('.fuga-marcar'), { attributes: true, attributeFilter: ['aria-pressed'] });
+          window.__c = []; new MutationObserver(() => window.__c.push(document.querySelector('.escenario .capa-descanso [data-cifra=cuenta]').textContent)).observe(document.querySelector('.escenario .capa-descanso [data-cifra=cuenta]'), { childList: true, characterData: true, subtree: true }); }""")
+        for s in range(300, 480, 6):
+            ir(p, s, 40)
+        p.wait_for_timeout(700)
+        n, c = p.evaluate("[window.__n, window.__c]")
+        seg = [int(t.split(":")[0]) * 60 + int(t.split(":")[1]) for t in c]
+        subidas = [b - a for a, b in zip(seg, seg[1:]) if b > a]
+        comprobar(n == 0 and p.evaluate(ESTADO)["series"] == "1", f"{modo}: al bajar no se repite")
+        comprobar(len(subidas) <= 1 and all(s <= 15 for s in subidas), f"{modo}: la cuenta solo sube con «+15 s» {subidas}")
+        # Al subir se deshace.
+        ir(p, 230, 1200)
+        e = p.evaluate(ESTADO)
+        comprobar(not e["marcada"] and e["series"] == "0" and e["volumen"] == "0" and not e["panel"], f"{modo}: al subir se deshace ({e})")
+        p.context.close()
+    p = abrir(nav, url, MOVIL)
+    ir(p, 300, 1100)
+    p.locator(".fuga-marcar").tap()
+    p.wait_for_timeout(600)
+    puesta = p.evaluate(ESTADO)["marcada"]
+    ir(p, 275, 1100)
+    comprobar(puesta and not p.evaluate(ESTADO)["marcada"], "marcada a mano y subiendo sin pasar por el punto del scroll, se deshace")
+    ir(p, 360)
+    comprobar(p.evaluate(ESTADO)["marcada"], "sin tocarla, la marca el scroll")
+    ir(p, 700)
+    e = p.evaluate(ESTADO)
+    comprobar(e["record"] and e["series"] == "3" and e["volumen"] == "2.260", f"en el récord, tres series ({e})")
+    ir(p, 210, 1200)
+    e = p.evaluate(ESTADO)
+    comprobar(not e["record"] and e["series"] == "0" and not e["marcada"] and p.locator(".escenario .capa-sesion .pm-hora, .escenario .pm-hora").first.text_content() == "19:00", f"al volver arriba, como al principio ({e})")
+    ir(p, 0, 1200)
+    comprobar(p.locator(".escenario .pm-hora").first.text_content() == "07:00", "arriba del todo son las 07:00")
+    p.context.close()
+
+
+def beta(nav, url):
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones, espera=False)
+        b = p.locator(".entrada .accion").bounding_box()
+        comprobar(b["y"] + b["height"] <= opciones["viewport"]["height"] and b["height"] >= 44, f"{nombre}: el botón de la beta se ve entero al llegar ({b['y'] + b['height']:.0f} px)")
+        p.wait_for_selector("html.en-marcha", timeout=9000)
+        malos = []
+        for svh in range(792, 832, 3):
+            ir(p, svh, 60)
+            quien = p.evaluate("""() => { const r = document.querySelector('.cierre .accion').getBoundingClientRect(); const y = r.top + r.height / 2; if (y > innerHeight || y < 0) return 'fuera';
+              return [.1, .5, .9].every((f) => document.elementFromPoint(r.left + r.width * f, y)?.closest('a')?.getAttribute('href') === '/beta'); }""")
+            if quien is False:
+                malos.append(svh)
+        comprobar(not malos, f"{nombre}: el botón del cierre se puede pulsar en toda la animación {malos or ''}")
+        ir(p, 829, 1200)
+        lleno = p.evaluate("getComputedStyle(document.querySelector('.cierre .accion-llena')).clipPath")
+        comprobar(lleno == "none", f"{nombre}: al final la lente es el botón ({lleno})")
+        chicos = p.evaluate("[...document.querySelectorAll('main a.accion, .cabecera a')].map((e) => [e.className, e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 44 || r.height < 44)).map(([c, r]) => `${c} ${Math.round(r.width)}×${Math.round(r.height)}`)")
+        comprobar(not chicos, f"{nombre}: todo lo pulsable mide 44 px o más {chicos or ''}")
+        p.context.close()
+
+
+PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta)}
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    url, nombres = sys.argv[1], sys.argv[2:] or list(PRUEBAS)
+    if "gymprofit.app" in url or "pages.dev" in url:
+        sys.exit("solo contra el servidor local")
+    with sync_playwright() as p:
+        nav = p.chromium.launch(channel="chromium")
+        for n in nombres:
+            print(n)
+            PRUEBAS[n](nav, url)
+        nav.close()
+    print(f"\n{len(fallos)} fallos" if fallos else "\ntodo bien")
+    return 1 if fallos else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
