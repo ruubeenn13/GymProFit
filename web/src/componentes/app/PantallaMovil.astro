@@ -5,14 +5,13 @@
  *
  * @prop {'inicio'|'sesion'} escena
  * @prop {string} hora  la de la barra de estado
- * @prop {string} [antes] la hora de antes, para el movimiento
  */
 import { brillos } from '../dia/ambiente';
-interface Props { escena: 'inicio' | 'sesion'; hora: string; antes?: string }
-const { escena, hora, antes } = Astro.props;
+interface Props { escena: 'inicio' | 'sesion'; hora: string }
+const { escena, hora } = Astro.props;
 ---
 <span class="pm-fondo" style={`background-image:${brillos(escena, false)}`}></span>
-<span class="pm-estado"><span class="pm-hora" data-antes={antes}>{hora}</span><span class="pm-pila"></span></span>
+<span class="pm-estado"><span class="pm-hora">{hora}</span><span class="pm-pila"></span></span>
 <slot />
 
 <style>

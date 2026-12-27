@@ -5,24 +5,23 @@
  * última vez», el aviso de récord (cristal dorado, con el trofeo lleno), los rótulos de
  * columna, las filas (en el slot) y «Añadir serie».
  *
- * Estado final: el récord de hoy ya batido. El texto de antes («Tu récord: 80 kg × 10») va
- * en data-antes para que el movimiento lo enseñe primero.
+ * El aviso ocupa siempre su sitio (sin CLS): antes del récord (.sin-record) va apagado, las
+ * filas suben lo que mide con transform y el fondo de la tarjeta, que es un ::before con su
+ * borde, se acorta lo mismo con --pliegue. Cambiar el borde de abajo de un ::before no desplaza
+ * ningún nodo.
  *
- * El aviso ocupa siempre su sitio (sin CLS): antes del récord el movimiento lo apaga, sube las
- * filas con transform y acorta el fondo de la tarjeta, que es un ::before con su borde, con
- * --pliegue. Cambiar el borde de abajo de un ::before no desplaza ningún nodo.
- *
- * @prop {object} sesion  dia-ejemplo.json → sesion
+ * @prop {object} sesion   dia-ejemplo.json → sesion
+ * @prop {boolean} record  si el récord de hoy ya se ha batido
  */
 import Icono from './Icono.astro';
-const { sesion } = Astro.props;
+const { sesion, record } = Astro.props;
 ---
-<div class="ej" data-pieza="ejercicio">
+<div class:list={['ej', { 'sin-record': !record }]} data-pieza="ejercicio">
   <span class="ej-menu"><Icono nombre="masOpciones" /></span>
   <p class="ej-nombre display">{sesion.ejercicio}</p>
   <p class="ej-pauta">{sesion.pauta}</p>
   <p class="ej-notas">{sesion.descanso}</p>
-  <p class="ej-record" data-pieza="tu-record"><Icono nombre="trofeo" /><span data-antes={sesion.recordAntes}>{sesion.recordDespues}</span></p>
+  <p class="ej-record" data-pieza="tu-record"><Icono nombre="trofeo" /><span>{record ? sesion.recordDespues : sesion.recordAntes}</span></p>
   <p class="ej-ultima">{sesion.ultimaVez}</p>
   <div class="ej-aviso oro-app" data-pieza="aviso-record">
     <span class="ej-trofeo" data-pieza="trofeo"><Icono nombre="trofeoLleno" /></span>
@@ -48,6 +47,10 @@ const { sesion } = Astro.props;
     border: 1px solid var(--a-cristal-borde); box-shadow: inset 0 1px 0 var(--a-cristal-brillo);
   }
   .ej > p { margin: 0; padding: 0 16px; }
+  /* Lo que mide el aviso con su margen: 10 + 12 + 26 + 2 + 19 + 12. */
+  .sin-record { --pliegue: 81px; }
+  .sin-record .ej-aviso { opacity: 0; visibility: hidden; }
+  .sin-record .ej-filas { transform: translateY(-81px); }
   .ej-menu { position: absolute; right: 4px; top: 16px; width: 48px; height: 48px; display: grid; place-items: center; }
   .ej-menu :global(.ico) { width: 24px; height: 24px; }
   .ej .ej-nombre { font-size: 20px; line-height: 26px; }

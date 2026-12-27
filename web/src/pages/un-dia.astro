@@ -1,19 +1,18 @@
 ---
 /**
- * «Un día», prueba de concepto de la fase 1, segunda vuelta (DEC-069;
- * web/PLAN-UN-DIA.md, «Política de impacto»).
+ * «Un día», la prueba (DEC-069 y DEC-071; web/PLAN-UN-DIA.md §1, «Visto a través del cristal»).
  *
- * Vive en /un-dia, con noindex, mientras no se acepten la prueba y DEC-069: la portada de
- * hoy sigue en public/index.html sin tocar. Un solo viaje en tres planos:
- * · El fondo: los brillos de la pantalla que se enseña (Luz) y el reloj gigante con la lente
- *   (RelojLente), fijos.
- * · El escenario: el móvil, con la app en Liquid Glass, que cruza de la entrada al centro, y
- *   las piezas que se escapan de él (la fila de la serie, el descanso, el check).
+ * Vive en /un-dia, con noindex: la portada de hoy sigue en public/index.html sin tocar. Tres
+ * planos:
+ * · El fondo: los brillos de la pantalla que se enseña (Luz).
+ * · El escenario: el reloj gigante con la lente, el móvil con la app en Liquid Glass y las
+ *   piezas que se escapan de él (la fila de la serie, el check, el descanso).
  * · El texto: el titular, las frases de cada paso y el récord.
  *
- * Todo lo que se ve está en el HTML en su estado final: sin JavaScript o con movimiento
- * reducido cada escena se lee completa, y el movimiento siempre va hacia ese estado. Ninguna
- * cifra se escribe aquí: salen de src/datos/dia-ejemplo.json (scripts/dia-ejemplo-web.py).
+ * Cada escena está en el HTML en su momento: a las 19:00 la sesión recién empezada, y el estado
+ * final solo en la escena del récord, con su propio móvil. Sin JavaScript o con movimiento
+ * reducido se lee completa. Ninguna cifra se escribe aquí: salen de src/datos/dia-ejemplo.json
+ * (scripts/dia-ejemplo-web.py).
  */
 import '../estilos/tokens-app.css';
 import '../estilos/un-dia.css';
@@ -25,7 +24,6 @@ import EjercicioEnVivo from '../componentes/app/EjercicioEnVivo.astro';
 import FilaSerie from '../componentes/app/FilaSerie.astro';
 import Descanso from '../componentes/app/Descanso.astro';
 import Icono from '../componentes/app/Icono.astro';
-import Reloj from '../componentes/dia/Reloj.astro';
 import RelojLente from '../componentes/dia/RelojLente.astro';
 import Luz from '../componentes/dia/Luz.astro';
 import LuzEscena from '../componentes/dia/LuzEscena.astro';
@@ -33,36 +31,39 @@ import LuzEscena from '../componentes/dia/LuzEscena.astro';
 const s = dia.sesion;
 const [s1, s2, s3] = s.series;
 const marca = s.aviso.replace('¡Récord! ', '');
-const descripcion = `La sesión de ${dia.hoyToca.rutina} en la app. Primero, «${dia.hoyToca.rotulo}»: ` +
-  `${dia.hoyToca.rutina}, ${dia.hoyToca.subtitulo}. Después, el ${s.ejercicio.toLowerCase()}, ${s.pauta}, ` +
-  `con tres series apuntadas: ${s1.kg} kg × ${s1.reps}, ${s2.kg} kg × ${s2.reps} y ${s3.kg} kg × ${s3.reps}; ` +
-  `entre una y otra, el descanso de ${s.descansoTexto}. La tercera es un récord: ${marca}. ` +
-  `${s.avisoAntes}.`;
+const [antesDe] = s.avisoAntes.split(s.marcaAntes);
+const alEmpezar = `La sesión de ${dia.hoyToca.rutina} en la app, a las ${dia.horas.entreno}: ${s.ejercicio.toLowerCase()}, ` +
+  `${s.pauta}, con las tres series por hacer. En la primera, en gris, lo de la última vez: ${s1.kg} kg × ${s1.reps}.`;
+const alAcabar = `La misma sesión a las ${dia.horas.record}, con las tres series hechas: ${s1.kg} kg × ${s1.reps}, ` +
+  `${s2.kg} kg × ${s2.reps} y ${s3.kg} kg × ${s3.reps}. La tercera es un récord: ${marca}. ${s.avisoAntes}.`;
 
-// El titular, partido en caracteres al construir (no en el navegador): entra en CSS desde el
-// primer pintado y sigue contando como LCP. El lector de pantalla lee la frase entera.
+// Los titulares, partidos en caracteres al construir (no en el navegador): el h1 entra en CSS
+// desde el primer pintado y sigue contando como LCP. El lector de pantalla lee la frase entera.
+const partir = (partes) => {
+  let n = 0;
+  return partes.map(([texto, naranja]) => ({
+    naranja,
+    palabras: texto.split(' ').map((p) => [...p].map((c) => ({ c, i: n++ }))),
+  }));
+};
 const TITULAR = [['Tu entreno y tu dieta,', false], ['por fin juntos.', true]];
-let n = 0;
-const lineas = TITULAR.map(([texto, naranja]) => ({
-  naranja,
-  palabras: texto.split(' ').map((p) => [...p].map((c) => ({ c, i: n++ }))),
-}));
+const CIERRE = [['Mañana, otra vez.', false]];
 
 // Lo que se trocea en caracteres en el navegador (SplitText) va dos veces: entero para el
 // lector de pantalla y troceado, oculto a él (SplitText sin aria, que no puede poner aria-label
 // en un <p> ni en un <li>).
-const TRANSICION = `Comes y lo apuntas. A\u00a0las\u00a0${dia.horas.entreno}, a\u00a0entrenar.`;
+const TRANSICION = ['Comes y lo apuntas.', `A las ${dia.horas.entreno}, a entrenar.`];
 
 // Las frases de cada paso de la sesión. Cortas, a tamaño de display, y solo lo que la app
 // hace de verdad. data-en: el punto de la escena (0 a 1) en que pasa a leerse.
 const FRASES = [
   { en: 0, texto: `Abres la app y ya sabe que hoy toca ${dia.hoyToca.rutina}.` },
-  { en: 0.1, texto: 'Lo de la última vez, en gris. Tú escribes lo de hoy.' },
-  { en: 0.25, texto: 'La marcas y empieza el descanso.' },
+  { en: 0.08, texto: 'Lo de la última vez, en gris. Tú escribes lo de hoy.' },
+  { en: 0.275, texto: 'La marcas y empieza el descanso.' },
   { en: 0.43, texto: `¿Necesitas más? ${s.botones.mas}.` },
   { en: 0.61, texto: 'Igualar no es récord.' },
-  { en: 0.705, texto: `${dia.horas.record}. La tercera, con ${s3.kg} kg.`, hora: dia.horas.record },
-  { en: 0.77, texto: 'Récord. Te lo dice al marcarla, no al día siguiente.' },
+  { en: 0.7, texto: `${dia.horas.record}. La tercera, con ${s3.kg} kg.` },
+  { en: 0.775, texto: 'Récord. Te lo dice al marcarla, no al día siguiente.' },
 ];
 ---
 <!doctype html>
@@ -82,96 +83,110 @@ const FRASES = [
 </head>
 <body>
 <Luz />
-<RelojLente hora={dia.horas.entrada} clase="reloj-dia" />
 
 <header class="cabecera">
   <a class="marca" href="/"><img class="logo" src="/img/logo.svg" alt="" width="28" height="28"><span>GymProFit</span></a>
-  <Reloj hora={dia.horas.entrada} clase="reloj-cabecera" />
 </header>
 
 <main class="dia">
-  <div class="escenario">
-    <div class="movil-pos"><div class="movil-escala"><div class="movil-entra">
-      <figure class="movil">
-        <div class="pantalla app" aria-hidden="true">
-          <div class="capa capa-hoy"><InicioApp dia={dia} /></div>
-          <div class="capa capa-sesion">
-            <PantallaMovil escena="sesion" hora={dia.horas.record} antes={dia.horas.entreno}>
-              <CabeceraSesion sesion={s} />
-              <EjercicioEnVivo sesion={s}>
-                {s.series.map((serie) => <FilaSerie serie={serie} />)}
-              </EjercicioEnVivo>
-            </PantallaMovil>
-          </div>
-          <div class="capa capa-descanso"><Descanso sesion={s} /></div>
-        </div>
-        <figcaption class="solo-lector">{descripcion}</figcaption>
-      </figure>
-    </div></div></div>
-
-    <div class="fugas" aria-hidden="true">
-      <div class="fuga fuga-fila app"><div class="ej-fuga"><FilaSerie serie={s1} /></div></div>
-      <svg class="fuga fuga-check" viewBox="0 0 120 100"><path d="M10 54 L42 84 L110 12" /></svg>
-      <div class="fuga fuga-cuenta">
-        <span class="fuga-cuenta-num">{s.descansoTexto}</span>
-        <span class="fuga-barra"><span class="fuga-barra-queda"></span></span>
-        <span class="fuga-mas">{s.botones.mas}</span>
-      </div>
-      <div class="chispas"></div>
-    </div>
-  </div>
-
+  <div class="pista">
   <section class="hora entrada" data-hora={dia.horas.entrada} aria-labelledby="titular">
+    <RelojLente hora={dia.horas.entrada} clase="reloj-escena reloj-entrada" />
     <div class="entrada-texto">
       <h1 class="titular" id="titular">
         <span class="solo-lector">{TITULAR.map(([t]) => t).join(' ')}</span>
-        <span class="tit-letras" aria-hidden="true">{lineas.map((l) => (
+        <span class="tit-letras" aria-hidden="true">{partir(TITULAR).map((l) => (
           <span class:list={['tit-linea', { naranja: l.naranja }]}>{l.palabras.map((p, k) => (
             <>{k > 0 && ' '}<span class="tit-palabra">{p.map(({ c, i }) => <span class="tit-car" style={`--i: ${i}`}><span>{c}</span></span>)}</span></>
           ))}</span>
         ))}</span>
       </h1>
       <p class="entrada-linea">GymProFit apunta tus series, tus comidas y tu peso, y te dice qué toca hoy. App para Android, en beta.</p>
-      <p class="entrada-accion"><a class="accion maciza" href="/beta"><span>Entra en la beta</span></a></p>
+      <p class="entrada-accion"><a class="accion maciza" href="/beta"><span class="accion-txt">Entra en la beta</span></a></p>
+      <p class="etiqueta">Un día de ejemplo · {dia.dia.nombre}</p>
     </div>
-    <p class="etiqueta">Un día de ejemplo · {dia.dia.nombre}</p>
     <div class="entrada-movil" aria-hidden="true"><div class="movil"><div class="pantalla app"><InicioApp dia={dia} /></div></div></div>
   </section>
 
-  <section class="hora transicion" aria-label="De las 7:00 a las 19:00">
-    <div class="transicion-pista">
-      <div class="transicion-fijo">
-        <LuzEscena escena="sesion" />
-        <RelojLente hora={dia.horas.entreno} clase="reloj-escena" />
-        <p class="frase-display frase-transicion"><span class="solo-lector">{TRANSICION}</span><span class="letras" aria-hidden="true">{TRANSICION}</span></p>
-      </div>
-    </div>
+  <section class="hora transicion" aria-label={`De las ${dia.horas.entrada} a las ${dia.horas.entreno}`}>
+    <LuzEscena escena="sesion" />
+    <RelojLente hora={dia.horas.entreno} clase="reloj-escena" />
+    <p class="frase-display frase-transicion"><span class="solo-lector">{TRANSICION.join(' ')}</span><span class="letras" aria-hidden="true">{TRANSICION[0]}<br />{TRANSICION[1]}</span></p>
   </section>
+
+  <div class="escenario">
+    <RelojLente hora={dia.horas.entrada} clase="reloj-dia" />
+    <div class="movil-ventana"><div class="movil-pos"><div class="movil-escala"><div class="movil-entra">
+      <figure class="movil">
+        <div class="pantalla app" aria-hidden="true">
+          <div class="capa capa-sesion">
+            <PantallaMovil escena="sesion" hora={dia.horas.entreno}>
+              <CabeceraSesion sesion={s} hechas={0} />
+              <div class="lista"><EjercicioEnVivo sesion={s} record={false}>
+                {s.series.map((serie, i) => <FilaSerie serie={serie} estado={i === 0 ? 'toca' : 'pendiente'} />)}
+              </EjercicioEnVivo></div>
+            </PantallaMovil>
+          </div>
+          <div class="velo"></div>
+          <div class="capa capa-descanso"><Descanso sesion={s} tras={1} fin /></div>
+          <div class="capa capa-hoy"><InicioApp dia={dia} /></div>
+        </div>
+        <figcaption class="solo-lector">{alEmpezar}</figcaption>
+      </figure>
+    </div></div></div></div>
+
+    <div class="fugas">
+      <div class="fuga fuga-fila app" inert>
+        <div class="ej-fuga" aria-hidden="true"><FilaSerie serie={s1} estado="toca" /></div>
+        <button class="fuga-marcar" type="button" aria-pressed="false" aria-label={`Marcar la serie ${s1.numero}: ${s1.kg} kg × ${s1.reps}`}></button>
+        <p class="fuga-pista" aria-hidden="true">Márcala o sigue bajando</p>
+      </div>
+      <p class="solo-lector" role="status" data-dicho={`Serie ${s1.numero} marcada. Empieza el descanso: ${s.descansoTexto}.`}></p>
+      <svg class="fuga fuga-check" viewBox="0 0 120 100" aria-hidden="true"><path d="M10 54 L42 84 L110 12" /></svg>
+      <div class="fuga fuga-descanso app" aria-hidden="true"><Descanso sesion={s} tras={1} /></div>
+      <div class="chispas" aria-hidden="true"></div>
+    </div>
+  </div>
 
   <section class="hora entreno" data-hora={dia.horas.entreno} data-escena="entreno" aria-labelledby="h-entreno"
-    data-series={JSON.stringify(s.series.map((x) => ({ tiempo: x.tiempo, volumen: x.volumen })))}>
-    <div class="entreno-pista">
-      <div class="entreno-fijo">
-        <h2 id="h-entreno" class="entreno-titulo"><span class="hora-num">{dia.horas.entreno}</span> · {dia.hoyToca.rutina}</h2>
-        <ol class="frases">
-          {FRASES.map((f, i) => (
-            <li class="frase-display" data-paso={i} data-en={f.en} data-hora={f.hora}><span class="solo-lector">{f.texto}</span><span class="letras" aria-hidden="true">{f.texto}</span></li>
-          ))}
-        </ol>
-        <div class="record-hora"><LuzEscena escena="oro" /><RelojLente hora={dia.horas.record} clase="reloj-escena oro" /></div>
-        <div class="record">
-          <span class="record-trofeo" aria-hidden="true"><Icono nombre="trofeoLleno" /></span>
-          <p class="record-marca"><span class="record-rotulo">Récord, a las <span class="hora-num">{dia.horas.record}</span></span><span class="record-cifra"><span class="solo-lector">{marca}</span><span class="letras" aria-hidden="true">{marca}</span></span></p>
-          <p class="record-antes"><s>{s.avisoAntes}</s><svg class="record-tachon" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 13 C 90 5, 220 15, 398 7" /></svg></p>
-        </div>
+    data-series={JSON.stringify([{ ...s.inicio, hora: dia.horas.entreno }, ...s.series].map(({ tiempo, volumen, hora }) => ({ tiempo, volumen, hora })))}>
+    <h2 id="h-entreno" class="entreno-titulo"><span class="hora-num">{dia.horas.entreno}</span> · {dia.hoyToca.rutina}</h2>
+    <ol class="frases">
+      {FRASES.map((f) => (
+        <li class="frase-display" data-en={f.en}><span class="solo-lector">{f.texto}</span><span class="letras" aria-hidden="true">{f.texto}</span></li>
+      ))}
+    </ol>
+    <div class="record-escena" data-hora={dia.horas.record}>
+      <div class="record-hora"><LuzEscena escena="oro" /><RelojLente hora={dia.horas.record} clase="reloj-escena oro" /></div>
+      <div class="record">
+        <p class="record-marca"><span class="record-rotulo"><span class="record-trofeo" aria-hidden="true"><Icono nombre="trofeoLleno" /></span><span>Récord, a las <span class="hora-num">{dia.horas.record}</span></span></span><span class="record-cifra"><span class="solo-lector">{marca}</span><span class="letras" aria-hidden="true">{marca}</span></span></p>
+        <p class="record-antes">{antesDe}<span class="tachada"><s>{s.marcaAntes}</s><svg class="record-tachon" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 13 C 90 5, 220 15, 398 7" /></svg></span></p>
+      </div>
+      <div class="record-movil">
+        <figure class="movil">
+          <div class="pantalla app" aria-hidden="true">
+            <PantallaMovil escena="sesion" hora={dia.horas.record}>
+              <CabeceraSesion sesion={s} hechas={s.series.length} />
+              <EjercicioEnVivo sesion={s} record>
+                {s.series.map((serie) => <FilaSerie serie={serie} estado="hecha" />)}
+              </EjercicioEnVivo>
+            </PantallaMovil>
+            <div class="capa-descanso"><Descanso sesion={s} tras={3} /></div>
+          </div>
+          <figcaption class="solo-lector">{alAcabar}</figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
+  </div>
+
   <section class="hora cierre" aria-labelledby="h-cierre">
-    <h2 id="h-cierre">Mañana, otra vez.</h2>
-    <p><a class="accion maciza" href="/beta"><span>Entra en la beta</span></a></p>
-    <p class="cierre-nota">Prueba de la fase 1 de «Un día». La portada de hoy sigue en <a href="/">gymprofit.app</a>.</p>
+    <h2 id="h-cierre"><span class="solo-lector">{CIERRE[0][0]}</span><span class="tit-letras" aria-hidden="true">{partir(CIERRE)[0].palabras.map((p, k) => (
+      <>{k > 0 && ' '}<span class="tit-palabra">{p.map(({ c, i }) => <span class="tit-car" style={`--i: ${i}`}><span>{c}</span></span>)}</span></>
+    ))}</span></h2>
+    <p><a class="accion hueca" href="/beta"><span class="accion-txt">Entra en la beta</span><span class="accion-llena maciza" aria-hidden="true"><span class="accion-txt">Entra en la beta</span></span></a></p>
+    <p class="cierre-nota">Prueba de «Un día». La portada de hoy sigue en <a href="/">gymprofit.app</a>.</p>
   </section>
 </main>
 

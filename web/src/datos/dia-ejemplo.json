@@ -6,7 +6,8 @@
     "cuenta": "@dani.web, sembrada el 2026-12-21 con scripts/sembrar_demo.py",
     "reglas": [
       "Series de hoy: 1 y 2 igualan la mejor marca (igualar no es récord); la 3 sube el escalón semanal del press de banca de sembrar_demo.py con las repeticiones del centro de la pauta, y supera la marca por los kilos (LogicaRecordVivo.supera).",
-      "Reloj: 3,5 s por repetición (DuracionRutina) más el descanso de la pauta entre series."
+      "Reloj: 3,5 s por repetición (DuracionRutina) más el descanso de la pauta entre series.",
+      "Hora de cada serie: la del entreno más ese reloj, en minutos cumplidos."
     ]
   },
   "dia": {
@@ -16,7 +17,7 @@
   "horas": {
     "entrada": "07:00",
     "entreno": "19:00",
-    "record": "19:40"
+    "record": "19:05"
   },
   "saludo": "Hola, Dani",
   "hoyToca": {
@@ -90,6 +91,12 @@
     "ultimaVez": "La última vez, hace 1 semana",
     "aviso": "¡Récord! 82,5 kg × 8",
     "avisoAntes": "Tu mejor marca era 80 kg × 10",
+    "marcaAntes": "80 kg × 10",
+    "inicio": {
+      "tiempo": "0:00",
+      "volumen": "0",
+      "hechas": "0"
+    },
     "tipo": "BASICO",
     "marcaGuardada": {
       "peso": "80",
@@ -112,6 +119,7 @@
         "reps": "10",
         "volumen": "800",
         "tiempo": "0:35",
+        "hora": "19:00",
         "record": false,
         "siguiente": "Siguiente: serie 2 · 80 kg × 10",
         "aviso": "¡A por la serie 2!"
@@ -126,6 +134,7 @@
         "reps": "10",
         "volumen": "1.600",
         "tiempo": "3:10",
+        "hora": "19:03",
         "record": false,
         "siguiente": "Siguiente: serie 3 · 80 kg × 9",
         "aviso": "¡A por la serie 3!"
@@ -140,6 +149,7 @@
         "reps": "8",
         "volumen": "2.260",
         "tiempo": "5:38",
+        "hora": "19:05",
         "record": true,
         "siguiente": "Siguiente: Remo con barra, serie 1",
         "aviso": null

@@ -3,23 +3,25 @@
  * Fila de una serie (componente 8): item_envivo_serie.xml. Número, «Anterior», los campos de kg
  * y reps con la pista gris de la vez anterior, y el botón de marcar (MarcaSerie).
  *
- * Los estados, por la clase de .s-marca, como en la app:
- * · sin clase: hecha (círculo verde con el check) o, si es el récord, la fila de oro con el
+ * Los estados, como en la app (los dos últimos, por la clase de .s-marca):
+ * · hecha: lo escrito hoy (círculo verde con el check) o, si es el récord, la fila de oro con el
  *   trofeo y «¡Récord!» en lugar de la marca anterior;
  * · toca: la que sigue, con la lente de la app detrás;
  * · pendiente: el aro vacío.
  *
  * @prop {object} serie  dia-ejemplo.json → sesion.series[n]
+ * @prop {'hecha'|'toca'|'pendiente'} estado
  */
 import Icono from './Icono.astro';
-const { serie } = Astro.props;
+const { serie, estado } = Astro.props;
+const hecha = estado === 'hecha';
 ---
-<div class:list={['serie', { 'serie-record': serie.record }]} data-pieza="serie" data-n={serie.numero}>
+<div class:list={['serie', { 'serie-record': serie.record && hecha, 'por-hacer': !hecha }]} data-pieza="serie" data-n={serie.numero}>
   <span class="number s-num">{serie.numero}</span>
   <span class="s-anterior"><span class="s-antes">{serie.anterior}</span>{serie.record && <b class="s-record">¡Récord!</b>}</span>
-  <span class="s-campo"><span class="s-pista" aria-hidden="true">{serie.pistaKg}</span><span class="s-valor">{serie.kg}</span></span>
-  <span class="s-campo"><span class="s-pista" aria-hidden="true">{serie.pistaReps}</span><span class="s-valor">{serie.reps}</span></span>
-  <span class="s-marca"><span class="s-circulo"><Icono nombre="check" />{serie.record && <Icono nombre="trofeo" clase="ico s-trofeo" />}</span></span>
+  <span class="s-campo"><span class="s-pista" aria-hidden="true">{serie.pistaKg}</span><span class="s-valor">{hecha && serie.kg}</span></span>
+  <span class="s-campo"><span class="s-pista" aria-hidden="true">{serie.pistaReps}</span><span class="s-valor">{hecha && serie.reps}</span></span>
+  <span class:list={['s-marca', { [estado]: !hecha }]}><span class="s-circulo"><Icono nombre="check" />{serie.record && <Icono nombre="trofeo" clase="ico s-trofeo" />}</span></span>
 </div>
 
 <style>
@@ -46,6 +48,7 @@ const { serie } = Astro.props;
   .s-campo > span { grid-area: 1 / 1; }
   /* Hecha: el número escrito tapa la pista. El movimiento enseña primero la pista. */
   .s-pista { color: var(--a-texto-2); visibility: hidden; }
+  .por-hacer .s-pista { visibility: visible; }
   .serie:has(.toca) .s-campo:nth-of-type(3) .s-pista { color: var(--a-lente-acento); }
   .s-marca { flex: 0 0 48px; height: 48px; }
   .s-circulo {

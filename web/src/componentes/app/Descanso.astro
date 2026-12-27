@@ -4,15 +4,13 @@
  * «Descanso», la cuenta atrás en Number 40, −15 s, +15 s (cristal), Saltar (macizo), la barra
  * que se vacía y «Siguiente: …». Y el aviso de fin, también vivo, con la campana.
  *
- * Se pinta recién marcada la serie 3 (2:00, la barra llena). El texto de tras la serie 1 va en
- * data-antes.
- *
  * @prop {object} sesion  dia-ejemplo.json → sesion
+ * @prop {number} tras    la serie recién marcada (1 a 3): 2:00 y la barra llena
+ * @prop {boolean} fin    si lleva también el aviso de fin (lo enseña el movimiento)
  */
 import Icono from './Icono.astro';
-const { sesion } = Astro.props;
-const primera = sesion.series[0];
-const ultima = sesion.series[sesion.series.length - 1];
+const { sesion, tras, fin = false } = Astro.props;
+const serie = sesion.series[tras - 1];
 ---
 <div class="desc cristal-vivo" data-pieza="descanso">
   <div class="desc-textos">
@@ -25,16 +23,16 @@ const ultima = sesion.series[sesion.series.length - 1];
     <span class="desc-boton maciza">{sesion.botones.saltar}</span>
   </div>
   <span class="desc-barra"><span class="desc-barra-queda" data-pieza="descanso-barra"></span></span>
-  <span class="desc-siguiente" data-pieza="siguiente" data-antes={primera.siguiente}>{ultima.siguiente}</span>
+  <span class="desc-siguiente" data-pieza="siguiente">{serie.siguiente}</span>
 </div>
-<div class="fin cristal-vivo" data-pieza="fin">
+{fin && <div class="fin cristal-vivo" data-pieza="fin">
   <Icono nombre="campana" />
   <span class="fin-textos">
-    <span class="fin-titulo">{primera.aviso}</span>
+    <span class="fin-titulo">{serie.aviso}</span>
     <span class="fin-texto">{sesion.finTexto}</span>
   </span>
   <Icono nombre="cerrar" clase="ico fin-cerrar" />
-</div>
+</div>}
 
 <style>
   .desc { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 15px; border-radius: var(--a-radio-heroe); }

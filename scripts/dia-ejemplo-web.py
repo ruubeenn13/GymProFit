@@ -39,6 +39,9 @@ NBSP = " "
 SEGUNDOS_POR_REP = Decimal("3.5")
 # sembrar_demo.py, KILOS["Press de banca con barra"]: lo que sube el press de banca cada semana.
 ESCALON_BASICO = Decimal("2.5")
+# Las dos horas que elige el guion (PLAN-UN-DIA.md §1). La del récord no se elige: es la del
+# entreno más lo que marca el reloj de la sesión al terminar la serie que lo bate.
+ENTRADA, ENTRENO = "07:00", "19:00"
 # Zonas.java: músculo (grupo del catálogo) → zona; el título, values/strings.xml (zona_titulo_*).
 ZONAS = {"PIERNA": "Pierna", "ESPALDA": "Espalda", "PECHO": "Pecho", "HOMBROS": "Hombros",
          "BRAZOS": "Brazos", "CORE": "Core"}
@@ -87,6 +90,13 @@ def marca(k: Decimal, reps: int) -> str:
 def reloj(segundos: int) -> str:
     """LogicaSesion.reloj: «m:ss»."""
     return f"{segundos // 60}:{segundos % 60:02d}"
+
+
+def hora_tras(inicio: str, segundos: int) -> str:
+    """La hora del reloj («19:05») cuando han pasado esos segundos desde «19:00»."""
+    horas, minutos = map(int, inicio.split(":"))
+    total = horas * 60 + minutos + segundos // 60
+    return f"{total // 60 % 24:02d}:{total % 60:02d}"
 
 
 def hace(dias: int) -> str:
@@ -202,10 +212,11 @@ def main() -> None:
                 "semanal del press de banca de sembrar_demo.py con las repeticiones del centro de la pauta, y supera la "
                 "marca por los kilos (LogicaRecordVivo.supera).",
                 "Reloj: 3,5 s por repetición (DuracionRutina) más el descanso de la pauta entre series.",
+                "Hora de cada serie: la del entreno más ese reloj, en minutos cumplidos.",
             ],
         },
         "dia": {"fecha": dia.isoformat(), "nombre": "lunes"},
-        "horas": {"entrada": "07:00", "entreno": "19:00", "record": "19:40"},
+        "horas": {"entrada": ENTRADA, "entreno": ENTRENO, "record": hora_tras(ENTRENO, tiempos[record])},
         "saludo": f"Hola, {quien.split()[0]}",
         "hoyToca": {
             "rotulo": f"Hoy toca · día {dias_programa.index(RUTINA) + 1} de {len(dias_programa)}",
@@ -232,6 +243,9 @@ def main() -> None:
             "ultimaVez": f"La última vez, {hace((dia - ultima).days)}",
             "aviso": "¡Récord! " + marca(*hoy[2]),
             "avisoAntes": "Tu mejor marca era " + marca(*mejor),
+            "marcaAntes": marca(*mejor),
+            # La sesión recién empezada, como la pinta la app antes de marcar nada.
+            "inicio": {"tiempo": reloj(0), "volumen": "0", "hechas": "0"},
             "tipo": tipo,
             # Las marcas en bruto, para que UnDiaWebTest las pase por LogicaRecordVivo.supera.
             "marcaGuardada": {"peso": format(mejor[0].normalize(), "f"), "repeticiones": mejor[1]},
@@ -247,6 +261,7 @@ def main() -> None:
                 "reps": str(h[1]),
                 "volumen": f"{volumen[i]:,}".replace(",", "."),
                 "tiempo": reloj(tiempos[i]),
+                "hora": hora_tras(ENTRENO, tiempos[i]),
                 "record": i == record,
                 "siguiente": (f"Siguiente: serie {i + 2} · {marca(*anterior[i + 1])}" if i + 1 < len(hoy)
                               else f"Siguiente: {ejercicios[1][1]}, serie 1"),
