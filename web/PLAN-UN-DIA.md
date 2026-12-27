@@ -88,8 +88,9 @@ texto de la web lleva cristal.
 
 - *Estático* (relleno translúcido, borde y filo de luz, sin desenfoque): «Hoy toca», sus piezas y su
   chip, la tarjeta del ejercicio, sus campos, el aviso y la fila del récord, minimizar y «Terminar».
-- *Vivo* (con desenfoque): solo donde la app lo usa, que en Torso A son el resumen de la sesión y el
-  panel del descanso. `backdrop-filter` no sale de esas dos piezas, que no se mueven con el scroll.
+- *Vivo* (con desenfoque): solo donde la app lo usa, que en la prueba son la barra flotante de Inicio,
+  el resumen de la sesión, el panel del descanso y el aviso de que se acabó. `backdrop-filter` no sale
+  de esas cuatro piezas pequeñas; ninguna capa grande lo lleva.
 - *Macizo de marca*, no cristal: «Empezar», «Saltar» y el botón de la beta.
 - Los valores salen de `values-night/colors.xml` y `dimens.xml` (`tokens-app.css`);
   `CristalWebTest` los cruza con esos ficheros.
@@ -122,6 +123,20 @@ una imagen con su descripción.
 
 **El descanso** ya no es un aro: en la app es un panel de cristal con una barra que se vacía. Lo que se
 sale del móvil pasa a ser el panel, y el anillo del cursor deja de imitar al aro.
+
+**Medido con las piezas quietas (27-12-2026)**, en 360×640, 390×664 y 1440×900:
+
+- *Luz.* Con la opacidad de la app, el punto más claro de la mezcla queda en 0,0282 (Inicio) y 0,0255
+  (Sesión): cabe de sobra bajo el tope, pero no llega al mínimo de 0,030 con el que se nota en un
+  móvil. La página sube cada brillo entre un 27 % y un 55 % (`pagina` en `ambiente.json`) y se queda en
+  0,0427 a las 7:00, 0,0424 a las 19:00 y 0,0420 en el récord. El tope no se toca.
+- *Contraste.* `scripts/medir-contraste-un-dia.py` compara cada texto con el píxel que peor le va: 118
+  textos por tamaño y ninguno por debajo de AA.
+- *Lente alta.* Mejora a la base: la cifra se dobla en el canto en vez de cortarse. El desplazamiento va
+  al revés que en la app (hacia fuera): con el de la app, a este tamaño, la cifra se repetía y la hora
+  no se leía. Pesa 2,7 KB gzip sin minificar. `lente-alta.js` se conecta con el movimiento.
+- *Persiana.* La opción (B) es la clase `persiana` en `<html>`. Se recomienda la (A): la app no tiene
+  persiana, las rayas compiten con la lente y pasan por detrás del texto. La que pierda se borra.
 
 **Movimiento.** El reparto (quién manda, quién acompaña, qué se queda quieto y los tiempos) se escribe
 aquí antes de la segunda mitad de la prueba, tras el visto bueno de las piezas quietas.
