@@ -28,8 +28,9 @@ import java.util.stream.Stream;
 //
 // · El reloj es el protagonista: su ancho, en el CSS, entre el 55 y el 70 % de la pantalla en
 //   escritorio y el 90 % en móvil; y cada cifra es una columna de cuentakilómetros.
-// · La luz son lamas: capas con su degradado pintado una vez, que el movimiento solo gira,
-//   estira y funde. Ningún módulo de movimiento escribe un degradado.
+// · La luz son los brillos de la app: una capa por escena con sus degradados pintados una vez,
+//   que el movimiento solo funde. Ningún módulo de movimiento escribe un degradado.
+// · La lente (DEC-071) lleva otra copia del mismo reloj, ampliada, y solo se mueve con transform.
 // · Sin JavaScript (o con movimiento reducido) cada escena está completa: el récord, la marca
 //   tachada y todas las frases están en el HTML, fuera de la interfaz decorativa.
 // · El cursor propio deja el del sistema en los enlaces, los botones y los campos.
@@ -48,8 +49,10 @@ public class UnDiaImpactoWebTest {
         assertTrue("el reloj en móvil tiene que ocupar el 90 % del ancho: " + anchos, anchos.contains(90.0));
         assertTrue("el reloj en escritorio tiene que ocupar del 55 al 70 %: " + anchos,
                 anchos.stream().anyMatch(a -> a >= 55 && a <= 70));
-        assertTrue("el tamaño del reloj no sale de --reloj-ancho",
-                Pattern.compile("\\.reloj-dia\\s*\\{[^}]*font-size:[^;]*var\\(--reloj-ancho\\)").matcher(css).find());
+        assertTrue("el cuerpo del reloj no sale de --reloj-ancho",
+                Pattern.compile("--reloj-cuerpo:\\s*calc\\(var\\(--reloj-ancho\\) / var\\(--reloj-em\\)\\)").matcher(css).find());
+        assertTrue("el tamaño del reloj no sale de --reloj-cuerpo",
+                Pattern.compile("\\.reloj-gigante\\s*\\{[^}]*font-size:\\s*var\\(--reloj-cuerpo\\)").matcher(css).find());
     }
 
     @Test
@@ -66,16 +69,44 @@ public class UnDiaImpactoWebTest {
     }
 
     @Test
-    public void laLuzSonLamasQueSeMuevenSinRepintarDegradados() throws IOException {
+    public void laLuzSonLosBrillosDeCadaPantallaPintadosUnaVez() throws IOException {
         String html = pagina();
-        assertTrue("cada hora necesita su capa de lamas", cuenta(html, "class=\"lamas\"") >= 3);
-        assertTrue("las lamas se pintan con un degradado que se repite",
-                Pattern.compile("\\.lamas\\s*\\{[^}]*repeating-linear-gradient").matcher(css()).find());
+        for (String escena : new String[]{"inicio", "sesion", "oro"}) {
+            Matcher capa = Pattern.compile("luz-" + escena + "\"[^>]*>\\s*<span class=\"ambiente\" style=\"background-image:([^\"]+)\"").matcher(html);
+            assertTrue("falta la luz de " + escena, capa.find());
+            assertEquals("la luz de " + escena + " son tres brillos", 3, cuenta(capa.group(1), "radial-gradient("));
+        }
         for (Path js : movimiento()) {
             String c = leer(js);
-            assertFalse(js.getFileName() + " escribe un degradado: la luz solo se gira, se estira y se funde",
-                    c.contains("gradient("));
+            assertFalse(js.getFileName() + " escribe un degradado: la luz solo se funde", c.contains("gradient("));
         }
+    }
+
+    @Test
+    public void laLenteEnsenaElMismoRelojAmpliadoYSoloConTransform() throws IOException {
+        Matcher reloj = Pattern.compile("<div class=\"reloj-gigante [^\"]*\" aria-hidden=\"true\">(.*?)</div>", Pattern.DOTALL).matcher(pagina());
+        int relojes = 0;
+        while (reloj.find()) {
+            relojes++;
+            List<String> cifras = new ArrayList<>();
+            Matcher d = Pattern.compile("--d: ?(\\d)").matcher(reloj.group(1));
+            while (d.find()) cifras.add(d.group(1));
+            assertEquals("el reloj y su copia en la lente: ocho ruedas", 8, cifras.size());
+            assertEquals("la lente no dice la misma hora que el reloj", cifras.subList(0, 4), cifras.subList(4, 8));
+        }
+        assertTrue("faltan relojes con lente (7:00, 19:00 y el récord): " + relojes, relojes >= 3);
+        String css = css();
+        Matcher aumento = Pattern.compile("--aumento:\\s*([0-9.]+)").matcher(css);
+        assertTrue("la lente no dice cuánto amplía", aumento.find());
+        assertTrue("la lente tiene que ampliar", Double.parseDouble(aumento.group(1)) > 1.03);
+        Matcher lente = Pattern.compile("\\.lente(?:-copia)? \\{([^}]*)\\}").matcher(css);
+        int reglas = 0;
+        while (lente.find()) {
+            reglas++;
+            assertTrue("la lente y su copia se colocan con transform", lente.group(1).contains("transform:"));
+            assertFalse("la lente base no lleva filtros", lente.group(1).contains("filter"));
+        }
+        assertEquals("faltan las reglas de la lente y su copia", 2, reglas);
     }
 
     @Test

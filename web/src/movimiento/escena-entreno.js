@@ -7,7 +7,7 @@
 //
 // Una sola línea de tiempo, de 0 a 100, atada al scroll de la escena (sticky en CSS, sin pin),
 // con varias capas a la vez, cada una a su ritmo: el reloj gigante rueda de 19:00 a 19:40 por
-// detrás; la interfaz se sale del móvil (la fila de la serie, el aro del descanso), crece a
+// detrás; la interfaz se sale del móvil (la fila de la serie, la cuenta del descanso), crece a
 // escala de página, hace su momento y vuelve a su sitio; las frases cambian con cada paso y la
 // que se lee no se mueve. Lo que en la app es un toque (marcar, +15 s, el récord) se aplica al
 // cruzar su punto, con los tiempos de Movimiento.java, y se deshace al volver hacia arriba.
@@ -46,8 +46,9 @@ export async function iniciar(escena, api, dia) {
   const aviso = $('[data-pieza="aviso-record"]', pantalla);
   const filasEj = $('[data-pieza="filas"]', pantalla);
   const trofeo = $('[data-pieza="trofeo"]', pantalla);
-  const aro = $('[data-pieza="aro"]', pantalla);
-  const aroCaja = $('[data-pieza="aro-caja"]', pantalla);
+  const queda = $('[data-pieza="descanso-barra"]', pantalla);
+  const siguiente = $('[data-pieza="siguiente"]', pantalla);
+  const horaMovil = $('.capa-sesion .pm-hora', pantalla);
   const cuenta = $('[data-cifra="cuenta"]', pantalla);
   const mas15 = $('[data-pieza="mas15"]', pantalla);
   const cifra = {
@@ -60,8 +61,7 @@ export async function iniciar(escena, api, dia) {
 
   const fugaFila = $('.fuga-fila', escenario);
   const fugaCheck = $('.fuga-check', escenario);
-  const fugaAro = $('.fuga-aro', escenario);
-  const fugaAroLleno = $('.fuga-aro-lleno', escenario);
+  const fugaQueda = $('.fuga-barra-queda', escenario);
   const fugaCuenta = $('.fuga-cuenta', escenario);
   const fugaNum = $('.fuga-cuenta-num', escenario);
   const fugaMas = $('.fuga-mas', escenario);
@@ -77,7 +77,7 @@ export async function iniciar(escena, api, dia) {
 
   const reloj = $('.reloj-dia');
   const ponerReloj = cuentakilometros(reloj);
-  const luzTarde = $('.luz-tarde');
+  const luzSesion = $('.luz-sesion');
   const luzOro = $('.luz-oro');
 
   // Lo que dice el HTML de cada serie (su estado final), para volver a él. La fila que se
@@ -91,7 +91,6 @@ export async function iniciar(escena, api, dia) {
   const copia = leerFila($('[data-pieza="serie"]', fugaFila));
   const datosSeries = JSON.parse(escena.dataset.series || '[]');
   const segundos = Number(cuenta.dataset.segundos);
-  const perimetro = parseFloat(getComputedStyle(aro).getPropertyValue('--perimetro'));
   const recordFinal = tuRecord.textContent;
   const extraBoton = Number(mas15.textContent.replace(/\D/g, ''));
 
@@ -112,6 +111,9 @@ export async function iniciar(escena, api, dia) {
   fila.forEach((f, i) => f.marca.classList.add(i === 0 ? 'toca' : 'pendiente'));
   copia.marca.classList.add('toca');
   tuRecord.textContent = tuRecord.dataset.antes;
+  siguiente.textContent = siguiente.dataset.antes;
+  const horaFinal = horaMovil.textContent;
+  horaMovil.textContent = horaMovil.dataset.antes;
   // El aviso no se pliega en el layout (era CLS): se apaga, las filas suben lo que mide y el
   // fondo de la tarjeta se acorta lo mismo (--pliegue, EjercicioEnVivo.astro).
   const pliegue = aviso.offsetHeight + parseFloat(getComputedStyle(aviso).marginTop);
@@ -119,8 +121,6 @@ export async function iniciar(escena, api, dia) {
   gsap.set(aviso, { autoAlpha: 0 });
   gsap.set(filasEj, { y: -pliegue });
   gsap.set(ejercicio, { '--pliegue': `${pliegue}px` });
-  gsap.set(aro, { strokeDashoffset: 0 });
-  gsap.set(fugaAroLleno, { strokeDashoffset: 0 });
   gsap.set(fugaCheck.querySelector('path'), { drawSVG: '0%' });
   gsap.set(record, { opacity: 1 });
   gsap.set([recordTrofeo, recordRotulo, recordAntes], { opacity: 0 });
@@ -227,7 +227,8 @@ export async function iniciar(escena, api, dia) {
     { en: 0.46, hacer: () => { pulsar(fugaMas); pulsar(mas15); }, deshacer: () => {} },
     { en: 0.61, hacer: () => verFila(1), deshacer: () => verFila(0) },
     { en: 0.665, hacer: () => marcar(1, true), deshacer: () => marcar(1, false) },
-    { en: 0.705, hacer: () => api.ponerHora(frases[5].dataset.hora), deshacer: () => api.ponerHora(escena.dataset.hora) },
+    { en: 0.705, hacer: () => { api.ponerHora(frases[5].dataset.hora); horaMovil.textContent = horaFinal; },
+      deshacer: () => { api.ponerHora(escena.dataset.hora); horaMovil.textContent = horaMovil.dataset.antes; } },
     { en: 0.71, hacer: () => verFila(2), deshacer: () => verFila(1) },
     { en: 0.765, hacer: () => { marcar(2, true); marcarRecord(true); gsap.delayedCall(s(380), () => verFila(2)); },
       deshacer: () => { marcarRecord(false); marcar(2, false); gsap.delayedCall(s(280), () => verFila(2)); } },
@@ -242,7 +243,6 @@ export async function iniciar(escena, api, dia) {
   // ── Geometría: de dónde salen las piezas que se escapan ────────────────
   const pose = () => ({ ...centroSesion(), s: escalaMovil(escala) });
   const desdeFila = () => encima(rectFinal(fugaFila, escenario), rectEnEscenario(fila[0].el, pantalla, pose()));
-  const desdeAro = () => encima(rectFinal(fugaAro, escenario), rectEnEscenario(aroCaja, pantalla, pose()));
   // Mientras la fila está fuera, el móvil se aparta un poco y se apaga: es un plano más.
   const apartado = () => ({ x: hastaSesion(pos).x - (esEscritorio() ? innerWidth * 0.05 : 0),
     y: hastaSesion(pos).y + (esEscritorio() ? 0 : innerHeight * 0.06) });
@@ -291,13 +291,10 @@ export async function iniciar(escena, api, dia) {
     .set(fugaFila, { opacity: 0 }, 27.5)
     .set(fila[0].el, { visibility: 'visible' }, 27.5);
 
-  // 25–61 · El descanso: sube en el móvil (HOJA), el aro se sale y crece hasta enmarcar la
-  // pantalla, la cuenta atrás va atada al scroll y a mitad «+15 s» le devuelve el trozo.
+  // 25–61 · El descanso: sube en el móvil (HOJA), la cuenta se sale y crece, va atada al scroll
+  // con su barra, y a mitad «+15 s» le devuelve el trozo.
   frase(2);
   tl.to(panel, { yPercent: 0, duration: 2.5, ease: ENFATIZADA }, 27.5)
-    .fromTo(fugaAro, { opacity: 1, x: () => desdeAro().x, y: () => desdeAro().y, scale: () => desdeAro().scale },
-      { opacity: 1, x: 0, y: 0, scale: 1, duration: 5, ease: RECORRIDO, immediateRender: false }, 30.5)
-    .set(aroCaja, { opacity: 0 }, 30.5)
     .to(pos, { opacity: 0.16, duration: 4 }, 31)
     .to(reloj, { opacity: 0.3, duration: 4 }, 31)
     .fromTo(fugaCuenta, { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 3, ease: SALIDA, immediateRender: false }, 33);
@@ -312,16 +309,13 @@ export async function iniciar(escena, api, dia) {
     const texto = `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`;
     if (texto !== ultimo) { cuenta.textContent = texto; fugaNum.textContent = texto; ultimo = texto; }
     const lleno = Math.min(1, quedan / segundos);
-    aro.style.strokeDashoffset = String(perimetro * (1 - lleno));
-    fugaAroLleno.style.strokeDashoffset = String(1 - lleno);
+    queda.style.transform = `scaleX(${lleno})`;
+    fugaQueda.style.transform = `scaleX(${lleno})`;
     avisarCursor(descanso.t > 0 && descanso.t < 1, lleno);
   } }, DESDE);
   tl.to(fugaCuenta, { opacity: 0, scale: 0.92, duration: 2 }, 56)
-    .to(fugaAro, { x: () => desdeAro().x, y: () => desdeAro().y, scale: () => desdeAro().scale, duration: 4, ease: RECORRIDO }, 56)
     .to(pos, { opacity: 1, duration: 4 }, 56)
     .to(reloj, { opacity: 1, duration: 4 }, 56)
-    .set(fugaAro, { opacity: 0 }, 60)
-    .set(aroCaja, { opacity: 1 }, 60)
     // El aviso de fin («¡A por la serie 2!») baja y se va (ESTANDAR).
     .to(panel, { yPercent: 110, duration: 1.5, ease: ESTANDAR }, 60)
     .to(fin, { autoAlpha: 1, y: 0, duration: 1.5, ease: ESTANDAR }, 60)
@@ -340,7 +334,7 @@ export async function iniciar(escena, api, dia) {
   teclear(2, 1, 74.7, 1.2);
   frase(6);
   tl.to(luzOro, { opacity: 1, duration: 3 }, 76.5)
-    .to(luzTarde, { opacity: 0.25, duration: 3 }, 76.5)
+    .to(luzSesion, { opacity: 0.25, duration: 3 }, 76.5)
     .to(pos, { opacity: esEscritorio() ? 0.6 : 0.3, duration: 3 }, 76.5)
     .fromTo(recordTrofeo, { opacity: 0, scale: 0.6, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 3, ease: ENFATIZADA, immediateRender: false }, 77)
     .to(marcaPartida.chars, { yPercent: 0, duration: 2.2, stagger: 0.12, ease: SALIDA }, 77.6)

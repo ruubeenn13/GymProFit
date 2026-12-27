@@ -1,48 +1,54 @@
 ---
 /**
- * Cabecera de la sesión en vivo (componente 6): activity_sesion_en_vivo.xml (Cabecera.Sesion).
- * Tiempo en Number 56, volumen en Number 26 con «kg», «n de m» series y la barra de progreso.
- * Pinta el estado final (las tres series del ejercicio hechas); el movimiento la lleva desde
- * el principio hasta aquí.
+ * Cabecera de la sesión en vivo (componente 6): activity_sesion_en_vivo.xml. Arriba, minimizar
+ * y «Terminar» en cristal estático con el nombre de la rutina en medio; debajo, el resumen en
+ * cristal vivo: tiempo, volumen, series y la barra. Pinta el estado final (las tres series
+ * hechas); el movimiento la lleva desde el principio hasta aquí.
  *
  * @prop {object} sesion  dia-ejemplo.json → sesion
  */
+import Icono from './Icono.astro';
 const { sesion } = Astro.props;
 const ultima = sesion.series[sesion.series.length - 1];
 const hechas = sesion.series.length;
 ---
 <div class="cab" data-pieza="cabecera">
-  <div class="cab-tiempo">
-    <span class="label">Tiempo</span>
-    <span class="number cab-reloj" data-cifra="tiempo">{ultima.tiempo}</span>
+  <div class="cab-arriba">
+    <span class="cab-min cristal"><Icono nombre="abajo" /></span>
+    <span class="cab-titulo"><b>{sesion.rutina}</b><span>{sesion.programa}</span></span>
+    <span class="cab-terminar cristal">Terminar</span>
   </div>
-  <div class="cab-lado">
-    <p class="cab-fila"><span class="cab-rotulo">Volumen</span><span class="number cab-vol" data-cifra="volumen" style={`--cifras: ${ultima.volumen.length}`}>{ultima.volumen}</span><span class="cab-ud">kg</span></p>
-    <p class="cab-fila"><span class="cab-rotulo">Series</span><span class="number cab-series" data-cifra="series">{hechas}</span><span class="cab-ud cab-de">de {sesion.totalSeries}</span></p>
+  <div class="cab-resumen cristal-vivo" data-pieza="resumen">
+    <p class="cab-dato"><span class="cab-rotulo">Tiempo</span><span class="cab-cifra"><span class="number cab-num" data-cifra="tiempo">{ultima.tiempo}</span></span></p>
+    <p class="cab-dato"><span class="cab-rotulo">Volumen</span><span class="cab-cifra"><span class="number cab-vol" data-cifra="volumen" style={`--cifras: ${ultima.volumen.length}`}>{ultima.volumen}</span><span class="number cab-ud">kg</span></span></p>
+    <p class="cab-dato"><span class="cab-rotulo">Series</span><span class="cab-cifra"><span class="number cab-num" data-cifra="series">{hechas}</span><span class="number cab-ud cab-de">de {sesion.totalSeries}</span></span></p>
+    <span class="cab-barra"><span class="cab-barra-hecho" style={`--hecho: ${hechas / sesion.totalSeries}`}></span></span>
   </div>
-  <span class="cab-barra"><span class="cab-barra-hecho" style={`--hecho: ${hechas / sesion.totalSeries}`}></span></span>
 </div>
 
 <style>
-  .cab { display: grid; grid-template-columns: 1fr auto; align-items: end; padding: 16px 16px 12px; }
-  .cab-tiempo { display: flex; flex-direction: column; gap: 2px; }
-  .cab-reloj { font-size: 56px; font-variant-numeric: tabular-nums; }
-  .cab-lado { margin-left: 12px; padding-bottom: 4px; }
-  .cab-fila { margin: 0; display: flex; align-items: baseline; justify-content: flex-end; }
-  .cab-fila + .cab-fila { margin-top: 6px; }
-  .cab-rotulo { font-size: 13px; color: var(--a-secundario); margin-right: 6px; }
-  /* El volumen sube de 0 al final: con cifras tabulares y el ancho final reservado, el rótulo
-     no se mueve (sin CLS). */
-  .cab-vol { font-size: 26px; font-variant-numeric: tabular-nums; min-width: calc(var(--cifras) * 1ch); text-align: right; }
-  .cab-series { font-size: 20px; font-variant-numeric: tabular-nums; }
-  .cab-ud { font-size: 14px; margin-left: 4px; }
-  .cab-de { color: var(--a-secundario); }
-  .cab-barra {
-    grid-column: 1 / -1; margin-top: 10px; height: 4px; border-radius: 2px; background: var(--a-surface-2);
-    overflow: hidden;
+  .cab { padding: 0 16px; }
+  .cab-arriba { display: grid; grid-template-columns: 99px 1fr 99px; align-items: center; }
+  .cab-min { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
+  .cab-min :global(.ico) { width: 24px; height: 24px; }
+  .cab-titulo { display: flex; flex-direction: column; align-items: center; font-size: 13px; line-height: 17px; color: var(--a-texto-2); }
+  .cab-titulo b { font-size: 16px; font-weight: 600; line-height: 21px; color: var(--a-texto); }
+  .cab-terminar { height: 48px; border-radius: 24px; display: grid; place-items: center; font-size: 16px; font-weight: 600; color: var(--a-acento); }
+  .cab-resumen {
+    margin-top: 12px; padding: 11px 11px; border-radius: var(--a-radio); display: grid; grid-template-columns: repeat(3, 1fr);
   }
+  .cab-dato { margin: 0; display: flex; flex-direction: column; align-items: center; height: 52px; }
+  .cab-dato + .cab-dato { border-left: 1px solid var(--a-cristal-borde); }
+  .cab-rotulo { font-size: 13px; line-height: 17px; color: var(--a-texto-2); }
+  .cab-cifra { display: flex; align-items: baseline; justify-content: center; padding-top: 5px; line-height: 30px; }
+  .cab-num, .cab-vol { font-size: 26px; font-variant-numeric: tabular-nums; }
+  /* El volumen sube de 0 al final: con cifras tabulares y el ancho final reservado, nada se
+     mueve a su lado (sin CLS). */
+  .cab-vol { min-width: calc(var(--cifras) * 1ch); text-align: right; }
+  :global(.app) .cab-ud { font-size: 16px; margin-left: 5px; color: var(--a-texto-2); }
+  .cab-barra { grid-column: 1 / -1; margin: 10px 4px 0; height: 6px; border-radius: 3px; background: var(--a-pista); overflow: hidden; }
   .cab-barra-hecho {
-    display: block; height: 100%; background: var(--a-primary); border-radius: 2px;
+    display: block; height: 100%; background: var(--a-acento); border-radius: 3px;
     transform-origin: left; transform: scaleX(var(--hecho));
   }
 </style>

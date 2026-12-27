@@ -45,8 +45,8 @@ public class LogoUnicoWebTest {
     /** El logo de los correos (GP-266): vive en la web solo para que los correos lo enlacen. */
     private static final String CORREO = "/img/logo-correo.png";
 
-    /** Las imágenes de web/img que no son de marca: fondos y capturas. */
-    private static final Pattern NO_MARCA = Pattern.compile("/img/(capturas/.*|tela\\.webp|tyvek\\.webp)");
+    /** Las imágenes de web/img que no son de marca: fondos, capturas y la silueta de «Hoy toca». */
+    private static final Pattern NO_MARCA = Pattern.compile("/img/(capturas/.*|tela\\.webp|tyvek\\.webp|grano\\.png|silueta-hoy\\.svg)");
 
     @Test
     public void ningunaPaginaCambiaDeLogoConElTema() throws IOException {

@@ -4,14 +4,17 @@
 
    Dos estados:
    · Quieto: sin JavaScript o con movimiento reducido. Cada escena en su estado final y
-     completa, en el flujo normal: el reloj de cada hora detrás de su texto, la luz quieta, el
-     móvil con la sesión terminada, todas las frases y el récord con la marca tachada.
+     completa, en el flujo normal: el reloj de cada hora con su lente, la luz quieta, el móvil
+     con la sesión terminada, todas las frases y el récord con la marca tachada.
    · Viaje: con movimiento permitido y scripts (el @media del final). La luz y el reloj
      gigante pasan a capas fijas, el escenario del móvil y las frases se fijan con sticky y
      las alturas de cada tramo las pone el CSS antes de que corra ningún script (sin CLS).
 
-   Planos, de atrás adelante: luz (lamas) → reloj gigante → escenario (móvil y piezas que se
-   escapan) → texto. Siempre en carbón: sin tema claro.
+   Planos, de atrás adelante: luz (brillos) → reloj gigante con la lente → escenario (móvil y piezas que se
+   escapan) → texto. Siempre en oscuro: sin tema claro.
+
+   El cristal solo está en las piezas de la app y en la lente (DEC-071): aquí no se usa
+   .cristal en ninguna tarjeta, menú ni texto de la página.
    ============================================================ */
 
 @font-face { font-family: "Barlow Condensed"; src: url("/fuentes/barlow-condensed-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
@@ -20,35 +23,30 @@
 @font-face { font-family: "Barlow"; src: url("/fuentes/barlow-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
 :root {
-  --carbon: #0B0C0E;
+  --carbon: #08090B;
   --texto: #F2F2F3;
   --texto-2: #A1A9B6;
   --naranja: #FF6A00;
   --sobre-naranja: #1A0E00;
   --oro: #E8B84B;
-  /* El reloj gigante: lleno, un poco más claro que el carbón (tapa la luz: se lee como una
-     silueta delante de la ventana); en contorno, el trazo de la hora. */
-  --reloj-lleno: #1F2228;
-  --reloj-trazo: rgb(255 106 0 / .5);
+  /* El reloj gigante, fuera de la lente: una silueta. Dentro, encendido (--encendido). */
+  --silueta: #23262D;
+  --encendido: #F2F2F3;
   /* Curvas de la página (web/DISENO.md); las de la interfaz, en tokens-app.css */
   --salida: cubic-bezier(0.23, 1, 0.32, 1);
   --recorrido: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* La luz de cada hora (PLAN-UN-DIA.md, «La luz tiene que notarse»). Color y opacidad de
-     una banda en su punto más claro; las bandas de una capa no se pisan. LuzDelDiaWebTest
-     comprueba que, sobre el carbón, ningún punto pasa de una luminancia relativa de 0,045
-     (contraste AA de text-secondary) y que ninguna se queda en menos de 0,03. */
-  --luz-amanecer: 255 178 122;   /* #FFB27A */
-  --luz-amanecer-alfa: 0.24;
-  --luz-tarde: 255 106 0;       /* #FF6A00 */
-  --luz-tarde-alfa: 0.33;
-  --luz-oro: 232 184 75;        /* #E8B84B */
-  --luz-oro-alfa: 0.25;
+  /* La luz de cada hora no está aquí: sale de src/datos/ambiente.json (componentes/dia/ambiente.ts)
+     con los colores del fondo ambiental de la app. --u, un 390.º del lado corto. */
+  --u: calc(100vmin / 390);
+  --alto: 100svh;
+  --sube: 45vmin;
 
   /* El ancho del reloj gigante («00:00» mide 2,1 em en Barlow Condensed 700). Móvil y
      tableta, el 90 %; escritorio, el 62 %. UnDiaImpactoWebTest fija los dos rangos. */
   --reloj-ancho: 90vw;
   --reloj-em: 2.1;
+  --reloj-cuerpo: calc(var(--reloj-ancho) / var(--reloj-em));
 
   color-scheme: dark;
   accent-color: var(--naranja);
@@ -71,29 +69,27 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 }
 .hora-num { font-variant-numeric: tabular-nums; }
 
-/* ── La luz: lamas de persiana ──────────────────────────────────────────── */
-/* Cada capa es un trozo de ventana proyectado: bandas anchas de luz (las lamas abiertas)
-   separadas por la sombra fina de cada lama. El degradado se pinta una vez; la hora lo gira,
-   lo estira, lo desplaza y lo funde. La máscara redondea el trozo, y gira con él. */
-.luz { position: absolute; inset: 0 0 auto; height: 100svh; overflow: hidden; pointer-events: none; z-index: 0; }
-.luz-capa { position: absolute; inset: 0; opacity: 0; }
-.lamas-escena, .lamas {
-  position: absolute; left: -35%; top: -30%; width: 170%; height: 160%;
-  background: repeating-linear-gradient(180deg,
-    rgb(var(--c) / var(--a)) 0 4.4%,
-    rgb(var(--c) / calc(var(--a) * .55)) 5.4%,
-    rgb(var(--c) / 0) 6.2% 7.4%);
-  -webkit-mask-image: radial-gradient(48% 42% at 50% 50%, #000 0 38%, transparent 100%);
-  mask-image: radial-gradient(48% 42% at 50% 50%, #000 0 38%, transparent 100%);
-  transform-origin: 50% 50%;
-}
-.luz-amanecer .lamas { --c: var(--luz-amanecer); --a: var(--luz-amanecer-alfa); transform: translate(-18%, 22%) rotate(-11deg) skewX(-32deg) scale(1.25, .8); }
-.luz-tarde .lamas-escena, .lamas { --c: var(--luz-tarde); --a: var(--luz-tarde-alfa); transform: translate(20%, 4%) rotate(24deg) skewX(18deg) scale(.9, 1.1); }
-.luz-oro .lamas { --c: var(--luz-oro); --a: var(--luz-oro-alfa); transform: translate(6%, 0) rotate(14deg) skewX(10deg) scale(1.15, 1.25); }
-.luz-amanecer { opacity: 1; }
-.lamas-escena { display: block; z-index: 0; pointer-events: none; }
+/* ── La luz: los brillos de la app ──────────────────────────────────────── */
+/* Cada capa es el fondo ambiental de una pantalla a tamaño de página, pintado una vez; la hora
+   solo funde su opacidad. Asoma --sube por arriba y por abajo para que ningún brillo se corte. */
+.luz { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--alto) + var(--sube)); z-index: 0; pointer-events: none; overflow: hidden; }
+.luz-capa { position: absolute; left: 0; right: 0; top: calc(-1 * var(--sube)); height: calc(var(--alto) + 2 * var(--sube)); opacity: 0; }
+.luz-inicio { opacity: 1; }
+.ambiente { position: absolute; inset: 0; }
+.luz-escena { position: absolute; left: 50%; width: 100vw; translate: -50% 0; top: calc(-1 * var(--sube)); height: calc(var(--alto) + 2 * var(--sube)); z-index: -1; pointer-events: none; }
+/* El grano que rompe las bandas de un degradado oscuro (DEC-070). */
+.luz::after, .luz-escena::after { content: ""; position: absolute; inset: 0; background: url("/img/grano.png") 0 0 / 128px; }
 
-/* ── El reloj gigante ───────────────────────────────────────────────────── */
+/* Opción «con persiana» (html.persiana), a elegir en la primera parada de GP-323: los mismos
+   brillos, vistos entre las lamas de la fase 1. Si no se elige, se borra. */
+:where(html.persiana) .ambiente {
+  --lama: 14deg;
+  -webkit-mask-image: repeating-linear-gradient(var(--lama), #000 0 5vmin, rgb(0 0 0 / .5) 6vmin, rgb(0 0 0 / .12) 7vmin 9vmin, #000 10vmin);
+  mask-image: repeating-linear-gradient(var(--lama), #000 0 5vmin, rgb(0 0 0 / .5) 6vmin, rgb(0 0 0 / .12) 7vmin 9vmin, #000 10vmin);
+}
+:where(html.persiana) .luz-inicio .ambiente { --lama: -11deg; }
+
+/* ── El reloj gigante y la lente ────────────────────────────────────────── */
 .odo {
   display: inline-flex; font-family: "Barlow Condensed", sans-serif; font-weight: 700;
   font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.01em; white-space: nowrap;
@@ -103,24 +99,44 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 .odo-tira > span, .odo-dos { display: block; height: 1em; }
 .odo-dos { margin: 0 -.02em; }
 
-.reloj-dia {
-  position: absolute; left: 50%; top: 31svh; z-index: 1; pointer-events: none;
-  font-size: calc(var(--reloj-ancho) / var(--reloj-em));
-  translate: -50% -50%;
+.reloj-gigante {
+  /* El centro de la lente respecto al del reloj, y su aumento. A las 7:00 y a las 19:00 marca
+     la hora; en el récord, los minutos. */
+  --lx: -.55em; --ly: .045em; --aumento: 1.08;
+  /* Lo que se ve a través de la lente: la luz de la hora, sin la silueta que tapa. */
+  --tinte: linear-gradient(90deg, #2A0F0C, #120A0A 45%, #1C0E06);
+  position: relative; width: fit-content; pointer-events: none; font-size: var(--reloj-cuerpo);
 }
-.reloj-dia .cara { position: absolute; left: 0; top: 0; }
-.reloj-dia .cara-llena { position: relative; color: var(--reloj-lleno); }
-.reloj-dia .cara-contorno { color: transparent; -webkit-text-stroke: 2px var(--reloj-trazo); opacity: 0; transition: -webkit-text-stroke-color 450ms var(--salida); }
-.reloj-dia.oro .cara-contorno { -webkit-text-stroke-color: rgb(232 184 75 / .8); }
-.reloj-escena {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 0;
-  font-size: calc(var(--reloj-ancho) / var(--reloj-em)); color: transparent;
-  -webkit-text-stroke: 2px var(--reloj-trazo); pointer-events: none;
+.reloj-gigante.reloj-escena { --tinte: linear-gradient(90deg, #17130B, #0B0A0A 45%, #1A0D05); }
+.reloj-gigante.oro { --lx: .53em; --tinte: linear-gradient(90deg, #2A210E, #1C160B); }
+.reloj-gigante .cara-llena { color: var(--silueta); display: flex; }
+.reloj-dia { position: absolute; left: 50%; top: calc(56px + .43 * var(--reloj-cuerpo)); z-index: 1; translate: -50% -50%; }
+.reloj-escena { margin: 0 auto; z-index: 0; }
+
+/* La lente de la barra de la app (67 × 52), a tamaño de reloj: caben dos cifras. */
+.lente {
+  position: absolute; left: 50%; top: 50%; width: 1.18em; height: .9em; margin: -.45em 0 0 -.59em;
+  transform: translate(var(--lx), var(--ly)); border-radius: .45em; overflow: hidden;
+  background: linear-gradient(160deg, rgb(255 255 255 / .16), rgb(255 255 255 / .05) 55%, rgb(255 255 255 / .09)), var(--tinte);
 }
+.lente-copia {
+  position: absolute; left: 50%; top: 50%; color: var(--encendido);
+  transform: translate(-50%, -50%) scale(var(--aumento)) translate(calc(-1 * var(--lx)), calc(-1 * var(--ly)));
+}
+.lente-copia .odo { display: flex; }
+.lente::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--a-cristal-borde);
+  box-shadow: inset 0 1px 0 var(--a-lente-brillo), inset 0 .05em .09em -.04em rgb(255 255 255 / .5), inset 0 -.05em .1em -.05em rgb(255 255 255 / .35);
+}
+/* La versión alta (lente-alta.js) se pinta encima y la base se apaga debajo. */
+.lente-alta { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 300ms var(--salida); }
+.lente.alta .lente-alta { opacity: 1; }
+.lente.alta .lente-copia, .lente.alta::after { opacity: 0; transition: opacity 300ms var(--salida); }
+.oro { --encendido: var(--a-oro-fila); }
 
 /* ── Cabecera ───────────────────────────────────────────────────────────── */
 .cabecera {
-  position: fixed; inset: 0 0 auto; z-index: 20; height: 56px; padding: 0 20px;
+  position: absolute; inset: 0 0 auto; z-index: 20; height: 56px; padding: 0 20px;
   display: flex; align-items: center; justify-content: space-between; pointer-events: none;
 }
 .marca {
@@ -139,19 +155,20 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 .reloj-cabecera.oro { color: var(--oro); }
 
 /* ── El escenario: el móvil y lo que se escapa de él ───────────────────── */
-.dia { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 2; }
+.dia { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 2; overflow-x: clip; }
 .dia > section { grid-column: 1; position: relative; z-index: 2; }
 .entrada { grid-row: 1; }
 .transicion { grid-row: 2; }
-.entreno { grid-row: 3; }
-.escenario { grid-row: 4; grid-column: 1; position: relative; z-index: 1; }
+.escenario { grid-row: 3; grid-column: 1; position: relative; z-index: 1; }
+/* Quietas, sus luces van detrás del móvil; con movimiento, su texto va delante. */
+.dia > .transicion, .dia > .entreno { z-index: 0; }
+.entreno { grid-row: 4; }
 .cierre { grid-row: 5; }
 
 .movil { margin: 0; }
-.pantalla { background: var(--a-bg); border: 1px solid #252A31; border-radius: 24px; overflow: hidden; position: relative; }
-.capa-arranque { display: none; }
-.capa-hoy { padding: 16px; }
-.capa-descanso { padding-top: 16px; }
+.pantalla { background: var(--a-base); border-radius: 40px; height: 844px; overflow: hidden; position: relative; isolation: isolate; }
+.capa-hoy, .capa-descanso > .fin[data-pieza] { display: none; }
+.capa-descanso { position: absolute; left: 12px; right: 12px; bottom: 46px; }
 .fugas { display: none; }
 
 /* El móvil con su canto: pantalla de 390 × 844 dentro de un marco de 414 × 868. */
@@ -159,13 +176,12 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
   width: 414px; padding: 12px; border-radius: 52px; background: #15171B;
   box-shadow: inset 0 0 0 1px #2A2E35, 0 40px 80px -30px rgb(0 0 0 / .8);
 }
-.movil .pantalla { border: 0; border-radius: 40px; }
 .escenario .movil-pos { padding: 0 0 48px; display: flex; justify-content: center; }
-@media (max-width: 459px) { .escenario .movil-escala { zoom: .82; } }
+@media (max-width: 459px) { .movil { zoom: .84; } }
 
 /* ── 7:00 · Entrada ─────────────────────────────────────────────────────── */
 .entrada {
-  min-height: 100svh; padding: 88px 20px 40px; display: grid; align-content: end; gap: 28px;
+  min-height: 100svh; padding: calc(56px + .95 * var(--reloj-cuerpo)) 20px 40px; display: grid; align-content: start; gap: 16px;
 }
 .entrada-texto { position: relative; z-index: 2; }
 .entrada-texto > * { margin: 0; }
@@ -174,20 +190,19 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
   text-transform: uppercase;
 }
 .tit-letras { display: block; }
-.tit-linea { display: block; }
+.tit-linea { display: block; text-wrap: balance; }
 .tit-linea.naranja { color: var(--naranja); }
 .tit-palabra { display: inline-block; white-space: nowrap; }
 /* Cada letra en su máscara, con hueco abajo para que no se corte nada al subir. */
 .tit-car { display: inline-block; overflow: clip; padding-bottom: .06em; margin-bottom: -.06em; }
 .tit-car > span { display: inline-block; }
-.entrada-linea { margin-top: 20px !important; max-width: 31em; color: var(--texto-2); font-size: 18px; }
-.entrada-accion { margin-top: 26px !important; }
+.entrada-linea { margin-top: 14px !important; max-width: 31em; color: var(--texto-2); font-size: 17px; }
+.entrada-accion { margin-top: 18px !important; }
 .accion {
   position: relative; display: inline-flex; align-items: center; min-height: 56px; padding: 0 30px;
-  border-radius: 28px; background: var(--naranja); color: var(--sobre-naranja); text-decoration: none;
+  text-decoration: none;
   font: 700 19px/1 "Barlow Condensed", sans-serif; letter-spacing: .05em; text-transform: uppercase;
-  transition: transform 160ms var(--salida), box-shadow 200ms var(--salida);
-  box-shadow: 0 14px 34px -14px rgb(255 106 0 / .7);
+  transition: transform 160ms var(--salida);
 }
 .accion > span { display: inline-block; }
 .accion:active { transform: scale(.97); }
@@ -195,12 +210,10 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
   position: relative; z-index: 2; margin: 0; font: 600 14px/1.2 "Barlow Condensed", sans-serif;
   letter-spacing: .12em; text-transform: uppercase; color: var(--texto-2);
 }
-.entrada-movil { display: none; }
+.entrada-movil { display: flex; justify-content: center; margin: 4px -20px 0; }
 
 /* ── De 7:00 a 19:00 ────────────────────────────────────────────────────── */
-.transicion-fijo {
-  position: relative; min-height: 70svh; padding: 96px 20px; display: grid; place-items: center; overflow: hidden;
-}
+.transicion-fijo { position: relative; padding: 60px 20px 28px; display: grid; justify-items: center; gap: 12px; }
 .frase-display {
   margin: 0; font: 700 clamp(34px, 8.6vw, 72px)/1 "Barlow Condensed", sans-serif; letter-spacing: -.005em;
   text-wrap: balance;
@@ -210,8 +223,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 .frase-transicion { position: relative; z-index: 1; max-width: 12em; text-align: center; }
 
 /* ── 19:00 · Torso A ────────────────────────────────────────────────────── */
-.entreno { padding: 72px 20px 24px; overflow: clip; }
-.lamas-escena { opacity: 1; }
+.entreno { padding: 72px 20px 24px; }
 .entreno-fijo { position: relative; z-index: 1; }
 .entreno-titulo {
   margin: 0 0 20px; font: 700 clamp(30px, 8vw, 56px)/1.05 "Barlow Condensed", sans-serif;
@@ -219,7 +231,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 .frases { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; counter-reset: paso; }
 .frases .frase-display { font-size: clamp(28px, 7vw, 48px); }
 
-.record { margin-top: 36px; display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; align-items: center; }
+.record-hora { position: relative; margin-top: 72px; }
+.record { position: relative; margin-top: 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; align-items: center; }
 .record-trofeo { grid-row: 1 / 3; width: 76px; height: 76px; display: grid; place-items: center; color: var(--oro);
   border-radius: 50%; background: radial-gradient(circle, rgb(232 184 75 / .2), transparent 70%); }
 .record-trofeo .ico { width: 56px; height: 56px; }
@@ -236,26 +249,30 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 
 /* ── Cierre y pie ───────────────────────────────────────────────────────── */
 .cierre { padding: 120px 20px 56px; text-align: center; }
-.cierre h2 { margin: 0; font: 700 clamp(48px, 13vw, 120px)/.95 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.cierre h2 { margin: 0; text-wrap: balance; font: 700 clamp(48px, 13vw, 120px)/.95 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .cierre .accion { margin-top: 32px; }
 .cierre-nota { color: var(--texto-2); font-size: 15px; margin-top: 32px; }
 .pie { position: relative; z-index: 2; padding: 24px 20px 40px; text-align: center; color: var(--texto-2); font-size: 15px; }
 
 /* ── Quieto, escritorio ─────────────────────────────────────────────────── */
+/* La misma composición en las dos escenas: el reloj arriba, el texto debajo a la izquierda y el
+   móvil a la derecha, por delante de las últimas cifras. El de la sesión acompaña al texto. */
 @media (min-width: 1200px) {
-  .dia { grid-template-columns: minmax(0, 1fr) 480px; max-width: 1600px; margin: 0 auto; }
+  .dia { grid-template-columns: minmax(0, 1fr) 480px; }
   .dia > .entrada, .dia > .transicion, .dia > .cierre { grid-column: 1 / -1; }
-  .entrada { grid-template-columns: minmax(0, 1fr) 414px; align-content: center; padding: 104px 64px 64px; gap: 24px 64px; }
+  .entrada, .transicion-fijo { padding-inline: 64px; }
+  .entrada { grid-template-columns: minmax(0, 1fr) 414px; gap: 20px 64px; }
   .entrada-texto { grid-column: 1; grid-row: 1; }
   .etiqueta { grid-column: 1; grid-row: 2; }
-  .entrada-movil {
-    display: block; grid-column: 2; grid-row: 1 / 3; width: 414px; height: 760px; padding: 12px; border-radius: 52px;
-    background: #15171B; box-shadow: inset 0 0 0 1px #2A2E35; rotate: -2deg;
-  }
-  .entrada-pantalla { display: grid; place-items: center; height: 100%; border-radius: 40px; background: var(--carbon); }
+  .entrada-movil { grid-column: 2; grid-row: 1 / 3; margin: 0; margin-top: calc(-.95 * var(--reloj-cuerpo) + 16px); }
+  .transicion-fijo { min-height: 100svh; padding-top: 56px; align-content: start; justify-items: start; gap: 24px; }
+  .transicion-fijo .reloj-escena { justify-self: center; }
+  .transicion-fijo .frase-transicion { text-align: left; }
   .entreno { grid-column: 1; grid-row: 3; padding: 96px 64px; }
-  .escenario { grid-column: 2; grid-row: 3; align-self: center; padding-right: 64px; }
-  .reloj-dia { top: 50svh; }
+  .escenario { grid-column: 2; grid-row: 2 / 4; }
+  .escenario .movil-pos { position: sticky; top: max(16px, calc((100svh - 868px) / 2)); padding: 16px 64px 48px 0; justify-content: flex-end; }
+  .record-hora .luz-escena { left: calc(-64px - max(0px, (100vw - 1600px) / 2)); translate: none; }
+  .record-hora .reloj-escena { font-size: min(var(--reloj-cuerpo), calc((100vw - 640px) / var(--reloj-em))); margin: 0; }
 }
 
 /* ── Viaje: con movimiento y con scripts ────────────────────────────────── */
@@ -270,10 +287,10 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
       @media (min-width: 1200px) { & { --ps: min(1, tan(atan2(100svh - 112px, 868px))); } }
     }
 
-    .luz { position: fixed; height: auto; inset: 0; }
-    .lamas-escena, .reloj-escena { display: none; }
-    .luz-amanecer { animation: luz-barre 1200ms var(--salida) backwards; }
-    .luz-amanecer .lamas { animation: lamas-barre 1200ms var(--salida) backwards; }
+    .luz { position: fixed; inset: 0; height: auto; }
+    .cabecera { position: fixed; }
+    .luz-inicio { animation: luz-entra 1200ms var(--salida) backwards; }
+    .luz-escena, .record-hora, .reloj-escena { display: none; }
 
     .reloj-dia { position: fixed; }
     .reloj-dia .odo-tira { animation: rueda 900ms var(--salida) backwards; }
@@ -289,6 +306,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 
     /* La rejilla: el escenario se queda fijo de la entrada al final de la sesión. */
     .dia { grid-template-columns: minmax(0, 1fr); max-width: none; }
+    .entreno { grid-row: 3; }
+    .dia > .transicion, .dia > .entreno { z-index: 2; }
     .escenario {
       grid-row: 1 / 4; grid-column: 1; position: sticky; top: 0; height: 100svh; align-self: start;
       padding: 0; overflow: visible;
@@ -300,21 +319,18 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
       position: absolute; left: 50%; top: 50%; width: 414px; height: 868px; margin: -434px 0 0 -207px; padding: 0;
       display: block;
       /* La pose de la entrada; lo demás lo suma el movimiento con transform. */
-      translate: 0 calc(24svh + 434px * var(--ps));
+      translate: 0 calc(31svh + 434px * var(--ps));
     }
-    .movil-escala { scale: var(--ps); zoom: 1 !important; }
+    .movil-escala { scale: var(--ps); }
+    .movil { zoom: 1; }
     .movil-entra { animation: movil-sube 1100ms var(--salida) 120ms backwards; rotate: -2deg; }
-    .pantalla { height: 844px; }
     .capa { position: absolute; inset: 0; }
-    .capa-arranque { display: grid; place-items: center; background: var(--carbon); z-index: 3; }
-    .capa-hoy, .capa-descanso { opacity: 0; }
-    .capa-hoy { background: var(--a-bg); z-index: 2; }
-    .capa-descanso { top: auto; padding: 0; z-index: 1; overflow: hidden; }
-    .capa-descanso .fin { position: absolute; inset: auto 0 0; }
+    .capa-hoy { display: block; z-index: 2; isolation: isolate; }
+    .capa-descanso { opacity: 0; inset: auto 12px 46px; z-index: 1; }
+    .capa-descanso > .fin[data-pieza] { display: flex; position: absolute; inset: auto 0 0; }
     /* Como en la app: la cabecera se queda y la lista pasa por debajo. */
-    .capa-sesion { display: flex; flex-direction: column; overflow: hidden; }
-    .capa-sesion > * { flex: none; }
-    .capa-sesion [data-pieza="cabecera"] { position: relative; z-index: 1; background: var(--a-bg); }
+    .capa-sesion { overflow: hidden; isolation: isolate; }
+    .capa-sesion [data-pieza="cabecera"] { position: relative; z-index: 1; }
 
     /* Las piezas que se escapan: dibujadas a su tamaño grande, en su sitio final; el
        movimiento las encoge sobre la pieza del móvil y las trae hasta aquí. */
@@ -322,16 +338,11 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     .fuga { position: absolute; opacity: 0; transform-origin: 0 0; }
     .fuga-fila {
       left: 16px; right: 16px; top: 38svh; padding: 6px 0; border-radius: 20px;
-      background: var(--a-surface); border: 1px solid var(--a-stroke);
+      background: linear-gradient(160deg, #33353B, #1B1D22);
       box-shadow: 0 30px 60px -20px rgb(0 0 0 / .7);
     }
     .fuga-check { width: 30vw; max-width: 180px; left: auto; right: 6vw; top: calc(38svh + 64px); overflow: visible; }
-    .fuga-check path { fill: none; stroke: var(--a-success, #4ADE80); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
-    .fuga-aro { left: 50%; top: 50%; width: min(92vw, 64svh); aspect-ratio: 1; margin: calc(min(92vw, 64svh) / -2) 0 0 calc(min(92vw, 64svh) / -2); }
-    .fuga-aro-svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
-    .fuga-aro circle { fill: none; stroke-width: 2.4; }
-    .fuga-aro-pista { stroke: rgb(74 80 91 / .7); }
-    .fuga-aro-lleno { stroke: var(--naranja); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+    .fuga-check path { fill: none; stroke: var(--a-exito); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
     .fuga-cuenta {
       left: 0; right: 0; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: center;
       transform-origin: 50% 50%;
@@ -340,6 +351,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
       font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: min(30vw, 22svh); line-height: .9;
       font-variant-numeric: tabular-nums;
     }
+    .fuga-barra { display: block; width: min(78vw, 720px); height: 10px; margin-top: 2svh; border-radius: 5px; background: rgb(255 255 255 / .12); overflow: hidden; }
+    .fuga-barra-queda { display: block; height: 100%; border-radius: 5px; transform-origin: left; background: linear-gradient(90deg, var(--a-descanso-alto), var(--a-descanso-bajo)); }
     .fuga-mas {
       margin-top: 2svh; min-height: 56px; padding: 0 28px; border-radius: 28px; display: grid; place-items: center;
       background: #252A31; color: var(--texto); font: 600 22px/1 "Barlow", sans-serif;
@@ -347,14 +360,12 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     .chispas { position: absolute; left: 0; top: 0; width: 0; height: 0; }
     .chispa { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--oro); }
 
-    /* Entrada */
-    .entrada { align-content: start; padding-top: 96px; min-height: 100svh; }
     .entrada-texto { max-width: 26em; }
     .etiqueta { align-self: start; }
 
     /* Transición: 120 svh de scroll con la frase fija. */
     .transicion-pista { height: 220svh; }
-    .transicion-fijo { position: sticky; top: 0; height: 100svh; min-height: 0; padding: 88px 20px 0; place-items: start center; }
+    .transicion-fijo { position: sticky; top: 0; height: 100svh; min-height: 0; padding: 88px 20px 0; }
     .frase-transicion { opacity: 0; }
 
     /* Torso A: las frases y el récord, fijos mientras el scroll recorre la sesión. */
@@ -388,10 +399,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
        la izquierda; la fila crece a la derecha, encima del móvil. */
     @media (min-width: 1200px) {
       .escenario .movil-pos { translate: 25vw 0; }
-      .reloj-dia { top: 50svh; }
-      .entrada { grid-template-columns: minmax(0, 1fr); align-content: center; padding: 96px 64px 64px; max-width: 1600px; }
+      .entrada { grid-template-columns: minmax(0, 1fr); max-width: 1600px; }
       .entrada-texto { max-width: min(46vw, 760px); }
-      .etiqueta { position: absolute; left: 64px; bottom: 40px; }
       .transicion-fijo { padding: 0 64px; place-items: center start; }
       .frase-transicion { text-align: left; max-width: min(30vw, 520px); }
       .entreno-fijo { padding: 0 64px; }
@@ -402,7 +411,6 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
       .fuga-fila { left: 44vw; right: 4vw; top: calc(50% - 150px); }
       .fuga-fila .ej-fuga { zoom: 2.2; }
       .fuga-check { width: 13vw; max-width: 220px; right: 2.5vw; top: calc(50% + 90px); }
-      .fuga-aro { width: 88svh; margin: -44svh 0 0 -44svh; }
       .fuga-cuenta-num { font-size: 26svh; }
       .fuga-mas { font-size: 26px; min-height: 64px; padding: 0 34px; border-radius: 32px; }
     }
@@ -415,8 +423,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 
   }
 
-  @keyframes luz-barre { from { opacity: 0; } }
-  @keyframes lamas-barre { from { translate: -40% 0; } }
+  @keyframes luz-entra { from { opacity: 0; } }
   @keyframes rueda { from { transform: translateY(calc((var(--d) + var(--desde, 3)) * -1em)); } }
   @keyframes car-sube { from { transform: translateY(62%); } }
   /* Sin opacidad: lo que entra está pintado desde el primer fotograma (cuenta para el LCP). */

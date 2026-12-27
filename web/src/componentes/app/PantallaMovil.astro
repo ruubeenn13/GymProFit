@@ -1,0 +1,25 @@
+---
+/**
+ * El fondo ambiental de una pantalla de la app, dentro del móvil: el de Ambiente.java, con su
+ * opacidad y su geometría sobre 390 de ancho. Va detrás de las piezas de cristal.
+ *
+ * @prop {'inicio'|'sesion'} escena
+ * @prop {string} hora  la de la barra de estado
+ * @prop {string} [antes] la hora de antes, para el movimiento
+ */
+import { brillos } from '../dia/ambiente';
+interface Props { escena: 'inicio' | 'sesion'; hora: string; antes?: string }
+const { escena, hora, antes } = Astro.props;
+---
+<span class="pm-fondo" style={`background-image:${brillos(escena, false)}`}></span>
+<span class="pm-estado"><span class="pm-hora" data-antes={antes}>{hora}</span><span class="pm-pila"></span></span>
+<slot />
+
+<style>
+  .pm-fondo { position: absolute; inset: 0; z-index: -1; --u: 1px; --alto: 844px; --sube: 0px; background-color: var(--a-base); }
+  .pm-estado {
+    display: flex; justify-content: space-between; align-items: center; height: 54px; padding: 0 26px;
+    font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .pm-pila { width: 20px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; background: linear-gradient(currentColor 0 0) 1.5px 50% / 11px 4px no-repeat; }
+</style>

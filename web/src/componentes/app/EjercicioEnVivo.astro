@@ -1,9 +1,9 @@
 ---
 /**
- * Ejercicio de la sesión en vivo (componente 7): item_envivo_ejercicio.xml. Nombre en Display
- * 20, pauta, el descanso en otra línea, «Tu récord» en oro, «La última vez», el aviso de
- * récord (gold-container con el trofeo lleno) y los rótulos de columna. Las filas de serie
- * van dentro, en el slot.
+ * Ejercicio de la sesión en vivo (componente 7): item_envivo_ejercicio.xml, en cristal
+ * estático. Nombre en Display 20, pauta, el descanso en otra línea, «Tu récord» en oro, «La
+ * última vez», el aviso de récord (cristal dorado, con el trofeo lleno), los rótulos de
+ * columna, las filas (en el slot) y «Añadir serie».
  *
  * Estado final: el récord de hoy ya batido. El texto de antes («Tu récord: 80 kg × 10») va
  * en data-antes para que el movimiento lo enseñe primero.
@@ -18,12 +18,13 @@ import Icono from './Icono.astro';
 const { sesion } = Astro.props;
 ---
 <div class="ej" data-pieza="ejercicio">
+  <span class="ej-menu"><Icono nombre="masOpciones" /></span>
   <p class="ej-nombre display">{sesion.ejercicio}</p>
   <p class="ej-pauta">{sesion.pauta}</p>
   <p class="ej-notas">{sesion.descanso}</p>
   <p class="ej-record" data-pieza="tu-record"><Icono nombre="trofeo" /><span data-antes={sesion.recordAntes}>{sesion.recordDespues}</span></p>
   <p class="ej-ultima">{sesion.ultimaVez}</p>
-  <div class="ej-aviso" data-pieza="aviso-record">
+  <div class="ej-aviso oro-app" data-pieza="aviso-record">
     <span class="ej-trofeo" data-pieza="trofeo"><Icono nombre="trofeoLleno" /></span>
     <span class="ej-aviso-texto">
       <span class="number ej-aviso-titulo">{sesion.aviso}</span>
@@ -31,46 +32,44 @@ const { sesion } = Astro.props;
     </span>
   </div>
   <div class="ej-filas" data-pieza="filas">
-    <div class="ej-columnas label">
+    <div class="ej-columnas">
       <span class="c-serie">Serie</span><span class="c-anterior">Anterior</span><span>kg</span><span>Reps</span><span class="c-hueco"></span>
     </div>
     <slot />
+    <span class="ej-anadir"><Icono nombre="mas" />Añadir serie</span>
   </div>
 </div>
 
 <style>
-  .ej {
-    position: relative; z-index: 0; margin: 16px 16px 0; padding-top: 12px;
-    border: 1px solid transparent; border-radius: 20px;
-  }
+  .ej { position: relative; z-index: 0; margin: 24px 16px 0; padding: 16px 0 11px; }
   .ej::before {
-    content: ""; position: absolute; z-index: -1; inset: -1px -1px calc(var(--pliegue, 0px) - 1px);
-    background: var(--a-surface); border: 1px solid var(--a-stroke); border-radius: 20px;
+    content: ""; position: absolute; z-index: -1; inset: 0 0 var(--pliegue, 0px); border-radius: 28px;
+    background: linear-gradient(160deg, var(--a-cristal-alto), var(--a-cristal-medio) 55%, var(--a-cristal-bajo)) border-box;
+    border: 1px solid var(--a-cristal-borde); box-shadow: inset 0 1px 0 var(--a-cristal-brillo);
   }
-  /* Sin overflow: hidden (cortaría el borde del ::before): la última fila redondea su fondo. */
-  .ej :global(.serie:last-child) { border-radius: 0 0 19px 19px; }
   .ej > p { margin: 0; padding: 0 16px; }
-  .ej .ej-nombre { font-size: 20px; }
-  .ej-pauta { font-size: 16px; margin-top: 4px !important; }
-  .ej-notas, .ej-ultima { font-size: 14px; color: var(--a-secundario); margin-top: 2px !important; }
-  .ej-record {
-    display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--a-gold); margin-top: 6px !important;
-  }
-  .ej-record :global(.ico) { width: 16px; height: 16px; }
-  .ej-aviso {
-    margin: 10px 12px 0; padding: 12px 14px; display: flex; align-items: center; gap: 12px;
-    background: var(--a-gold-container); border: 1px solid var(--a-gold); border-radius: 14px;
-  }
-  .ej-trofeo { width: 34px; height: 34px; display: grid; place-items: center; color: var(--a-gold); }
+  .ej-menu { position: absolute; right: 4px; top: 16px; width: 48px; height: 48px; display: grid; place-items: center; }
+  .ej-menu :global(.ico) { width: 24px; height: 24px; }
+  .ej .ej-nombre { font-size: 20px; line-height: 26px; }
+  .ej-pauta { font-size: 16px; line-height: 21px; margin-top: 2px !important; }
+  .ej-notas, .ej-ultima { font-size: 14px; line-height: 19px; color: var(--a-texto-2); margin-top: 2px !important; }
+  .ej-record { display: flex; align-items: center; gap: 7px; font-size: 14px; line-height: 24px; color: var(--a-oro); margin-top: 4px !important; }
+  .ej-record :global(.ico) { width: 24px; height: 24px; }
+  .ej-ultima { margin-top: 4px !important; }
+  .ej-aviso { margin: 10px 12px 0; padding: 12px 14px; display: flex; align-items: center; gap: 12px; border-radius: 16px; }
+  .ej-trofeo { width: 34px; height: 34px; display: grid; place-items: center; color: var(--a-oro-fila); }
   .ej-trofeo :global(.ico) { width: 24px; height: 24px; }
   .ej-aviso-texto { display: flex; flex-direction: column; gap: 2px; }
-  .ej-aviso-titulo { font-size: 20px; color: var(--a-gold); }
-  .ej-aviso-antes { font-size: 14px; color: var(--a-secundario); }
-  .ej-columnas {
-    display: flex; align-items: center; margin-top: 10px; padding: 8px 12px; font-size: 13px;
-  }
+  :global(.app) .ej-aviso-titulo { font-size: 20px; line-height: 26px; color: var(--a-oro-fila); }
+  .ej-aviso-antes { font-size: 14px; line-height: 19px; }
+  .ej-columnas { display: flex; gap: 6px; padding: 10px 8px 4px 12px; font-size: 13px; line-height: 17px; color: var(--a-texto-2); }
   .ej-columnas > span { flex: 1; text-align: center; }
   .ej-columnas .c-serie { flex: 0 0 48px; }
-  .ej-columnas .c-anterior { flex: 1.3; text-align: left; padding: 0 4px 0 8px; }
+  .ej-columnas .c-anterior { flex: 1.3; text-align: left; padding-left: 2px; }
   .ej-columnas .c-hueco { flex: 0 0 48px; }
+  .ej-anadir {
+    height: 40px; margin: 10px 12px 0; border: 1px dashed var(--a-tenue); border-radius: 20px; display: flex;
+    align-items: center; justify-content: center; gap: 8px; font: 700 16px/1 "Barlow Condensed", sans-serif;
+  }
+  .ej-anadir :global(.ico) { width: 20px; height: 20px; }
 </style>

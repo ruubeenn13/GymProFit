@@ -1,0 +1,30 @@
+---
+/**
+ * La barra flotante de la app (FloatingNavBar): cápsula de cristal vivo de 64, la lente de 52
+ * sobre la pestaña activa y el «+» macizo. Es de donde sale la lente de la página.
+ */
+import Icono from './Icono.astro';
+const PESTANAS = [['inicio', 'Inicio'], ['pesa', 'Entrenar'], ['comer', 'Nutrición'], ['progreso', 'Progreso']] as const;
+---
+<div class="barra" data-pieza="barra">
+  <span class="barra-capsula cristal-vivo">
+    {PESTANAS.map(([icono, texto], i) => (
+      <span class:list={['barra-pestana', { 'lente-app activa': i === 0 }]}><Icono nombre={icono} />{texto}</span>
+    ))}
+  </span>
+  <span class="barra-mas maciza"><Icono nombre="mas" /></span>
+</div>
+
+<style>
+  .barra { display: flex; gap: 10px; }
+  .barra-capsula { flex: 1; height: var(--a-barra-alto); padding: 5px; border-radius: 32px; display: flex; }
+  .barra-pestana {
+    flex: 1 1 auto; height: var(--a-lente-alto); border-radius: 26px; border: 1px solid transparent; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 16px; color: #E4E6EB;
+  }
+  .barra-pestana.lente-app { border-color: var(--a-lente-canto); }
+  .barra-pestana.activa { color: var(--a-acento); font-weight: 600; }
+  .barra-pestana :global(.ico) { width: 24px; height: 24px; }
+  .barra-mas { width: 64px; height: 64px; display: grid; place-items: center; }
+  .barra-mas :global(.ico) { width: 26px; height: 26px; }
+</style>

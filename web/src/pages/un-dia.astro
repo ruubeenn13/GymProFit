@@ -5,9 +5,10 @@
  *
  * Vive en /un-dia, con noindex, mientras no se acepten la prueba y DEC-069: la portada de
  * hoy sigue en public/index.html sin tocar. Un solo viaje en tres planos:
- * · El fondo: la luz de ventana (Luz) y el reloj gigante (Odometro), fijos.
- * · El escenario: el móvil, que cruza de la entrada al centro, y las piezas que se escapan
- *   de él (la fila de la serie, el aro del descanso, el check).
+ * · El fondo: los brillos de la pantalla que se enseña (Luz) y el reloj gigante con la lente
+ *   (RelojLente), fijos.
+ * · El escenario: el móvil, con la app en Liquid Glass, que cruza de la entrada al centro, y
+ *   las piezas que se escapan de él (la fila de la serie, el descanso, el check).
  * · El texto: el titular, las frases de cada paso y el récord.
  *
  * Todo lo que se ve está en el HTML en su estado final: sin JavaScript o con movimiento
@@ -17,15 +18,17 @@
 import '../estilos/tokens-app.css';
 import '../estilos/un-dia.css';
 import dia from '../datos/dia-ejemplo.json';
-import HoyToca from '../componentes/app/HoyToca.astro';
+import InicioApp from '../componentes/app/InicioApp.astro';
+import PantallaMovil from '../componentes/app/PantallaMovil.astro';
 import CabeceraSesion from '../componentes/app/CabeceraSesion.astro';
 import EjercicioEnVivo from '../componentes/app/EjercicioEnVivo.astro';
 import FilaSerie from '../componentes/app/FilaSerie.astro';
 import Descanso from '../componentes/app/Descanso.astro';
 import Icono from '../componentes/app/Icono.astro';
 import Reloj from '../componentes/dia/Reloj.astro';
-import Odometro from '../componentes/dia/Odometro.astro';
+import RelojLente from '../componentes/dia/RelojLente.astro';
 import Luz from '../componentes/dia/Luz.astro';
+import LuzEscena from '../componentes/dia/LuzEscena.astro';
 
 const s = dia.sesion;
 const [s1, s2, s3] = s.series;
@@ -48,7 +51,7 @@ const lineas = TITULAR.map(([texto, naranja]) => ({
 // Lo que se trocea en caracteres en el navegador (SplitText) va dos veces: entero para el
 // lector de pantalla y troceado, oculto a él (SplitText sin aria, que no puede poner aria-label
 // en un <p> ni en un <li>).
-const TRANSICION = `Comes y lo apuntas. A las ${dia.horas.entreno}, a entrenar.`;
+const TRANSICION = `Comes y lo apuntas. A\u00a0las\u00a0${dia.horas.entreno}, a\u00a0entrenar.`;
 
 // Las frases de cada paso de la sesión. Cortas, a tamaño de display, y solo lo que la app
 // hace de verdad. data-en: el punto de la escena (0 a 1) en que pasa a leerse.
@@ -70,7 +73,7 @@ const FRASES = [
 <title>Un día con GymProFit · prueba</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="GymProFit apunta tus series, tus comidas y tu peso, y te dice qué toca hoy. App para Android, en beta.">
-<meta name="theme-color" content="#0B0C0E">
+<meta name="theme-color" content="#08090B">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="/img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -79,10 +82,7 @@ const FRASES = [
 </head>
 <body>
 <Luz />
-<div class="reloj-dia" aria-hidden="true">
-  <Odometro hora={dia.horas.entrada} clase="cara cara-llena" />
-  <Odometro hora={dia.horas.entrada} clase="cara cara-contorno" />
-</div>
+<RelojLente hora={dia.horas.entrada} clase="reloj-dia" />
 
 <header class="cabecera">
   <a class="marca" href="/"><img class="logo" src="/img/logo.svg" alt="" width="28" height="28"><span>GymProFit</span></a>
@@ -94,13 +94,14 @@ const FRASES = [
     <div class="movil-pos"><div class="movil-escala"><div class="movil-entra">
       <figure class="movil">
         <div class="pantalla app" aria-hidden="true">
-          <div class="capa capa-arranque"><img class="logo" src="/img/logo.svg" alt="" width="96" height="96"></div>
-          <div class="capa capa-hoy"><HoyToca hoy={dia.hoyToca} /></div>
+          <div class="capa capa-hoy"><InicioApp dia={dia} /></div>
           <div class="capa capa-sesion">
-            <CabeceraSesion sesion={s} />
-            <EjercicioEnVivo sesion={s}>
-              {s.series.map((serie) => <FilaSerie serie={serie} />)}
-            </EjercicioEnVivo>
+            <PantallaMovil escena="sesion" hora={dia.horas.record} antes={dia.horas.entreno}>
+              <CabeceraSesion sesion={s} />
+              <EjercicioEnVivo sesion={s}>
+                {s.series.map((serie) => <FilaSerie serie={serie} />)}
+              </EjercicioEnVivo>
+            </PantallaMovil>
           </div>
           <div class="capa capa-descanso"><Descanso sesion={s} /></div>
         </div>
@@ -111,14 +112,9 @@ const FRASES = [
     <div class="fugas" aria-hidden="true">
       <div class="fuga fuga-fila app"><div class="ej-fuga"><FilaSerie serie={s1} /></div></div>
       <svg class="fuga fuga-check" viewBox="0 0 120 100"><path d="M10 54 L42 84 L110 12" /></svg>
-      <div class="fuga fuga-aro">
-        <svg class="fuga-aro-svg" viewBox="0 0 100 100">
-          <circle class="fuga-aro-pista" cx="50" cy="50" r="48" />
-          <circle class="fuga-aro-lleno" cx="50" cy="50" r="48" pathLength="1" />
-        </svg>
-      </div>
       <div class="fuga fuga-cuenta">
         <span class="fuga-cuenta-num">{s.descansoTexto}</span>
+        <span class="fuga-barra"><span class="fuga-barra-queda"></span></span>
         <span class="fuga-mas">{s.botones.mas}</span>
       </div>
       <div class="chispas"></div>
@@ -136,16 +132,17 @@ const FRASES = [
         ))}</span>
       </h1>
       <p class="entrada-linea">GymProFit apunta tus series, tus comidas y tu peso, y te dice qué toca hoy. App para Android, en beta.</p>
-      <p class="entrada-accion"><a class="accion" href="/beta"><span>Entra en la beta</span></a></p>
+      <p class="entrada-accion"><a class="accion maciza" href="/beta"><span>Entra en la beta</span></a></p>
     </div>
     <p class="etiqueta">Un día de ejemplo · {dia.dia.nombre}</p>
-    <div class="entrada-movil" aria-hidden="true"><span class="entrada-pantalla"><img class="logo" src="/img/logo.svg" alt="" width="96" height="96"></span></div>
+    <div class="entrada-movil" aria-hidden="true"><div class="movil"><div class="pantalla app"><InicioApp dia={dia} /></div></div></div>
   </section>
 
   <section class="hora transicion" aria-label="De las 7:00 a las 19:00">
     <div class="transicion-pista">
       <div class="transicion-fijo">
-        <Odometro hora={dia.horas.entreno} clase="reloj-escena" />
+        <LuzEscena escena="sesion" />
+        <RelojLente hora={dia.horas.entreno} clase="reloj-escena" />
         <p class="frase-display frase-transicion"><span class="solo-lector">{TRANSICION}</span><span class="letras" aria-hidden="true">{TRANSICION}</span></p>
       </div>
     </div>
@@ -153,7 +150,6 @@ const FRASES = [
 
   <section class="hora entreno" data-hora={dia.horas.entreno} data-escena="entreno" aria-labelledby="h-entreno"
     data-series={JSON.stringify(s.series.map((x) => ({ tiempo: x.tiempo, volumen: x.volumen })))}>
-    <span class="lamas-escena" aria-hidden="true"></span>
     <div class="entreno-pista">
       <div class="entreno-fijo">
         <h2 id="h-entreno" class="entreno-titulo"><span class="hora-num">{dia.horas.entreno}</span> · {dia.hoyToca.rutina}</h2>
@@ -162,6 +158,7 @@ const FRASES = [
             <li class="frase-display" data-paso={i} data-en={f.en} data-hora={f.hora}><span class="solo-lector">{f.texto}</span><span class="letras" aria-hidden="true">{f.texto}</span></li>
           ))}
         </ol>
+        <div class="record-hora"><LuzEscena escena="oro" /><RelojLente hora={dia.horas.record} clase="reloj-escena oro" /></div>
         <div class="record">
           <span class="record-trofeo" aria-hidden="true"><Icono nombre="trofeoLleno" /></span>
           <p class="record-marca"><span class="record-rotulo">Récord, a las <span class="hora-num">{dia.horas.record}</span></span><span class="record-cifra"><span class="solo-lector">{marca}</span><span class="letras" aria-hidden="true">{marca}</span></span></p>
@@ -173,7 +170,7 @@ const FRASES = [
 
   <section class="hora cierre" aria-labelledby="h-cierre">
     <h2 id="h-cierre">Mañana, otra vez.</h2>
-    <p><a class="accion" href="/beta"><span>Entra en la beta</span></a></p>
+    <p><a class="accion maciza" href="/beta"><span>Entra en la beta</span></a></p>
     <p class="cierre-nota">Prueba de la fase 1 de «Un día». La portada de hoy sigue en <a href="/">gymprofit.app</a>.</p>
   </section>
 </main>
