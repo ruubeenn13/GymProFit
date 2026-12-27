@@ -1,16 +1,16 @@
 {
   "_origen": {
     "orden": "GYMPROFIT_DB_PASSWORD=… python scripts/dia-ejemplo-web.py",
-    "sacado": "2026-11-25",
+    "sacado": "2026-12-27",
     "base": "MariaDB local 127.0.0.1:3308 (GP-282)",
-    "cuenta": "@dani.entrena, sembrada el 2026-11-23 con scripts/sembrar_demo.py",
+    "cuenta": "@dani.web, sembrada el 2026-12-21 con scripts/sembrar_demo.py",
     "reglas": [
       "Series de hoy: 1 y 2 igualan la mejor marca (igualar no es récord); la 3 sube el escalón semanal del press de banca de sembrar_demo.py con las repeticiones del centro de la pauta, y supera la marca por los kilos (LogicaRecordVivo.supera).",
       "Reloj: 3,5 s por repetición (DuracionRutina) más el descanso de la pauta entre series."
     ]
   },
   "dia": {
-    "fecha": "2026-11-23",
+    "fecha": "2026-12-21",
     "nombre": "lunes"
   },
   "horas": {
@@ -19,42 +19,56 @@
     "record": "19:40"
   },
   "hoyToca": {
-    "rotulo": "Hoy toca",
+    "rotulo": "Hoy toca · día 1 de 4",
     "rutina": "Torso A",
     "subtitulo": "7 ejercicios · unos 55 min · Espalda, Hombros y Brazos",
     "ultimaVez": "La última vez, hace 1 semana",
+    "musculos": {
+      "pecho": 3,
+      "dorsales": 6,
+      "hombros": 6,
+      "biceps": 3,
+      "triceps": 3
+    },
     "ejercicios": [
       {
+        "icono": "pesa",
         "nombre": "Press de banca con barra",
         "pauta": "3 × 6–10",
         "ultima": "Última: 80 kg"
       },
       {
+        "icono": "cuerpo",
         "nombre": "Remo con barra",
         "pauta": "3 × 6–10",
         "ultima": "Última: 70 kg"
       },
       {
+        "icono": "pesa",
         "nombre": "Press militar de pie, con barra",
         "pauta": "3 × 6–10",
         "ultima": "Última: 47,5 kg"
       },
       {
+        "icono": "cuerpo",
         "nombre": "Jalón al pecho",
         "pauta": "3 × 10–12",
         "ultima": "Última: 60 kg"
       },
       {
+        "icono": "pesa",
         "nombre": "Elevaciones laterales",
         "pauta": "3 × 12–15",
         "ultima": "Última: 10 kg"
       },
       {
+        "icono": "pesa",
         "nombre": "Curl de bíceps con barra",
         "pauta": "3 × 10–12",
         "ultima": "Última: 32,5 kg"
       },
       {
+        "icono": "pesa",
         "nombre": "Extensión de tríceps en polea",
         "pauta": "3 × 10–12",
         "ultima": "Última: 25 kg"
@@ -62,6 +76,8 @@
     ]
   },
   "sesion": {
+    "rutina": "Torso A",
+    "programa": "Torso y pierna",
     "totalSeries": 21,
     "ejercicio": "Press de banca con barra",
     "pauta": "3 × 6–10",

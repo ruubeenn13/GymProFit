@@ -10,7 +10,9 @@ demo es «hoy»: Torso A sin hacer, la última Torso A una semana antes.
 
 Uso, desde la raíz del repositorio:
     GYMPROFIT_DB_PASSWORD=<la de la BD local> python scripts/dia-ejemplo-web.py
-Variables opcionales: GYMPROFIT_DB_HOST (127.0.0.1), MARIADB_CLI («mariadb» en el PATH).
+Variables opcionales: GYMPROFIT_DB_HOST (127.0.0.1), MARIADB_CLI («mariadb» en el PATH) y
+GYMPROFIT_DEMO_USUARIO (dani.entrena): otra cuenta de la base local sembrada con la misma
+siembra, para cuando la de siempre se ha tocado y ya no es de un lunes.
 
 Lo que NO sale de la base, con su regla (la misma que la app, citada en cada sitio):
 · Las series de hoy: se eligen con LogicaRecordVivo.supera para que el récord caiga en la
@@ -28,8 +30,9 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "web" / "src" / "datos" / "dia-ejemplo.json"
-USUARIO = "dani.entrena"
+USUARIO = os.environ.get("GYMPROFIT_DEMO_USUARIO", "dani.entrena")
 RUTINA = "Torso A"
+PROGRAMA = "GIM-TP"
 HOSTS_LOCALES = {"127.0.0.1", "localhost"}
 NBSP = " "
 # DuracionRutina (app) y ReglasPrograma (API): 3,5 s de trabajo por repetición.
@@ -39,6 +42,11 @@ ESCALON_BASICO = Decimal("2.5")
 # Zonas.java: músculo (grupo del catálogo) → zona; el título, values/strings.xml (zona_titulo_*).
 ZONAS = {"PIERNA": "Pierna", "ESPALDA": "Espalda", "PECHO": "Pecho", "HOMBROS": "Hombros",
          "BRAZOS": "Brazos", "CORE": "Core"}
+# InicioHoyDetalle.icono: el dibujo de cada ejercicio del carrusel sale de su zona.
+ICONOS = {"PIERNA": "correr", "ESPALDA": "cuerpo", "CORE": "cuerpo"}
+# Musculos.normalizar: músculo primario del catálogo → pieza de la silueta (las de Torso A).
+MUSCULOS = {"Pecho": "pecho", "Espalda media": "dorsales", "Dorsales": "dorsales", "Hombros": "hombros",
+            "Bíceps": "biceps", "Tríceps": "triceps"}
 
 
 def consulta(sql: str) -> list[list[str]]:
@@ -112,7 +120,7 @@ def main() -> None:
         f"SELECT id, duracion_minutos FROM rutinas WHERE usuario_id = {uid} AND nombre = '{RUTINA}';")
     ejercicios = consulta(
         "SELECT re.ejercicio_id, e.nombre, re.series, re.repeticiones_min, re.repeticiones_max, "
-        "re.tiempo_descanso, re.tipo, e.grupo_muscular FROM rutina_ejercicio re "
+        "re.tiempo_descanso, re.tipo, e.grupo_muscular, e.musculo_primario FROM rutina_ejercicio re "
         f"JOIN ejercicios e ON e.id = re.ejercicio_id WHERE re.rutina_id = {rid} ORDER BY re.orden;")
 
     # La última Torso A antes del día de ejemplo: la columna «Anterior» y las pistas.
@@ -159,6 +167,18 @@ def main() -> None:
     zonas = sorted(por_zona, key=lambda z: -por_zona[z])[:3]
     zonas_texto = ", ".join(ZONAS[z] for z in zonas[:-1]) + " y " + ZONAS[zonas[-1]]
 
+    # La silueta de «Hoy toca» (ZonasDelDia.seriesPorMusculo): series de hoy por músculo.
+    por_musculo: dict[str, int] = {}
+    for e in ejercicios:
+        por_musculo[MUSCULOS[e[8]]] = por_musculo.get(MUSCULOS[e[8]], 0) + int(e[2])
+
+    # «Hoy toca · día 1 de 4» (inicio_hoy_dia_programa): el sitio de la rutina en su programa.
+    dias_programa = [f[0] for f in consulta(
+        "SELECT r.nombre FROM programas p JOIN programa_rutina pr ON pr.programa_id = p.id "
+        f"JOIN rutinas r ON r.id = pr.rutina_id WHERE p.codigo = '{PROGRAMA}' ORDER BY pr.posicion;")]
+
+    (programa,), = consulta(f"SELECT nombre FROM programas WHERE codigo = '{PROGRAMA}';")
+
     # El reloj de la sesión: trabajo de cada serie y el descanso de la pauta entre ellas.
     tiempos, t = [], 0
     for i, (_, reps) in enumerate(hoy):
@@ -187,15 +207,18 @@ def main() -> None:
         "dia": {"fecha": dia.isoformat(), "nombre": "lunes"},
         "horas": {"entrada": "07:00", "entreno": "19:00", "record": "19:40"},
         "hoyToca": {
-            "rotulo": "Hoy toca",
+            "rotulo": f"Hoy toca · día {dias_programa.index(RUTINA) + 1} de {len(dias_programa)}",
             "rutina": RUTINA,
             "subtitulo": f"{len(ejercicios)} ejercicios · unos{NBSP}{duracion}{NBSP}min · {zonas_texto}",
             "ultimaVez": f"La última vez, {hace((dia - ultima).days)}",
-            "ejercicios": [{"nombre": e[1], "pauta": f"{e[2]} × {e[3]}–{e[4]}",
+            "musculos": por_musculo,
+            "ejercicios": [{"icono": ICONOS.get(e[7], "pesa"), "nombre": e[1], "pauta": f"{e[2]} × {e[3]}–{e[4]}",
                             "ultima": "Última: " + kilos(Decimal(ultimos[e[0]])) if e[0] in ultimos else None}
                            for e in ejercicios],
         },
         "sesion": {
+            "rutina": RUTINA,
+            "programa": programa,
             "totalSeries": total_series,
             "ejercicio": nombre,
             "pauta": f"{series} × {rmin}–{rmax}",
