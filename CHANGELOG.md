@@ -8,6 +8,14 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `5f7e1f77` | docs(web): lo medido con las piezas quietas de «Un día» (GP-323). |
+| `0c8f41cb` | test(web): contraste de cada texto de «Un día» sobre los píxeles pintados (GP-323). |
+| `e0a6ae30` | feat(web): refracción de la lente con WebGL, aún sin conectar (GP-323). |
+| `af72d113` | feat(web): «Un día» pasa al cristal de la app, con su luz y la lente en el reloj (GP-323). |
+| `04203e98` | feat(web): el día de ejemplo trae el saludo y lo que viene tras el récord (GP-323). |
+| `5afe6d3f` | feat(web): el día de ejemplo trae lo que enseña hoy «Hoy toca» (GP-323). |
+| `cee299d8` | docs(web,decisiones): «Un día» se ve a través del cristal, con cinco escenas (GP-323). |
+| `c969086b` | fix(web): la política en Astro nombra los proveedores que ya nombra la publicada (GP-323). |
 | `9a10d0cb` | fix(web): la política de privacidad suma Google (ML Kit), por los datos de diagnóstico del lector de códigos de barras, y Google (Gmail), el buzón al que llegan los correos a las direcciones de gymprofit.app. |
 | `a35b06b3` | fix(web): la política de privacidad nombra los proveedores actuales: TiDB Cloud en lugar de Aiven para la base, Sentry para los informes de fallo de la API y el texto de cada aviso en la fila de Firebase; `ProveedoresPrivacidadWebTest` fija la lista. |
 | `04deac3a` | build(api): Tomcat 10.1.63, Netty 4.1.142, HttpClient 5.6.6, HttpCore 5.4.4 y Jackson 2.21.10 (GP-322). |
