@@ -18,6 +18,7 @@
     "entreno": "19:00",
     "record": "19:40"
   },
+  "saludo": "Hola, Dani",
   "hoyToca": {
     "rotulo": "Hoy toca · día 1 de 4",
     "rutina": "Torso A",
@@ -140,7 +141,7 @@
         "volumen": "2.260",
         "tiempo": "5:38",
         "record": true,
-        "siguiente": null,
+        "siguiente": "Siguiente: Remo con barra, serie 1",
         "aviso": null
       }
     ],

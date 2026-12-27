@@ -112,7 +112,7 @@ def supera(nueva: tuple[Decimal, int], previa: tuple[Decimal, int]) -> bool:
 # ── El día ───────────────────────────────────────────────────────────────────
 
 def main() -> None:
-    (uid, alta), = consulta(f"SELECT id, DATE(fecha_registro) FROM usuarios WHERE username = '{USUARIO}';")
+    (uid, alta, quien), = consulta(f"SELECT id, DATE(fecha_registro), nombre FROM usuarios WHERE username = '{USUARIO}';")
     dia = date.fromisoformat(alta)
     if dia.weekday() != 0:
         sys.exit(f"La demo se sembró el {dia}, que no es lunes: «Hoy toca» no sería Torso A.")
@@ -206,6 +206,7 @@ def main() -> None:
         },
         "dia": {"fecha": dia.isoformat(), "nombre": "lunes"},
         "horas": {"entrada": "07:00", "entreno": "19:00", "record": "19:40"},
+        "saludo": f"Hola, {quien.split()[0]}",
         "hoyToca": {
             "rotulo": f"Hoy toca · día {dias_programa.index(RUTINA) + 1} de {len(dias_programa)}",
             "rutina": RUTINA,
@@ -247,7 +248,8 @@ def main() -> None:
                 "volumen": f"{volumen[i]:,}".replace(",", "."),
                 "tiempo": reloj(tiempos[i]),
                 "record": i == record,
-                "siguiente": (f"Siguiente: serie {i + 2} · {marca(*anterior[i + 1])}" if i + 1 < len(hoy) else None),
+                "siguiente": (f"Siguiente: serie {i + 2} · {marca(*anterior[i + 1])}" if i + 1 < len(hoy)
+                              else f"Siguiente: {ejercicios[1][1]}, serie 1"),
                 "aviso": (f"¡A por la serie {i + 2}!" if i + 1 < len(hoy) else None),
             } for i, (a, h) in enumerate(zip(anterior, hoy))],
             "finTexto": f"{nombre} · se acabó el descanso",
