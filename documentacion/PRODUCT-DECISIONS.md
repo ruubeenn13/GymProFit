@@ -1450,6 +1450,26 @@ Fotogramas: sin medir, con la misma excepción.
 
 ---
 
+### DEC-071 · «Un día» se ve a través del cristal: la web rehace la app en Liquid Glass y su luz sale de la pantalla
+**Estado:** PROPUESTA, sin aceptar · **Fecha:** 2026-12-27 · **Plan:** `web/PLAN-UN-DIA.md` (§1, «Visto a través del cristal») · **Cambiaría de:** DEC-069 (la interfaz «no es interactiva» y las escenas del día) y de lo que `web/DISENO.md` dice de no usar cristal
+
+**Contexto.** DEC-069 rehace la interfaz de la app en HTML con sus tokens, y desde DEC-070 la app ya no es la de esos tokens: es Liquid Glass. Con la interfaz opaca, la web enseñaría una app que no existe. El propietario mantiene «Un día» (el scroll como un día de uso, el reloj gigante y la coreografía de la fase 1) y cambia el material. Se valida con una prueba corta en `/un-dia`, con `noindex`: la entrada (7:00) y Torso A con el récord (19:00–19:40).
+
+**Decisión propuesta.**
+
+- **La interfaz rehecha usa el cristal de la app**, con los valores de `values-night/colors.xml` y `dimens.xml` cruzados por un test: estático sin desenfoque donde la app lo usa estático, y `backdrop-filter` solo donde la app usa cristal vivo, nunca en una capa grande que se mueva con el scroll.
+- **Regla: cristal solo en las piezas de la app y en la lente.** Ninguna tarjeta, menú ni texto de la web lleva cristal.
+- **La luz de cada hora sale del fondo ambiental de la pantalla que se enseña** (`Ambiente.java`): Inicio a las 7:00, la Sesión en vivo a las 19:00 y el dorado en el récord. El tope de luminancia de 0,045 no se sube.
+- **Una lente es el motivo que une el día**: la cápsula de la barra de la app cruza el reloj, lo agranda, marca la hora y acaba siendo el botón de la beta. Su versión base es DOM y `transform`; la de refracción con WebGL solo entra si mejora a la vista a la base, en equipos capaces y dentro del presupuesto de DEC-069.
+- **La serie se puede marcar.** Es la única pieza interactiva de la interfaz rehecha: un botón de verdad, con teclado y nombre accesible. Si nadie lo toca, el scroll la marca; al volver hacia arriba, se deshace.
+- **El día completo tiene cinco escenas**: 7:00, 14:00, 19:00, 19:40 y 23:00. Se quitan las de las 8:00, las 11:00, las 17:00 y las 20:10.
+
+**Consecuencias.** `tokens-app.css` pasa a los tokens de cristal en oscuro, y un cambio en el cristal de la app rompe un test de la web. El descanso deja de ser un aro y pasa a ser un panel con una barra que se vacía. Lo demás de DEC-069 sigue igual: Astro, presupuesto, sin JavaScript todo se ve, cifras de la cuenta demo, movimiento reducido sin GSAP ni Lenis.
+
+**Qué la invalidaría.** Que el propietario no acepte la prueba; que el cristal no llegue a los fotogramas de DEC-069 en el Xiaomi 17T; o que la app deje Liquid Glass.
+
+---
+
 ## Pendientes de decidir
 
 Se registran aquí para que no se decidan por omisión.

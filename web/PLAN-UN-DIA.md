@@ -19,8 +19,8 @@ Lo que se ha comprobado en `main` y obliga a ajustar el guion que venía en el e
    básicos del catálogo propio (café con leche, tostada con tomate y aceite, avena con plátano, pan con
    jamón). El escáner (`EscanerActivity`, `activity_escaner.xml`) lee productos envasados de
    `productos_off` (DEC-040, DEC-041): su hoja dice «Producto envasado · <marca>». Una escena de
-   escaneo necesita un producto envasado que la demo no tiene. Resuelto (§8, 1): a las 8:00 se busca el
-   desayuno, y el escáner pasa a las 17:00 con un yogur envasado.
+   escaneo necesita un producto envasado que la demo no tiene. Resuelto el 27-12-2026:
+   ni el desayuno ni el escáner salen; el día se queda en cinco escenas (§1).
 2. **Las series no se rellenan solas con lo de la última vez.** En la sesión en vivo
    (`SesionEnVivoAdapter`, `LogicaSesion.pistaPeso`/`pistaReps`) la última vez sale en la columna
    «Anterior» (`60 × 8`) y como **pista gris** dentro de los campos de kg y repeticiones; quien entrena
@@ -74,6 +74,58 @@ Lo que se ha comprobado en `main` y obliga a ajustar el guion que venía en el e
 
 ## 1. Guion hora a hora
 
+### Visto a través del cristal (decisión del propietario, 27-12-2026; GP-323)
+
+Se queda la idea: el scroll como un día de uso, el reloj gigante y la coreografía de la fase 1. Cambia
+el material, porque la app ya es Liquid Glass (DEC-070). Donde este apartado y el resto del plan no
+coincidan, manda este. Propuesta de decisión: DEC-071, sin aceptar hasta validar la prueba.
+
+**Cinco escenas**: 7:00, 14:00, 19:00, 19:40 y 23:00. Las de las 8:00, las 11:00, las 17:00 y las 20:10
+se quitan. La prueba (GP-323) solo rehace 7:00 y Torso A con el récord (19:00–19:40).
+
+**Regla del cristal.** Cristal solo en las piezas de la app y en la lente. Ninguna tarjeta, menú ni
+texto de la web lleva cristal.
+
+- *Estático* (relleno translúcido, borde y filo de luz, sin desenfoque): «Hoy toca», sus piezas y su
+  chip, la tarjeta del ejercicio, sus campos, el aviso y la fila del récord, minimizar y «Terminar».
+- *Vivo* (con desenfoque): solo donde la app lo usa, que en Torso A son el resumen de la sesión y el
+  panel del descanso. `backdrop-filter` no sale de esas dos piezas, que no se mueven con el scroll.
+- *Macizo de marca*, no cristal: «Empezar», «Saltar» y el botón de la beta.
+- Los valores salen de `values-night/colors.xml` y `dimens.xml` (`tokens-app.css`);
+  `CristalWebTest` los cruza con esos ficheros.
+
+**La luz sale de la pantalla.** Los brillos de cada hora son los del fondo ambiental de la pantalla que
+se enseña (`Ambiente.java`), a tamaño de página y con su misma geometría, curva y colores:
+
+| Hora | Mezcla | Brillos |
+|---|---|---|
+| 7:00 | `Ambiente.inicio` | naranja arriba a la derecha, rojo a la izquierda, azul abajo a la derecha |
+| 19:00 | `Ambiente.sesion` | naranja en la esquina de arriba a la derecha, dorado a la izquierda, azul abajo |
+| 19:40, récord | `Ambiente.sesion` con el dorado al frente | el dorado crece y los otros dos se apagan |
+
+El tope de luminancia de `LuzDelDiaWebTest` (0,045) no se mueve, y ahora se mide la mezcla de los tres
+brillos en el punto más claro, no una banda suelta. **Persiana**: dos opciones a elegir en la primera
+parada, con captura de cada una: (A) desaparece y quedan los brillos; (B) se queda, teñida con ellos.
+
+**La lente.** Una cápsula de cristal con la forma de la barra de la app. Cruza el reloj y lo agranda,
+marca la hora (dentro de ella la cifra va encendida; fuera, en silueta) y acaba siendo el botón de la beta.
+
+- *Base, para todos*: otra copia del reloj dentro de la lente, ampliada y recortada, con borde y
+  brillo. Solo DOM y `transform`.
+- *Alta*: refracción en el canto con WebGL, con la cuenta de `cristal_refraccion.agsl`. Solo en equipos
+  capaces y cargada después. Si no mejora a la vista a la base, no entra.
+
+**La serie se marca.** A las 19:00 quien visita puede marcar la serie con el dedo, el ratón o el
+teclado, y empieza el descanso. Si no la toca, avanza sola con el scroll. Al volver hacia arriba, todo
+cuadra. Es un `<button>` de verdad, de 44 px o más, con su nombre; el resto de la interfaz sigue siendo
+una imagen con su descripción.
+
+**El descanso** ya no es un aro: en la app es un panel de cristal con una barra que se vacía. Lo que se
+sale del móvil pasa a ser el panel, y el anillo del cursor deja de imitar al aro.
+
+**Movimiento.** El reparto (quién manda, quién acompaña, qué se queda quieto y los tiempos) se escribe
+aquí antes de la segunda mitad de la prueba, tras el visto bueno de las piezas quietas.
+
 ### Política de impacto (25-11-2026, segunda vuelta de la fase 1)
 
 Sustituye a «Ritmo» y a «Sistema de movimiento» de `DISENO.md` para «Un día», y a la regla de «una
@@ -90,7 +142,7 @@ otro y un hueco en medio, el reloj en una esquina y la luz casi invisible) por s
 - **La interfaz se sale del móvil.** La fila de la serie, el aro del descanso y el check escapan del
   teléfono, crecen a escala de página, hacen su momento y vuelven a su sitio exacto (se calculan con
   la pose del móvil, `rectEnEscenario`). El móvil es un plano más: se aparta y se apaga mientras.
-- **La luz es un motivo.** Luz de ventana por las lamas de una persiana: bandas proyectadas sobre el
+- **La luz es un motivo.** *(El 27-12-2026 el color pasa a ser el de los brillos de la app y la persiana queda a decidir: §1, «La luz sale de la pantalla».)* Luz de ventana por las lamas de una persiana: bandas proyectadas sobre el
   carbón (`Luz.astro`) que giran, se alargan y cambian de color con la hora: baja y dorada a las
   7:00, lateral y naranja a las 19:00, dorada en el récord. Capas con transform y opacity; el
   degradado se pinta una vez. Tope de luminancia 0,045 (`LuzDelDiaWebTest`): las bandas de una capa
@@ -190,30 +242,7 @@ Abreviaturas: **M** = versión móvil, **E** = escritorio (vale para tableta sal
   la nueva desde abajo, 420 ms con `--recorrido`, disparado al cruzar el inicio de la escena. Los
   minutos que pasan por en medio no se enseñan: es un corte, no un cronómetro.
 - La luz **funde** de la de una hora a la de la siguiente a lo largo de 60 svh (ver §5, contrastes).
-- El título de la escena (`h2`, «8:00 · Desayuno») entra por líneas, 650 ms con `--salida`.
-
-### 8:00 · Desayuno, buscándolo (solo E)
-
-*Respuesta del propietario a la duda 1: a las 8:00 se **busca** el desayuno básico de la demo, solo en
-escritorio; el escáner pasa a una escena nueva a las 17:00.*
-
-- **Pantallas.** Añadir de Nutrición con la búsqueda (`activity_anadir_alimento.xml`): se escribe
-  «café con leche» y sale el básico del catálogo propio, sin marca, con su ración; luego la tostada.
-- **Dato.** El desayuno del lunes de ejemplo de la demo (`scripts/sembrar_demo.py`, `DESAYUNOS`), con
-  sus kcal y macros de la API local.
-- **Luz.** Mañana: la del amanecer, más alta y más blanca, camino de la del mediodía.
-- **Movimiento.** Las letras entran en el campo como en `RELLENO` (150 ms cada una, sin teclado
-  dibujado); la fila del resultado entra con `CASCADA`; al cruzar el punto, se pulsa y se apunta.
-- **M.** No sale: en móvil la comida sale a las 14:00 y el escáner a las 17:00.
-
-### 11:00 · El agua (solo E)
-
-- **Pantalla.** La tarjeta del agua de Nutrición (`fragment_nutricion.xml`, `cardAgua`): litros, «de
-  <objetivo>», la fila de vasos y el botón del vaso.
-- **Dato.** La demo hoy lleva 1500 ml; el objetivo es el de la EFSA para un hombre (DEC-065).
-- **Movimiento.** Un vaso más (momento 22, `VASO` 450 ms): el vaso se llena de abajo arriba y la cifra
-  pasa de 1,5 a 1,75 l (`CIFRA`, 250 ms).
-- **M.** No sale (versión corta).
+- El título de la escena (`h2`, «14:00 · La comida») entra por líneas, 650 ms con `--salida`.
 
 ### 14:00 · La comida, copiando la de ayer
 
@@ -230,25 +259,6 @@ escritorio; el escáner pasa a una escena nueva a las 17:00.*
   contar número a número: contar dice «mira qué cifra», y la cifra es de ejemplo.
 - **M.** Primero la comida vacía (60 svh), luego el anillo (60 svh). Escena de 140 svh.
 - **E.** En el móvil fijo, la comida y el anillo en la misma pantalla, como en la app. 180 vh.
-
-### 17:00 · La merienda, con el escáner (M y E)
-
-- **Pantallas.** El escáner (`activity_escaner.xml`): el marco de lectura (`MarcoEscaner`), el aviso
-  «Apunta al código de barras» y, al leer, la hoja con la píldora «Leído», el nombre del producto,
-  «Producto envasado · …» y sus cuatro cifras (kcal, proteína, hidratos, grasa).
-- **Dato.** Un **yogur envasado real** de `productos_off` en el entorno local, con sus valores y la
-  ración del envase o la del producto (DEC-042). **Sin enseñar la marca**: la hoja lleva un nombre
-  genérico («Yogur natural») y «Producto envasado» sin la marca, y el código de barras va dibujado en
-  SVG (no la foto del envase). Si la demo no lo tiene, se añade a `scripts/sembrar_demo.py` como
-  merienda del lunes de ejemplo.
-- **Luz.** Tarde: el blanco del mediodía empieza a calentarse hacia el naranja de las 19:00.
-- **Movimiento.** Un código de barras dibujado en SVG (sin foto, sin marca) entra en el marco; la línea
-  de lectura lo barre una vez (`BARRIDO`, 2400 ms en la app; aquí atado al scroll en 30 svh). Al cruzar el
-  punto, el marco se pone en `success` (`VERDE`, 120 ms) y la hoja sube desde abajo el 100 % de su alto,
-  450 ms con `ENFATIZADA` (`HOJA`). Las cifras **no cuentan**: aparecen con la hoja.
-- **M.** Pantalla del escáner a todo el ancho, alto 70 svh, y la hoja encima. Escena de 120 svh.
-- **E.** En el móvil fijo. A la izquierda, el texto: buscar o escanear, en el mismo sitio. Escena de
-  160 vh.
 
 ### 19:00 · Torso A (la escena estrella, fijada también en móvil)
 
@@ -310,13 +320,6 @@ escritorio; el escáner pasa a una escena nueva a las 17:00.*
   El reloj de cabecera se tiñe de dorado durante el aviso, y vuelve.
 - **M.** Sin chispas: el aviso y la fila dorada bastan, y son la parte barata.
 
-### 20:10 · El resumen del entreno (solo E)
-
-- **Pantalla.** El resumen (`activity_resumen_sesion.xml`): los kilos movidos frente a la sesión
-  anterior de la misma rutina (DEC-055) y las series por ejercicio.
-- **Movimiento.** Las barras de comparación crecen (`BARRA`, 500 ms). Nada de kcal (DEC-004).
-- **M.** No sale.
-
 ### 23:00 · La gráfica de peso y la semana por zonas
 
 - **Pantallas.** «Tu cuerpo» de Progreso (`cardCuerpo`: el peso de hoy, el cambio y la gráfica) y «Tu
@@ -347,18 +350,13 @@ escritorio; el escáner pasa a una escena nueva a las 17:00.*
 | Hora | M (320–599) | E (≥ 600) |
 |---|---|---|
 | 7:00 entrada | sí | sí |
-| 8:00 buscar el desayuno | no | sí |
-| 11:00 agua | no | sí |
 | 14:00 copiar la comida | sí | sí |
-| 17:00 escanear el yogur | sí | sí |
 | 19:00 Torso A + 19:40 récord | sí, fijada | sí, fijada |
-| 20:10 resumen | no | sí |
 | 23:00 peso y zonas | sí | sí |
 | cierre | sí | sí |
 
-Las escenas que no salen en M **no están en el HTML de M ocultas con CSS**: están en el HTML (la página
-es una), pero en M ocupan una tarjeta quieta de una línea, sin interfaz animada, para que el lector de
-pantalla y quien no tiene JavaScript reciban lo mismo en todos los anchos.
+Desde el 27-12-2026 las cinco escenas salen en M y en E: ya no hay ninguna solo de escritorio, así que el
+lector de pantalla y quien no tiene JavaScript reciben lo mismo en todos los anchos.
 
 ---
 
@@ -366,7 +364,8 @@ pantalla y quien no tiene JavaScript reciban lo mismo en todos los anchos.
 
 Cada componente se rehace en HTML y CSS a partir de su layout, con los tokens de
 `app/GymProFit/DESIGN.md` copiados como propiedades CSS (los mismos valores, como ya hace `portada.css`
-con `colors.xml`). La interfaz rehecha es **una imagen hecha de HTML**: no es interactiva, va en un
+con `colors.xml`). La interfaz rehecha es **una imagen hecha de HTML**, con una sola excepción desde el
+27-12-2026: el botón de marcar la serie (§1, «La serie se marca»). Lo demás no es interactivo, va en un
 `<figure>` con `aria-hidden="true"` en la interfaz y una descripción en texto en `<figcaption>` (o
 `sr-only`) que dice lo que se ve. Ningún botón falso recibe el foco.
 
@@ -375,7 +374,6 @@ Medidas: 1 dp = 1 px CSS a 360 px de pantalla.
 | # | Componente | Layout de origen | Piezas | Tokens | Escena |
 |---|---|---|---|---|---|
 | 1 | Tarjeta «Hoy toca» | `fragment_inicio.xml` (`cardHoyToca`), filas de `item_hoy_ejercicio.xml` | rótulo, nombre, «unos <n> min · la última…», silueta pequeña, lista de ejercicios, botón expresivo | `hero` `#3A2110`, `on-hero`, `on-hero-variant`; radio `protagonista` 28; `eyebrow` 13/700/+0,08 em; `display-large` 34; `button-primary` 48 de alto, radio 26 (12 al pulsar) | 19:00 |
-| 2 | Escáner y su hoja | `activity_escaner.xml` (`marcoEscaner`, `hojaEscaner`, `pildoraEncontrado`, `cifrasHoja`) | marco, línea de lectura, aviso, hoja con píldora, nombre, subtítulo, cuatro cifras, dos botones | `gp_escaner_texto`, `success`, macros; radio 28 (hoja); `headline` 20/600; `bg_cifra_progreso` | 8:00 |
 | 3 | Anillo del día | `fragment_nutricion.xml` (`cardDia`, `AnilloDia`, `grupoQuedan`) | anillo, kcal, objetivo, «quedan» | `primary`, `meter-track`; `number` 44/700; `caption` 14; tarjeta radio 24 | 14:00 |
 | 4 | Barra de macro | `view_macro_barra.xml` (×3) | nombre, g de g, barra | `macro-proteinas` `#6BA6F5`, `macro-carbos` `#E8A94B`, `macro-grasas` `#B295E8`; `meter-track` `#353A43`; `body` 16, `caption` 14 | 14:00 |
 | 5 | Comida con «Copiar la de ayer» | `activity_comida.xml` + `view_profi_copiar.xml`; filas de alimento | propuesta, botón, filas que entran | `surface`, `primary`, `fila` 16; radio 24; botón píldora | 14:00 |
@@ -383,8 +381,6 @@ Medidas: 1 dp = 1 px CSS a 360 px de pantalla.
 | 7 | Ejercicio en vivo | `item_envivo_ejercicio.xml` | nombre, pauta, «Tu récord», «La última vez», rótulos de columna, aviso de récord | `display` 26; `caption` 14; `gold-text` `#E8B84B`; `gold-container` `#3A2E12`; trofeo `ic_ms_trophy_fill` | 19:00, 19:40 |
 | 8 | Fila de serie | `item_envivo_serie.xml` | número, «Anterior», campo kg, campo reps (con pista), ✓ | `Number`; `bg_envivo_campo`; `colorOnSurfaceVariant` (pista); `primary` (✓); `gold-row` `#2A2414` (récord); columna de 48 | 19:00, 19:40 |
 | 9 | Descanso | `view_descanso.xml` | aro (`CircularProgressIndicator`), cuenta atrás, «Después: …», −15 s, +15 s, Saltar, aviso de fin | `primary`; `meter-track`; cifra 46 (`envivo_descanso_numero`); `headline`, `label`; `BotonPildora` | 19:00 |
-| 10 | Resumen del entreno | `activity_resumen_sesion.xml` | kilos movidos, comparación con la anterior, series por ejercicio | `number-hero`; `success`/`text-secondary` para la comparación | 20:10 (E) |
-| 11 | Agua | `fragment_nutricion.xml` (`cardAgua`) | litros, «de …», vasos, botón | `agua-dark` `#56C2D6`, `agua-container-dark` `#10323A` | 11:00 (E) |
 | 12 | Gráfica de peso | `fragment_progreso.xml` (`cardCuerpo`, `chartPesoProgreso`) | peso, cambio, línea y puntos (hoy MPAndroidChart; aquí SVG) | `primary` en la línea; `divider` en la rejilla; `display` 26; tarjeta radio 24 | 23:00 |
 | 13 | Tu semana por zonas | `fragment_inicio.xml` (`cardMusculos`), filas de `item_zona_semana.xml` | «n de 6 zonas», silueta, barra por zona | `primary-container` (hecha), `meter-track`; `Apoyo`; silueta desde los trazados de `SiluetaMuscularView` | 23:00 |
 | 14 | Primitivas | `values/themes.xml`, `estilos_sistema.xml` | tarjeta (radio 24, sin borde en oscuro), tarjeta protagonista (28), píldora, botón redondo 48, `Number`/`Display`/`Label`, iconos | `surface` `#1B1E24`, `surface-2` `#252A31`, `on-surface` `#F2F2F3`, `text-secondary` `#A1A9B6`; espaciado 4–36; margen 20 | todas |
@@ -571,7 +567,7 @@ móvil. Si no caben, se quita movimiento, no se sube el tope (DEC-053).
 
 | Riesgo | Cómo se cubre |
 |---|---|
-| **Navegador integrado de TikTok e Instagram** (en Android, un WebView de Chromium que puede ir atrasado; la barra superior cambia el alto al desplazar) | Nada de WebGL ni canvas: todo es DOM, CSS y SVG. Alturas en `svh`/`lvh`, nunca `100vh`. ScrollTrigger con `ignoreMobileResize`. Se prueba en los dos navegadores en la fase 1, no al final. |
+| **Navegador integrado de TikTok e Instagram** (en Android, un WebView de Chromium que puede ir atrasado; la barra superior cambia el alto al desplazar) | Todo es DOM, CSS y SVG. La única excepción posible es la versión alta de la lente (WebGL, §1, «La lente»): llega después, solo en equipos capaces, y sin ella se queda la de DOM. Alturas en `svh`/`lvh`, nunca `100vh`. ScrollTrigger con `ignoreMobileResize`. Se prueba en los dos navegadores en la fase 1, no al final. |
 | **`prefers-reduced-motion: reduce`** | Versión quieta completa: cada hora en su estado final, el reloj quieto con la hora de cada sección, la luz fija de cada hora como fondo de su sección. El módulo inicial sale antes de cualquier `import()`: ni GSAP ni Lenis se descargan. Las escenas no son altas (ver abajo), así que no hay que recorrer pantallas vacías. |
 | **Sin JavaScript** | Todo visible y usable: es el mismo HTML. Lo que se mueve parte de su estado final (se anima siempre *hacia* él). Los enlaces y el formulario de `/beta` no dependen de nada. |
 | **Escenas altas sin JS o con movimiento reducido** | La altura extra que necesita una escena fijada (320 svh, 420 vh) la pone el **CSS**, solo dentro de `@media (prefers-reduced-motion: no-preference) and (scripting: enabled)`. Así está decidida antes de que corra ningún script (sin CLS, y los anclajes y el scroll restaurado caen donde deben, como pide `README.md`), y sin JS la escena mide lo que su contenido. En un navegador sin `scripting` (Chromium < 120) la escena no se fija y se anima en su sitio. |
@@ -646,7 +642,7 @@ previa de Pages antes de la fase 6.
 
 ### Fase 2 · Sistema de componentes de la app en DOM
 
-- Los 14 del inventario, cada uno en sus estados (vacío, a medias, completo; el récord), en una página de
+- Los 11 del inventario (sin el escáner, el resumen ni el agua, que se quitaron el 27-12-2026), cada uno en sus estados (vacío, a medias, completo; el récord), en una página de
   muestras fuera del zip (`/muestras`, `noindex`, solo en desarrollo).
 - `tokens-app.css` y `TokensAppWebTest`; el sprite de iconos con su licencia; la silueta trazada.
 - `DISENO.md` reescrito para «Un día» (la dirección de GP-205 se queda en el historial).
@@ -654,7 +650,7 @@ previa de Pages antes de la fase 6.
 
 ### Fase 3 · El resto del día
 
-- 8:00, 11:00, 14:00, 20:10, 23:00 y el cierre; las transiciones entre horas; la luz de cada hora y
+- 14:00, 23:00 y el cierre; las transiciones entre horas; la luz de cada hora y
   `LuzDelDiaWebTest`; `PortadaWebTest` reescrito.
 - `/` pasa a «Un día» y con la portada del dorsal se retiran sus texturas (`tela.webp`, `tyvek.webp`,
   `scripts/texturas-web.py`), sus capturas (`img/capturas/`) y sus reservas, el brief de impeccable
@@ -693,7 +689,7 @@ previa de Pages antes de la fase 6.
 
 ## 8. Dudas del propietario, respondidas el 25-11-2026
 
-1. **Qué se escanea.** A las 8:00 se **busca** el desayuno básico de la demo, solo en escritorio. Escena
+1. **Qué se escanea.** *(Sin efecto desde el 27-12-2026: esas dos escenas se quitan.)* A las 8:00 se **busca** el desayuno básico de la demo, solo en escritorio. Escena
    nueva a las 17:00: se **escanea un yogur envasado real** de `productos_off`, sin enseñar la marca
    (nombre genérico, código dibujado en SVG), en móvil y en escritorio. Si hay que sembrarlo en la demo,
    se añade a `scripts/sembrar_demo.py`.

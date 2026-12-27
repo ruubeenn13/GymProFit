@@ -84,7 +84,7 @@ Etiquetas pequeñas en mayúsculas solo en la banda y en las líneas-guía: nada
 - **Grano** sobre una capa fija que no recibe el puntero (`position: fixed`, nunca sobre lo que se desplaza), con un ruido SVG en línea al 5 %: sin peticiones.
 - **Punto de la tela**: un patrón repetido de 3 px casi invisible; da superficie sin dibujar nada.
 - **Luz**: una sola, cálida y alta a la izquierda, como la de un gimnasio, muy tenue sobre la tela.
-- **Profundidad** con tres planos: tela, dorsal (sombra corta y teñida, no negra pura) y móvil (sombra larga). Nada de cristal ni brillos de neón.
+- **Profundidad** con tres planos: tela, dorsal (sombra corta y teñida, no negra pura) y móvil (sombra larga). Nada de cristal ni brillos de neón (en `/un-dia`, la prueba de «Un día», el cristal va solo en las piezas de la app y en la lente: `PLAN-UN-DIA.md` §1 y la propuesta DEC-071).
 - Una sola escala de radios: el dorsal con esquinas de 14 px (el Tyvek troquelado), los botones en píldora, el móvil con su canto.
 
 ## Referencias
