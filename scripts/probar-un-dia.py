@@ -176,7 +176,22 @@ GEOMETRIA = """() => {
 }"""
 
 
+# Apunta si el estado del enlace del sombreador se pide antes de que el navegador diga que ha
+# terminado: esa consulta para el hilo principal hasta que compila (cientos de ms la primera visita).
+ESPIA_ENLACE = """{ const P = WebGLRenderingContext.prototype, o = P.getProgramParameter, listos = new WeakSet(); window.__bloquea = 0;
+  P.getProgramParameter = function (prog, q) {
+    if (q === 0x91B1) { const r = o.call(this, prog, q); if (r) listos.add(prog); return r; }
+    if (q === this.LINK_STATUS && !listos.has(prog)) window.__bloquea++;
+    return o.call(this, prog, q); }; }"""
+
+
 def lente(nav, url):
+    p = nav.new_context(**MOVIL, reduced_motion="no-preference").new_page()
+    p.add_init_script(ESPIA_ENLACE)
+    p.goto(url + "?debug=motion&nivel=alta", wait_until="load")
+    p.wait_for_selector("html[data-lente=alta]", timeout=9000)
+    comprobar(p.evaluate("window.__bloquea") == 0, "la refracción espera al sombreador sin parar el hilo principal")
+    p.context.close()
     for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
         fotos = {}
         for nivel in ("base", "alta"):

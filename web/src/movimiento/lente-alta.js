@@ -38,11 +38,13 @@ void main(){vec2 b=tam*.5;vec2 p=v*b*vec2(1.,-1.);float r=b.y;float d=-caja(p,b,
 const QUIETA = { k: 1.02, fuerza: 0.02 }, VIVA = { k: 1.26, fuerza: 0.16 };
 
 /**
- * Monta la refracción sobre una lente. Devuelve null si el equipo no puede (y se queda la base).
+ * Monta la refracción sobre una lente. Da null si el equipo no puede (y se queda la base).
+ * El sombreador se compila aparte donde el navegador sabe hacerlo: preguntar por el enlace antes
+ * de tiempo paraba el hilo principal cientos de milisegundos en la primera visita.
  * @param {HTMLElement} reloj  un .reloj-gigante
- * @returns {{pintar: Function, quitar: Function}|null}
+ * @returns {Promise<{pintar: Function, quitar: Function}|null>}
  */
-export function montar(reloj) {
+export async function montar(reloj) {
   const lente = reloj.querySelector('.lente');
   const lienzo = document.createElement('canvas');
   lienzo.className = 'lente-alta';
@@ -59,6 +61,10 @@ export function montar(reloj) {
   pieza(gl.VERTEX_SHADER, VERTICE);
   pieza(gl.FRAGMENT_SHADER, FRAGMENTO);
   gl.linkProgram(prog);
+  const paralelo = gl.getExtension('KHR_parallel_shader_compile');
+  while (paralelo && !gl.getProgramParameter(prog, paralelo.COMPLETION_STATUS_KHR) && !gl.isContextLost()) {
+    await new Promise(requestAnimationFrame);
+  }
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());

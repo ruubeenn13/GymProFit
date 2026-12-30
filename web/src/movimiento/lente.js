@@ -83,8 +83,9 @@ export function crearLente(reloj, ruedas, largo, nivel) {
     }
     try {
       const m = await import('./lente-alta.js');
-      if (quitada) return;
-      alta = m.montar(reloj);
+      const montada = await m.montar(reloj);
+      if (quitada) { montada?.quitar(); return; }
+      alta = montada;
       clave = '';
       if (alta) document.documentElement.dataset.lente = 'alta';
     } catch { alta = null; /* la base ya está puesta: la lente se ve igual, sin doblar el canto */ }
