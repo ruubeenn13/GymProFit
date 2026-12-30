@@ -108,7 +108,7 @@ public class BetaWebTest {
         assertEquals("el iPhone se nombra más de una vez", 1, ocurrencias(texto, "iPhone"));
         Matcher iphone = Pattern.compile("[^.]*iPhone[^.]*\\.").matcher(texto);
         assertTrue(iphone.find());
-        assertTrue("la línea del iPhone no manda a seguir a @gymprofit", iphone.group().contains("@gymprofit"));
+        assertTrue("la línea del iPhone no manda a seguir a @gymprofitapp", iphone.group().contains("@gymprofitapp"));
         assertTrue("no dice que la beta se instala desde Google Play", texto.contains("Google Play"));
         assertFalse("se sigue diciendo que el formulario es de Brevo", texto.contains("formulario de Brevo"));
     }
@@ -155,8 +155,8 @@ public class BetaWebTest {
     @Test
     public void dentroEnlazaATikTokEInstagram() throws IOException {
         String html = pagina("beta/dentro.html");
-        assertTrue(html.contains("href=\"https://www.tiktok.com/@gymprofit\""));
-        assertTrue(html.contains("href=\"https://www.instagram.com/gymprofit\""));
+        assertTrue(html.contains("href=\"https://www.tiktok.com/@gymprofitapp\""));
+        assertTrue(html.contains("href=\"https://www.instagram.com/gymprofitapp\""));
     }
 
     @Test

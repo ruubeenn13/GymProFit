@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `8945e6c2` | fix(web): los enlaces y menciones a redes de `/beta` y `/beta/dentro` van a @gymprofitapp; antes mandaban a una cuenta ajena. `RedesWebTest` lo vigila. Hace falta subir el zip de la web. |
 | `d25af9b1` | perf(web): la refracción de «Un día» ya no para el hilo principal al compilar; Lighthouse móvil en frío, de 89 (TBT 435 ms) a 99 (TBT 93 ms) (GP-323). |
 | `c80f9f41` | test(web): medidor de fotogramas de «Un día», con la refracción y sin ella (GP-323). |
 | `f19bdb2e` | test(web): el medidor de contraste de «Un día» espera a que pinte (GP-323). |
