@@ -8,6 +8,17 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `d25af9b1` | perf(web): la refracción de «Un día» ya no para el hilo principal al compilar; Lighthouse móvil en frío, de 89 (TBT 435 ms) a 99 (TBT 93 ms) (GP-323). |
+| `c80f9f41` | test(web): medidor de fotogramas de «Un día», con la refracción y sin ella (GP-323). |
+| `f19bdb2e` | test(web): el medidor de contraste de «Un día» espera a que pinte (GP-323). |
+| `583b2c0f` | docs(web): el plan de «Un día» dice qué va con el scroll y qué se dispara (GP-323). |
+| `2d32baf6` | fix(web): parada en cualquier punto, «Un día» no deja nada a medias (GP-323). |
+| `a79cda13` | docs(web): el reparto del movimiento de «Un día», al día con lo construido (GP-323). |
+| `99649cb0` | test(web): contraste de «Un día» también a mitad de los cruces (GP-323). |
+| `4780094b` | fix(web): la luz de una escena de «Un día» ya no se suma a la de otra (GP-323). |
+| `14d86625` | test(web): recorrido de «Un día» en el navegador y hora del récord cruzada con su serie (GP-323). |
+| `21cdeab2` | feat(web): el movimiento de «Un día», con la lente del reloj al botón (GP-323). |
+| `fada6061` | fix(web): cada escena de «Un día» enseña su hora y su momento, y el reloj se lee entero (GP-323). |
 | `5f7e1f77` | docs(web): lo medido con las piezas quietas de «Un día» (GP-323). |
 | `0c8f41cb` | test(web): contraste de cada texto de «Un día» sobre los píxeles pintados (GP-323). |
 | `e0a6ae30` | feat(web): refracción de la lente con WebGL, aún sin conectar (GP-323). |
