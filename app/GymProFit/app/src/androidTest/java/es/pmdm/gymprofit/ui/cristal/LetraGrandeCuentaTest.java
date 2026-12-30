@@ -108,6 +108,37 @@ public class LetraGrandeCuentaTest {
         });
     }
 
+    // A letra normal, los cuatro van en una fila también en un móvil estrecho: cada columna pide lo
+    // suyo, no lo que pide la más ancha.
+    @Test
+    public void a_letra_normal_los_cuatro_datos_del_perfil_van_en_una_fila() {
+        enElHilo(() -> {
+            Context c = new ContextThemeWrapper(
+                    InstrumentationRegistry.getInstrumentation().getTargetContext(), R.style.Theme_GymProFit);
+            Configuration cfg = new Configuration(c.getResources().getConfiguration());
+            cfg.fontScale = 1f;
+            Context normal = new ContextThemeWrapper(c.createConfigurationContext(cfg), R.style.Theme_GymProFit);
+            normal.getTheme().applyStyle(R.style.ThemeOverlay_GymProFit_CristalCuenta, true);
+            View raiz = inflar(normal, R.layout.activity_perfil);
+            String[][] datos = {{ "75 kg", "Peso" }, { "178 cm", "Altura" }, { "30", "Años" }, { "Moderada", "Actividad" }};
+            int[] ids = { R.id.datoPeso, R.id.datoAltura, R.id.datoEdad, R.id.datoActividad };
+            for (int i = 0; i < ids.length; i++) {
+                texto(raiz.findViewById(ids[i]), R.id.tvDatoValor, datos[i][0]);
+                texto(raiz.findViewById(ids[i]), R.id.tvDatoNombre, datos[i][1]);
+            }
+            es.pmdm.gymprofit.ui.widget.FilaQueSeApila fila = raiz.findViewById(R.id.filaDatos);
+            medir(fila, dp(normal, 296), 0);
+            assertTrue("los datos salen apilados", !fila.apilada());
+            for (int id : ids) {
+                View dato = fila.findViewById(id);
+                TextView valor = dato.findViewById(R.id.tvDatoValor);
+                sinPartir(valor);
+                assertTrue("«" + valor.getText() + "» se sale de su columna",
+                        valor.getPaint().measureText(valor.getText().toString()) <= valor.getWidth() + 0.5f);
+            }
+        });
+    }
+
     @Test
     public void la_leyenda_de_macros_del_plan_no_parte_palabras() {
         enElHilo(() -> {
