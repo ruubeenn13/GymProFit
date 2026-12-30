@@ -129,6 +129,9 @@ def entera(pagina, ancho: int, alto: int) -> np.ndarray:
     for y in range(0, total, alto):
         pagina.evaluate("y => scrollTo({ top: y, behavior: 'instant' })", y)
         desde = int(pagina.evaluate("scrollY"))
+        # Recién desplazada, la foto puede salir con teselas sin pintar: un botón entero falta y
+        # su texto «falla» contra lo que hay detrás.
+        pagina.wait_for_timeout(150)
         trozo = np.asarray(Image.open(io.BytesIO(pagina.screenshot())).convert("RGB")).astype(float)
         foto[desde:desde + alto] = trozo[:total - desde]
     pagina.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
