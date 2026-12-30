@@ -561,6 +561,7 @@ Sin maqueta. Perfil, Tus datos, Avisos, Notificaciones, Acerca de, licencias, el
 - **Filas de ajustes**: `Widget.GymProFit.GrupoAjustes.Cristal` y `view_fila_ajuste`, con el título y el valor en `FilaQueSeApila`.
 - **Botones**: un principal de marca por pantalla (`Boton.Marca.Alta` en el alta y el acceso). Cerrar sesión y eliminar cuenta, nunca de marca (`Boton.Peligro.Cristal`).
 - **Diálogos**: hojas. `HojaElegir` (tema, idioma), `HojaMenu` (foto) y `HojaConfirmar` (`dialog_hoja_confirmar`), sin botón de marca. Las del alta con rueda numérica no se arrastran (`HojaCristal.fijar`).
+- **Teclado**: el campo con el foco se ve con su ayuda o su error, libre del velo (`ScrollCristal`): al cambiar de campo, al salir el error y al abrirse el teclado. Sin animación, que se sumaba a la del sistema.
 - **Letra 1,3 o más**: lo marcado `android:tag="cede"` pasa del pie al final de lo que se desplaza y lo marcado `apila` se pone en columna (`PantallaCristal.ceder`). Se apilan los datos del Perfil, la leyenda del plan y «Correo / Cambiar». El número del aro del plan se ajusta a su hueco.
 - **Contraste**: sobre el fondo desnudo solo pasan como texto `gp_cristal_texto`, `texto_2`, `enlace` y `error_texto`; el acento (3,65:1) y el éxito (3,67:1) no. Una opción elegida lleva su descripción en `gp_cristal_texto`.
 
