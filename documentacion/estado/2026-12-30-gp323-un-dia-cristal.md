@@ -91,5 +91,5 @@ que no cambia lo que se ve. No se ha hecho zip de la web: la rama no se publica.
 ## Dudas
 
 - Las páginas secundarias (`mundo.css`) conservan la persiana y el reloj de cabecera.
-- Antes de fusionar la rama hay que traer `main`: cambió los enlaces a redes (PR #185) y las páginas de
-  la beta en Astro tienen copia propia.
+- `main` (`dc7ce6a2`, PR #185) ya está traído a la rama y las copias en Astro de las páginas de la beta
+  enlazan `@gymprofitapp` (`ebee37f3`). La rama `un-dia-fase-4` (PR #143) sigue sin corregir.
