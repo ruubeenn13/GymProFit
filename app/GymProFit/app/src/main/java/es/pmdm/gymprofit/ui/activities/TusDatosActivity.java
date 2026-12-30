@@ -301,6 +301,9 @@ public class TusDatosActivity extends AppCompatActivity {
         stepperPeso = findViewById(R.id.stepperPeso);
         stepperAltura = findViewById(R.id.stepperAltura);
         stepperEdad = findViewById(R.id.stepperEdad);
+        // Los tres pasos bajan a la vez o ninguno: que no queden unos al lado y otro debajo.
+        es.pmdm.gymprofit.ui.widget.FilaQueSeApila.igualar(stepperPeso.findViewById(R.id.filaDato),
+                stepperAltura.findViewById(R.id.filaDato), stepperEdad.findViewById(R.id.filaDato));
 
         stepper(stepperPeso, R.string.alta_peso, R.string.alta_unidad_kg,
                 d -> d.peso <= 0 ? d.conPeso(PESO_INICIAL) : d.menosPeso(),

@@ -70,6 +70,10 @@ public class CampoConErrorALaVistaTest {
     }
 
     private void cajaEntera() {
+        cajaEntera(caja);
+    }
+
+    private void cajaEntera(View caja) {
         acabarAnimaciones();
         int arriba = caja.getTop() - scroll.getScrollY();
         int abajo = caja.getBottom() - scroll.getScrollY();
@@ -114,6 +118,29 @@ public class CampoConErrorALaVistaTest {
             caja.setError("La contraseña necesita al menos 8 caracteres.");
             colocar(dp(240));
             cajaEntera();
+        });
+    }
+
+    // El código del correo no es un TextInputLayout: su caja va marcada, con el error debajo.
+    @Test
+    public void el_error_de_una_caja_marcada_tambien_se_ve() {
+        enElHilo(() -> {
+            montar();
+            LinearLayout marcada = new LinearLayout(scroll.getContext());
+            marcada.setOrientation(LinearLayout.VERTICAL);
+            marcada.setTag(ScrollCristal.CAJA_CAMPO);
+            android.widget.EditText codigo = new android.widget.EditText(scroll.getContext());
+            View error = new View(scroll.getContext());
+            error.setVisibility(View.GONE);
+            marcada.addView(codigo, new LinearLayout.LayoutParams(dp(300), dp(56)));
+            marcada.addView(error, new LinearLayout.LayoutParams(dp(300), dp(60)));
+            ((LinearLayout) scroll.getChildAt(0)).addView(marcada, 2);
+            colocar(dp(240));
+            codigo.requestFocus();
+            colocar(dp(240));
+            error.setVisibility(View.VISIBLE);
+            colocar(dp(240));
+            cajaEntera(marcada);
         });
     }
 

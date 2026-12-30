@@ -201,6 +201,140 @@ public class LetraGrandeCuentaTest {
         });
     }
 
+    // Las filas y fichas estrechas, a los anchos que tienen en un móvil de 320 dp.
+    @Test
+    public void las_fichas_y_filas_del_lote_no_parten_palabras() {
+        enElHilo(() -> {
+            Context c = grande();
+            Object[][] casos = {
+                    { R.layout.item_pieza_acerca, 134, R.id.tvPieza, "Récords, logros y medidas" },
+                    { R.layout.item_pieza_acerca, 134, R.id.tvPieza, "Records, achievements and measurements" },
+                    { R.layout.item_objetivo_dato, 134, R.id.tvObjetivo, "Mantenerme" },
+                    { R.layout.item_stepper_dato, 280, R.id.tvNombreDato, "Altura" },
+                    { R.layout.view_fila_sobre_ti, 280, R.id.tvTituloFila, "Actividad" },
+                    { R.layout.view_fila_aviso, 280, R.id.tvTituloAviso, "Achievements and records" },
+                    { R.layout.item_rutina_plan, 280, R.id.tvEjerciciosRutinaPlan,
+                            "Hip thrust con barra, press de banca con mancuernas y dominadas" }};
+            for (Object[] caso : casos) {
+                View raiz = inflar(c, (Integer) caso[0]);
+                texto(raiz, (Integer) caso[2], (String) caso[3]);
+                if ((Integer) caso[0] == R.layout.item_stepper_dato) {
+                    texto(raiz, R.id.tvValorDato, "178");
+                    texto(raiz, R.id.tvUnidadDato, "cm");
+                }
+                if ((Integer) caso[0] == R.layout.view_fila_sobre_ti) texto(raiz, R.id.tvValorFila, "Moderado");
+                if ((Integer) caso[0] == R.layout.item_rutina_plan) {
+                    texto(raiz, R.id.tvNombreRutinaPlan, "Cuerpo completo A");
+                    texto(raiz, R.id.tvMinutosRutinaPlan, "45 min");
+                }
+                medir(raiz, dp(c, (Integer) caso[1]), 0);
+                sinPartir(raiz.findViewById((Integer) caso[2]));
+            }
+        });
+    }
+
+    @Test
+    public void la_fila_de_ajustes_con_interruptor_no_parte_su_segunda_linea() {
+        enElHilo(() -> {
+            Context c = grande();
+            View fila = inflar(c, R.layout.view_fila_ajuste);
+            texto(fila, R.id.tvTitulo, "Descanso al marcar");
+            texto(fila, R.id.tvSub, "En el entrenamiento libre y los ejercicios añadidos");
+            fila.findViewById(R.id.swInterruptor).setVisibility(View.VISIBLE);
+            fila.findViewById(R.id.ivFlecha).setVisibility(View.GONE);
+            medir(fila, dp(c, 280), 0);
+            sinPartir(fila.findViewById(R.id.tvSub));
+        });
+    }
+
+    @Test
+    public void el_boton_de_una_fila_estrecha_baja_debajo_del_texto() {
+        enElHilo(() -> {
+            Context c = grande();
+            View fila = inflar(c, R.layout.view_fila_ajuste);
+            texto(fila, R.id.tvTitulo, "Avisos con la pantalla apagada");
+            texto(fila, R.id.tvSub, "Sin permiso: pueden llegar tarde");
+            texto(fila, R.id.btnAccion, "Activar");
+            fila.findViewById(R.id.ivFlecha).setVisibility(View.GONE);
+            medir(fila, dp(c, 280), 0);
+            sinPartir(fila.findViewById(R.id.tvTitulo));
+            sinPartir(fila.findViewById(R.id.tvSub));
+            assertTrue("el botón sigue al lado del texto", arriba(fila.findViewById(R.id.btnAccion), fila)
+                    >= arriba(fila.findViewById(R.id.tvSub), fila) + fila.findViewById(R.id.tvSub).getHeight());
+        });
+    }
+
+    @Test
+    public void los_botones_largos_salen_enteros() {
+        enElHilo(() -> {
+            Context c = grande();
+            int[][] casos = {
+                    { R.layout.activity_notificaciones, R.id.btnPermisoAvisos },
+                    { R.layout.activity_cambiar_password, R.id.btnGuardar }};
+            for (int[] caso : casos) {
+                View raiz = inflar(c, caso[0]);
+                TextView boton = raiz.findViewById(caso[1]);
+                for (Object p = boton; p instanceof View && p != raiz; p = ((View) p).getParent()) {
+                    ((View) p).setVisibility(View.VISIBLE);
+                }
+                medir(raiz, dp(c, 320), dp(c, 2000));
+                android.text.Layout l = boton.getLayout();
+                int lineas = Math.min(l.getLineCount(), boton.getMaxLines());
+                assertEquals("«" + boton.getText() + "» sale cortado", l.getText().length(),
+                        l.getLineEnd(lineas - 1));
+                sinPartir(boton);
+            }
+        });
+    }
+
+    @Test
+    public void la_semana_de_ejemplo_del_alta_cabe_entera() {
+        enElHilo(() -> {
+            Context c = grande();
+            View raiz = inflar(c, R.layout.fragment_paso_dias);
+            View fila = raiz.findViewById(R.id.filaEjemplo);
+            fila.setVisibility(View.VISIBLE);
+            es.pmdm.gymprofit.ui.alta.SemanaEjemplo semana = raiz.findViewById(R.id.semanaEjemplo);
+            semana.mostrar(3, false, "Por ejemplo, lunes, miércoles y viernes");
+            medir(raiz, dp(c, 320), dp(c, 900));
+            TextView domingo = (TextView) semana.getChildAt(6);
+            assertTrue("el domingo sale cortado", domingo.getRight() <= semana.getWidth()
+                    && arriba(semana, fila) >= 0 && semana.getRight() <= fila.getWidth());
+            assertTrue("la letra no cabe en su círculo", domingo.getLayout().getHeight() <= domingo.getHeight());
+        });
+    }
+
+    @Test
+    public void lo_que_cede_no_va_pegado_al_borde_y_los_enlaces_van_centrados() {
+        enElHilo(() -> {
+            Context c = grande();
+            View datos = inflar(c, R.layout.activity_tus_datos);
+            ViewGroup scroll = datos.findViewById(R.id.scrollTusDatos);
+            texto(datos, R.id.tvPlanMinimo, "Mínimo eficaz de proteína: 120 g");
+            PantallaCristal.ceder(datos, scroll);
+            medir(datos, dp(c, 320), dp(c, 640));
+            assertTrue("pegado al borde", datos.findViewById(R.id.tvPlanMinimo).getLeft() >= dp(c, 16));
+
+            View entrar = inflar(c, R.layout.activity_login);
+            ViewGroup columna = entrar.findViewById(R.id.scrollEntrar);
+            PantallaCristal.ceder(entrar, columna);
+            medir(entrar, dp(c, 320), dp(c, 640));
+            View pregunta = entrar.findViewById(R.id.tvNoTienesCuenta);
+            View grupo = (View) pregunta.getParent();
+            int izquierda = 0;
+            for (View v = grupo; v != columna; v = (View) v.getParent()) izquierda += v.getLeft();
+            assertEquals("el enlace no va centrado", columna.getWidth() / 2f,
+                    izquierda + grupo.getWidth() / 2f, dp(c, 2));
+        });
+    }
+
+    // Lo que baja una vista respecto a un grupo que la contiene.
+    private static int arriba(View v, View grupo) {
+        int y = 0;
+        for (View p = v; p != grupo; p = (View) p.getParent()) y += p.getTop();
+        return y;
+    }
+
     private static boolean dentroDe(View v, View grupo) {
         for (Object p = v.getParent(); p instanceof View; p = ((View) p).getParent()) {
             if (p == grupo) return true;

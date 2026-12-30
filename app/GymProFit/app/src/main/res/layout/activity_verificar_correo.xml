@@ -172,32 +172,41 @@
                                 android:text="@string/verificar_correo_codigo_rotulo"
                                 android:textAppearance="@style/TextAppearance.GymProFit.Label" />
 
-                            <es.pmdm.gymprofit.ui.widget.CampoCodigo
-                                android:id="@+id/campoCodigo"
+                            <!-- El código con su error y su ayuda: con el teclado abierto se traen a la vista
+                                 juntos (ScrollCristal.CAJA_CAMPO). -->
+                            <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/espacio_8" />
+                                android:orientation="vertical"
+                                android:tag="caja_campo">
 
-                            <!-- El error: se anuncia al salir (región viva y rol de alerta). -->
-                            <TextView
-                                android:id="@+id/tvAvisoCodigo"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/espacio_8"
-                                android:accessibilityLiveRegion="assertive"
-                                android:textColor="@color/gp_error"
-                                android:textSize="@dimen/text_caption"
-                                android:textStyle="bold"
-                                android:visibility="gone" />
+                                <es.pmdm.gymprofit.ui.widget.CampoCodigo
+                                    android:id="@+id/campoCodigo"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_8" />
 
-                            <TextView
-                                android:id="@+id/tvAyuda"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/espacio_8"
-                                android:text="@string/verificar_correo_ayuda"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="@dimen/text_caption" />
+                                <!-- El error: se anuncia al salir (región viva y rol de alerta). -->
+                                <TextView
+                                    android:id="@+id/tvAvisoCodigo"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_8"
+                                    android:accessibilityLiveRegion="assertive"
+                                    android:textColor="@color/gp_error"
+                                    android:textSize="@dimen/text_caption"
+                                    android:textStyle="bold"
+                                    android:visibility="gone" />
+
+                                <TextView
+                                    android:id="@+id/tvAyuda"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_8"
+                                    android:text="@string/verificar_correo_ayuda"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:textSize="@dimen/text_caption" />
+                            </LinearLayout>
 
                             <LinearLayout
                                 android:layout_width="match_parent"

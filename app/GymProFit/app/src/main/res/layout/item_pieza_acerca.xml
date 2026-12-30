@@ -24,7 +24,7 @@
             android:layout_height="24dp"
             android:importantForAccessibility="no" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvPieza"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -49,7 +49,11 @@ public class SemanaEjemplo extends LinearLayout {
             TextView t = new TextView(context);
             t.setText(letras[i]);
             t.setGravity(Gravity.CENTER);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            // La letra crece hasta donde cabe en su círculo (la frase entera la lee TalkBack).
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.min(18 * d,
+                    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13,
+                            getResources().getDisplayMetrics())));
+            t.setIncludeFontPadding(false);
             t.setTypeface(t.getTypeface(), Typeface.BOLD);
             t.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             GradientDrawable fondo = new GradientDrawable();

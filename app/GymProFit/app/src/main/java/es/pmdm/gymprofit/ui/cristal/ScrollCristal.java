@@ -34,6 +34,9 @@ import es.pmdm.gymprofit.R;
 // ============================================================
 public class ScrollCristal extends NestedScrollView {
 
+    /** La etiqueta (android:tag) de la caja de un campo que no es un TextInputLayout. */
+    public static final String CAJA_CAMPO = "caja_campo";
+
     private final Rect caja = new Rect();
     // La caja del campo con el foco en la última colocación, su alto y el de la ventana.
     @Nullable private View campo;
@@ -87,11 +90,12 @@ public class ScrollCristal extends NestedScrollView {
         altoVisto = alto;
     }
 
-    // La caja de un campo de texto de dentro; null si lo que tiene el foco no es uno.
+    // La caja de un campo de dentro (un TextInputLayout o un grupo marcado CAJA_CAMPO); null si lo
+    // que tiene el foco no está en ninguna.
     @Nullable
     private View cajaDe(@Nullable View v) {
         while (v != null && v != this) {
-            if (v instanceof TextInputLayout) return v;
+            if (v instanceof TextInputLayout || CAJA_CAMPO.equals(v.getTag())) return v;
             v = v.getParent() instanceof View ? (View) v.getParent() : null;
         }
         return null;

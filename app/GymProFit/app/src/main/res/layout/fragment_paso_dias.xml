@@ -55,7 +55,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp" />
 
-                    <LinearLayout
+                    <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
                         android:id="@+id/filaEjemplo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -79,7 +79,7 @@
                             android:id="@+id/semanaEjemplo"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
-                    </LinearLayout>
+                    </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
                     <TextView
                         android:id="@+id/tvEtiquetaTiempo"

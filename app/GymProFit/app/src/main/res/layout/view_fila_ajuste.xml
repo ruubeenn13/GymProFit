@@ -40,7 +40,7 @@
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_fila" />
 
-            <TextView
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
                 android:id="@+id/tvSub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -60,6 +60,15 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="@dimen/text_caption"
             android:visibility="gone" />
+
+        <es.pmdm.gymprofit.ui.widget.BotonCristal
+            android:id="@+id/btnAccion"
+            style="@style/Widget.GymProFit.Boton.Cristal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/espacio_12"
+            android:minHeight="48dp"
+            android:visibility="gone" />
     </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
     <com.google.android.material.materialswitch.MaterialSwitch
@@ -70,15 +79,6 @@
         android:clickable="false"
         android:focusable="false"
         android:importantForAccessibility="no"
-        android:visibility="gone" />
-
-    <es.pmdm.gymprofit.ui.widget.BotonCristal
-        android:id="@+id/btnAccion"
-        style="@style/Widget.GymProFit.Boton.Cristal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/espacio_12"
-        android:minHeight="48dp"
         android:visibility="gone" />
 
     <ImageView

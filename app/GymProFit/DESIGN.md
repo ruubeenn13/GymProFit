@@ -558,11 +558,12 @@ Sin maqueta. Perfil, Tus datos, Avisos, Notificaciones, Acerca de, licencias, el
 - **Cabecera**: `view_cabecera_cristal`, estática; el contenido se desvanece bajo ella. **Pie fijo** (`conPieFijo`): Entrar, Avisos, alta y «Guarda tu plan»; nada pasa por debajo.
 - **Cristal vivo**: el panel de «Tus datos» y las hojas. Nada más.
 - **Campos**: `Widget.GymProFit.Campo.Cristal`. Con ayuda flotante, `app:hintMaxLines="3"` **en el campo, nunca en el estilo**: en un campo sin ayuda cierra la app (Material 1.14).
-- **Filas de ajustes**: `Widget.GymProFit.GrupoAjustes.Cristal` y `view_fila_ajuste`, con el título y el valor en `FilaQueSeApila`.
+- **Filas de ajustes**: `Widget.GymProFit.GrupoAjustes.Cristal` y `view_fila_ajuste`, con el título, el valor y el botón de la fila en `FilaQueSeApila`: si al lado no caben, bajan.
 - **Botones**: un principal de marca por pantalla (`Boton.Marca.Alta` en el alta y el acceso). Cerrar sesión y eliminar cuenta, nunca de marca (`Boton.Peligro.Cristal`).
 - **Diálogos**: hojas. `HojaElegir` (tema, idioma), `HojaMenu` (foto) y `HojaConfirmar` (`dialog_hoja_confirmar`), sin botón de marca. Las del alta con rueda numérica no se arrastran (`HojaCristal.fijar`).
-- **Teclado**: el campo con el foco se ve con su ayuda o su error, libre del velo (`ScrollCristal`): al cambiar de campo, al salir el error y al abrirse el teclado. Sin animación, que se sumaba a la del sistema.
-- **Letra 1,3 o más**: lo marcado `android:tag="cede"` pasa del pie al final de lo que se desplaza y lo marcado `apila` se pone en columna (`PantallaCristal.ceder`). Se apilan los datos del Perfil, la leyenda del plan y «Correo / Cambiar». El número del aro del plan se ajusta a su hueco.
+- **Teclado**: el campo con el foco se ve con su ayuda o su error, libre del velo (`ScrollCristal`): al cambiar de campo, al salir el error y al abrirse el teclado. Sin animación, que se sumaba a la del sistema. Lo que no es un `TextInputLayout` (el código del correo) va en una caja con `android:tag="caja_campo"`.
+- **Letra 1,3 o más**: lo marcado `android:tag="cede"` pasa del pie al final de lo que se desplaza, con el margen de la pantalla, y lo marcado `apila` se pone en columna (`PantallaCristal.ceder`).
+- **Letra grande**: lo que no cabe al lado se apila (`FilaQueSeApila`), a cualquier letra: datos del Perfil, leyenda del plan, «Correo / Cambiar», los tres pasos − y + de «Tus datos» a la vez, el valor de «Sobre ti» y la semana de ejemplo. Las filas y fichas estrechas son `TextoSinPartir`; un botón con texto largo admite varias líneas (`maxLines="3"`). El número del aro del plan se ajusta a su hueco.
 - **Contraste**: sobre el fondo desnudo solo pasan como texto `gp_cristal_texto`, `texto_2`, `enlace` y `error_texto`; el acento (3,65:1) y el éxito (3,67:1) no. Una opción elegida lleva su descripción en `gp_cristal_texto`.
 
 ### Reglas de legibilidad (obligatorias, medidas en `ContrasteCristalTest`)

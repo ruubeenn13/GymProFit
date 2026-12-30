@@ -33,14 +33,14 @@
         android:orientation="vertical"
         android:importantForAccessibility="noHideDescendants">
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvTituloAviso"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="@dimen/text_fila"
             android:textColor="?attr/colorOnSurface" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvSubAviso"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

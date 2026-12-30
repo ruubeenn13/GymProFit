@@ -225,8 +225,23 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
             if (marca.contains("cede")) {
                 ((ViewGroup) v.getParent()).removeView(v);
                 destino.addView(v);
+                alSitio(v, destino, marca.contains("apila"));
             }
         }
+    }
+
+    // Lo que llega al final de la columna: una fila apilada, a todo su ancho (así sus enlaces
+    // quedan centrados); y si la columna no trae margen propio (Tus datos), con el de la pantalla,
+    // que sin él salía pegado al borde y asomaba por los lados del panel.
+    private static void alSitio(View v, ViewGroup destino, boolean apilada) {
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        if (apilada) lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        if (destino.getPaddingStart() == 0 && lp.getMarginStart() == 0) {
+            int margen = destino.getResources().getDimensionPixelSize(R.dimen.margen_pantalla);
+            lp.setMarginStart(margen);
+            lp.setMarginEnd(margen);
+        }
+        v.setLayoutParams(lp);
     }
 
     private static void marcadas(View v, java.util.List<View> en) {
@@ -443,7 +458,8 @@ public final class PantallaCristal implements DefaultLifecycleObserver {
 
     private static View cajaDe(View campo) {
         for (android.view.ViewParent p = campo.getParent(); p instanceof View; p = p.getParent()) {
-            if (p instanceof com.google.android.material.textfield.TextInputLayout) return (View) p;
+            if (p instanceof com.google.android.material.textfield.TextInputLayout
+                    || ScrollCristal.CAJA_CAMPO.equals(((View) p).getTag())) return (View) p;
         }
         return campo;
     }
