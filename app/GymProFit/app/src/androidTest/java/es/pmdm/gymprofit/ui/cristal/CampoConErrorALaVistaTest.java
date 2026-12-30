@@ -3,6 +3,7 @@ package es.pmdm.gymprofit.ui.cristal;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.os.SystemClock;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -59,7 +60,17 @@ public class CampoConErrorALaVistaTest {
         scroll.layout(0, 0, dp(320), alto);
     }
 
+    // Sin ventana nadie mueve las animaciones: se dejan correr a mano. Si la columna dejara en marcha
+    // un desplazamiento animado, aquí se sumaría al suyo.
+    private void acabarAnimaciones() {
+        for (int i = 0; i < 8; i++) {
+            SystemClock.sleep(50);
+            scroll.computeScroll();
+        }
+    }
+
     private void cajaEntera() {
+        acabarAnimaciones();
         int arriba = caja.getTop() - scroll.getScrollY();
         int abajo = caja.getBottom() - scroll.getScrollY();
         assertTrue("el campo sale por arriba: " + arriba, arriba >= 0);

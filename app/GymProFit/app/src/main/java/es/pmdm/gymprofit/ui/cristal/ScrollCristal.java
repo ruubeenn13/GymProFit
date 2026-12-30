@@ -46,6 +46,10 @@ public class ScrollCristal extends NestedScrollView {
     public ScrollCristal(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         setClipToPadding(false);
+        // Al encogerse la ventana (el teclado), NestedScrollView trae el texto con animación; la caja
+        // entera se trae después, de golpe, y los dos recorridos se sumaban: a letra 2,0 en 320 dp
+        // el campo salía por arriba. Sin animación, el segundo parte de donde dejó el primero.
+        setSmoothScrollingEnabled(false);
     }
 
     @Override
