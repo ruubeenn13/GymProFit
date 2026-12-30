@@ -28,11 +28,17 @@ import es.pmdm.gymprofit.R;
 public class LetraGrandeCuentaTest {
 
     private static Context grande() {
+        return grande(null);
+    }
+
+    // idioma: «es», «en» o null (el que tenga la app). Lo que sale de recursos se mira en los dos.
+    private static Context grande(String idioma) {
         Context base = new ContextThemeWrapper(
                 InstrumentationRegistry.getInstrumentation().getTargetContext(), R.style.Theme_GymProFit);
         Configuration cfg = new Configuration(base.getResources().getConfiguration());
         cfg.fontScale = 2f;
         cfg.screenWidthDp = 320;
+        if (idioma != null) cfg.setLocale(new java.util.Locale(idioma));
         Context c = new ContextThemeWrapper(base.createConfigurationContext(cfg), R.style.Theme_GymProFit);
         c.getTheme().applyStyle(R.style.ThemeOverlay_GymProFit_CristalCuenta, true);
         return c;
@@ -267,11 +273,11 @@ public class LetraGrandeCuentaTest {
     @Test
     public void los_botones_largos_salen_enteros() {
         enElHilo(() -> {
-            Context c = grande();
             int[][] casos = {
                     { R.layout.activity_notificaciones, R.id.btnPermisoAvisos },
                     { R.layout.activity_cambiar_password, R.id.btnGuardar }};
-            for (int[] caso : casos) {
+            for (String idioma : new String[]{ "es", "en" }) for (int[] caso : casos) {
+                Context c = grande(idioma);
                 View raiz = inflar(c, caso[0]);
                 TextView boton = raiz.findViewById(caso[1]);
                 for (Object p = boton; p instanceof View && p != raiz; p = ((View) p).getParent()) {
