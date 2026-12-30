@@ -82,10 +82,38 @@ export function cuentakilometros(reloj) {
   return poner;
 }
 
-/** Los minutos, que se paran en cada cifra y ruedan en el último tercio: casi nunca a medias. */
-export function asentar(minutos) {
-  const m = Math.floor(minutos + 1e-6), f = Math.max(0, Math.min(1, (minutos - m - 0.67) / 0.33));
-  return m + f * f * (3 - 2 * f);
+// ── Lo que se lee: un texto cada vez, disparado ────────────────────────────
+// No va atado al scroll: parado en cualquier punto, una frase a medias es una frase rota.
+const ESPERA = 0.32; // lo que tarda en salir el anterior
+
+/**
+ * El relevo de los textos de cada paso: el que sale termina antes de que entre el siguiente.
+ * Un texto es {entra(espera), sale(), fuera()}; entra devuelve su animación.
+ */
+export function relevo() {
+  let actual = null, entrada = null;
+  return {
+    poner(texto) {
+      if (texto === actual) return;
+      if (actual) {
+        // El que aún no había asomado no puede «salir»: cruzaría la pantalla sin haber entrado.
+        if (entrada.progress() === 0) { entrada.kill(); actual.fuera(); } else actual.sale();
+      }
+      entrada = texto ? texto.entra(actual ? ESPERA : 0) : null;
+      actual = texto;
+    },
+  };
+}
+
+/** Un texto partido en caracteres con máscara: entra desde abajo y sale por arriba. */
+export function letras(chars) {
+  gsap.set(chars, { yPercent: 140 });
+  return {
+    entra: (espera) => gsap.fromTo(chars, { yPercent: 140 },
+      { yPercent: 0, delay: espera, duration: 0.4, stagger: { amount: 0.15 }, ease: SALIDA, overwrite: true }),
+    sale: () => gsap.to(chars, { yPercent: -140, duration: 0.2, stagger: { amount: 0.08 }, ease: ESTANDAR, overwrite: true }),
+    fuera: () => gsap.set(chars, { yPercent: 140 }),
+  };
 }
 
 // ── Dónde está cada cosa del móvil ────────────────────────────────────────

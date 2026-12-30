@@ -19,6 +19,10 @@ Sin nombres pasa todas; con nombres, solo esas (sirve para lanzarlas en paralelo
 · beta       El botón del cierre recibe el clic durante toda la animación, y el de la entrada
              se ve entero en la primera pantalla. Todo lo pulsable mide 44 px o más.
 
+· reposo     Parando en cualquier punto, ninguna letra ni cifra del reloj se queda a medias y el
+             botón del cierre no sale cortado; el aviso de récord se ve entero; quieta no apila
+             todas las frases; el primer fotograma del reloj ya es una hora creíble.
+
 Falla (código 1) si alguna no se cumple.
 """
 
@@ -298,6 +302,18 @@ def serie(nav, url):
     ir(p, 0, 1200)
     comprobar(p.locator(".escenario .pm-hora").first.text_content() == "07:00", "arriba del todo son las 07:00")
     p.context.close()
+    # Con el reloj del navegador redondeado (algunos lo hacen), el clic y la primera cuenta caen en
+    # el mismo milisegundo: el descanso tiene que seguir corriendo.
+    p = nav.new_context(**MOVIL, reduced_motion="no-preference").new_page()
+    p.add_init_script("{ const n = performance.now.bind(performance); performance.now = () => Math.floor(n() / 100) * 100; }")
+    p.goto(url, wait_until="load")
+    p.wait_for_selector("html.en-marcha", timeout=9000)
+    ir(p, 295, 1100)
+    p.locator(".fuga-marcar").tap()
+    p.wait_for_timeout(1700)
+    cuenta = p.locator(".escenario .capa-descanso [data-cifra=cuenta]").text_content()
+    comprobar(cuenta != "2:00", f"reloj redondeado: el descanso corre ({cuenta})")
+    p.context.close()
 
 
 def beta(nav, url):
@@ -305,6 +321,8 @@ def beta(nav, url):
         p = abrir(nav, url, opciones, espera=False)
         b = p.locator(".entrada .accion").bounding_box()
         comprobar(b["y"] + b["height"] <= opciones["viewport"]["height"] and b["height"] >= 44, f"{nombre}: el botón de la beta se ve entero al llegar ({b['y'] + b['height']:.0f} px)")
+        radio = p.evaluate("(() => { const a = document.querySelector('.entrada .accion'), antes = getComputedStyle(a).borderRadius; a.focus({ focusVisible: true }); return [antes, getComputedStyle(a).borderRadius]; })()")
+        comprobar(radio[0] == radio[1], f"{nombre}: el foco no cambia la forma del botón {radio}")
         p.wait_for_selector("html.en-marcha", timeout=9000)
         malos = []
         for svh in range(792, 832, 3):
@@ -315,14 +333,70 @@ def beta(nav, url):
                 malos.append(svh)
         comprobar(not malos, f"{nombre}: el botón del cierre se puede pulsar en toda la animación {malos or ''}")
         ir(p, 829, 1200)
-        lleno = p.evaluate("getComputedStyle(document.querySelector('.cierre .accion-llena')).clipPath")
-        comprobar(lleno == "none", f"{nombre}: al final la lente es el botón ({lleno})")
+        lleno = p.evaluate("['.cierre .accion-llena', '.reloj-dia .lente'].map((s) => getComputedStyle(document.querySelector(s)).opacity)")
+        comprobar(lleno == ["1", "0"], f"{nombre}: al final la lente es el botón {lleno}")
         chicos = p.evaluate("[...document.querySelectorAll('main a.accion, .cabecera a')].map((e) => [e.className, e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 44 || r.height < 44)).map(([c, r]) => `${c} ${Math.round(r.width)}×${Math.round(r.height)}`)")
         comprobar(not chicos, f"{nombre}: todo lo pulsable mide 44 px o más {chicos or ''}")
         p.context.close()
 
 
-PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta)}
+# Lo que se ve a medias con la página parada.
+A_MEDIAS = """() => {
+  const fuera = [], visible = (e) => { let op = 1; for (let n = e; n; n = n.parentElement) op *= getComputedStyle(n).opacity; return op > .06 && getComputedStyle(e).visibility !== 'hidden'; };
+  for (const c of document.querySelectorAll('.frases .car, .frase-transicion .car, .record-cifra .car')) {
+    if (!visible(c)) continue;
+    const v = new DOMMatrix(getComputedStyle(c).transform).f / c.offsetHeight;
+    if (Math.abs(v) > .02 && Math.abs(v) < .98) { fuera.push('letra'); break; }
+  }
+  const r = document.querySelector('.reloj-dia'), em = parseFloat(getComputedStyle(r).fontSize);
+  r.querySelectorAll('.cara-llena [data-col] .odo-tira').forEach((t, i) => {
+    const p = -new DOMMatrix(getComputedStyle(t).transform).f / em;
+    if (visible(t) && Math.abs(p - Math.round(p)) > .02) fuera.push('cifra ' + i);
+  });
+  const lente = r.querySelector('.lente'), l = lente.getBoundingClientRect(), b = r.getBoundingClientRect();
+  if (scrollY < document.querySelector('.cierre').offsetTop - innerHeight && visible(lente) && Math.abs(Math.abs(l.left + l.width / 2 - b.left - b.width / 2) / em - .7305) > .05) fuera.push('lente a medio camino');
+  const lleno = document.querySelector('.cierre .accion-llena'), s = getComputedStyle(lleno);
+  if (lleno.getBoundingClientRect().top < innerHeight && (s.clipPath !== 'none' || (s.opacity > .02 && s.opacity < .98))) fuera.push('botón a medias');
+  return fuera;
+}"""
+
+
+def reposo(nav, url):
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones)
+        malos = {}
+        for svh in [*range(0, 832, 10), 764, 776, 788, 806, 812, 816]:
+            ir(p, svh, 1400)
+            m = p.evaluate(A_MEDIAS)
+            if m:
+                malos[svh] = m
+        comprobar(not malos, f"{nombre}: parada en cualquier punto, nada a medias {malos or ''}")
+        p.context.close()
+    for ancho, alto in ((390, 664), (360, 640), (768, 1024)):
+        p = abrir(nav, url, {**MOVIL, "viewport": {"width": ancho, "height": alto}})
+        ir(p, 715, 1800)
+        d = p.evaluate("""() => { const s = document.querySelector('.escenario .capa-sesion'), a = s.querySelector('.ej-aviso-titulo').getBoundingClientRect(),
+          c = s.querySelector('[data-pieza="cabecera"]').getBoundingClientRect(), f = s.querySelector('.serie-record').getBoundingClientRect();
+          const texto = document.querySelector('.record-antes').getBoundingClientRect(), movil = document.querySelector('.escenario .movil').getBoundingClientRect();
+          return { aviso: Math.round(a.top), cabecera: Math.round(c.bottom), fila: Math.round(f.bottom), alto: innerHeight, texto: Math.round(texto.bottom), movil: Math.round(movil.top) }; }""")
+        comprobar(d["texto"] <= d["movil"] + 1, f"{ancho}×{alto}: el móvil no tapa el texto del récord ({d['texto']} / {d['movil']})")
+        comprobar(d["aviso"] >= d["cabecera"] - 1 and d["fila"] <= d["alto"] + 1, f"{ancho}×{alto}: el aviso de récord y su fila se ven enteros {d}")
+        p.context.close()
+    p = abrir(nav, url, MOVIL, espera=False, reduced_motion="reduce")
+    n = p.evaluate("[...document.querySelectorAll('.frases li')].filter((l) => l.getBoundingClientRect().height > 2).length")
+    comprobar(1 <= n <= 3, f"quieta: {n} frases a la vista, no las siete apiladas")
+    p.context.close()
+    p = nav.new_context(**MOVIL, reduced_motion="no-preference").new_page()
+    p.route("**/_astro/*.js", lambda r: r.abort())
+    p.goto(url, wait_until="load")
+    hora = p.evaluate("""() => { document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; });
+      const r = document.querySelector('.reloj-dia'), em = parseFloat(getComputedStyle(r).fontSize);
+      return [...r.querySelectorAll('.cara-llena [data-col] .odo-tira')].map((t) => t.children[Math.round(-new DOMMatrix(getComputedStyle(t).transform).f / em)]?.textContent.trim()).join(''); }""")
+    comprobar(hora[:2] == "06", f"el primer fotograma del reloj es una hora creíble ({hora[:2]}:{hora[2:]})")
+    p.context.close()
+
+
+PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo)}
 
 
 def main() -> int:

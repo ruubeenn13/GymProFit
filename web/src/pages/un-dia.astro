@@ -57,7 +57,7 @@ const TRANSICION = ['Comes y lo apuntas.', `A las ${dia.horas.entreno}, a entren
 // Las frases de cada paso de la sesión. Cortas, a tamaño de display, y solo lo que la app
 // hace de verdad. data-en: el punto de la escena (0 a 1) en que pasa a leerse.
 const FRASES = [
-  { en: 0, texto: `Abres la app y ya sabe que hoy toca ${dia.hoyToca.rutina}.` },
+  { en: 0, texto: `La sesión de hoy, ya montada: ${dia.hoyToca.rutina}.` },
   { en: 0.08, texto: 'Lo de la última vez, en gris. Tú escribes lo de hoy.' },
   { en: 0.275, texto: 'La marcas y empieza el descanso.' },
   { en: 0.43, texto: `¿Necesitas más? ${s.botones.mas}.` },
@@ -152,8 +152,8 @@ const FRASES = [
     data-series={JSON.stringify([{ ...s.inicio, hora: dia.horas.entreno }, ...s.series].map(({ tiempo, volumen, hora }) => ({ tiempo, volumen, hora })))}>
     <h2 id="h-entreno" class="entreno-titulo"><span class="hora-num">{dia.horas.entreno}</span> · {dia.hoyToca.rutina}</h2>
     <ol class="frases">
-      {FRASES.map((f) => (
-        <li class="frase-display" data-en={f.en}><span class="solo-lector">{f.texto}</span><span class="letras" aria-hidden="true">{f.texto}</span></li>
+      {FRASES.map((f, i) => (
+        <li class:list={['frase-display', { 'solo-viaje': i > 2 }]} data-en={f.en}><span class="solo-lector">{f.texto}</span><span class="letras" aria-hidden="true">{f.texto}</span></li>
       ))}
     </ol>
     <div class="record-escena" data-hora={dia.horas.record}>

@@ -3,6 +3,8 @@
 //
 // El único que escribe la lente: las líneas de tiempo solo dicen por dónde va (p, de la hora a
 // los minutos; c, del reloj al botón del cierre) y aquí se pinta en cada fotograma que cambia.
+// En el cierre se vuelve maciza en cuanto sale del reloj, toma el contorno del botón y, al
+// llegar, el botón se rellena y ella se apaga.
 // Al moverse se despierta: aumenta más y, donde hay refracción, dobla más el canto. Al pararse
 // se posa en su medida quieta, en la que ninguna cifra se corta; por eso el cambio de la base
 // (la copia del reloj en DOM) a la alta (lente-alta.js, WebGL) no se nota.
@@ -10,7 +12,6 @@
 import { gsap } from './motor.js';
 
 const DESPIERTA = 0.14;   // lo que crece el aumento de la base al moverse
-const LLEGA = 0.84;       // en qué punto de c la lente ya está en el botón y empieza a abrirse
 
 /**
  * @param {HTMLElement} reloj   el .reloj-dia
@@ -22,7 +23,7 @@ export function crearLente(reloj, ruedas, largo, nivel) {
   const lente = reloj.querySelector('.lente');
   const copia = reloj.querySelector('.lente-copia');
   const boton = document.querySelector('.cierre .accion');
-  const llena = boton.querySelector('.accion-llena');
+  const maciza = reloj.querySelector('.lente-macizo');
   const L = { p: 0, c: 0 };
   let g = null, viveza = 0, antes = null, clave = '', alta = null, luz = [0.95, 0.95, 0.95], quitada = false;
 
@@ -35,14 +36,14 @@ export function crearLente(reloj, ruedas, largo, nivel) {
       cuerpo, y: 0.0495 * cuerpo, lado: (col(3).right - col(1).right + col(2).left - col(0).left) / 4,
       dx: b.left + b.width / 2 - (reloj.offsetLeft + reloj.offsetWidth / 2),
       dy: b.top + scrollY + b.height / 2 - (largo() + reloj.offsetTop + reloj.offsetHeight / 2),
-      s: b.height / lente.offsetHeight,
+      sx: b.width / lente.offsetWidth, sy: b.height / lente.offsetHeight, alto: lente.offsetHeight,
     };
     clave = '';
   }
 
   const suave = (x) => x * x * (3 - 2 * x);
   function pintar() {
-    const viaje = suave(Math.min(1, L.c / LLEGA)), abre = Math.max(0, (L.c - LLEGA) / (1 - LLEGA));
+    const viaje = suave(L.c);
     const x0 = (2 * L.p - 1) * g.lado;
     // Baja abriéndose hacia fuera y encogiendo pronto: pasa al lado de la marca, no por encima.
     const x = x0 + (g.dx - x0) * viaje + 0.5 * g.cuerpo * Math.sin(Math.PI * viaje), y = g.y + (g.dy - g.y) * viaje;
@@ -55,10 +56,16 @@ export function crearLente(reloj, ruedas, largo, nivel) {
     if (nueva === clave) return;
     clave = nueva;
     const k = 1 + DESPIERTA * viveza;
-    lente.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${1 + (g.s - 1) * (1 - (1 - viaje) ** 4)})`;
-    lente.style.opacity = abre >= 1 ? 0 : 1;
+    const pronto = 1 - (1 - viaje) ** 4, sx = 1 + (g.sx - 1) * pronto, sy = 1 + (g.sy - 1) * pronto;
+    lente.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${sx}, ${sy})`;
+    // Los extremos, redondos aunque el ancho y el alto escalen distinto.
+    const radio = (g.alto * sy) / 2;
+    lente.style.borderRadius = L.c ? `${radio / sx}px / ${radio / sy}px` : '';
+    maciza.style.opacity = suave(Math.min(1, L.c / 0.3));
+    const hecha = L.c > 0.999;
+    lente.style.opacity = hecha ? 0 : 1;
+    boton.classList.toggle('llegada', hecha);
     copia.style.transform = `translate(-50%, -50%) scale(${k}) translate(${-x}px, ${-y}px)`;
-    llena.style.clipPath = abre >= 1 ? '' : `inset(0 ${(50 * (1 - suave(abre))).toFixed(2)}% round 999px)`;
     if (alta && viaje < 0.6) alta.pintar(x / g.cuerpo, y / g.cuerpo, viveza, ruedas.pos, luz);
   }
 
@@ -97,6 +104,7 @@ export function crearLente(reloj, ruedas, largo, nivel) {
       quitada = true;
       gsap.ticker.remove(pintar);
       alta?.quitar();
+      boton.classList.remove('llegada');
       delete document.documentElement.dataset.lente;
     },
   };

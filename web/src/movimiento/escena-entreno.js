@@ -5,15 +5,15 @@
 // El móvil del escenario ya está en el HTML con la sesión por empezar; lo que dirá cada pieza al
 // final se lee del móvil del récord. Una línea de tiempo de 0 a 100, que escena-dia.js coloca en
 // su tramo del scroll: la fila de la serie y el descanso se salen del móvil, crecen a escala de
-// página, hacen su momento y vuelven a su sitio; las frases cambian con cada paso y la que se lee
-// no se mueve. Lo que en la app es un toque (marcar, +15 s, el récord) se aplica al cruzar su
+// página, hacen su momento y vuelven a su sitio; las frases y el récord se disparan al cruzar su
+// punto (no van con el scroll) y la que se lee no se mueve. Lo que en la app es un toque (marcar, +15 s, el récord) se aplica al cruzar su
 // punto, con los tiempos de Movimiento.java, y se deshace al volver hacia arriba.
 //
 // La serie 1 la puede marcar quien visita: el ✓ de la fila que ha salido es un botón de verdad.
 // Marcada a mano, el scroll no la repite; al subir, se deshace.
 // ============================================================
 import {
-  gsap, SplitText, ceder, asentar, escalaMovil,
+  gsap, SplitText, ceder, letras, escalaMovil,
   rectEnEscenario, rectFinal, encima, esEscritorio, ENFATIZADA, ESTANDAR, RECORRIDO, SALIDA,
 } from './motor.js';
 
@@ -43,6 +43,9 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const panel = $('[data-pieza="descanso"]', pantalla);
   const fin = $('[data-pieza="fin"]', pantalla);
   const ejercicio = $('[data-pieza="ejercicio"]', pantalla);
+  const cabecera = $('[data-pieza="cabecera"]', pantalla);
+  const movilEscala = $('.movil-escala', escenario);
+  const ps = escalaMovil(movilEscala); // la del CSS: en el récord el móvil encoge y la computada cambia
   const tuRecord = $('[data-pieza="tu-record"] span', pantalla);
   const aviso = $('[data-pieza="aviso-record"]', pantalla);
   const filasEj = $('[data-pieza="filas"]', pantalla);
@@ -118,13 +121,23 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const partidas = [];
   for (const li of frases) {
     const p = SplitText.create(li.querySelector('.letras'), { type: 'chars,words', mask: 'chars', charsClass: 'car', wordsClass: 'pal', aria: 'none' });
-    gsap.set(p.chars, { yPercent: 140 });
-    partidas.push(p);
+    partidas.push(letras(p.chars));
     await ceder();
   }
   gsap.set(frases, { opacity: 1 });
   const marcaPartida = SplitText.create(recordCifra.querySelector('.letras'), { type: 'chars', mask: 'chars', charsClass: 'car', aria: 'none' });
   gsap.set(marcaPartida.chars, { yPercent: 140 });
+  // El récord entra entero: el rótulo y la marca, la de antes y el trazo que la tacha.
+  const entradaRecord = gsap.timeline({ paused: true })
+    .to(recordRotulo, { opacity: 1, duration: 0.2 }, 0)
+    .to(marcaPartida.chars, { yPercent: 0, duration: 0.45, stagger: { amount: 0.2 }, ease: SALIDA }, 0)
+    .to(recordAntes, { opacity: 1, duration: 0.2 }, 0.25)
+    .to(tachon, { drawSVG: '100%', duration: 0.45, ease: SALIDA }, 0.4);
+  const textoRecord = {
+    entra: (espera) => gsap.delayedCall(espera, () => entradaRecord.timeScale(1).play()),
+    sale: () => entradaRecord.timeScale(4).reverse(),
+    fuera: () => entradaRecord.pause(0),
+  };
   await ceder();
 
   // ── Lo que es un toque en la app: se aplica al cruzar y se deshace al volver ──
@@ -159,13 +172,26 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   // que asoma del móvil.
   function verFila(n, dura = s(350)) {
     // Desde la capa, sumando cada offsetParent (la tarjeta está posicionada), y menos lo plegado
-    // mientras no hay récord: transform no cuenta en offsetTop.
-    let arriba = 0;
-    for (let e = fila[n].el; e && e !== capaSesion; e = e.offsetParent) arriba += e.offsetTop;
-    const fondo = arriba + fila[n].el.offsetHeight - (plegado ? pliegue : 0);
-    const asoma = (escenario.offsetHeight - pos.offsetTop) / escalaMovil($('.movil-escala')) - 12;
+    // mientras no hay récord.
+    const fondo = dentro(fila[n].el) + fila[n].el.offsetHeight - (plegado ? pliegue : 0);
+    const libre = escenario.offsetHeight - pos.offsetTop, asoma = libre / ps - 12;
     const limite = Math.min(capaSesion.offsetHeight - 16, asoma - 8);
-    gsap.to(ejercicio, { y: Math.min(0, limite - fondo), duration: dura, ease: ESTANDAR, overwrite: 'auto' });
+    let y = Math.min(0, limite - fondo), k = 1;
+    // Con el récord, el aviso no puede quedar bajo el resumen: se para antes y, si entonces la
+    // fila no cabe por abajo, el móvil encoge lo justo. No sube: encima está el texto del récord.
+    if (!plegado) {
+      const techo = dentro(cabecera) + cabecera.offsetHeight + 4 - dentro(aviso);
+      if (y < techo) { y = techo; k = Math.min(1, libre / (ps * (fondo + y + 4 + 12))); }
+    }
+    movilEscala.style.scale = k < 1 ? String(ps * k) : '';
+    movilEscala.style.translate = k < 1 ? `${((414 * ps * (1 - k)) / 2).toFixed(1)}px 0` : '';
+    gsap.to(ejercicio, { y, duration: dura, ease: ESTANDAR, overwrite: 'auto' });
+  }
+  /** Lo que baja una pieza dentro de la capa de la sesión, sin contar transform. */
+  function dentro(el) {
+    let arriba = 0;
+    for (let e = el; e && e !== capaSesion; e = e.offsetParent) arriba += e.offsetTop;
+    return arriba;
   }
 
   // ── La serie 1: la marca quien visita o, si no, el scroll ───────────────
@@ -229,7 +255,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     if (desde !== null) {
       const deVerdad = segundos - (performance.now() - desde) / 1000 + extra;
       // El scroll la ha alcanzado: desde aquí manda él.
-      if (quedan <= deVerdad) { desde = null; clearInterval(tictac); } else quedan = deVerdad;
+      if (quedan < deVerdad) { desde = null; clearInterval(tictac); } else quedan = deVerdad;
     }
     quedan = Math.max(0, Math.ceil(quedan - 0.001));
     const texto = `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`;
@@ -275,6 +301,14 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     }
   }
 
+  // El dorado se abre desde la lente. Se funde la imagen de la capa de la sesión, no la capa:
+  // la capa la lleva la línea de tiempo del día.
+  function abrirOro(si) {
+    const t = { duration: s(si ? 700 : 250), ease: si ? SALIDA : ESTANDAR, overwrite: true };
+    gsap.to(luzOro, { opacity: si ? 1 : 0, scale: si ? 1 : 1.2, ...t });
+    gsap.to(luzSesion.firstElementChild, { opacity: si ? 0 : 1, ...t });
+  }
+
   // Los pasos que son un toque, por el progreso de la escena (0 a 1).
   const PASOS = [
     { en: AUTO, // Quien pasa de largo de un salto (tecla Fin) no ve un check a destiempo.
@@ -285,7 +319,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     { en: 0.7, hacer: () => verFila(2), deshacer: () => verFila(1) },
     { en: RECORD, hacer: () => { marcar(2, true); marcarRecord(true); verFila(2); },
       deshacer: () => { marcarRecord(false); marcar(2, false); verFila(2); } },
-    { en: 0.8, hacer: () => { dia.lente.oro(true); chispear(); }, deshacer: () => dia.lente.oro(false) },
+    { en: 0.8, hacer: () => { dia.lente.oro(true); abrirOro(true); chispear(); }, deshacer: () => { dia.lente.oro(false); abrirOro(false); } },
   ];
   let hechos = 0;
   function pasos(p) {
@@ -297,7 +331,6 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   }
 
   // ── Geometría: de dónde salen las piezas que se escapan ────────────────
-  const ps = escalaMovil($('.movil-escala', escenario));
   const desplazada = Number(gsap.getProperty(ejercicio, 'y')) || 0;
   const enFila = encima(rectFinal(fugaFila, escenario), rectEnEscenario(fila[0].el, pantalla, pos, ps, desplazada - pliegue));
   const enPanel = encima(rectFinal(fugaDescanso, escenario), rectEnEscenario(panel, pantalla, pos, ps));
@@ -309,20 +342,16 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     tl.to(prox, { n: fila[n].final[campo].length, duration: dura,
       onUpdate: () => filas.forEach((f) => { f.tecleo[campo] = prox.n; escribir(f, campo); }) }, en);
   };
-  // Cada frase entra en su punto (data-en del HTML, de 0 a 1), cuando la anterior ya ha salido.
-  const frase = (i) => {
-    const en = Math.max(0.2, Number(frases[i].dataset.en) * 100);
-    if (i > 0) sale(i - 1, en - 1.9);
-    tl.to(partidas[i].chars, { yPercent: 0, duration: 1.5, stagger: 0.02, ease: SALIDA }, en);
-  };
-  const sale = (i, en) => tl.to(partidas[i].chars, { yPercent: -140, duration: 0.9, stagger: 0.012, ease: 'power2.in' }, en);
+  // Cada frase entra en su punto (data-en del HTML, de 0 a 1); el récord, con el dorado ya puesto.
+  const [ini, dura] = TRAMOS.sesion;
+  frases.forEach((li, i) => dia.turnos.push([ini + dura * Math.max(0.002, Number(li.dataset.en)), partidas[i]]));
+  dia.turnos.push([ini + dura * 0.845, textoRecord]);
+  dia.enMinuto.push([ini + dura * RECORD, Infinity]);
   const hora = { min: dia.entreno };
-  const pasaHasta = (n, en, dura) => tl.to(hora, { min: minutoDe(n), duration: dura, onUpdate: () => dia.ponerHora(asentar(hora.min), true) }, en);
+  const pasaHasta = (n, en, lo) => tl.to(hora, { min: minutoDe(n), duration: lo, onUpdate: () => dia.irA(Math.floor(hora.min + 1e-6), true) }, en);
 
   // 0–33 · Serie 1: la fila sale del móvil y crece; la pista deja sitio a los números de hoy, cifra
   // a cifra; se marca (a mano o con el scroll) y vuelve.
-  frase(0);
-  frase(1);
   tl.set(fila[0].el, { visibility: 'hidden' }, 9)
     .fromTo(fugaFila, { opacity: 1, ...enFila }, { opacity: 1, x: 0, scale: 1, duration: 4, ease: RECORRIDO, immediateRender: false }, 9)
     // El alto va por delante a la ida y por detrás a la vuelta: así pasa por debajo de la frase.
@@ -331,7 +360,6 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   teclear(0, 0, 13.5, 2);
   teclear(0, 1, 16, 2);
   tl.fromTo(pista, { opacity: 0 }, { opacity: 1, duration: 1, immediateRender: false }, 14);
-  frase(2);
   tl.to(fugaFila, { x: enFila.x, scale: enFila.scale, duration: 4, ease: RECORRIDO }, 29)
     .to(fugaFila, { y: enFila.y, duration: 1.8, ease: RECORRIDO }, 31.2)
     .to(velo, { opacity: 0, duration: 4 }, 29)
@@ -345,7 +373,6 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     .to(velo, { opacity: 0.62, duration: 3.6 }, 33.2)
     .to(descanso, { t: 1, duration: HASTA - DESDE, onUpdate: ponerCuenta }, DESDE);
   pasaHasta(2, 38, 18);
-  frase(3);
   tl.to(fugaDescanso, { ...enPanel, duration: 3.4, ease: RECORRIDO }, 56.4)
     .to(velo, { opacity: 0, duration: 3.4 }, 56.4)
     .set(fugaDescanso, { opacity: 0 }, 59.8)
@@ -357,35 +384,22 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
 
   // 61–70 · Serie 2, igual que la 1, sin salir del móvil.
   await ceder();
-  frase(4);
   teclear(1, 0, 62.5, 1.5);
   teclear(1, 1, 64.4, 1.5);
 
   // 70–100 · 19:05, el récord. La lente pasa a los minutos, el dorado se abre desde ella, la marca
   // nueva sale enorme y la de antes se tacha con un trazo.
   pasaHasta(3, 66, 6);
-  frase(5);
   teclear(2, 0, 72, 2);
   teclear(2, 1, 74.4, 1.2);
-  frase(6);
-  sale(6, 86);
   const { x, y } = dia.lente.minutos();
-  const centro = `at ${x.toFixed(0)}px ${(y + parseFloat(getComputedStyle(luzOro).top) * -1).toFixed(0)}px`;
-  const lejos = Math.hypot(Math.max(x, innerWidth - x), innerHeight * 1.1);
-  gsap.set(luzOro, { clipPath: `circle(0px ${centro})`, opacity: 1 });
-  tl.to(dia.lente.L, { p: 1, duration: 4, ease: 'sine.inOut' }, 77)
-    .fromTo(luzOro, { clipPath: `circle(0px ${centro})` }, { clipPath: `circle(${lejos.toFixed(0)}px ${centro})`, duration: 6, ease: 'power1.in', immediateRender: false }, 80)
-    .to(luzSesion, { opacity: 0, duration: 5 }, 80)
-    .to(recordRotulo, { opacity: 1, duration: 1 }, 88)
-    .to(marcaPartida.chars, { yPercent: 0, duration: 1.8, stagger: 0.12, ease: SALIDA }, 88)
-    .to(recordAntes, { opacity: 1, duration: 1 }, 90.5)
-    .to(tachon, { drawSVG: '100%', duration: 3, ease: SALIDA }, 92)
-    .to({}, { duration: 1 }, 99);
+  gsap.set(luzOro, { opacity: 0, scale: 1.2, transformOrigin: `${x.toFixed(0)}px ${(y - parseFloat(getComputedStyle(luzOro).top)).toFixed(0)}px` });
+  tl.to({}, { duration: 1 }, 99);
 
   tl.eventCallback('onUpdate', () => pasos(tl.progress()));
   await ceder();
   dia.enSesion(tl);
   fugaFila.inert = false;
 
-  return { quitar() { clearInterval(tictac); checkTl?.kill(); tl.kill(); } };
+  return { quitar() { clearInterval(tictac); checkTl?.kill(); entradaRecord.kill(); tl.kill(); movilEscala.style.scale = movilEscala.style.translate = ''; } };
 }

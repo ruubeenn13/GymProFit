@@ -80,7 +80,7 @@ body {
 }
 ::selection { background: var(--naranja); color: var(--sobre-naranja); }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
-:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; }
 .solo-lector {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
@@ -141,6 +141,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 .lente-alta { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 300ms var(--salida); }
 .lente.alta .lente-alta { opacity: 1; }
 .lente.alta .lente-copia { opacity: 0; transition: opacity 300ms var(--salida); }
+/* Lo que la lente es al bajar al botón del cierre. */
+.lente-macizo { position: absolute; inset: 0; z-index: 1; opacity: 0; background: linear-gradient(var(--a-marca-alto), var(--a-marca-bajo)); }
 .oro { --encendido: var(--a-oro-fila); }
 
 /* ── Cabecera ───────────────────────────────────────────────────────────── */
@@ -223,6 +225,9 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 }
 .frases { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
 .frases .frase-display { font-size: clamp(28px, 7vw, 48px); }
+/* Quieta, junto al móvil solo las tres que cuentan lo que se ve en él; las demás hablan de
+   pasos que aquí no salen y quedan para el lector de pantalla. */
+.frases li.solo-viaje { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ── El récord ──────────────────────────────────────────────────────────── */
 .record-escena { position: relative; z-index: 0; }
@@ -327,8 +332,9 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     .escenario > .reloj-dia { display: block; position: absolute; left: calc((100vw - 2.437 * var(--reloj-cuerpo)) / 2); top: var(--cab); }
     .reloj-dia .lente { z-index: 5; }
     .reloj-dia .odo-tira { animation: rueda 900ms var(--salida) backwards; }
-    .reloj-dia [data-col="0"] .odo-tira { --desde: 3; animation-delay: 0ms; }
-    .reloj-dia [data-col="1"] .odo-tira { --desde: 3; animation-delay: 60ms; }
+    /* Arranca en las 06:58: el primer fotograma ya es una hora. */
+    .reloj-dia [data-col="0"] .odo-tira { --desde: 0; animation-delay: 0ms; }
+    .reloj-dia [data-col="1"] .odo-tira { --desde: -1; animation-delay: 60ms; }
     .reloj-dia [data-col="2"] .odo-tira { --desde: 5; animation-delay: 120ms; }
     .reloj-dia [data-col="3"] .odo-tira { --desde: 8; animation-delay: 180ms; }
     /* La lente cruza el reloj una vez, de fuera a la hora, y se posa. La copia hace el camino
@@ -351,7 +357,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
       position: absolute; left: var(--movil-izq); top: var(--movil-arriba); width: calc(414px * var(--ps)); height: calc(868px * var(--ps));
       transform: translate(0, calc(84svh - var(--movil-arriba)));
     }
-    .movil-escala { width: 414px; transform-origin: 0 0; scale: var(--ps); }
+    /* La transición es la del récord: el móvil encoge un poco para que quepan el aviso y la fila. */
+    .movil-escala { width: 414px; transform-origin: 0 0; scale: var(--ps); transition: scale 350ms var(--salida), translate 350ms var(--salida); }
     .movil { zoom: 1; }
     .movil-entra { animation: movil-sube 1100ms var(--salida) 120ms backwards; rotate: -2deg; }
     .capa { position: absolute; inset: 0; }
@@ -410,6 +417,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     .entreno-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
     .frases { display: block; }
     .frases .frase-display { position: absolute; inset: 0 0 auto; margin: 0; opacity: 0; font-size: var(--frase); }
+    .frases li.solo-viaje { width: auto; height: auto; overflow: visible; clip-path: none; }
     .record-escena { display: block; position: static; padding: 0; }
     .record { opacity: 0; gap: 2px; }
     .record-cifra { font-size: clamp(44px, min(15vw, 13svh), 150px); }
@@ -420,6 +428,11 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 
     /* El cierre ocupa una pantalla: la lente baja del reloj al botón mientras el escenario se va. */
     .cierre { min-height: 100svh; padding-block: 72px 40px; display: grid; align-content: center; justify-items: center; }
+    /* Con la lente en marcha, el relleno del botón llega con ella. */
+    &.en-marcha .cierre .accion-llena { opacity: 0; transition: opacity 200ms var(--salida); }
+    &.en-marcha .cierre .accion.llegada .accion-llena { opacity: 1; }
+    &.en-marcha .reloj-dia .lente { transition: opacity 150ms var(--salida) 100ms; }
+
     /* El titular del cierre espera a verse. Lo esconde inicio.js (.anima), no el CSS solo. */
     &.anima .cierre h2 .tit-car > span { transform: translateY(105%); }
     &.anima .cierre h2.visto .tit-car > span { transform: none; transition: transform 640ms var(--salida); transition-delay: calc(var(--i) * 16ms); }
