@@ -167,6 +167,10 @@ Escrito antes de programarlo. Manda sobre «Política de impacto» y sobre los t
   visitante no se mueve del sitio.
 - Lo atado al scroll va en una línea de tiempo; lo que en la app es un toque dura lo que dura en la app
   y se deshace al subir.
+- **Lo que se lee no va con el scroll** (30-12-2026, tras la crítica): las frases, el récord, las horas del
+  reloj, la lente entre la hora y los minutos y el paso de la lente al botón se disparan al cruzar su punto,
+  con duración propia. Parado en cualquier sitio, nada queda a medias: atado al scroll, una de cada cinco
+  paradas dejaba una frase cortada o una cifra a media rueda.
 - La lente la escribe un solo módulo (`lente.js`): posición, aumento y paso a botón. Dos líneas de
   tiempo nunca la mueven a la vez.
 
@@ -176,12 +180,12 @@ Escrito antes de programarlo. Manda sobre «Política de impacto» y sobre los t
 |---|---|---|---|---|
 | Entrada, al cargar | el reloj, que rueda a las 07:00, y la lente, que lo cruza una vez de derecha a izquierda y se para en la hora | el titular sube por caracteres; el móvil asoma | la frase, el botón y la luz | rueda 900 ms (escalón 60); lente 1500 ms; titular 640 ms; móvil 1100 ms. Sin JavaScript de por medio |
 | 0–60, se va la entrada | el texto, que se apaga de abajo arriba | el móvil empieza a subir cuando ya no hay texto en su camino | el reloj y la lente | atado al scroll |
-| 60–190, de 7:00 a 19:00 | las horas, que ruedan | la lente va a los minutos y vuelve; la luz de Inicio se funde en la de la Sesión; el móvil llega a su sitio y la sesión sube desde abajo mientras «Hoy toca» se recorta por el mismo canto | la frase «Comes y lo apuntas…» desde que entra hasta que sale | atado al scroll; «Empezar» se pulsa 140 ms |
+| 60–190, de 7:00 a 19:00 | las horas, que ruedan de una en una (420 ms) | la lente va a los minutos y vuelve; la luz de Inicio se funde en la de la Sesión; el móvil llega a su sitio y la sesión sube desde abajo mientras «Hoy toca» se recorta por el mismo canto | la frase «Comes y lo apuntas…» desde que entra hasta que sale | el móvil y la luz, atados al scroll; la frase, disparada (sale 200 ms, entra 400 ms); «Empezar» se pulsa 140 ms |
 | 190–340, serie 1 | la fila, que sale del móvil a tamaño de página | el móvil se oscurece detrás; los números entran cifra a cifra | el reloj, la lente y la frase | salir y volver, 22 svh cada uno; el check, 260 ms |
 | 340–510, descanso | el panel, que sale del móvil, y su cuenta atrás | la barra se vacía; los minutos pasan de 19:00 a 19:03 | la lente y la frase | cuenta atada al scroll; «+15 s» a mitad |
 | 510–600, series 2 y 3 | las filas dentro del móvil | los minutos llegan a 19:05 | la lente y la frase | escribir, 8 svh |
-| 600–730, récord | la lente, que pasa a los minutos | el dorado se abre desde ella; la fila y el aviso se vuelven de oro; la marca nueva entra y la de antes se tacha | el móvil | lente 22 svh; dorado 32 svh; tachado 16 svh; aviso 350 ms |
-| 730–final, cierre | la lente, que baja del reloj al botón | baja abriéndose hacia fuera y encogiendo pronto, para pasar al lado de la marca y no por encima; el escenario se va hacia arriba con la página; el naranja se abre desde la lente hasta llenar el botón | el botón de verdad, en su sitio y pulsable todo el rato | atado al scroll |
+| 600–730, récord | la lente, que pasa a los minutos | el dorado se abre desde ella; la fila y el aviso se vuelven de oro; la marca nueva entra y la de antes se tacha | el móvil | disparado: lente 500 ms; dorado 700 ms desde la lente; marca y tachado 850 ms; aviso 350 ms. Si el aviso quedaría bajo el resumen y la fila no cabe, el móvil encoge lo justo |
+| 730–final, cierre | la lente, que baja del reloj al botón | se vuelve maciza al salir, toma el contorno del botón y, al llegar, el botón se rellena y ella se apaga; baja abriéndose hacia fuera para pasar al lado de la marca; el escenario se va hacia arriba con la página | el botón de verdad, en su sitio y pulsable todo el rato | disparado cuando el botón ya se ve: 800 ms |
 
 **La serie 1.** El ✓ de la fila que ha salido es un `<button>` de 48 px o más. Entre que la fila está
 fuera y el 26 % de la sesión, quien visita puede marcarla con el dedo, el ratón o el teclado: se marca,
@@ -197,6 +201,9 @@ una de estas reglas tiene su prueba en `scripts/probar-un-dia.py`.
 dice, sin ahorro de datos y tras medir medio segundo a 50 fps o más. Quieta dobla lo justo para que la
 hora se lea en el mismo sitio que en la base; al moverse, dobla más. `?debug=motion&nivel=base` y
 `&nivel=alta` fuerzan una u otra para comparar.
+
+**Quieta** (sin JavaScript o con movimiento reducido), junto al móvil de las 19:00 solo se ven las tres
+frases que cuentan lo que hay en él; las otras cuatro quedan para el lector de pantalla.
 
 **Se quita** el reloj pequeño de la cabecera de `/un-dia`: el gigante se lee ya en todas las escenas y
 decía la hora dos veces. En las páginas secundarias se queda.
