@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `8945e6c2` | fix(web): los enlaces y menciones a redes de `/beta` y `/beta/dentro` van a @gymprofitapp; antes mandaban a una cuenta ajena. `RedesWebTest` lo vigila. Hace falta subir el zip de la web. |
 | `9a10d0cb` | fix(web): la política de privacidad suma Google (ML Kit), por los datos de diagnóstico del lector de códigos de barras, y Google (Gmail), el buzón al que llegan los correos a las direcciones de gymprofit.app. |
 | `a35b06b3` | fix(web): la política de privacidad nombra los proveedores actuales: TiDB Cloud en lugar de Aiven para la base, Sentry para los informes de fallo de la API y el texto de cada aviso en la fila de Firebase; `ProveedoresPrivacidadWebTest` fija la lista. |
 | `04deac3a` | build(api): Tomcat 10.1.63, Netty 4.1.142, HttpClient 5.6.6, HttpCore 5.4.4 y Jackson 2.21.10 (GP-322). |
