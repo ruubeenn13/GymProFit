@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `2e9bfc81` | fix(android): en Android 8 o menos, Tus datos, Entrar, eliminar cuenta y cambiar correo o contraseña ya no abren con el teclado puesto (GP-285, lote 5a). |
 | `b43921a4` | fix(android): con letra grande, «Descanso sin pauta» y las demás filas con un dato al lado ya no encogen su segunda línea: el dato baja debajo (GP-285, lote 5a). |
 | `f86e086b` | fix(android): con letra grande, en inglés y en Android 7, el botón de Notificaciones y las fichas de «Acerca de» ya no parten palabras (GP-285, lote 5a). |
 | `c6b9195b` | fix(android): con letra 2,0 en un móvil de 320 dp, Perfil, «Tus datos», Notificaciones, Acerca de, el alta y el cambio de contraseña ya no parten palabras ni cortan botones, y el error del código del correo se ve con el teclado abierto (GP-285, lote 5a). |
