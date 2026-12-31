@@ -107,21 +107,49 @@ TikTok no abre `http://` ni IP de la red local, así que para medir «Un día» 
 falta https. Se sube una **vista previa** al mismo proyecto, en una rama que no es la de producción.
 La sube el propietario con su cuenta; nadie más inicia sesión ni sube nada.
 
-Sin instalar nada global: `npx wrangler@4.168.0` (comprobado el 25-11-2026 con `--help`).
+Sin instalar nada global: `npx wrangler@4.168.0` (comprobado el 25-11-2026 con `--help`). Las órdenes
+son para **PowerShell de Windows**, desde la raíz del repositorio y de una en una.
 
-1. Construir: `cd web && npm ci && npm run build`.
+**El formulario de `/beta` de la vista previa apunta al Brevo real**: lo que se envíe desde ahí apunta
+ese correo en la lista de la beta de verdad. No lo rellenes con correos de prueba.
+
+1. Construir (se queda en `web/`, desde donde van las demás):
+
+   ```powershell
+   cd web
+   npm ci
+   npm run build
+   ```
+
 2. **Comprobar la rama de producción**: Pages publica en producción lo que se sube a la rama de
    producción del proyecto, y en vista previa lo de cualquier otra. En un proyecto de subida directa
-   esa rama se fija al crearlo. `npx wrangler@4.168.0 pages deployment list --project-name=gymprofit --environment=production`
-   enseña la rama de cada despliegue de producción: si alguno fuera `un-dia-prueba`, **no se sigue**.
-3. Subir: `npx wrangler@4.168.0 pages deploy dist --project-name=gymprofit --branch=un-dia-prueba --commit-dirty=true`
-   (desde `web/`; pide `npx wrangler@4.168.0 login` la primera vez).
+   esa rama se fija al crearlo. Esta orden enseña la rama de cada despliegue de producción: si alguno
+   fuera `un-dia-prueba`, **no se sigue**.
+
+   ```powershell
+   npx wrangler@4.168.0 pages deployment list --project-name=gymprofit --environment=production
+   ```
+
+3. Subir (pide `npx wrangler@4.168.0 login` la primera vez):
+
+   ```powershell
+   npx wrangler@4.168.0 pages deploy dist --project-name=gymprofit --branch=un-dia-prueba --commit-dirty=true
+   ```
+
 4. Queda en `https://un-dia-prueba.gymprofit.pages.dev` (alias de la rama, siempre el último
-   despliegue) y en una URL con hash por despliegue. Comprobar que es vista previa y no se indexa:
-   `curl -sI https://un-dia-prueba.gymprofit.pages.dev/un-dia | grep -i x-robots-tag` → `noindex`
-   (Pages lo pone en toda vista previa, y `_headers` y la etiqueta `robots` de la página, también).
-5. `gymprofit.app` no cambia: compruébalo con `curl -sI https://gymprofit.app/un-dia` (404 mientras
-   «Un día» no esté en producción).
+   despliegue) y en una URL con hash por despliegue. Comprobar que es vista previa y no se indexa: tiene
+   que salir `noindex` (Pages lo pone en toda vista previa, y `_headers` y la etiqueta `robots` de la
+   página, también).
+
+   ```powershell
+   curl.exe -sI https://un-dia-prueba.gymprofit.pages.dev/un-dia | Select-String x-robots-tag
+   ```
+
+5. `gymprofit.app` no cambia: tiene que contestar 404 mientras «Un día» no esté en producción.
+
+   ```powershell
+   curl.exe -sI https://gymprofit.app/un-dia | Select-String "^HTTP"
+   ```
 
 ## Caché y versiones
 

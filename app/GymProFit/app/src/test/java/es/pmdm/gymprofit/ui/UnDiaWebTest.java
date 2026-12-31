@@ -83,6 +83,26 @@ public class UnDiaWebTest {
     }
 
     @Test
+    public void laVistaPreviaSeCopiaEnPowerShell() throws IOException {
+        String readme = new String(Files.readAllBytes(WebDist.web().resolve("README.md")), StandardCharsets.UTF_8);
+        int desde = readme.indexOf("## Vista previa para el móvil");
+        int hasta = readme.indexOf("\n## ", desde + 3);
+        assertTrue("web/README.md ya no explica la vista previa", desde >= 0 && hasta > desde);
+        String seccion = readme.substring(desde, hasta);
+        // Las órdenes: los bloques y lo que va entre comillas invertidas.
+        StringBuilder ordenes = new StringBuilder();
+        Matcher m = Pattern.compile("(?s)```[a-z]*\\r?\\n(.*?)```|`([^`\\n]+)`").matcher(seccion);
+        while (m.find()) ordenes.append(m.group(1) != null ? m.group(1) : m.group(2)).append('\n');
+        String o = ordenes.toString();
+        assertFalse("PowerShell 5.1 no tiene «&&»", o.contains("&&"));
+        assertFalse("en Windows no hay grep: Select-String", Pattern.compile("\\bgrep\\b").matcher(o).find());
+        assertFalse("«curl» en PowerShell es Invoke-WebRequest: curl.exe",
+                Pattern.compile("\\bcurl(?!\\.exe)\\s").matcher(o).find());
+        assertTrue("hay que avisar de que el formulario de /beta de la vista previa apunta al Brevo real",
+                seccion.contains("Brevo real"));
+    }
+
+    @Test
     public void ningunaCifraDeLaInterfazEstaEscritaAMano() throws IOException {
         String html = pagina();
         Set<String> delJson = numeros(texto(new String(Files.readAllBytes(json()), StandardCharsets.UTF_8)));
