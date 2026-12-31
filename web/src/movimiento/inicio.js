@@ -119,11 +119,21 @@ function arrancar() {
 
   // Un cambio de ancho (girar el móvil, la ventana) cambia dónde está todo: se vuelve a montar.
   // El de alto no cuenta: es la barra del navegador, y las medidas van en svh.
-  let ancho = innerWidth, espera;
+  // Se vuelve al mismo punto del recorrido: se apunta mientras se baja, antes de que cambie nada.
+  const recorrido = () => scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  let ancho = innerWidth, espera, sitio = 0, pendiente = null;
+  addEventListener('scroll', () => { if (innerWidth === ancho && pendiente === null) sitio = recorrido(); }, { passive: true });
   addEventListener('resize', () => {
     if (innerWidth === ancho) return;
     ancho = innerWidth;
+    pendiente ??= sitio;
     clearTimeout(espera);
-    espera = setTimeout(() => { desmontar('cortes'); if (viaje.matches) intentar(); }, 250);
+    espera = setTimeout(async () => {
+      desmontar('cortes');
+      if (viaje.matches) await intentar();
+      sitio = pendiente;
+      pendiente = null;
+      scrollTo({ top: sitio * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' });
+    }, 250);
   });
 }
