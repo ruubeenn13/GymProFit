@@ -46,6 +46,12 @@ const hecha = estado === 'hecha';
     background: var(--a-pista); border: 1px solid var(--a-campo-borde); border-radius: 10px;
   }
   .s-campo > span { grid-area: 1 / 1; }
+  /* Por debajo de 380 px los campos se quedaban en rendijas: el sitio sale del número y de los huecos. */
+  @media (max-width: 379px) {
+    .serie { gap: 3px; margin-inline: 2px; padding: 0 2px; }
+    .s-num { flex-basis: 24px; }
+    .s-anterior { min-width: 60px; font-size: 14px; }
+  }
   /* Hecha: el número escrito tapa la pista. El movimiento enseña primero la pista. */
   .s-pista { color: var(--a-texto-2); visibility: hidden; }
   .por-hacer .s-pista { visibility: visible; }

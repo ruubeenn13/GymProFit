@@ -721,6 +721,10 @@ def estrecho(nav, url):
         monta = p.evaluate("""() => { const f = document.querySelector('.fuga-record [data-n="3"]'), rg = document.createRange(); rg.selectNodeContents(f.querySelector('.s-record'));
           return Math.round(rg.getBoundingClientRect().right - f.querySelector('.s-campo').getBoundingClientRect().left); }""")
         comprobar(monta <= 0, f"{w}×{h}: «¡Récord!» no se mete bajo el peso ({monta} px)")
+        anchos = p.evaluate("""() => [...document.querySelectorAll('.fuga-record [data-n="3"] .s-campo, .fuga-fila [data-n="1"] .s-campo')].map((c) => {
+          const v = c.querySelector('.s-valor'), rg = document.createRange(); rg.selectNodeContents(v.textContent ? v : c.querySelector('.s-pista'));
+          return [Math.round(c.getBoundingClientRect().width), Math.round(rg.getBoundingClientRect().width)]; })""")
+        comprobar(all(caja >= texto + 6 and caja >= 30 for caja, texto in anchos), f"{w}×{h}: el peso y las repeticiones caben en su campo {anchos}")
         ir(p, 0, 1600)
         tapa = p.evaluate("Math.round(document.querySelector('.entrada-accion a').getBoundingClientRect().bottom - document.querySelector('.pose-hoy .hoy').getBoundingClientRect().top)")
         comprobar(tapa <= 0, f"{w}×{h}: al llegar, «Hoy toca» no tapa el botón de la beta ({tapa} px)")

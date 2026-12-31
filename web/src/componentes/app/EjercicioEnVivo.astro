@@ -70,6 +70,11 @@ const { sesion, record } = Astro.props;
   .ej-columnas .c-serie { flex: 0 0 48px; }
   .ej-columnas .c-anterior { flex: 1.3 1 0; min-width: 68px; text-align: left; padding-left: 2px; }
   .ej-columnas .c-hueco { flex: 0 0 48px; }
+  @media (max-width: 379px) {
+    .ej-columnas { gap: 3px; padding-inline: 4px; }
+    .ej-columnas .c-serie { flex-basis: 24px; }
+    .ej-columnas .c-anterior { min-width: 60px; }
+  }
   .ej-anadir {
     height: 40px; margin: 10px 12px 0; border: 1px dashed var(--a-tenue); border-radius: 20px; display: flex;
     align-items: center; justify-content: center; gap: 8px; font: 700 16px/1 "Barlow Condensed", sans-serif;
