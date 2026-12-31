@@ -1,17 +1,9 @@
 package es.pmdm.gymprofit.ui.activities;
 
-import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.util.TypedValue;
-import android.view.View;
-import android.view.Window;
-import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -21,10 +13,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.google.android.material.button.MaterialButton;
 
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.widget.HojaConfirmar;
+import es.pmdm.gymprofit.ui.widget.HojaElegir;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
 import es.pmdm.gymprofit.network.AuthApi;
@@ -32,7 +25,6 @@ import es.pmdm.gymprofit.network.UtilREST;
 import es.pmdm.gymprofit.utils.PreferencesManager;
 import es.pmdm.gymprofit.utils.SesionInvitado;
 import es.pmdm.gymprofit.utils.PushTokenManager;
-import es.pmdm.gymprofit.utils.UIHelper;
 
 // ============================================================
 // BaseActivity — clase base para todas las Activities de GymProFit
@@ -81,97 +73,15 @@ public abstract class BaseActivity extends AppCompatActivity {
         });
     }
 
-    // Muestra un diálogo custom para elegir tema claro/oscuro; guarda la preferencia y recrea la activity
-    protected void mostrarDialogoTema() {
-        Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(R.layout.dialog_tema);
-
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setDimAmount(0.5f);
-        }
-
-        android.widget.LinearLayout root = dialog.findViewById(R.id.dialogRoot);
-        TypedValue tv = new TypedValue();
-        getTheme().resolveAttribute(android.R.attr.colorBackground, tv, true);
-        GradientDrawable fondo = new GradientDrawable();
-        fondo.setShape(GradientDrawable.RECTANGLE);
-        fondo.setCornerRadius(20 * getResources().getDisplayMetrics().density);
-        fondo.setColor(tv.data);
-        root.setBackground(fondo);
-
-        int temaActual = prefsManager.getTheme();
-        View ivCheckClaro = dialog.findViewById(R.id.ivCheckClaro);
-        View ivCheckOscuro = dialog.findViewById(R.id.ivCheckOscuro);
-        if (temaActual == AppCompatDelegate.MODE_NIGHT_YES) {
-            ivCheckOscuro.setVisibility(View.VISIBLE);
-        } else {
-            ivCheckClaro.setVisibility(View.VISIBLE);
-        }
-
-        dialog.findViewById(R.id.optionTemaClaro).setOnClickListener(v -> {
-            dialog.dismiss();
-            prefsManager.cambiarTema(AppCompatDelegate.MODE_NIGHT_NO);
-        });
-        dialog.findViewById(R.id.optionTemaOscuro).setOnClickListener(v -> {
-            dialog.dismiss();
-            prefsManager.cambiarTema(AppCompatDelegate.MODE_NIGHT_YES);
-        });
-        ((com.google.android.material.button.MaterialButton) dialog.findViewById(R.id.btnCerrarTema))
-                .setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.88);
-            dialog.getWindow().setLayout(width, android.view.WindowManager.LayoutParams.WRAP_CONTENT);
-        }
-    }
-
-    // Muestra un diálogo custom para elegir idioma español/inglés; guarda la preferencia y recrea la activity
+    // La hoja de elegir idioma (la de la Bienvenida); guarda la preferencia y recrea la pantalla.
     protected void mostrarDialogoIdioma() {
-        Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(R.layout.dialog_idioma);
-
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setDimAmount(0.5f);
-        }
-
-        android.widget.LinearLayout root = dialog.findViewById(R.id.dialogRoot);
-        TypedValue tv = new TypedValue();
-        getTheme().resolveAttribute(android.R.attr.colorBackground, tv, true);
-        GradientDrawable fondo = new GradientDrawable();
-        fondo.setShape(GradientDrawable.RECTANGLE);
-        fondo.setCornerRadius(20 * getResources().getDisplayMetrics().density);
-        fondo.setColor(tv.data);
-        root.setBackground(fondo);
-
-        String idiomaActual = PreferencesManager.idiomaMarcado(prefsManager.getLanguage(),
+        String actual = PreferencesManager.idiomaMarcado(prefsManager.getLanguage(),
                 getResources().getBoolean(R.bool.recursos_en_ingles));
-        ImageView ivCheckEspanol = dialog.findViewById(R.id.ivCheckEspanol);
-        ImageView ivCheckIngles = dialog.findViewById(R.id.ivCheckIngles);
-        if ("es".equals(idiomaActual)) {
-            ivCheckEspanol.setVisibility(View.VISIBLE);
-        } else {
-            ivCheckIngles.setVisibility(View.VISIBLE);
-        }
-
-        dialog.findViewById(R.id.optionEspanol).setOnClickListener(v -> {
-            dialog.dismiss();
-            cambiarIdioma("es");
-        });
-        dialog.findViewById(R.id.optionIngles).setOnClickListener(v -> {
-            dialog.dismiss();
-            cambiarIdioma("en");
-        });
-        ((MaterialButton) dialog.findViewById(R.id.btnCerrarIdioma))
-                .setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.88);
-            dialog.getWindow().setLayout(width, android.view.WindowManager.LayoutParams.WRAP_CONTENT);
-        }
+        java.util.List<HojaElegir.Opcion> opciones = java.util.Arrays.asList(
+                HojaElegir.Opcion.de(getString(R.string.ajustes_idioma_es)),
+                HojaElegir.Opcion.de(getString(R.string.ajustes_idioma_en)));
+        HojaElegir.mostrar(this, R.string.ajustes_idioma, opciones, "es".equals(actual) ? 0 : 1, 0,
+                i -> cambiarIdioma(i == 0 ? "es" : "en"));
     }
 
     // Re-registra el token FCM tras cambiar el idioma: el backend guarda el idioma junto
@@ -184,11 +94,12 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     // Muestra un diálogo de confirmación y, al aceptar, limpia token/sesión y redirige a LoginActivity
     protected void confirmarCerrarSesion() {
-        UIHelper.mostrarDialogoConIcono(
+        HojaConfirmar.mostrar(
                 this,
-                getString(R.string.perfil_cerrar_sesion),
-                getString(R.string.dialog_cerrar_sesion_mensaje),
-                R.drawable.ic_ms_logout,
+                R.string.perfil_cerrar_sesion,
+                R.string.dialog_cerrar_sesion_mensaje,
+                R.string.dialog_confirmar,
+                R.string.dialog_cancelar,
                 () -> {
                     // Da de baja el token FCM del dispositivo (best-effort, mientras el JWT sigue vivo).
                     PushTokenManager.eliminar(this);

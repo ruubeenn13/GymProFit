@@ -178,4 +178,61 @@
         <item name="android:textColorPrimary">@color/gp_cristal_texto</item>
         <item name="android:textColorSecondary">@color/gp_cristal_texto_2</item>
     </style>
+
+
+    <!-- ══ Cuenta, ajustes, alta y acceso (GP-285, lote 5a) ═════════════════════
+         El tema de cristal de siempre más lo que estas pantallas piden por atributo (el
+         antetítulo del alta, las opciones elegidas y el rojo de un error). -->
+    <style name="ThemeOverlay.GymProFit.CristalCuenta" parent="ThemeOverlay.GymProFit.Cristal">
+        <item name="colorOnPrimaryContainer">@color/gp_cristal_enlace</item>
+        <item name="colorPrimaryContainer">@color/gp_cristal_toca</item>
+        <item name="colorError">@color/gp_cristal_error_texto</item>
+    </style>
+
+    <!-- Un TextInputLayout sobre cristal: la caja con el relleno de los campos de cristal y su canto. -->
+    <style name="Widget.GymProFit.Campo.Cristal" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/gp_cristal_campo_medio</item>
+        <item name="boxStrokeColor">@color/campo_cristal_canto</item>
+        <item name="boxStrokeErrorColor">@color/gp_cristal_error_texto</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radio_campo_texto</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radio_campo_texto</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radio_campo_texto</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radio_campo_texto</item>
+        <item name="hintTextColor">@color/campo_cristal_rotulo</item>
+        <item name="android:textColorHint">@color/gp_cristal_texto_2</item>
+        <item name="helperTextTextColor">@color/gp_cristal_texto_2</item>
+        <item name="errorTextColor">@color/gp_cristal_error_texto</item>
+        <item name="errorIconTint">@color/gp_cristal_error_texto</item>
+        <item name="endIconTint">@color/gp_cristal_texto_2</item>
+        <item name="counterTextColor">@color/gp_cristal_texto_2</item>
+    </style>
+
+    <!-- El grupo de filas de ajustes, de cristal estático. -->
+    <style name="Widget.GymProFit.GrupoAjustes.Cristal" parent="Widget.GymProFit.GrupoAjustes.Pantalla">
+        <item name="android:background">@drawable/bg_cristal</item>
+    </style>
+
+    <style name="Widget.GymProFit.RotuloGrupo.Cristal">
+        <item name="android:textColor">@color/gp_cristal_texto_2</item>
+    </style>
+
+    <!-- El principal del alta y del acceso, con la medida de Alta.Boton (52 dp, 17 sp). -->
+    <style name="Widget.GymProFit.Boton.Marca.Alta">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">@dimen/text_subtitle</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <!-- Un secundario sin caja («Ahora no», «Prefiero no decirlo», «¿Has olvidado…?»). -->
+    <style name="Widget.GymProFit.Boton.Texto.Cristal" parent="Widget.GymProFit.Alta.BotonTexto">
+        <item name="android:textColor">@color/boton_texto_cristal</item>
+        <item name="iconTint">@color/boton_texto_cristal</item>
+    </style>
+
+    <!-- El de una acción que no se puede deshacer («Eliminar mi cuenta»): rojo fijo, nunca la marca. -->
+    <style name="Widget.GymProFit.Boton.Peligro.Cristal" parent="Widget.GymProFit.BotonPildora">
+        <item name="android:textColor">@color/boton_eliminar_texto</item>
+        <item name="backgroundTint">@color/boton_eliminar_fondo</item>
+    </style>
 </resources>

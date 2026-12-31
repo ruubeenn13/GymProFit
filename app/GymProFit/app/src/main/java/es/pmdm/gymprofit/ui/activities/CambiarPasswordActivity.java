@@ -12,6 +12,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.HashMap;
 import java.util.Map;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.model.auth.TokenResponse;
 import es.pmdm.gymprofit.network.ApiCallback;
@@ -63,8 +64,10 @@ public class CambiarPasswordActivity extends AppCompatActivity {
         etActual = findViewById(R.id.etActual);
         etNueva = findViewById(R.id.etNueva);
         // Salir con algo escrito pregunta antes de tirarlo (GP-108).
-        AvisoDescartar.instalar(this, findViewById(R.id.toolbar),
-                () -> AvisoDescartar.hayTexto(etActual.getText(), etNueva.getText()));
+        PantallaCristal.montar(this, findViewById(R.id.scrollPantalla))
+                .titulo(getString(R.string.cambiar_password_titulo))
+                .alVolver(AvisoDescartar.instalarEnCristal(this,
+                        () -> AvisoDescartar.hayTexto(etActual.getText(), etNueva.getText())));
         findViewById(R.id.btnGuardar).setOnClickListener(v -> cambiar());
 
         // Los requisitos se marcan solos al escribir (GP-216, tablero 20).

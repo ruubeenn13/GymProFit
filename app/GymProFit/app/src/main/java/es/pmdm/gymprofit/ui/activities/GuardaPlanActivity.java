@@ -18,7 +18,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -26,6 +25,10 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.HashMap;
 import java.util.Map;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.model.auth.TokenResponse;
 import es.pmdm.gymprofit.model.usuario.Usuario;
@@ -88,8 +91,10 @@ public class GuardaPlanActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_guarda_plan);
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(
-                v -> getOnBackPressedDispatcher().onBackPressed());
+        PantallaCristal.montar(this, findViewById(R.id.scrollGuarda))
+                .sinTitulo()
+                .conPieFijo()
+                .alVolver(() -> getOnBackPressedDispatcher().onBackPressed());
 
         tilNombre = findViewById(R.id.tilNombreGuarda);
         tilCorreo = findViewById(R.id.tilCorreoGuarda);
@@ -350,6 +355,18 @@ public class GuardaPlanActivity extends BaseActivity {
 
         Movimiento.vibrar(crear, Movimiento.Vibracion.EXITO);
         View capa = findViewById(R.id.capaListo);
+        // Sobre el cristal no hay fondo que tape: lo de detrás se apaga. Y la capa se aparta ella de
+        // las barras, que el relleno de la pantalla solo lo lleva el contenido.
+        View detras = findViewById(R.id.contenidoPantalla);
+        detras.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        detras.animate().alpha(0f).setDuration(250).withEndAction(() -> detras.setVisibility(View.INVISIBLE)).start();
+        int arriba = capa.getPaddingTop(), abajo = capa.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(capa, (v, insets) -> {
+            Insets barras = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(v.getPaddingLeft(), arriba + barras.top, v.getPaddingRight(), abajo + barras.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(capa);
         capa.setVisibility(View.VISIBLE);
         capa.setAlpha(0f);
         capa.animate().alpha(1f).setDuration(250).start();

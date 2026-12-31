@@ -3,9 +3,11 @@
   item_dato_perfil — un dato de «Tus datos» en el Perfil (GP-242, tablero Objetivo-1): la cifra en
   condensada encima y su nombre debajo. Para TalkBack, una frase: «Peso, 78 kg». Desde GP-265 van
   los cuatro en una fila (Peso, Altura, Años, Actividad), centrados y con una raya si falta.
+  Cada columna pide lo suyo y se reparte lo que sobra: a partes iguales mandaba «Moderada» y
+  en un móvil de 393 dp salían apilados a letra normal (GP-285, lote 5a).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="0dp"
+    android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:focusable="true"
@@ -18,7 +20,7 @@
 
     <TextView
         android:id="@+id/tvDatoValor"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="@dimen/dato_perfil_alto"
         android:gravity="center"
         android:importantForAccessibility="no"
@@ -31,5 +33,5 @@
         android:layout_height="wrap_content"
         android:importantForAccessibility="no"
         android:textAppearance="@style/TextAppearance.GymProFit.Apoyo.Pequeno"
-        android:textColor="@color/gp_text_secondary" />
+        android:textColor="@color/gp_cristal_texto_2" />
 </LinearLayout>

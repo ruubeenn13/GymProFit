@@ -13,6 +13,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.HashMap;
 import java.util.Map;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.model.usuario.Usuario;
 import es.pmdm.gymprofit.network.ApiCallback;
@@ -58,8 +59,10 @@ public class CambiarCorreoActivity extends AppCompatActivity {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPasswordEmail);
         // Salir con algo escrito pregunta antes de tirarlo (GP-108).
-        AvisoDescartar.instalar(this, findViewById(R.id.toolbar),
-                () -> AvisoDescartar.hayTexto(etEmail.getText(), etPassword.getText()));
+        PantallaCristal.montar(this, findViewById(R.id.scrollPantalla))
+                .titulo(getString(R.string.cambiar_correo_titulo))
+                .alVolver(AvisoDescartar.instalarEnCristal(this,
+                        () -> AvisoDescartar.hayTexto(etEmail.getText(), etPassword.getText())));
         findViewById(R.id.btnGuardar).setOnClickListener(v -> guardar());
         // Los requisitos se marcan solos al escribir, como en la contraseña (GP-216, tablero 20).
         etEmail.addTextChangedListener(new android.text.TextWatcher() {

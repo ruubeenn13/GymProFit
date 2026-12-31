@@ -1,7 +1,6 @@
 package es.pmdm.gymprofit.ui.alta;
 
 import android.content.Context;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
@@ -11,14 +10,13 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
 
 import es.pmdm.gymprofit.R;
+import es.pmdm.gymprofit.ui.widget.HojaCristal;
 import es.pmdm.gymprofit.utils.CalculadoraNutricional;
 import es.pmdm.gymprofit.utils.FechaUtils;
 import es.pmdm.gymprofit.utils.Movimiento;
@@ -67,8 +65,8 @@ public final class HojasAlta {
     private static void opciones(@NonNull Context ctx, @StringRes int titulo, @StringRes int texto,
                                  @NonNull String[] valores, @NonNull int[] titulos, @NonNull int[] descripciones,
                                  @NonNull String actual, @NonNull Elegido<String> alElegir) {
-        BottomSheetDialog hoja = new BottomSheetDialog(ctx);
-        View v = LayoutInflater.from(ctx).inflate(R.layout.dialog_alta_opciones, null, false);
+        HojaCristal hoja = new HojaCristal(ctx);
+        View v = hoja.ponerContenido(R.layout.dialog_alta_opciones);
         TextView tvTitulo = v.findViewById(R.id.tvTituloHoja);
         tvTitulo.setText(titulo);
         TextView tvTexto = v.findViewById(R.id.tvTextoHoja);
@@ -81,7 +79,7 @@ public final class HojasAlta {
         String[] elegido = {actual};
         float d = ctx.getResources().getDisplayMetrics().density;
         for (int i = 0; i < valores.length; i++) {
-            OpcionAlta o = new OpcionAlta(ctx);
+            OpcionAlta o = new OpcionAlta(grupo.getContext());
             o.setEnHoja(true);
             o.setDatos(titulos[i], descripciones[i], 0, 0);
             o.setElegida(valores[i].equals(actual), false);
@@ -99,9 +97,9 @@ public final class HojasAlta {
         v.findViewById(R.id.btnListoHoja).setOnClickListener(x -> {
             // Sin elegir nada, «Listo» solo cierra.
             if (!elegido[0].isEmpty()) alElegir.listo(elegido[0]);
-            hoja.dismiss();
+            hoja.cerrar();
         });
-        mostrar(hoja, v, true);
+        hoja.mostrar();
         View[] entran = new View[vistas.size() + 2];
         entran[0] = tvTitulo;
         entran[1] = tvTexto;
@@ -117,8 +115,8 @@ public final class HojasAlta {
      */
     public static void numero(@NonNull Context ctx, @StringRes int titulo, int min, int max, int actual,
                               int inicial, @NonNull String unidad, @NonNull Elegido<Integer> alElegir) {
-        BottomSheetDialog hoja = new BottomSheetDialog(ctx);
-        View v = LayoutInflater.from(ctx).inflate(R.layout.dialog_alta_numero, null, false);
+        HojaCristal hoja = new HojaCristal(ctx);
+        View v = hoja.ponerContenido(R.layout.dialog_alta_numero);
         ((TextView) v.findViewById(R.id.tvTituloHoja)).setText(titulo);
         ((TextView) v.findViewById(R.id.tvUnidadHoja)).setText(unidad);
         NumberPicker np = v.findViewById(R.id.npEntero);
@@ -129,9 +127,10 @@ public final class HojasAlta {
         np.setContentDescription(ctx.getString(titulo));
         v.findViewById(R.id.btnListoHoja).setOnClickListener(x -> {
             alElegir.listo(np.getValue());
-            hoja.dismiss();
+            hoja.cerrar();
         });
-        mostrar(hoja, v, false);
+        hoja.fijar();
+        hoja.mostrar();
     }
 
     /**
@@ -141,8 +140,8 @@ public final class HojasAlta {
      * @param alElegir recibe el peso con punto decimal («62.5»).
      */
     public static void peso(@NonNull Context ctx, @NonNull String actual, @NonNull Elegido<String> alElegir) {
-        BottomSheetDialog hoja = new BottomSheetDialog(ctx);
-        View v = LayoutInflater.from(ctx).inflate(R.layout.dialog_alta_numero, null, false);
+        HojaCristal hoja = new HojaCristal(ctx);
+        View v = hoja.ponerContenido(R.layout.dialog_alta_numero);
         ((TextView) v.findViewById(R.id.tvTituloHoja)).setText(R.string.alta_peso_titulo);
         ((TextView) v.findViewById(R.id.tvUnidadHoja)).setText(R.string.alta_unidad_kg);
         NumberPicker kilos = v.findViewById(R.id.npEntero);
@@ -176,23 +175,13 @@ public final class HojasAlta {
         decimas.setContentDescription(ctx.getString(R.string.alta_peso_decimas_a11y));
         v.findViewById(R.id.btnListoHoja).setOnClickListener(x -> {
             alElegir.listo(kilos.getValue() + "." + decimas.getValue());
-            hoja.dismiss();
+            hoja.cerrar();
         });
-        mostrar(hoja, v, false);
+        hoja.fijar();
+        hoja.mostrar();
     }
 
     /** El peso que se puede elegir: el mismo rango que Editar perfil y el onboarding de antes. */
     public static final int PESO_MIN = 30;
     public static final int PESO_MAX = 300;
-
-    // Abierta del todo; las de números no se arrastran, para que el selector se mueva sin
-    // cerrar la hoja.
-    private static void mostrar(@NonNull BottomSheetDialog hoja, @NonNull View contenido, boolean arrastrable) {
-        hoja.setContentView(contenido);
-        BottomSheetBehavior<?> b = hoja.getBehavior();
-        b.setSkipCollapsed(true);
-        b.setState(BottomSheetBehavior.STATE_EXPANDED);
-        b.setDraggable(arrastrable);
-        hoja.show();
-    }
 }

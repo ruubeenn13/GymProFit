@@ -19,38 +19,46 @@
     android:focusable="true"
     android:background="?attr/selectableItemBackground">
 
-    <LinearLayout
+    <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:importantForAccessibility="noHideDescendants">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:importantForAccessibility="noHideDescendants">
+
+            <es.pmdm.gymprofit.ui.widget.TextoSinPartir
+                android:id="@+id/tvTituloFila"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_fila"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/tvSubFila"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="@dimen/text_eyebrow"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/tvTituloFila"
-            android:layout_width="match_parent"
+            android:id="@+id/tvValorFila"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:textSize="@dimen/text_fila"
-            android:textColor="?attr/colorOnSurface" />
-
-        <TextView
-            android:id="@+id/tvSubFila"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textSize="@dimen/text_eyebrow"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:visibility="gone" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvValorFila"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:textSize="@dimen/text_fila"
-        android:textStyle="bold"
-        android:importantForAccessibility="no" />
+            android:textStyle="bold"
+            android:importantForAccessibility="no" />
+    </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
 
     <ImageView
         android:layout_width="24dp"

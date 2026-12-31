@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- campo_cristal_rotulo — la etiqueta de un campo sobre cristal: en el acento con foco (GP-285, lote 5a). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/gp_cristal_acento" />
+    <item android:color="@color/gp_cristal_texto_2" />
+</selector>

@@ -10,8 +10,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.appbar.MaterialToolbar;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.utils.UIHelper;
 
@@ -39,7 +39,9 @@ public class LicenciasActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_licencias);
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        PantallaCristal.montar(this, findViewById(R.id.scrollPantalla))
+                .titulo(getString(R.string.licencias_titulo))
+                .alVolver(this::finish);
 
         findViewById(R.id.tvLicenciasBibliotecas).setOnClickListener(v -> {
             com.google.android.gms.oss.licenses.OssLicensesMenuActivity.setActivityTitle(

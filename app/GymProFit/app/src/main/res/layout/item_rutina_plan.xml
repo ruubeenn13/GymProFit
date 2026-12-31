@@ -21,14 +21,14 @@
         android:orientation="vertical"
         android:importantForAccessibility="noHideDescendants">
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvNombreRutinaPlan"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="@dimen/text_fila"
             android:textStyle="bold" />
 
-        <TextView
+        <es.pmdm.gymprofit.ui.widget.TextoSinPartir
             android:id="@+id/tvEjerciciosRutinaPlan"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

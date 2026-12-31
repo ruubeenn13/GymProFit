@@ -9,11 +9,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.HashMap;
 import java.util.Map;
 
+import android.view.View;
+import androidx.fragment.app.FragmentManager;
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.network.ApiCallback;
 import es.pmdm.gymprofit.network.ApiClient;
@@ -71,7 +73,21 @@ public class AltaActivity extends BaseActivity implements Alta {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_alta);
         barra = findViewById(R.id.barraCapitulos);
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> atras());
+        PantallaCristal pantalla = PantallaCristal.montar(this, null)
+                .conPieFijo()
+                .alVolver(this::atras);
+        // Antes de restaurar el estado no hay paso pintado: este aviso los coge todos.
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f,
+                                                      @NonNull View v, @Nullable Bundle estado) {
+                        View lista = v.findViewById(R.id.scrollPaso);
+                        if (lista == null) lista = v.findViewById(R.id.scrollPlan);
+                        if (lista != null) pantalla.velar(lista, v.findViewById(R.id.veloCabecera),
+                                v.findViewById(R.id.veloSobrePie));
+                    }
+                }, false);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

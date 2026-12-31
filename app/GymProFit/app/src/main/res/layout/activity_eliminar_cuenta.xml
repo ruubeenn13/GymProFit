@@ -5,210 +5,240 @@
   casilla que habilita el botón. Es una pantalla y no un diálogo a propósito: un diálogo se cierra
   tocando fuera, y algo irreversible pide deliberar. El texto no promete otra cosa que la página
   gymprofit.app/eliminar-cuenta (EliminarCuentaWebTest).
+  En Liquid Glass desde GP-285, lote 5a: cabecera suelta y tarjetas de cristal estático (DEC-070).
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:orientation="vertical">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.CristalCuenta">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:title="@string/eliminar_cuenta_titulo" />
+        android:layout_height="match_parent">
 
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        <View
+            android:id="@+id/fondoAmbiental"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@id/contenidoPantalla"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="@dimen/espacio_16"
-            android:paddingBottom="@dimen/espacio_36">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <!-- Qué pasa -->
-            <TextView
+            <include layout="@layout/view_cabecera_cristal" />
+
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:accessibilityHeading="true"
-                android:text="@string/eliminar_cuenta_titular"
-                android:textAppearance="@style/TextAppearance.GymProFit.Display" />
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginTop="@dimen/espacio_8"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:text="@string/eliminar_cuenta_intro_corta"
-                android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
-
-            <!-- Lo que pierdes: cuatro líneas y el detalle plegado -->
-            <LinearLayout
-                android:id="@+id/grupoPierdes"
-                style="@style/Widget.GymProFit.GrupoAjustes.Pantalla"
-                android:layout_marginTop="@dimen/espacio_24">
-
-                <include android:id="@+id/pierdeCuenta" layout="@layout/view_fila_ajuste" />
-                <include android:id="@+id/pierdeEntrenos" layout="@layout/view_fila_ajuste" />
-                <include android:id="@+id/pierdeDiario" layout="@layout/view_fila_ajuste" />
-                <include android:id="@+id/pierdeProgreso" layout="@layout/view_fila_ajuste" />
-
-                <LinearLayout
-                    android:id="@+id/btnVerDetalle"
+                <es.pmdm.gymprofit.ui.cristal.ScrollCristal
+                    android:id="@+id/scrollPantalla"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:minHeight="52dp"
-                    android:orientation="horizontal"
-                    android:paddingStart="@dimen/espacio_20"
-                    android:paddingEnd="@dimen/espacio_16">
+                    android:layout_height="match_parent">
 
-                    <TextView
-                        android:id="@+id/tvVerDetalle"
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:importantForAccessibility="no"
-                        android:text="@string/eliminar_cuenta_ver_detalle"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Enlace" />
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/espacio_16"
+                        android:paddingBottom="@dimen/espacio_36">
 
-                    <ImageView
-                        android:id="@+id/ivVerDetalle"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_ms_keyboard_arrow_down"
-                        app:tint="?attr/colorPrimary" />
-                </LinearLayout>
+                        <!-- Qué pasa -->
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:accessibilityHeading="true"
+                            android:text="@string/eliminar_cuenta_titular"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Display" />
 
-                <LinearLayout
-                    android:id="@+id/detallePierdes"
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_8"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:text="@string/eliminar_cuenta_intro_corta"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
+
+                        <!-- Lo que pierdes: cuatro líneas y el detalle plegado -->
+                        <LinearLayout
+                            android:id="@+id/grupoPierdes"
+                            style="@style/Widget.GymProFit.GrupoAjustes.Cristal"
+                            android:layout_marginTop="@dimen/espacio_24">
+
+                            <include android:id="@+id/pierdeCuenta" layout="@layout/view_fila_ajuste" />
+                            <include android:id="@+id/pierdeEntrenos" layout="@layout/view_fila_ajuste" />
+                            <include android:id="@+id/pierdeDiario" layout="@layout/view_fila_ajuste" />
+                            <include android:id="@+id/pierdeProgreso" layout="@layout/view_fila_ajuste" />
+
+                            <LinearLayout
+                                android:id="@+id/btnVerDetalle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="?attr/selectableItemBackground"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:minHeight="52dp"
+                                android:orientation="horizontal"
+                                android:paddingStart="@dimen/espacio_20"
+                                android:paddingEnd="@dimen/espacio_16">
+
+                                <TextView
+                                    android:id="@+id/tvVerDetalle"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:importantForAccessibility="no"
+                                    android:text="@string/eliminar_cuenta_ver_detalle"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
+                android:textColor="@color/gp_cristal_enlace" />
+
+                                <ImageView
+                                    android:id="@+id/ivVerDetalle"
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_ms_keyboard_arrow_down"
+                                    app:tint="@color/gp_cristal_grafico" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/detallePierdes"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingStart="@dimen/espacio_20"
+                                android:paddingEnd="@dimen/espacio_20"
+                                android:paddingBottom="@dimen/espacio_16"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/eliminar_cuenta_borra_5"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_8"
+                                    android:text="@string/eliminar_cuenta_borra_7"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_8"
+                                    android:text="@string/eliminar_cuenta_no_borra_1"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/espacio_8"
+                                    android:text="@string/eliminar_cuenta_antes_2"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
+
+                                <TextView
+                                    android:id="@+id/llEliminarConservacion"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="?attr/selectableItemBackground"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center_vertical"
+                                    android:minHeight="48dp"
+                                    android:text="@string/eliminar_cuenta_conservacion_enlace"
+                                    android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
+                android:textColor="@color/gp_cristal_enlace" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Confirmar -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilEliminarPassword"
+                            style="@style/Widget.GymProFit.Campo.Cristal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_24"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            app:hintMaxLines="3"
+                            android:hint="@string/eliminar_cuenta_password"
+                            app:endIconDrawable="@drawable/sel_ojo_password"
+                            app:endIconMode="password_toggle"
+                            app:errorIconDrawable="@drawable/ic_ms_error">
+
+                            <es.pmdm.gymprofit.ui.widget.CampoContrasena
+                                android:id="@+id/etEliminarPassword"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:autofillHints="password"
+                                android:imeOptions="actionDone"
+                                android:inputType="textPassword"
+                                android:maxLines="1" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.checkbox.MaterialCheckBox
+                            android:id="@+id/cbEliminarConfirmacion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/espacio_16"
+                            android:layout_marginTop="@dimen/espacio_8"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:lineSpacingMultiplier="1.1"
+                            android:minHeight="52dp"
+                            android:text="@string/eliminar_cuenta_confirmacion_corta"
+                            android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
+
+                        <!-- Botón destructivo relleno con su rojo fijo y texto blanco (5,62:1) en los dos temas;
+                             apagado hasta marcar la casilla. -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEliminarCuenta"
+                            style="@style/Widget.GymProFit.Boton.Peligro.Cristal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_16"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:minHeight="56dp"
+                            android:text="@string/eliminar_cuenta_btn_corto" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnMejorNo"
+                            style="@style/Widget.GymProFit.Boton.Texto.Cristal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margen_pantalla"
+                            android:layout_marginTop="@dimen/espacio_8"
+                            android:layout_marginEnd="@dimen/margen_pantalla"
+                            android:minHeight="52dp"
+                            android:text="@string/eliminar_cuenta_mejor_no" />
+                    </LinearLayout>
+
+                </es.pmdm.gymprofit.ui.cristal.ScrollCristal>
+
+                <es.pmdm.gymprofit.ui.cristal.VeloAmbiente
+                    android:id="@id/veloCabecera"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingStart="@dimen/espacio_20"
-                    android:paddingEnd="@dimen/espacio_20"
-                    android:paddingBottom="@dimen/espacio_16"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/eliminar_cuenta_borra_5"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_8"
-                        android:text="@string/eliminar_cuenta_borra_7"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_8"
-                        android:text="@string/eliminar_cuenta_no_borra_1"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/espacio_8"
-                        android:text="@string/eliminar_cuenta_antes_2"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Apoyo" />
-
-                    <TextView
-                        android:id="@+id/llEliminarConservacion"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="48dp"
-                        android:text="@string/eliminar_cuenta_conservacion_enlace"
-                        android:textAppearance="@style/TextAppearance.GymProFit.Enlace" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Confirmar -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilEliminarPassword"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginTop="@dimen/espacio_24"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:hint="@string/eliminar_cuenta_password"
-                app:boxBackgroundMode="outline"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:endIconDrawable="@drawable/sel_ojo_password"
-                app:endIconMode="password_toggle"
-                app:errorIconDrawable="@drawable/ic_ms_error">
-
-                <es.pmdm.gymprofit.ui.widget.CampoContrasena
-                    android:id="@+id/etEliminarPassword"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autofillHints="password"
-                    android:imeOptions="actionDone"
-                    android:inputType="textPassword"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbEliminarConfirmacion"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/espacio_16"
-                android:layout_marginTop="@dimen/espacio_8"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:lineSpacingMultiplier="1.1"
-                android:minHeight="52dp"
-                android:text="@string/eliminar_cuenta_confirmacion_corta"
-                android:textAppearance="@style/TextAppearance.GymProFit.Cuerpo" />
-
-            <!-- Botón destructivo relleno con su rojo fijo y texto blanco (5,62:1) en los dos temas;
-                 apagado hasta marcar la casilla. -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEliminarCuenta"
-                style="@style/Widget.GymProFit.BotonPildora"
-                android:layout_width="match_parent"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginTop="@dimen/espacio_16"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:minHeight="56dp"
-                android:text="@string/eliminar_cuenta_btn_corto"
-                android:textColor="@color/boton_eliminar_texto"
-                app:backgroundTint="@color/boton_eliminar_fondo" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnMejorNo"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margen_pantalla"
-                android:layout_marginTop="@dimen/espacio_8"
-                android:layout_marginEnd="@dimen/margen_pantalla"
-                android:minHeight="52dp"
-                android:text="@string/eliminar_cuenta_mejor_no"
-                android:textColor="?attr/colorOnSurface" />
+                    android:layout_height="@dimen/borde_sistema_desvanecido"
+                    android:layout_gravity="top"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-</LinearLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+</FrameLayout>

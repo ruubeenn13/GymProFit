@@ -22,6 +22,22 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 | `e9040d47` | feat(web): las legales, la beta y la 404 en Astro llevan los brillos de la app, quietos, en lugar de la persiana (GP-323). Sin publicar en la web. |
 | `3c7c2754` | feat(web): «Un día» sin marco de teléfono en móvil, con menos frases, la lente quieta legible como cristal y un cierre en el que la lente acaba siendo el botón (GP-323). |
 | `ebee37f3` | fix(web): las páginas de la beta en Astro enlazan @gymprofitapp, como las publicadas (GP-323). |
+| `2e9bfc81` | fix(android): en Android 8 o menos, Tus datos, Entrar, eliminar cuenta y cambiar correo o contraseña ya no abren con el teclado puesto (GP-285, lote 5a). |
+| `b43921a4` | fix(android): con letra grande, «Descanso sin pauta» y las demás filas con un dato al lado ya no encogen su segunda línea: el dato baja debajo (GP-285, lote 5a). |
+| `f86e086b` | fix(android): con letra grande, en inglés y en Android 7, el botón de Notificaciones y las fichas de «Acerca de» ya no parten palabras (GP-285, lote 5a). |
+| `c6b9195b` | fix(android): con letra 2,0 en un móvil de 320 dp, Perfil, «Tus datos», Notificaciones, Acerca de, el alta y el cambio de contraseña ya no parten palabras ni cortan botones, y el error del código del correo se ve con el teclado abierto (GP-285, lote 5a). |
+| `18359862` | fix(android): con letra grande, el campo ya no sale por arriba de la pantalla al abrirse el teclado (GP-285, lote 5a). |
+| `985b6de3` | fix(android): peso, altura, edad y actividad van en una fila en el Perfil de un móvil estrecho (GP-285, lote 5a). |
+| `12d07c0c` | fix(android): con el teclado abierto, el error de un campo queda a la vista (GP-285, lote 5a). |
+| `cc9e3d3d` | fix(android): las pestañas de la barra ya no se cortan a 320 dp (GP-295). |
+| `3122768c` | feat(android): la bienvenida, Entrar, recuperar contraseña y «Guarda tu plan» en Liquid Glass (GP-285, lote 5a). |
+| `bd3c44f4` | feat(android): el alta en Liquid Glass (GP-285, lote 5a). |
+| `82502350` | feat(android): eliminar la cuenta y cambiar o verificar el correo y la contraseña en Liquid Glass (GP-285, lote 5a). |
+| `15619cdd` | feat(android): Acerca de y las licencias en Liquid Glass (GP-285, lote 5a). |
+| `a4825252` | feat(android): Avisos y Notificaciones en Liquid Glass (GP-285, lote 5a). |
+| `39fb5fe1` | feat(android): «Tus datos» en Liquid Glass (GP-285, lote 5a). |
+| `1816c52e` | feat(android): Perfil en Liquid Glass; con letra grande sus filas se apilan y el correo ya no aplasta su título (GP-285, lote 5a; GP-058). |
+| `74bae09d` | feat(android): base de cristal de las pantallas de cuenta y alta; los diálogos de tema e idioma pasan a hojas (GP-285, lote 5a). |
 | `8945e6c2` | fix(web): los enlaces y menciones a redes de `/beta` y `/beta/dentro` van a @gymprofitapp; antes mandaban a una cuenta ajena. `RedesWebTest` lo vigila. Hace falta subir el zip de la web. |
 | `d25af9b1` | perf(web): la refracción de «Un día» ya no para el hilo principal al compilar; Lighthouse móvil en frío, de 89 (TBT 435 ms) a 99 (TBT 93 ms) (GP-323). |
 | `c80f9f41` | test(web): medidor de fotogramas de «Un día», con la refracción y sin ella (GP-323). |

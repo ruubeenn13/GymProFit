@@ -123,6 +123,33 @@ public class BarraNavegacionRecorteTest {
         });
     }
 
+    // GP-295: en un móvil de 320 dp «Nutrición» y «Progreso» salían cortados. A su tamaño mínimo
+    // (13 dp) no caben en la letra normal, así que ahí las cuatro van en la condensada.
+    @Test
+    public void a_320_dp_las_cuatro_etiquetas_salen_enteras() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            Context base = tema();
+            for (String idioma : new String[]{ "es", "en" }) {
+                for (float letra : new float[]{ 1f, 2f }) {
+                    Configuration cfg = new Configuration(base.getResources().getConfiguration());
+                    cfg.fontScale = letra;
+                    cfg.setLocale(new java.util.Locale(idioma));
+                    Context c = new ContextThemeWrapper(base.createConfigurationContext(cfg), R.style.Theme_GymProFit);
+                    float dp = c.getResources().getDisplayMetrics().density;
+                    BarraNavegacion barra = barra(c, Math.round(320 * dp), 0);
+                    for (int id : new int[]{ R.id.tabInicio, R.id.tabEntrenar, R.id.tabNutricion, R.id.tabProgreso }) {
+                        View p = barra.findViewById(id);
+                        TextView etiqueta = p.findViewById(R.id.tvEtiqueta);
+                        etiqueta.setTypeface(etiqueta.getTypeface(), android.graphics.Typeface.BOLD);
+                        float texto = etiqueta.getPaint().measureText(etiqueta.getText().toString());
+                        assertTrue("«" + etiqueta.getText() + "» mide " + texto / dp + " dp en una pestaña de "
+                                + p.getWidth() / dp + " (letra " + letra + ")", texto <= p.getWidth() - 2 * dp);
+                    }
+                }
+            }
+        });
+    }
+
     @Test
     public void el_nivel_del_cristal_se_puede_leer_en_esta_version() {
         Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  campo_cristal_canto — el canto de un TextInputLayout sobre cristal (GP-285, lote 5a): el de los
+  demás campos (3:1) y, con foco, el naranja de los gráficos.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/gp_cristal_grafico" />
+    <item android:color="@color/gp_cristal_campo_borde" />
+</selector>

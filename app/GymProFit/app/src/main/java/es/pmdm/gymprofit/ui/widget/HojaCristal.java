@@ -172,6 +172,11 @@ public final class HojaCristal {
         alCerrar = accion;
     }
 
+    /** No se arrastra: lo que lleva se mueve con el dedo (un selector de números). */
+    public void fijar() {
+        arrastre.setDraggable(false);
+    }
+
     /**
      * Si lleva algo escrito sin guardar. Mientras sea así, atrás y tocar fuera preguntan antes de
      * cerrarla y no se puede arrastrar; {@link #cerrar()} la sigue cerrando sin preguntar.

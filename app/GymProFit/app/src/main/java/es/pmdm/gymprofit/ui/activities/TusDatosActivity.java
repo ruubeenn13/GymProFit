@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.ui.widget.SelectorPildora;
 import es.pmdm.gymprofit.model.medicion.MedicionCorporal;
@@ -171,7 +172,9 @@ public class TusDatosActivity extends AppCompatActivity {
                 if (!pintando) cambiar(d -> d.conNombre(e.toString()));
             }
         });
-        AvisoDescartar.instalar(this, findViewById(R.id.toolbar), this::hayCambios);
+        PantallaCristal.montar(this, findViewById(R.id.scrollTusDatos))
+                .titulo(getString(R.string.perfil_datos_titulo))
+                .alVolver(AvisoDescartar.instalarEnCristal(this, this::hayCambios));
         btnGuardar.setOnClickListener(v -> guardar());
         cargarPerfil();
         cargarGrasa();
@@ -298,6 +301,9 @@ public class TusDatosActivity extends AppCompatActivity {
         stepperPeso = findViewById(R.id.stepperPeso);
         stepperAltura = findViewById(R.id.stepperAltura);
         stepperEdad = findViewById(R.id.stepperEdad);
+        // Los tres pasos bajan a la vez o ninguno: que no queden unos al lado y otro debajo.
+        es.pmdm.gymprofit.ui.widget.FilaQueSeApila.igualar(stepperPeso.findViewById(R.id.filaDato),
+                stepperAltura.findViewById(R.id.filaDato), stepperEdad.findViewById(R.id.filaDato));
 
         stepper(stepperPeso, R.string.alta_peso, R.string.alta_unidad_kg,
                 d -> d.peso <= 0 ? d.conPeso(PESO_INICIAL) : d.menosPeso(),

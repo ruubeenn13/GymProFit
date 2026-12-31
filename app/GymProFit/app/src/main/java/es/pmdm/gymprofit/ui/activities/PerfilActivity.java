@@ -19,7 +19,6 @@ import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -30,6 +29,7 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.BuildConfig;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.envivo.LogicaDescanso;
@@ -85,7 +85,9 @@ public class PerfilActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_perfil);
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        PantallaCristal.montar(this, findViewById(R.id.scrollPantalla))
+                .titulo(getString(R.string.perfil_titulo))
+                .alVolver(this::finish);
         fotoPerfil = new FotoPerfil(this, () -> this, prefsManager.getUsuarioId(), this::pintarAvatar);
 
         // Perfil: la cámara sobre el avatar es «Foto de perfil».

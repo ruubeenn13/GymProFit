@@ -49,7 +49,13 @@ public final class InsetsUtils {
             "TuRutinaActivity", "CrearRutinaActivity", "AnadirEjerciciosActivity", "EjerciciosActivity",
             "DetalleEjercicioActivity", "RegistrarSesionActivity", "ResumenSesionActivity",
             // Y el lote 4b.
-            "SeccionProgresoActivity"));
+            "SeccionProgresoActivity",
+            // Y el 5a: cuenta, ajustes, alta y acceso.
+            "PerfilActivity", "TusDatosActivity", "AvisosActivity", "NotificacionesActivity",
+            "AcercaDeActivity", "LicenciaActivity", "LicenciasActivity", "EliminarCuentaActivity",
+            "CambiarCorreoActivity", "CambiarPasswordActivity", "VerificarCorreoActivity",
+            "BienvenidaActivity", "AltaActivity", "GuardaPlanActivity", "LoginActivity",
+            "RecuperarPasswordActivity"));
 
     /**
      * Desactiva el ajuste automático de la ventana y reserva, en la raíz del

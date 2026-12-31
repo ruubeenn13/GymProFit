@@ -1,6 +1,7 @@
 package es.pmdm.gymprofit.ui.widget;
 
 import android.content.Context;
+import android.text.TextPaint;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
@@ -121,8 +122,15 @@ public class FilaQueSeApila extends LinearLayout {
         int ancho = v.getMinimumWidth();
         if (v instanceof TextView) {
             TextView t = (TextView) v;
+            TextPaint pincel = t.getPaint();
+            // Un TextoSinPartir que ya ha encogido en otra pasada se mide con la letra que pide: con
+            // la encogida parecía que cabía al lado y la fila volvía a ponerse en línea.
+            if (t instanceof TextoSinPartir) {
+                pincel = new TextPaint(pincel);
+                pincel.setTextSize(((TextoSinPartir) t).tamanoPedido());
+            }
             for (String palabra : t.getText().toString().split("[ \\n]")) {
-                ancho = Math.max(ancho, (int) Math.ceil(t.getPaint().measureText(palabra))
+                ancho = Math.max(ancho, (int) Math.ceil(pincel.measureText(palabra))
                         + t.getCompoundPaddingLeft() + t.getCompoundPaddingRight());
             }
         } else if (v instanceof ViewGroup) {
