@@ -152,49 +152,56 @@ sin JavaScript y con movimiento reducido.
 lee entero de 1024 a 2560. Reloj y texto a la izquierda y móvil a la derecha en todas las escenas; solo
 se cruzan mientras se mueven.
 
-#### Movimiento: el reparto (27-12-2026)
+#### Movimiento: el reparto (27-12-2026, rehecho el 31-12-2026 en la ronda de cierre)
 
-Escrito antes de programarlo. Manda sobre «Política de impacto» y sobre los tiempos por escena de abajo.
+Manda sobre «Política de impacto» y sobre los tiempos por escena de abajo.
 
 **Cómo está montado.**
 
-- Las alturas las pone el CSS desde el primer pintado: una sola pista de 830 svh con cuatro capas fijas
+- Las alturas las pone el CSS desde el primer pintado: una sola pista de 750 svh con cinco capas fijas
   encima (`position: sticky`; la pista es una caja aparte, porque Chrome suelta el `sticky` donde acaba
-  la rejilla, no la fila): el escenario (reloj, móvil, piezas que se escapan y lente), la entrada,
-  la transición y la sesión. Ningún script cambia una altura.
+  la rejilla, no la fila): el escenario (reloj, móvil, piezas sueltas y lente), la entrada, la
+  transición, la sesión y el cierre. Ningún script cambia una altura.
 - Mientras GSAP no está (o si no llega), la página avanza igual, a cortes: `inicio.js` mira el scroll y
   enseña cada escena en su estado quieto. Si lo diferido tarda más de 8 s o falla, se queda así; el
   visitante no se mueve del sitio.
-- Lo atado al scroll va en una línea de tiempo; lo que en la app es un toque dura lo que dura en la app
-  y se deshace al subir.
-- **Lo que se lee no va con el scroll** (30-12-2026, tras la crítica): las frases, el récord, las horas del
-  reloj, la lente entre la hora y los minutos y el paso de la lente al botón se disparan al cruzar su punto,
-  con duración propia. Parado en cualquier sitio, nada queda a medias: atado al scroll, una de cada cinco
-  paradas dejaba una frase cortada o una cifra a media rueda.
-- La lente la escribe un solo módulo (`lente.js`): posición, aumento y paso a botón. Dos líneas de
-  tiempo nunca la mueven a la vez.
+- **Solo tres cosas van con el scroll**: la entrada que se va, el móvil y la sesión que sube (y la cuenta
+  del descanso, que es una cifra entera en cualquier punto). Todo lo demás —frases, horas, lente, piezas,
+  récord y cierre— se dispara al cruzar su punto y se deshace al subir. Parado en cualquier sitio, nada
+  queda a medias.
+- La lente la escribe un solo módulo (`lente.js`): posición, aumento y paso a botón.
+
+**Las piezas sueltas.** De una en una, con el nombre de lo que cuenta: «Hoy toca», la fila de la serie 1,
+el descanso, las series 2 y 3 y la fila del récord. La que entra espera 100 ms a que la otra salga. Son
+las mismas piezas de la app (`componentes/app/`), a tamaño de página.
+
+- **Móvil (320–599 px)**: sin marco de teléfono. La interfaz va a todo el ancho y a tamaño real, con
+  textos de 12 px o más; solo se ve la pieza del momento. «Hoy toca» asoma bajo la entrada y sube bajo
+  la frase.
+- **Tableta y escritorio**: el móvil se queda como referencia; la fila y el descanso salen de su sitio
+  dentro de él, disparados, como el resto. En tableta el móvil se apaga mientras hay una pieza encima.
 
 **Quién manda en cada tramo.** Los números son svh de scroll.
 
-| Tramo | Manda | Acompaña | Quieto | Tiempos |
-|---|---|---|---|---|
-| Entrada, al cargar | el reloj, que rueda a las 07:00, y la lente, que lo cruza una vez de derecha a izquierda y se para en la hora | el titular sube por caracteres; el móvil asoma | la frase, el botón y la luz | rueda 900 ms (escalón 60); lente 1500 ms; titular 640 ms; móvil 1100 ms. Sin JavaScript de por medio |
-| 0–60, se va la entrada | el texto, que se apaga de abajo arriba | el móvil empieza a subir cuando ya no hay texto en su camino | el reloj y la lente | atado al scroll |
-| 60–190, de 7:00 a 19:00 | las horas, que ruedan de una en una (420 ms) | la lente va a los minutos y vuelve; la luz de Inicio se funde en la de la Sesión; el móvil llega a su sitio y la sesión sube desde abajo mientras «Hoy toca» se recorta por el mismo canto | la frase «Comes y lo apuntas…» desde que entra hasta que sale | el móvil y la luz, atados al scroll; la frase, disparada (sale 200 ms, entra 400 ms); «Empezar» se pulsa 140 ms |
-| 190–340, serie 1 | la fila, que sale del móvil a tamaño de página | el móvil se oscurece detrás; los números entran cifra a cifra | el reloj, la lente y la frase | salir y volver, 22 svh cada uno; el check, 260 ms |
-| 340–510, descanso | el panel, que sale del móvil, y su cuenta atrás | la barra se vacía; los minutos pasan de 19:00 a 19:03 | la lente y la frase | cuenta atada al scroll; «+15 s» a mitad |
-| 510–600, series 2 y 3 | las filas dentro del móvil | los minutos llegan a 19:05 | la lente y la frase | escribir, 8 svh |
-| 600–730, récord | la lente, que pasa a los minutos | el dorado se abre desde ella; la fila y el aviso se vuelven de oro; la marca nueva entra y la de antes se tacha | el móvil | disparado: lente 500 ms; dorado 700 ms desde la lente; marca y tachado 850 ms; aviso 350 ms. Si el aviso quedaría bajo el resumen y la fila no cabe, el móvil encoge lo justo |
-| 730–final, cierre | la lente, que baja del reloj al botón | se vuelve maciza al salir, toma el contorno del botón y, al llegar, el botón se rellena y ella se apaga; baja abriéndose hacia fuera para pasar al lado de la marca; el escenario se va hacia arriba con la página | el botón de verdad, en su sitio y pulsable todo el rato | disparado cuando el botón ya se ve: 800 ms |
+| Tramo | Manda | Acompaña | Tiempos |
+|---|---|---|---|
+| Entrada, al cargar | el reloj, que rueda a las 07:00, y la lente, que lo cruza una vez y se para en la hora | el titular sube por caracteres | rueda 900 ms; lente 1500 ms; titular 640 ms. Sin JavaScript |
+| 0–60, se va la entrada | el texto, que se apaga de abajo arriba | en escritorio, el móvil empieza a subir | atado al scroll |
+| 60–190, de 7:00 a 19:00 | las horas, que ruedan de una en una (420 ms) | la lente va a los minutos y vuelve; la luz de Inicio se funde en la de la Sesión; en móvil sube «Hoy toca»; «Empezar» se pulsa | frase disparada (sale 200 ms, entra 400 ms) |
+| 214–310, serie 1 | la fila suelta | los números entran cifra a cifra | la pieza, 500 ms; el check, 260 ms |
+| 310–414, descanso | el panel suelto y su cuenta | la barra se vacía; 19:03 | cuenta atada al scroll; «+15 s» a mitad |
+| 414–486, series 2 y 3 | las dos filas | los minutos llegan a 19:05 | escribir, 150 ms por cifra |
+| 486–590, récord | la lente, que pasa a los minutos, y la fila de la serie 3 | el dorado se abre desde ella; aviso y fila de oro; la marca nueva entra y la de antes se tacha | dorado 700 ms; marca y tachado 850 ms |
+| pasado 596, cierre | la lente, que baja del reloj y se convierte en el botón | el escenario se apaga, el reloj vuelve a las 07:00; titular, botón y firma | lente 1,2 s: vidrio hasta la mitad del camino, luego toma la forma del botón y se vuelve naranja; al llegar, el botón de verdad la releva |
 
-**La serie 1.** El ✓ de la fila que ha salido es un `<button>` de 48 px o más. Entre que la fila está
-fuera y el 26 % de la sesión, quien visita puede marcarla con el dedo, el ratón o el teclado: se marca,
-sube la cabecera y empieza el descanso, que corre en segundos de verdad hasta que el scroll lo alcanza.
-Si no la toca, la marca el scroll. Marcada a mano, seguir bajando no la repite; subir la deshace. Al
-llegar con el tabulador, la página va al momento en que se puede marcar.
+**La serie 1.** El ✓ de la fila suelta es un `<button>` de 48 px o más. Entre que la fila está fuera y el
+24 % de la sesión, quien visita puede marcarla con el dedo, el ratón o el teclado: se marca, sube la
+cabecera y empieza el descanso, que corre en segundos de verdad hasta que el scroll lo alcanza. Si no la
+toca, la marca el scroll. Marcada a mano, seguir bajando no la repite; subir la deshace. Al llegar con el
+tabulador, la página va al momento en que se puede marcar.
 
-**Qué no pasa nunca.** Dos textos que se pisan; una pantalla sin nada que leer; un botón que se mueve en
-bucle; una cifra cortada con la lente quieta. Los titulares se animan cuando se ven, no antes. Cada
+**Qué no pasa nunca.** Dos textos que se pisan; una pantalla sin nada que leer; más de un tercio de
+pantalla libre y sin función; un botón que se mueve en bucle; una cifra cortada con la lente quieta. Cada
 una de estas reglas tiene su prueba en `scripts/probar-un-dia.py`.
 
 **La refracción** (`lente-alta.js`) se pide solo con 6 núcleos o más, 6 GB o más si el navegador lo
@@ -203,7 +210,7 @@ hora se lea en el mismo sitio que en la base; al moverse, dobla más. `?debug=mo
 `&nivel=alta` fuerzan una u otra para comparar.
 
 **Quieta** (sin JavaScript o con movimiento reducido), junto al móvil de las 19:00 solo se ven las tres
-frases que cuentan lo que hay en él; las otras cuatro quedan para el lector de pantalla.
+frases que cuentan lo que hay en él; las otras dos quedan para el lector de pantalla.
 
 **Se quita** el reloj pequeño de la cabecera de `/un-dia`: el gigante se lee ya en todas las escenas y
 decía la hora dos veces. En las páginas secundarias se queda.
@@ -272,9 +279,9 @@ trazo, el trofeo, 16 chispas DOM solo donde el equipo da la talla, y los dos rel
   volver hacia arriba.
 - ~~Una cosa se mueve cada vez~~: sustituida el 25-11-2026 por la **Política de impacto** (abajo). Sigue en pie la otra mitad: lo que se lee no se mueve mientras se lee.
 - **Rangos de ancho.** Móvil, 320–599 px: versión corta, una columna, la interfaz a todo el ancho menos
-  20 px por lado. **Con marco de móvil** desde la fase 1 (`a1eb6462`): lo que hay que leer sale de él a
-  tamaño de página, así que el marco no le quita ancho.
-  Tableta, 600–1023 px: la misma composición que en móvil, con el móvil centrado.
+  20 px por lado. **Sin marco de móvil** (31-12-2026): con él, la interfaz se veía encogida. Solo se ve la
+  pieza que cuenta en cada momento.
+  Tableta, 600–1023 px: la misma columna, con el móvil centrado detrás de las piezas.
   Escritorio, 1024 px o más: reloj y texto a la izquierda y móvil fijo a la derecha, pantalla de
   390 × 844. El margen crece con la pantalla (5 %).
 - **La luz tiene que notarse.** Las opacidades de la primera versión (4–10 %) no se veían en un móvil.

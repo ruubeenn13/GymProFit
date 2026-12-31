@@ -3,34 +3,38 @@
 // «Movimiento»).
 //
 // El móvil del escenario ya está en el HTML con la sesión por empezar; lo que dirá cada pieza al
-// final se lee del móvil del récord. Una línea de tiempo de 0 a 100, que escena-dia.js coloca en
-// su tramo del scroll: la fila de la serie y el descanso se salen del móvil, crecen a escala de
-// página, hacen su momento y vuelven a su sitio; las frases y el récord se disparan al cruzar su
-// punto (no van con el scroll) y la que se lee no se mueve. Lo que en la app es un toque (marcar, +15 s, el récord) se aplica al cruzar su
-// punto, con los tiempos de Movimiento.java, y se deshace al volver hacia arriba.
+// final se lee del móvil del récord. Encima (o solas, sin marco, por debajo de 600 px) van las
+// piezas sueltas: la fila de la serie, el descanso, las series 2 y 3 y el récord con su fila.
+// Nada de esto va con el scroll: cada paso se dispara al cruzar su punto, sale la pieza de antes
+// y entra la nueva, y se deshace al volver hacia arriba. Solo la cuenta del descanso es la del
+// scroll: cualquier cifra suya es una cifra entera.
 //
 // La serie 1 la puede marcar quien visita: el ✓ de la fila que ha salido es un botón de verdad.
 // Marcada a mano, el scroll no la repite; al subir, se deshace.
 // ============================================================
 import {
   gsap, SplitText, ceder, letras, escalaMovil,
-  rectEnEscenario, rectFinal, encima, esEscritorio, ENFATIZADA, ESTANDAR, RECORRIDO, SALIDA,
+  rectEnEscenario, rectFinal, encima, ENFATIZADA, ESTANDAR, RECORRIDO, SALIDA,
 } from './motor.js';
 
 const s = (ms) => ms / 1000;
 // Las chispas del récord: solo en escritorio y en móviles que den la talla.
 const CHISPAS = 16;
-// El tramo de la escena (0 a 1) en que la fila está fuera y se puede marcar, y dónde la marca el scroll.
-const FUERA = 0.13, AUTO = 0.26;
+// Por el progreso de la escena (0 a 1): la fila suelta entra, la marca el scroll, el descanso,
+// las series 2 y 3.
+const FILA = 0.06, AUTO = 0.24, DESCANSO = 0.3, SERIES = 0.56;
+// La cuenta del descanso corre entre estos puntos; a MAS15 de ella, «+15 s».
+const CUENTA = [0.3, 0.52], MAS15 = 0.47;
 
 /**
- * Prepara la escena y la añade a la línea de tiempo del día.
+ * Prepara la escena y la engancha a la línea de tiempo del día.
  * @param {{RECORD: number, TRAMOS: object, largo: Function}} api
  * @param {object} dia  lo que devuelve escena-dia.js
  */
 export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const $ = (sel, raiz = document) => raiz.querySelector(sel);
   const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
+  const sinMarco = dia.sinMarco;
 
   // ── Piezas ──────────────────────────────────────────────────────────────
   const escena = $('.entreno');
@@ -44,8 +48,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const fin = $('[data-pieza="fin"]', pantalla);
   const ejercicio = $('[data-pieza="ejercicio"]', pantalla);
   const cabecera = $('[data-pieza="cabecera"]', pantalla);
-  const movilEscala = $('.movil-escala', escenario);
-  const ps = escalaMovil(movilEscala); // la del CSS: en el récord el móvil encoge y la computada cambia
+  const ps = escalaMovil($('.movil-escala', escenario));
   const tuRecord = $('[data-pieza="tu-record"] span', pantalla);
   const aviso = $('[data-pieza="aviso-record"]', pantalla);
   const filasEj = $('[data-pieza="filas"]', pantalla);
@@ -58,18 +61,23 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const barra = $('.cab-barra-hecho', pantalla);
   const total = Number($('.cab-de', pantalla).textContent.replace(/\D/g, ''));
 
+  const fugaHoy = $('.fuga-hoy', escenario);
   const fugaFila = $('.fuga-fila', escenario);
+  const fugaDescanso = $('.fuga-descanso', escenario);
+  const fugaSeries = $('.fuga-series', escenario);
+  const fugaRecord = $('.fuga-record', escenario);
   const boton = $('.fuga-marcar', escenario);
   const pista = $('.fuga-pista', escenario);
   const dicho = $('[role="status"]', escenario);
   const fugaCheck = $('.fuga-check', escenario);
   const trazo = $('path', fugaCheck);
-  const fugaDescanso = $('.fuga-descanso', escenario);
   const chispas = $('.chispas', escenario);
-  // La cuenta atrás va dos veces, en el móvil y en la pieza que se escapa: se escriben juntas.
+  // La cuenta atrás va dos veces, en el móvil y en la pieza suelta: se escriben juntas.
   const cuentas = $$('[data-cifra="cuenta"]', escenario);
   const quedas = $$('[data-pieza="descanso-barra"]', escenario);
   const mas15 = $$('[data-pieza="mas15"]', escenario);
+  const paneles = [panel, $('.desc', fugaDescanso)];
+  const fines = [fin, $('[data-pieza="fin"]', fugaDescanso)];
 
   const frases = $$('.frases li', escena);
   const record = $('.record', escena);
@@ -80,30 +88,31 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const luzSesion = $('.luz-sesion');
   const luzOro = $('.luz-oro');
 
-  // El estado final de cada serie, del móvil del récord. La fila que se escapa es una copia de la
-  // serie 1: se escribe a la vez que la del móvil.
+  // El estado final de cada serie, del móvil del récord. Cada fila se escribe a la vez en el
+  // móvil y en su pieza suelta.
   const hecha = $('.record-movil');
   const finales = $$('[data-pieza="serie"]', hecha).map((f) => ({ textos: $$('.s-valor', f).map((v) => v.textContent), record: f.classList.contains('serie-record') }));
   const leerFila = (f, n) => ({ el: f, valores: $$('.s-valor', f), final: finales[n].textos, pistas: $$('.s-pista', f),
-    marca: $('.s-marca', f), record: finales[n].record, tecleo: [0, 0] });
+    marca: $('.s-marca', f), record: finales[n].record });
   const fila = $$('[data-pieza="serie"]', pantalla).map(leerFila);
-  const copia = leerFila($('[data-pieza="serie"]', fugaFila), 0);
+  const sueltas = [$('[data-pieza="serie"]', fugaFila), ...$$('[data-pieza="serie"]', fugaSeries)].map(leerFila);
+  const par = (n) => [fila[n], sueltas[n]];
   const recordFinal = $('[data-pieza="tu-record"] span', hecha).textContent;
   const recordInicial = tuRecord.textContent;
   const datosSeries = JSON.parse(escena.dataset.series);
   const minutoDe = (n) => datosSeries[n].hora.split(':').reduce((h, m) => h * 60 + Number(m), 0);
   const segundos = Number(cuentas[0].dataset.segundos);
   const extraBoton = Number(mas15[0].textContent.replace(/\D/g, ''));
-  const tl = gsap.timeline({ defaults: { ease: 'none' } });
+  const [ini, dura] = TRAMOS.sesion;
 
   await ceder();
 
   // ── Estado inicial ──────────────────────────────────────────────────────
   gsap.set(capaDescanso, { visibility: 'visible', y: 260 });
-  gsap.set(fin, { autoAlpha: 0, y: -12 });
+  gsap.set(fines, { autoAlpha: 0, y: -12 });
   // El aviso no se pliega en el layout (era CLS): se apaga, las filas suben lo que mide y el
   // fondo de la tarjeta se acorta lo mismo (--pliegue, EjercicioEnVivo.astro).
-  const pliegue = aviso.offsetHeight + parseFloat(getComputedStyle(aviso).marginTop);
+  const pliegue = 81;
   let plegado = true;
   gsap.set(aviso, { autoAlpha: 0 });
   gsap.set(filasEj, { y: -pliegue });
@@ -116,7 +125,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   verFila(0, 0);
 
   // Las frases, partidas en caracteres con máscara: entran desde abajo y salen por arriba.
-  // Una frase por tarea: trocear mide el texto, y las siete juntas eran lo más largo del montaje.
+  // Una frase por tarea: trocear mide el texto, y juntas eran lo más largo del montaje.
   await ceder();
   const partidas = [];
   for (const li of frases) {
@@ -140,6 +149,50 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   };
   await ceder();
 
+  // ── Las piezas sueltas: una cada vez ────────────────────────────────────
+  /**
+   * Una pieza. Con origen (con marco), sale desde su sitio del móvil: baja primero y luego se
+   * aparta, sin cruzar la frase. Sin él, sube desde abajo. Se va hacia abajo, sin pisar lo de arriba.
+   */
+  const pieza = (el, origen) => ({
+    entra(espera, ya) {
+      if (ya) return gsap.set(el, { opacity: 1, x: 0, y: 0, scale: 1 });
+      const t = { delay: espera, immediateRender: false };
+      gsap.killTweensOf(el);
+      if (origen && !sinMarco) {
+        const de = origen();
+        gsap.set(el, { opacity: 0 });
+        gsap.to(el, { opacity: 1, duration: 0.01, delay: espera });
+        gsap.fromTo(el, { x: de.x }, { x: 0, duration: 0.55, ease: RECORRIDO, ...t });
+        return gsap.fromTo(el, { y: de.y, scale: de.scale }, { y: 0, scale: 1, duration: 0.55, ease: SALIDA, ...t });
+      }
+      // Opacidad corta y que frena: en el cambio no queda un instante sin nada que leer.
+      gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'none', ...t });
+      return gsap.fromTo(el, { x: 0, y: 56, scale: 1 }, { y: 0, duration: 0.45, ease: SALIDA, ...t });
+    },
+    sale: () => gsap.to(el, { opacity: 0, y: 24, duration: 0.16, ease: ESTANDAR, overwrite: true }),
+  });
+  const desdeElMovil = (el, enMovil, desplazado) => () => encima(rectFinal(el, escenario), rectEnEscenario(enMovil, pantalla, pos, ps, desplazado()));
+  const PIEZAS = {
+    hoy: pieza(fugaHoy),
+    fila: pieza(fugaFila, desdeElMovil(fugaFila, fila[0].el, () => (Number(gsap.getProperty(ejercicio, 'y')) || 0) - (plegado ? pliegue : 0))),
+    descanso: pieza(fugaDescanso, desdeElMovil(fugaDescanso, panel, () => 0)),
+    series: pieza(fugaSeries),
+    record: pieza(fugaRecord),
+  };
+  let actual = null, primera = true;
+  function mostrar(nombre) {
+    if (nombre === actual && !primera) return;
+    if (actual && actual !== nombre) PIEZAS[actual].sale();
+    // Entra en cuanto la otra se ha ido: mientras cambian las frases, la pieza ya está.
+    if (nombre) PIEZAS[nombre].entra(actual ? 0.04 : 0, primera);
+    if (primera && nombre !== 'hoy') gsap.set(fugaHoy, { opacity: 0 });
+    actual = nombre;
+    primera = false;
+    // Con el móvil detrás (tableta), se apaga mientras hay una pieza encima.
+    if (!sinMarco && innerWidth < 1024) gsap.to(velo, { opacity: nombre ? 0.62 : 0, duration: 0.35, overwrite: true });
+  }
+
   // ── Lo que es un toque en la app: se aplica al cruzar y se deshace al volver ──
   /** La cabecera con n series hechas (0: recién empezada). */
   function ponerCabecera(n) {
@@ -154,37 +207,51 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   }
   const pulsar = (el) => gsap.fromTo(el, { scale: 1 }, { scale: 0.94, duration: s(140), ease: ESTANDAR, yoyo: true, repeat: 1 });
 
-  // CHECK: el botón se rellena (260 ms) y la cabecera suma.
+  // CHECK: el botón se rellena (260 ms), la fila enseña lo escrito y la cabecera suma.
   function marcar(n, si) {
-    const filas = n === 0 ? [fila[0], copia] : [fila[n]];
-    for (const f of filas) {
+    for (const f of par(n)) {
       f.marca.classList.toggle('toca', !si);
+      f.el.classList.toggle('por-hacer', !si);
       if (si) gsap.fromTo(f.marca.firstElementChild, { scale: 0.4 }, { scale: 1, duration: s(260), ease: ENFATIZADA });
     }
     if (fila[n + 1]) {
-      fila[n + 1].marca.classList.toggle('toca', si);
-      fila[n + 1].marca.classList.toggle('pendiente', !si);
+      for (const f of par(n + 1)) {
+        f.marca.classList.toggle('toca', si);
+        f.marca.classList.toggle('pendiente', !si);
+      }
     }
     ponerCabecera(si ? n + 1 : n);
   }
 
-  // Como la lista de la app al marcar: se desplaza lo justo para que la fila n se vea entera en lo
-  // que asoma del móvil.
-  function verFila(n, dura = s(350)) {
-    // Desde la capa, sumando cada offsetParent (la tarjeta está posicionada), y menos lo plegado
-    // mientras no hay récord.
-    const fondo = dentro(fila[n].el) + fila[n].el.offsetHeight - (plegado ? pliegue : 0);
-    const libre = escenario.offsetHeight - pos.offsetTop, asoma = libre / ps - 12;
-    const limite = Math.min(capaSesion.offsetHeight - 16, asoma - 8);
-    let y = Math.min(0, limite - fondo), k = 1;
-    // Con el récord, el aviso no puede quedar bajo el resumen: se para antes y, si entonces la
-    // fila no cabe por abajo, el móvil encoge lo justo. No sube: encima está el texto del récord.
-    if (!plegado) {
-      const techo = dentro(cabecera) + cabecera.offsetHeight + 4 - dentro(aviso);
-      if (y < techo) { y = techo; k = Math.min(1, libre / (ps * (fondo + y + 4 + 12))); }
+  // Los números de hoy, cifra a cifra, al cruzar su punto (RELLENO, 150 ms cada una).
+  const tecleos = [0, 1, 2].map((n) => {
+    const hasta = [0, 0];
+    const tl = gsap.timeline({ paused: true, onUpdate: () => escribir(n) });
+    [0, 1].forEach((c) => { const t = fila[n].final[c].length; tl.to(hasta, { [c]: t, duration: s(150 * t), ease: 'none' }); });
+    return { hasta, tl };
+  });
+  /** Escribe la serie n hasta donde ha llegado el tecleo; ya marcada a mano, entera. */
+  function escribir(n) {
+    for (const f of par(n)) {
+      [0, 1].forEach((c) => {
+        const t = f.final[c], hasta = n === 0 && marcada ? t.length : Math.round(tecleos[n].hasta[c]);
+        f.valores[c].textContent = t.slice(0, hasta);
+        f.pistas[c].style.visibility = hasta > 0 ? 'hidden' : 'visible';
+      });
     }
-    movilEscala.style.scale = k < 1 ? String(ps * k) : '';
-    movilEscala.style.translate = k < 1 ? `${((414 * ps * (1 - k)) / 2).toFixed(1)}px 0` : '';
+  }
+  const teclear = (n) => tecleos[n].tl.timeScale(1).play();
+  const borrar = (n) => { tecleos[n].tl.pause(0); [0, 1].forEach((c) => { tecleos[n].hasta[c] = 0; }); escribir(n); };
+
+  // Como la lista de la app al marcar: se desplaza lo justo para que la fila n se vea entera en lo
+  // que asoma del móvil. Sin marco no hay móvil que desplazar.
+  function verFila(n, dura = s(350)) {
+    if (sinMarco) return;
+    const fondo = dentro(fila[n].el) + fila[n].el.offsetHeight - (plegado ? pliegue : 0);
+    const asoma = (escenario.offsetHeight - pos.offsetTop) / ps - 12;
+    let y = Math.min(0, Math.min(capaSesion.offsetHeight - 16, asoma - 8) - fondo);
+    // Con el récord, el aviso no puede quedar bajo el resumen.
+    if (!plegado) y = Math.max(y, dentro(cabecera) + cabecera.offsetHeight + 4 - dentro(aviso));
     gsap.to(ejercicio, { y, duration: dura, ease: ESTANDAR, overwrite: 'auto' });
   }
   /** Lo que baja una pieza dentro de la capa de la sesión, sin contar transform. */
@@ -197,23 +264,23 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   // ── La serie 1: la marca quien visita o, si no, el scroll ───────────────
   let marcada = false;
   let aMano = null;      // en qué punto de la escena la marcó quien visita
+  let pasarAl = false;   // marcada a mano: tras ver el check, se pasa al descanso
+  let pasando = null;
   let desde = null;      // cuándo empezó su descanso, en ms: corre en segundos de verdad
   let tictac = 0;
   let checkTl = null;
-  /** Escribe un campo hasta donde ha llegado el tecleo; ya marcada, entero. */
-  function escribir(f, campo) {
-    const t = f.final[campo], n = marcada && (f === copia || f === fila[0]) ? t.length : Math.round(f.tecleo[campo]);
-    f.valores[campo].textContent = t.slice(0, n);
-    f.pistas[campo].style.visibility = n > 0 ? 'hidden' : 'visible';
-  }
-  function marcarPrimera(si, punto = null, trazar = true) {
+  let punto = -1;        // por dónde va la escena (0 a 1)
+  function marcarPrimera(si, en = null, trazar = true) {
     if (marcada === si) return;
     marcada = si;
-    aMano = si ? punto : null;
+    aMano = si ? en : null;
+    pasando?.kill();
+    pasarAl = false;
+    if (si && en !== null) pasando = gsap.delayedCall(0.9, () => { pasarAl = true; dia.actualizar(); });
     marcar(0, si);
-    [0, 1].forEach((c) => { escribir(copia, c); escribir(fila[0], c); });
+    escribir(0);
     boton.setAttribute('aria-pressed', String(si));
-    dicho.textContent = si && punto !== null ? dicho.dataset.dicho : '';
+    dicho.textContent = si && en !== null ? dicho.dataset.dicho : '';
     // El check gigante, de un trazo, y se va.
     checkTl?.kill();
     gsap.set(trazo, { drawSVG: '0%' });
@@ -222,36 +289,32 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
       checkTl = gsap.timeline().to(trazo, { drawSVG: '100%', duration: s(420), ease: SALIDA })
         .to(fugaCheck, { opacity: 0, duration: s(260), ease: ESTANDAR }, s(900));
     }
-    gsap.to(pista, { opacity: si ? 0 : 1, duration: s(150), overwrite: true });
     // El descanso sube desde abajo (momento 26, 450 ms).
     gsap.to(capaDescanso, { y: si ? 0 : 260, duration: s(si ? 450 : 250), ease: si ? ENFATIZADA : ESTANDAR, overwrite: true });
     clearInterval(tictac);
-    desde = si && punto !== null ? performance.now() : null;
+    desde = si && en !== null ? performance.now() : null;
     if (desde) tictac = setInterval(ponerCuenta, 250);
     ponerCuenta();
   }
   boton.addEventListener('click', () => {
-    const p = tl.progress();
-    if (p < FUERA || p >= AUTO) return;
-    marcarPrimera(!marcada, p);
+    if (punto < FILA || punto >= AUTO) return;
+    marcarPrimera(!marcada, punto);
+    ponerPista();
   });
   // Con el tabulador se llega aunque la fila aún no haya salido: la página va a su momento.
   boton.addEventListener('focus', () => {
-    const p = tl.progress();
-    if (p >= FUERA && p < AUTO) return;
-    const [ini, dura] = TRAMOS.sesion;
-    const destino = ((ini + dura * 0.2) / TRAMOS.total) * largo();
+    if (punto >= FILA && punto < AUTO) return;
+    const destino = ((ini + dura * 0.15) / TRAMOS.total) * largo();
     if (dia.lenis) dia.lenis.scrollTo(destino, { immediate: true, force: true }); else scrollTo(0, destino);
   });
+  const ponerPista = () => gsap.to(pista, { opacity: punto >= FILA && punto < AUTO && !marcada ? 1 : 0, duration: s(150), overwrite: true });
 
   // ── La cuenta atrás: la lleva el scroll y, recién marcada a mano, el reloj de verdad ──
-  const descanso = { t: 0 };
-  const DESDE = 37, HASTA = 56, MAS15 = 46;
+  let cuenta = 0;        // de 0 a 1, por el scroll
   let ultimo = '';
   function ponerCuenta() {
-    const p = DESDE + descanso.t * (HASTA - DESDE);
-    const extra = p >= MAS15 ? extraBoton : 0;
-    let quedan = segundos - descanso.t * (segundos + extraBoton) + extra;
+    const extra = cuenta >= MAS15 ? extraBoton : 0;
+    let quedan = segundos - cuenta * (segundos + extraBoton) + extra;
     if (desde !== null) {
       const deVerdad = segundos - (performance.now() - desde) / 1000 + extra;
       // El scroll la ha alcanzado: desde aquí manda él.
@@ -265,10 +328,15 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     quedas.forEach((q) => { q.style.transform = `scaleX(${Math.min(1, quedan / segundos)})`; });
   }
 
+  // El aviso de fin («¡A por la serie 2!») releva al panel.
+  function avisarFin(si) {
+    gsap.to(paneles, { opacity: si ? 0 : 1, y: si ? 40 : 0, duration: s(250), ease: ESTANDAR, overwrite: true });
+    gsap.to(fines, { autoAlpha: si ? 1 : 0, y: si ? 0 : -12, duration: s(250), ease: ESTANDAR, overwrite: true });
+  }
+
   // El récord (momento 25): la fila a oro, el aviso entra con el trofeo y «Tu récord» pasa a «de hoy».
   function marcarRecord(si) {
-    const f = fila.find((x) => x.record);
-    f.el.classList.toggle('serie-record', si);
+    fila[2].el.classList.toggle('serie-record', si);
     tuRecord.textContent = si ? recordFinal : recordInicial;
     plegado = !si;
     const t = si ? { duration: s(350), ease: ENFATIZADA } : { duration: s(250), ease: ESTANDAR };
@@ -276,11 +344,11 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     gsap.to(filasEj, { y: si ? 0 : -pliegue, ...t, overwrite: true });
     // overwrite 'auto': verFila mueve la misma tarjeta con y.
     gsap.to(ejercicio, { '--pliegue': `${si ? 0 : pliegue}px`, ...t, overwrite: 'auto' });
-    if (si) gsap.fromTo(trofeo, { scale: 0.5 }, { scale: 1, duration: s(450), ease: ENFATIZADA });
+    if (si) gsap.fromTo([trofeo, $('[data-pieza="trofeo"]', fugaRecord)], { scale: 0.5 }, { scale: 1, duration: s(450), ease: ENFATIZADA });
   }
 
   // Chispas DOM: salen de la lente, en los minutos, y se apagan (CHISPAS, 700 ms). Una vez, al bajar.
-  const potente = esEscritorio() || ((navigator.hardwareConcurrency || 0) >= 8 && (navigator.deviceMemory || 8) >= 6);
+  const potente = innerWidth >= 1024 || ((navigator.hardwareConcurrency || 0) >= 8 && (navigator.deviceMemory || 8) >= 6);
   function chispear() {
     if (!potente) return;
     const { x, y } = dia.lente.minutos();
@@ -303,103 +371,65 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
 
   // El dorado se abre desde la lente. Se funde la imagen de la capa de la sesión, no la capa:
   // la capa la lleva la línea de tiempo del día.
+  let dorado = false;
   function abrirOro(si) {
     const t = { duration: s(si ? 700 : 250), ease: si ? SALIDA : ESTANDAR, overwrite: true };
     gsap.to(luzOro, { opacity: si ? 1 : 0, scale: si ? 1 : 1.2, ...t });
     gsap.to(luzSesion.firstElementChild, { opacity: si ? 0 : 1, ...t });
   }
+  const oro = (si) => { dorado = si; dia.lente.oro(si); abrirOro(si); };
 
   // Los pasos que son un toque, por el progreso de la escena (0 a 1).
+  const irA = (n) => { dia.irA(minutoDe(n), true); dia.volverA(minutoDe(n)); };
   const PASOS = [
+    { en: 0.14, hacer: () => teclear(0), deshacer: () => borrar(0) },
     { en: AUTO, // Quien pasa de largo de un salto (tecla Fin) no ve un check a destiempo.
       hacer: (p) => { marcarPrimera(true, null, p < AUTO + 0.05); aMano = null; }, deshacer: () => marcarPrimera(false) },
-    { en: MAS15 / 100, hacer: () => pulsar(mas15), deshacer: () => {} },
-    { en: 0.61, hacer: () => verFila(1), deshacer: () => verFila(0) },
-    { en: 0.665, hacer: () => marcar(1, true), deshacer: () => marcar(1, false) },
-    { en: 0.7, hacer: () => verFila(2), deshacer: () => verFila(1) },
+    { en: 0.34, hacer: () => irA(2), deshacer: () => { dia.irA(dia.entreno, true); dia.volverA(dia.entreno); } },
+    { en: CUENTA[0] + (CUENTA[1] - CUENTA[0]) * MAS15, hacer: () => pulsar(mas15), deshacer: () => {} },
+    { en: CUENTA[1], hacer: () => avisarFin(true), deshacer: () => avisarFin(false) },
+    { en: SERIES, hacer: () => { irA(3); gsap.to(capaDescanso, { y: 260, duration: s(250), ease: ESTANDAR, overwrite: true }); },
+      deshacer: () => { irA(2); gsap.to(capaDescanso, { y: 0, duration: s(350), ease: ENFATIZADA, overwrite: true }); } },
+    { en: 0.61, hacer: () => { verFila(1); teclear(1); }, deshacer: () => { verFila(0); borrar(1); } },
+    { en: 0.655, hacer: () => marcar(1, true), deshacer: () => marcar(1, false) },
+    { en: 0.69, hacer: () => { verFila(2); teclear(2); }, deshacer: () => { verFila(1); borrar(2); } },
     { en: RECORD, hacer: () => { marcar(2, true); marcarRecord(true); verFila(2); },
       deshacer: () => { marcarRecord(false); marcar(2, false); verFila(2); } },
-    { en: 0.8, hacer: () => { dia.lente.oro(true); abrirOro(true); chispear(); }, deshacer: () => { dia.lente.oro(false); abrirOro(false); } },
+    { en: 0.76, hacer: () => { oro(true); chispear(); }, deshacer: () => oro(false) },
   ];
   let hechos = 0;
-  function pasos(p) {
+
+  const momento = (p) => {
+    if (p < FILA) return sinMarco ? 'hoy' : null;
+    if (p < DESCANSO) return marcada && aMano !== null && pasarAl ? 'descanso' : 'fila';
+    return p < SERIES ? 'descanso' : p < RECORD ? 'series' : 'record';
+  };
+  dia.alMover.push((t, cerrado) => {
+    punto = (t - ini) / dura;
+    const p = Math.max(0, Math.min(1, punto));
     // Marcada a mano: al subir un poco se deshace, sin esperar al punto en que la marca el scroll.
     if (aMano !== null && p < aMano - 0.012) marcarPrimera(false);
     while (hechos < PASOS.length && PASOS[hechos].en <= p) PASOS[hechos++].hacer(p);
     while (hechos > 0 && PASOS[hechos - 1].en > p) PASOS[--hechos].deshacer();
-    fugaFila.classList.toggle('lista', p >= FUERA && p < AUTO);
-  }
+    cuenta = Math.max(0, Math.min(1, (p - CUENTA[0]) / (CUENTA[1] - CUENTA[0])));
+    ponerCuenta();
+    fugaFila.classList.toggle('lista', !cerrado && punto >= FILA && punto < AUTO);
+    ponerPista();
+    mostrar(cerrado ? null : momento(punto));
+  });
+  // Marcada a mano, la frase del descanso no espera a su punto.
+  dia.adelantar(() => (marcada && aMano !== null && pasarAl && punto < AUTO ? partidas[2] : null));
+  // En el cierre la luz dorada se apaga y el reloj vuelve a su color.
+  dia.alCerrar.push((si) => { if (dorado) { dia.lente.oro(!si); gsap.to(luzOro, { opacity: si ? 0 : 1, duration: s(400), overwrite: 'auto' }); } });
 
-  // ── Geometría: de dónde salen las piezas que se escapan ────────────────
-  const desplazada = Number(gsap.getProperty(ejercicio, 'y')) || 0;
-  const enFila = encima(rectFinal(fugaFila, escenario), rectEnEscenario(fila[0].el, pantalla, pos, ps, desplazada - pliegue));
-  const enPanel = encima(rectFinal(fugaDescanso, escenario), rectEnEscenario(panel, pantalla, pos, ps));
-
-  // ── La línea de tiempo (0 a 100) ────────────────────────────────────────
-  const teclear = (n, campo, en, dura) => {
-    const filas = n === 0 ? [fila[0], copia] : [fila[n]];
-    const prox = { n: 0 };
-    tl.to(prox, { n: fila[n].final[campo].length, duration: dura,
-      onUpdate: () => filas.forEach((f) => { f.tecleo[campo] = prox.n; escribir(f, campo); }) }, en);
-  };
   // Cada frase entra en su punto (data-en del HTML, de 0 a 1); el récord, con el dorado ya puesto.
-  const [ini, dura] = TRAMOS.sesion;
   frases.forEach((li, i) => dia.turnos.push([ini + dura * Math.max(0.002, Number(li.dataset.en)), partidas[i]]));
-  dia.turnos.push([ini + dura * 0.845, textoRecord]);
+  dia.turnos.push([ini + dura * 0.86, textoRecord]);
   dia.enMinuto.push([ini + dura * RECORD, Infinity]);
-  const hora = { min: dia.entreno };
-  const pasaHasta = (n, en, lo) => tl.to(hora, { min: minutoDe(n), duration: lo, onUpdate: () => dia.irA(Math.floor(hora.min + 1e-6), true) }, en);
-
-  // 0–33 · Serie 1: la fila sale del móvil y crece; la pista deja sitio a los números de hoy, cifra
-  // a cifra; se marca (a mano o con el scroll) y vuelve.
-  tl.set(fila[0].el, { visibility: 'hidden' }, 9)
-    .fromTo(fugaFila, { opacity: 1, ...enFila }, { opacity: 1, x: 0, scale: 1, duration: 4, ease: RECORRIDO, immediateRender: false }, 9)
-    // El alto va por delante a la ida y por detrás a la vuelta: así pasa por debajo de la frase.
-    .to(fugaFila, { y: 0, duration: 1.8, ease: RECORRIDO }, 9)
-    .to(velo, { opacity: 0.62, duration: 4 }, 9);
-  teclear(0, 0, 13.5, 2);
-  teclear(0, 1, 16, 2);
-  tl.fromTo(pista, { opacity: 0 }, { opacity: 1, duration: 1, immediateRender: false }, 14);
-  tl.to(fugaFila, { x: enFila.x, scale: enFila.scale, duration: 4, ease: RECORRIDO }, 29)
-    .to(fugaFila, { y: enFila.y, duration: 1.8, ease: RECORRIDO }, 31.2)
-    .to(velo, { opacity: 0, duration: 4 }, 29)
-    .set(fugaFila, { opacity: 0 }, 33)
-    .set(fila[0].el, { visibility: 'visible' }, 33);
-
-  // 33–64 · El descanso: el panel se sale del móvil y crece, la cuenta va con el scroll y a mitad
-  // «+15 s» le devuelve el trozo. Mientras, pasan los minutos.
-  tl.set(panel, { visibility: 'hidden' }, 33.2)
-    .fromTo(fugaDescanso, { opacity: 1, ...enPanel }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 3.6, ease: RECORRIDO, immediateRender: false }, 33.2)
-    .to(velo, { opacity: 0.62, duration: 3.6 }, 33.2)
-    .to(descanso, { t: 1, duration: HASTA - DESDE, onUpdate: ponerCuenta }, DESDE);
-  pasaHasta(2, 38, 18);
-  tl.to(fugaDescanso, { ...enPanel, duration: 3.4, ease: RECORRIDO }, 56.4)
-    .to(velo, { opacity: 0, duration: 3.4 }, 56.4)
-    .set(fugaDescanso, { opacity: 0 }, 59.8)
-    .set(panel, { visibility: 'visible' }, 59.8)
-    // El aviso de fin («¡A por la serie 2!») baja y se va (ESTANDAR).
-    .to(panel, { opacity: 0, y: 40, duration: 1.2, ease: ESTANDAR }, 60)
-    .to(fin, { autoAlpha: 1, y: 0, duration: 1.2, ease: ESTANDAR }, 60)
-    .to(fin, { autoAlpha: 0, y: 20, duration: 1.2, ease: ESTANDAR }, 63);
-
-  // 61–70 · Serie 2, igual que la 1, sin salir del móvil.
-  await ceder();
-  teclear(1, 0, 62.5, 1.5);
-  teclear(1, 1, 64.4, 1.5);
-
-  // 70–100 · 19:05, el récord. La lente pasa a los minutos, el dorado se abre desde ella, la marca
-  // nueva sale enorme y la de antes se tacha con un trazo.
-  pasaHasta(3, 66, 6);
-  teclear(2, 0, 72, 2);
-  teclear(2, 1, 74.4, 1.2);
   const { x, y } = dia.lente.minutos();
   gsap.set(luzOro, { opacity: 0, scale: 1.2, transformOrigin: `${x.toFixed(0)}px ${(y - parseFloat(getComputedStyle(luzOro).top)).toFixed(0)}px` });
-  tl.to({}, { duration: 1 }, 99);
-
-  tl.eventCallback('onUpdate', () => pasos(tl.progress()));
   await ceder();
-  dia.enSesion(tl);
   fugaFila.inert = false;
 
-  return { quitar() { clearInterval(tictac); checkTl?.kill(); entradaRecord.kill(); tl.kill(); movilEscala.style.scale = movilEscala.style.translate = ''; } };
+  return { quitar() { clearInterval(tictac); checkTl?.kill(); pasando?.kill(); entradaRecord.kill(); tecleos.forEach((t) => t.tl.kill()); } };
 }

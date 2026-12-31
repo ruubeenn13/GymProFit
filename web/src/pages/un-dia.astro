@@ -6,7 +6,9 @@
  * planos:
  * · El fondo: los brillos de la pantalla que se enseña (Luz).
  * · El escenario: el reloj gigante con la lente, el móvil con la app en Liquid Glass y las
- *   piezas que se escapan de él (la fila de la serie, el check, el descanso).
+ *   piezas sueltas de la app, a tamaño real: «Hoy toca», la fila de la serie, el descanso, las
+ *   series 2 y 3 y el récord con su fila. Por debajo de 600 px no hay marco de móvil: solo las
+ *   piezas.
  * · El texto: el titular, las frases de cada paso y el récord.
  *
  * Cada escena está en el HTML en su momento: a las 19:00 la sesión recién empezada, y el estado
@@ -18,6 +20,7 @@ import '../estilos/tokens-app.css';
 import '../estilos/un-dia.css';
 import dia from '../datos/dia-ejemplo.json';
 import InicioApp from '../componentes/app/InicioApp.astro';
+import HoyToca from '../componentes/app/HoyToca.astro';
 import PantallaMovil from '../componentes/app/PantallaMovil.astro';
 import CabeceraSesion from '../componentes/app/CabeceraSesion.astro';
 import EjercicioEnVivo from '../componentes/app/EjercicioEnVivo.astro';
@@ -58,12 +61,10 @@ const TRANSICION = ['Comes y lo apuntas.', `A las ${dia.horas.entreno}, a entren
 // hace de verdad. data-en: el punto de la escena (0 a 1) en que pasa a leerse.
 const FRASES = [
   { en: 0, texto: `La sesión de hoy, ya montada: ${dia.hoyToca.rutina}.` },
-  { en: 0.08, texto: 'Lo de la última vez, en gris. Tú escribes lo de hoy.' },
-  { en: 0.275, texto: 'La marcas y empieza el descanso.' },
-  { en: 0.43, texto: `¿Necesitas más? ${s.botones.mas}.` },
-  { en: 0.61, texto: 'Igualar no es récord.' },
-  { en: 0.7, texto: `${dia.horas.record}. La tercera, con ${s3.kg} kg.` },
-  { en: 0.775, texto: 'Récord. Te lo dice al marcarla, no al día siguiente.' },
+  { en: 0.14, texto: 'Lo de la última vez, en gris. Tú escribes lo de hoy.' },
+  { en: 0.24, texto: 'La marcas y empieza el descanso.' },
+  { en: 0.56, texto: `${dia.horas.record}. La tercera, con ${s3.kg} kg.` },
+  { en: 0.74, texto: 'Récord. Te lo dice al marcarla, no al día siguiente.' },
 ];
 ---
 <!doctype html>
@@ -136,14 +137,34 @@ const FRASES = [
     </div></div></div></div>
 
     <div class="fugas">
-      <div class="fuga fuga-fila app" inert>
-        <div class="ej-fuga" aria-hidden="true"><FilaSerie serie={s1} estado="toca" /></div>
-        <button class="fuga-marcar" type="button" aria-pressed="false" aria-label={`Marcar la serie ${s1.numero}: ${s1.kg} kg × ${s1.reps}`}></button>
+      <div class="pose-hoy" inert aria-hidden="true">
+        <div class="fuga fuga-hoy app" data-momento="hoy"><HoyToca hoy={dia.hoyToca} /></div>
+      </div>
+      <div class="fuga fuga-fila app" data-momento="fila" inert>
+        <div class="pieza">
+          <EjercicioEnVivo sesion={s} record={false}>
+            <div class="fila-marcable">
+              <div aria-hidden="true"><FilaSerie serie={s1} estado="toca" /></div>
+              <button class="fuga-marcar" type="button" aria-pressed="false" aria-label={`Marcar la serie ${s1.numero}: ${s1.kg} kg × ${s1.reps}`}></button>
+            </div>
+          </EjercicioEnVivo>
+        </div>
         <p class="fuga-pista" aria-hidden="true">Márcala o sigue bajando</p>
       </div>
       <p class="solo-lector" role="status" data-dicho={`Serie ${s1.numero} marcada. Empieza el descanso: ${s.descansoTexto}.`}></p>
       <svg class="fuga fuga-check" viewBox="0 0 120 100" aria-hidden="true"><path d="M10 54 L42 84 L110 12" /></svg>
-      <div class="fuga fuga-descanso app" aria-hidden="true"><Descanso sesion={s} tras={1} /></div>
+      <div class="fuga fuga-descanso app" data-momento="descanso" aria-hidden="true"><div class="pieza"><Descanso sesion={s} tras={1} fin /></div></div>
+      <div class="fuga fuga-series app" data-momento="series" aria-hidden="true"><div class="pieza">
+        <EjercicioEnVivo sesion={s} record={false}>
+          <FilaSerie serie={s2} estado="toca" />
+          <FilaSerie serie={s3} estado="pendiente" />
+        </EjercicioEnVivo>
+      </div></div>
+      <div class="fuga fuga-record app" data-momento="record" aria-hidden="true"><div class="pieza">
+        <EjercicioEnVivo sesion={s} record>
+          <FilaSerie serie={s3} estado="hecha" />
+        </EjercicioEnVivo>
+      </div></div>
       <div class="chispas" aria-hidden="true"></div>
     </div>
   </div>
@@ -179,15 +200,17 @@ const FRASES = [
     </div>
   </section>
 
-  </div>
-
   <section class="hora cierre" aria-labelledby="h-cierre">
     <h2 id="h-cierre"><span class="solo-lector">{CIERRE[0][0]}</span><span class="tit-letras" aria-hidden="true">{partir(CIERRE)[0].palabras.map((p, k) => (
       <>{k > 0 && ' '}<span class="tit-palabra">{p.map(({ c, i }) => <span class="tit-car" style={`--i: ${i}`}><span>{c}</span></span>)}</span></>
     ))}</span></h2>
     <p><a class="accion hueca" href="/beta"><span class="accion-txt">Entra en la beta</span><span class="accion-llena maciza" aria-hidden="true"><span class="accion-txt">Entra en la beta</span></span></a></p>
+    <p class="firma"><img class="logo" src="/img/logo.svg" alt="" width="34" height="34"><span>GymProFit</span></p>
     <p class="cierre-nota">Prueba de «Un día». La portada de hoy sigue en <a href="/">gymprofit.app</a>.</p>
   </section>
+
+  </div>
+
 </main>
 
 <footer class="pie">

@@ -3,11 +3,10 @@
 //
 // La entrada ya ha corrido en CSS (el reloj rueda hasta las 07:00, la lente lo cruza y se posa
 // en la hora, el titular sube letra a letra). Aquí, una sola línea de tiempo atada al scroll, la
-// maestra, medida en svh: la entrada que se va, el móvil y la sesión, que añade
-// escena-entreno.js. Tocan las mismas piezas, y con una línea de tiempo cada una la inercia del
-// scrub decidía cuál pintaba la última.
-// Lo que se lee (frases, horas, lente, el paso al botón) no va con el scroll: salta de un estado
-// al siguiente al cruzar su punto, y parado en cualquier sitio nada queda a medias.
+// maestra, medida en svh: la entrada que se va, el móvil y la sesión que sube.
+// Lo que se lee y las piezas (frases, horas, lente, «Hoy toca», el cierre) no van con el scroll:
+// saltan de un estado al siguiente al cruzar su punto, y parado en cualquier sitio nada queda a
+// medias.
 // ============================================================
 import { gsap, ScrollTrigger, SplitText, ceder, conectarLenis, cuentakilometros, relevo, letras, ESTANDAR, RECORRIDO } from './motor.js';
 import { crearLente } from './lente.js';
@@ -21,6 +20,8 @@ export async function iniciar({ lenis, estado, TRAMOS, largo, nivel }) {
   const reloj = $('.reloj-dia');
   const ruedas = cuentakilometros(reloj);
   const pos = $('.movil-pos');
+  // Por debajo de 600 px no hay marco de móvil: nada de lo que mueve el móvil hace falta.
+  const sinMarco = innerWidth < 600;
   const horasMovil = document.querySelectorAll('.escenario .pm-hora');
 
   /** La hora del día en todas partes: el reloj gigante y la barra de estado del móvil. */
@@ -55,9 +56,11 @@ export async function iniciar({ lenis, estado, TRAMOS, largo, nivel }) {
   ['.etiqueta', '.entrada-accion', '.entrada-linea', '.titular'].forEach((s, i) => {
     maestra.to($(s), { autoAlpha: 0, y: 14, duration: 12 }, 4 + i * 6);
   });
-  maestra.to(pos, { y: 0, duration: 100, ease: RECORRIDO }, 24)
-    // 2 grados sobre los -2 del CSS: el móvil acaba recto.
-    .to(pos, { rotation: 2, duration: 80, ease: 'sine.inOut' }, 30);
+  if (!sinMarco) {
+    maestra.to(pos, { y: 0, duration: 100, ease: RECORRIDO }, 24)
+      // 2 grados sobre los -2 del CSS: el móvil acaba recto.
+      .to(pos, { rotation: 2, duration: 80, ease: 'sine.inOut' }, 30);
+  }
 
   await ceder();
 
@@ -82,14 +85,34 @@ export async function iniciar({ lenis, estado, TRAMOS, largo, nivel }) {
 
   // Con el reloj ya en las 19:00, «Empezar» se pulsa y la sesión sube desde abajo. Inicio se
   // recorta por el mismo canto y a la vez: ni se pisan los textos ni queda hueco entre las dos.
-  const capaHoy = $('.capa-hoy'), empezar = $('.capa-hoy [data-pieza="empezar"]');
-  let pulsado = false;
-  maestra.fromTo($('.capa-sesion'), { yPercent: 100 }, { yPercent: 0, duration: 18, ease: RECORRIDO }, t0 + 102)
-    .fromTo(capaHoy, { clipPath: 'inset(0% 0% 0% 0% round 40px)' }, { clipPath: 'inset(0% 0% 100% 0% round 40px)', duration: 18, ease: RECORRIDO }, t0 + 102)
-    .set(capaHoy, { visibility: 'hidden' }, t0 + 120);
-  maestra.eventCallback('onUpdate', () => {
+  const capaHoy = $('.capa-hoy'), empezar = $(sinMarco ? '.pose-hoy [data-pieza="empezar"]' : '.capa-hoy [data-pieza="empezar"]');
+  if (!sinMarco) {
+    maestra.fromTo($('.capa-sesion'), { yPercent: 100 }, { yPercent: 0, duration: 18, ease: RECORRIDO }, t0 + 102)
+      .fromTo(capaHoy, { clipPath: 'inset(0% 0% 0% 0% round 40px)' }, { clipPath: 'inset(0% 0% 100% 0% round 40px)', duration: 18, ease: RECORRIDO }, t0 + 102)
+      .set(capaHoy, { visibility: 'hidden' }, t0 + 120);
+  }
+
+  // «Hoy toca» suelto (sin marco): asoma abajo y, cuando el titular ya no está, sube bajo el sitio
+  // de la frase. Dos posturas, disparadas.
+  const pose = $('.pose-hoy');
+  const asoma = sinMarco ? new DOMMatrix(getComputedStyle(pose).transform).f : 0;
+  let postura = null;
+  function posar(t) {
+    if (!sinMarco) return;
+    const nueva = t < 36 ? asoma : 3.6 * parseFloat(getComputedStyle(frase).fontSize);
+    if (nueva === postura) return;
+    if (postura === null) gsap.set(pose, { y: nueva });
+    else gsap.to(pose, { y: nueva, duration: 0.6, ease: RECORRIDO, overwrite: true });
+    postura = nueva;
+  }
+
+  // Lo que añade la sesión: qué hacer en cada punto y qué texto adelantar.
+  const alMover = [];
+  let adelanto = () => null;
+  let pulsado = false, cerrado = false;
+  function actualizar() {
     const t = maestra.time();
-    textos.poner(turnos.findLast(([desde]) => t >= desde)?.[1] ?? null);
+    textos.poner(cerrado ? null : adelanto() ?? turnos.findLast(([desde]) => t >= desde)?.[1] ?? null);
     const minutos = enMinuto.some(([a, b]) => t >= a && t < b) ? 1 : 0;
     if (minutos !== lado) {
       lado = minutos;
@@ -97,41 +120,58 @@ export async function iniciar({ lenis, estado, TRAMOS, largo, nivel }) {
     }
     // La lente cambia de luz a mitad de camino, cuando cruza deprisa.
     reloj.classList.toggle('tarde', t >= t0 + 50);
-    const si = maestra.time() >= t0 + 98;
+    posar(t);
+    alMover.forEach((f) => f(t, cerrado));
+    const si = t >= t0 + 116;
     if (si && !pulsado && empezar) gsap.fromTo(empezar, { scale: 1 }, { scale: 0.94, duration: 0.14, ease: ESTANDAR, yoyo: true, repeat: 1 });
     pulsado = si;
-  });
+  }
+  maestra.eventCallback('onUpdate', actualizar);
 
-  let viaje = null, cierre = null;
+  // ── El cierre: se dispara entero, con la pantalla quieta ────────────────
+  const alCerrar = [];
+  function cerrar(si) {
+    if (si === cerrado) return;
+    cerrado = si;
+    document.documentElement.classList.toggle('cierre-en', si);
+    // Mañana, otra vez: el reloj vuelve a las 07:00 y en escritorio se centra sobre el botón.
+    irA(si ? inicio : mostradaAntes, !si);
+    if (!sinMarco && innerWidth >= 1024) {
+      gsap.to(reloj, { x: si ? (innerWidth - reloj.offsetWidth) / 2 - reloj.offsetLeft : 0, duration: 0.8, ease: RECORRIDO, overwrite: 'auto' });
+    }
+    gsap.to(lente.L, { c: si ? 1 : 0, duration: si ? 1.2 : 0.35, ease: si ? 'power1.inOut' : RECORRIDO, overwrite: 'auto' });
+    alCerrar.forEach((f) => f(si));
+    actualizar();
+  }
+  let mostradaAntes = entreno;
+
+  let viaje = null;
+  // El cierre no va atado a nada: pasado el final del recorrido, se dispara; al volver, se deshace.
+  const mirar = () => cerrar(scrollY > largo() + innerHeight * 0.06);
   return {
-    lente, lenis, irA, entreno, turnos, enMinuto,
-    /** Coloca la línea de tiempo de la sesión (de 0 a 100) en su tramo. */
-    enSesion(sub) { maestra.add(sub, TRAMOS.sesion[0]); sub.timeScale(sub.duration() / TRAMOS.sesion[1]); },
+    lente, lenis, irA, entreno, turnos, enMinuto, alMover, alCerrar, actualizar, sinMarco,
+    adelantar(f) { adelanto = f; },
+    /** La hora a la que hay que volver si se sale del cierre hacia arriba. */
+    volverA(minutos) { mostradaAntes = minutos; },
     /** Engancha todo al scroll, ya en el punto en que está el visitante, y releva a la página a cortes. */
     enMarcha() {
       viaje = ScrollTrigger.create({ animation: maestra, start: 0, end: () => largo(), scrub: 0.6 });
-      const baja = gsap.timeline({ defaults: { ease: 'none' } })
-        .to($('.movil-ventana'), { opacity: 0, duration: 36 }, 8)
-        .to({}, { duration: 56 }, 44);
-      // La lente baja al botón de una vez, cuando el botón ya se ve: a medio camino no se para.
-      const boton = $('.cierre .accion');
-      let volando = false;
-      function volar() {
-        const si = scrollY > largo() && boton.getBoundingClientRect().top < innerHeight * 0.85;
-        if (si === volando) return;
-        volando = si;
-        gsap.to(lente.L, { c: si ? 1 : 0, duration: si ? 0.8 : 0.35, ease: RECORRIDO, overwrite: 'auto' });
-      }
-      cierre = ScrollTrigger.create({ animation: baja, start: () => largo(),
-        // El móvil está apagado un poco antes de que el cierre llene la pantalla.
-        end: () => Math.min(ScrollTrigger.maxScroll(window), largo() + $('.cierre').offsetHeight * 0.94),
-        scrub: 0.3, onUpdate: volar, onRefresh: () => { lente.medir(); volar(); } });
-      for (const st of [viaje, cierre]) { st.getTween()?.progress(1).kill(); st.animation.progress(st.progress); }
-      volar();
+      viaje.getTween()?.progress(1).kill();
+      viaje.animation.progress(viaje.progress);
+      actualizar();
       document.documentElement.classList.add('en-marcha');
+      lente.medir();
+      addEventListener('scroll', mirar, { passive: true });
+      ScrollTrigger.addEventListener('refresh', lente.medir);
+      mirar();
     },
     quitar() {
-      for (const st of [viaje, cierre]) { st?.animation.kill(); st?.kill(); }
+      viaje?.animation.kill();
+      viaje?.kill();
+      removeEventListener('scroll', mirar);
+      ScrollTrigger.removeEventListener('refresh', lente.medir);
+      document.documentElement.classList.remove('cierre-en');
+      gsap.set(reloj, { x: 0 });
       maestra.kill();
       lente.quitar();
     },

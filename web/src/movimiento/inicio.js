@@ -9,8 +9,6 @@
 //   escritorio.js. Espera al load y a que acabe la entrada, que corre en CSS, o al primer
 //   scroll. Si tarda más de 8 s o falla, la página se queda a cortes: las alturas son las
 //   mismas, así que el visitante no se mueve del sitio.
-// · Los titulares que entran al verse.
-//
 // · ?debug=motion carga el panel de medida (depurar.js), también con movimiento reducido;
 //   con &control, además, la página se queda quieta y no se pide nada más (modo de control).
 // · Con prefers-reduced-motion: reduce sale aquí: ni GSAP ni Lenis se descargan.
@@ -31,27 +29,26 @@ if (depurar) import('./depurar.js').then((m) => m.iniciar(estado, control));
 const viaje = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)');
 const LIMITE = 8000;
 // El reparto del recorrido, en svh de scroll: dónde empieza cada tramo y cuánto dura.
-const TRAMOS = { entrada: [0, 60], viaje: [60, 130], sesion: [190, 540], total: 730 };
-const RECORD = 0.77; // en qué punto de la sesión se marca la serie 3
+const TRAMOS = { entrada: [0, 60], viaje: [60, 130], sesion: [190, 400], total: 590 };
+const RECORD = 0.74; // en qué punto de la sesión se marca la serie 3
 
 if (!control && viaje.matches) arrancar();
 
 function arrancar() {
   // ── La página a cortes ──────────────────────────────────────────────────
   const horas = { entrada: $('.entrada').dataset.hora, sesion: $('.entreno').dataset.hora, record: $('.record-escena').dataset.hora };
-  /** Los px de scroll que dura la pista. */
-  const largo = () => $('.cierre').offsetTop - $('.escenario').offsetHeight;
+  /** Los px de scroll que dura el recorrido hasta el cierre (el escenario mide 100 svh). */
+  const largo = () => ($('.escenario').offsetHeight * TRAMOS.total) / 100;
   function situar() {
     const p = (scrollY / largo()) * TRAMOS.total;
     const s = (p - TRAMOS.sesion[0]) / TRAMOS.sesion[1];
-    const tramo = p < 35 ? 'entrada' : s < -0.01 ? 'viaje' : s < RECORD ? 'sesion' : 'record';
-    estado.escena = p > TRAMOS.total + 20 ? 'cierre' : tramo;
+    const tramo = p < 35 ? 'entrada' : s < -0.01 ? 'viaje' : s < RECORD ? 'sesion' : p < TRAMOS.total + 6 ? 'record' : 'cierre';
+    estado.escena = tramo;
     estado.progreso = Math.max(0, Math.min(100, Math.round((p / TRAMOS.total) * 100)));
-    raiz.classList.toggle('cerrando', p > TRAMOS.total + 4);
     if (raiz.classList.contains('en-marcha')) return;
     if (raiz.dataset.tramo !== tramo) {
       raiz.dataset.tramo = tramo;
-      estado.hora = horas[tramo] || horas.sesion;
+      estado.hora = tramo === 'cierre' ? horas.entrada : horas[tramo] || horas.sesion;
       const reloj = $('.reloj-dia');
       reloj.classList.toggle('oro', tramo === 'record');
       [...estado.hora.replace(':', '')].forEach((d, i) => reloj.querySelectorAll(`[data-col="${i}"] .odo-tira`)
@@ -66,15 +63,6 @@ function arrancar() {
   }
   addEventListener('scroll', situar, { passive: true });
   situar();
-
-  // ── Los titulares, cuando se ven ────────────────────────────────────────
-  raiz.classList.add('anima');
-  const vistos = new IntersectionObserver((entradas) => entradas.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('visto');
-    vistos.unobserve(e.target);
-  }), { threshold: 0.6 });
-  document.querySelectorAll('.cierre h2').forEach((h) => vistos.observe(h));
 
   // ── Lo diferido ─────────────────────────────────────────────────────────
   let listo;
@@ -111,7 +99,7 @@ function arrancar() {
     turno++;
     escenas?.quitar();
     escenas = null;
-    raiz.classList.remove('en-marcha');
+    raiz.classList.remove('en-marcha', 'cierre-en');
     raiz.classList.add('asentado');
     if (original) cajas.forEach((c, i) => { c.innerHTML = original[i]; });
     sueltas().forEach((e) => e.removeAttribute('style'));

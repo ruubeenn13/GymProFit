@@ -23,6 +23,13 @@ Sin nombres pasa todas; con nombres, solo esas (sirve para lanzarlas en paralelo
              botón del cierre no sale cortado; el aviso de récord se ve entero; quieta no apila
              todas las frases; el primer fotograma del reloj ya es una hora creíble.
 
+· movil      De 320 a 599 px no hay marco de teléfono: la interfaz va a tamaño real, a todo el
+             ancho, con textos de 12 px o más, y en cada momento la pieza que cuenta.
+· huecos     En ningún punto del recorrido queda libre más de un tercio de pantalla de una pieza.
+· cierre     Se ve que la lente baja del reloj y se convierte en el botón, también en el móvil,
+             y el cierre lleva la firma de la marca.
+· cristal    La lente quieta se distingue como cristal: su filo de arriba contrasta con el fondo.
+
 Falla (código 1) si alguna no se cumple.
 """
 
@@ -36,7 +43,10 @@ from playwright.sync_api import sync_playwright
 
 MOVIL = dict(viewport={"width": 390, "height": 664}, is_mobile=True, has_touch=True, device_scale_factor=2)
 MESA = dict(viewport={"width": 1440, "height": 900})
-TOTAL = 730  # svh de recorrido hasta el cierre (TRAMOS.total, inicio.js)
+# svh de scroll (TRAMOS, inicio.js): la sesión empieza en 190 y dura 400; el cierre, en 590.
+TOTAL = 590
+FIN = 662  # el final del recorrido: la pista (750 svh) menos una pantalla, y el pie
+ESTRECHO = [(320, 568), (360, 640), (390, 664)]
 fallos: list[str] = []
 
 
@@ -71,7 +81,7 @@ SECCION = "document.documentElement.dataset.tramo"
 
 def bajar(nav, url):
     for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
-        for svh in (120, 420, 700):
+        for svh in (120, 420, 560):
             p = nav.new_context(**opciones, reduced_motion="no-preference").new_page()
             # Lo diferido llega 1,2 s tarde: da tiempo a bajar antes.
             p.route("**/_astro/*.js", lambda r: (time.sleep(0.15), r.continue_()))
@@ -99,8 +109,8 @@ def fallo(nav, url):
     p.route("**/_astro/motor*.js", lambda r: r.abort())
     p.goto(url, wait_until="load")
     esperar(p, 400, 1500, "lo diferido falla")
-    ir(p, 700, 300)
-    comprobar(p.evaluate(SECCION) == "record" and p.locator(".record-movil").is_visible(), "sin GSAP, el récord sale con su móvil")
+    ir(p, 560, 300)
+    comprobar(p.evaluate(SECCION) == "record" and p.locator("[data-momento=record]").is_visible(), "sin GSAP, el récord sale con su pieza")
     p.context.close()
     p = nav.new_context(**MOVIL, reduced_motion="no-preference").new_page()
     pendientes = []
@@ -118,10 +128,10 @@ def titulares(nav, url):
     p = abrir(nav, url, MOVIL)
     letra = "() => { const l = document.querySelector('.cierre h2 .tit-car > span').getBoundingClientRect(), m = document.querySelector('.cierre h2 .tit-car').getBoundingClientRect(); return l.top < m.bottom - 8; }"
     comprobar(p.evaluate(letra) is False, "el titular del cierre espera escondido")
-    ir(p, 829, 1500)
+    ir(p, FIN, 2500)
     comprobar(p.evaluate(letra) is True, "el titular del cierre entra al verse")
     frase = "i => { const l = document.querySelectorAll('.frases li')[i].querySelector('.car'), r = l.getBoundingClientRect(), m = l.parentElement.getBoundingClientRect(); return r.top < m.bottom - 4 && r.bottom > m.top + 4; }"
-    for i, svh in ((1, 260), (3, 440), (6, 635)):
+    for i, svh in ((1, 260), (2, 300), (4, 500)):
         ir(p, 200)
         antes = p.evaluate(frase, i)
         ir(p, svh)
@@ -152,7 +162,7 @@ TAPADO = """(raiz) => {
 def reloj(nav, url):
     for ancho, alto in ((1024, 768), (1280, 720), (1440, 900), (1920, 1080), (2560, 1440)):
         p = abrir(nav, url, dict(viewport={"width": ancho, "height": alto}))
-        for svh, hora in ((0, "07:00"), (200, "19:00"), (320, "19:00"), (715, "19:05")):
+        for svh, hora in ((0, "07:00"), (200, "19:00"), (320, "19:00"), (540, "19:05")):
             ir(p, svh, 1000)
             t = p.evaluate(TAPADO, ".reloj-dia")
             comprobar(not t, f"{ancho}×{alto}, {hora} ({svh} svh): nada tapa el reloj {t or ''}")
@@ -198,7 +208,7 @@ def lente(nav, url):
             p = abrir(nav, url + "?debug=motion&nivel=" + nivel, opciones)
             p.add_style_tag(content="[aria-label='Panel de medida']{display:none}")
             comprobar((p.evaluate("document.documentElement.dataset.lente") == "alta") == (nivel == "alta"), f"{nombre}: la lente {nivel} es la que se pide")
-            for svh, donde in ((0, ["dentro", "dentro", "fuera", "fuera", "fuera"]), (715, ["fuera", "fuera", "dentro", "dentro", "fuera"])):
+            for svh, donde in ((0, ["dentro", "dentro", "fuera", "fuera", "fuera"]), (540, ["fuera", "fuera", "dentro", "dentro", "fuera"])):
                 ir(p, svh, 1500)
                 g = p.evaluate(GEOMETRIA)
                 comprobar(g == donde, f"{nombre}, {nivel}, {svh} svh: cifras enteras y dos puntos fuera {g}")
@@ -207,7 +217,7 @@ def lente(nav, url):
                 x, y, w, h = [int(v * e) for v in b]
                 fotos[nivel, svh] = (foto(p)[max(0, y):y + h, max(0, x):x + w].sum(axis=2) > 480)
             p.context.close()
-        for svh in (0, 715):
+        for svh in (0, 540):
             a, b = fotos["base", svh], fotos["alta", svh]
             comun = (a & b).sum() / max(1, (a | b).sum())
             comprobar(comun > 0.85, f"{nombre}, {svh} svh: base y refracción pintan las cifras en el mismo sitio ({comun:.0%} en común)")
@@ -217,27 +227,28 @@ def lente(nav, url):
 LEGIBLES = """() => {
   const fuera = [];
   for (const [quien, s] of [['titular', '.titular'], ['linea', '.entrada-linea'], ['boton', '.entrada-accion'], ['etiqueta', '.etiqueta'], ['transicion', '.frase-transicion'],
-    ...[1,2,3,4,5,6,7].map((n) => ['frase ' + n, `.frases li:nth-child(${n})`]), ['record', '.record-cifra'], ['rotulo', '.record-rotulo'], ['antes', '.record-antes'],
-    ['fila', '.fuga-fila'], ['panel', '.fuga-descanso'], ['pista', '.fuga-pista'], ['movil', '.escenario .movil'], ['cierre', '.cierre h2'], ['beta', '.cierre .accion']]) {
+    ...[1,2,3,4,5].map((n) => ['frase ' + n, `.frases li:nth-child(${n})`]), ['record', '.record-cifra'], ['rotulo', '.record-rotulo'], ['antes', '.record-antes'],
+    ['fila', '.fuga-fila'], ['panel', '.fuga-descanso'], ['series', '.fuga-series'], ['pieza record', '.fuga-record'], ['hoy', '.fuga-hoy'], ['pista', '.fuga-pista'], ['movil', '.escenario .movil'], ['lente', '.cierre-en .reloj-dia .lente'], ['cierre', '.cierre h2'], ['beta', '.cierre .accion']]) {
     const e = document.querySelector(s); if (!e) continue;
     let op = 1; for (let n = e; n; n = n.parentElement) op *= getComputedStyle(n).opacity;
     if (op < .06 || getComputedStyle(e).visibility === 'hidden') continue;
     const cars = [...e.querySelectorAll('.car, .tit-car > span')];
     const cajas = cars.length ? cars.map((c) => { const r = c.getBoundingClientRect(), m = c.parentElement.getBoundingClientRect(); return [Math.max(r.left, m.left), Math.max(r.top + r.height * .14, m.top + r.height * .14), r.right, Math.min(r.bottom - r.height * .14, m.bottom - r.height * .14)]; }).filter((b) => b[3] - b[1] > 3 && b[2] > b[0])
-      : (() => { const r = document.createRange(); r.selectNodeContents(e); const c = ['fila', 'panel', 'pista', 'movil', 'boton', 'beta'].includes(quien) ? [e.getBoundingClientRect()] : [...r.getClientRects()]; return c.filter((b) => b.width > 1).map((b) => [b.left, b.top + b.height * .12, b.right, b.bottom - b.height * .12]); })();
+      : (() => { const r = document.createRange(); r.selectNodeContents(e); const c = ['fila', 'panel', 'series', 'pieza record', 'hoy', 'pista', 'movil', 'lente', 'boton', 'beta'].includes(quien) ? [e.getBoundingClientRect()] : [...r.getClientRects()]; return c.filter((b) => b.width > 1).map((b) => [b.left, b.top + b.height * .12, b.right, b.bottom - b.height * .12]); })();
     const vis = cajas.filter((b) => b[3] > 0 && b[1] < innerHeight); if (vis.length) fuera.push([quien, vis]);
   }
   return fuera;
 }"""
 # La pieza que ha salido del móvil va encima de él a propósito.
-ENCIMA = {frozenset(x) for x in (("fila", "movil"), ("panel", "movil"), ("pista", "movil"), ("fila", "panel"))}
+PIEZAS_SUELTAS = ("fila", "panel", "series", "pieza record", "hoy")
+ENCIMA = {frozenset(("lente", "cierre")), *(frozenset((a, "movil")) for a in (*PIEZAS_SUELTAS, "pista")), *(frozenset((a, b)) for a in PIEZAS_SUELTAS for b in PIEZAS_SUELTAS if a != b)}
 
 
 def textos(nav, url):
     for nombre, opciones in (("móvil", MOVIL), ("móvil 360", {**MOVIL, "viewport": {"width": 360, "height": 640}}), ("escritorio", MESA), ("1024", dict(viewport={"width": 1024, "height": 768}))):
         p = abrir(nav, url, opciones)
         choques, vacios = {}, []
-        for svh in range(0, 832, 4):
+        for svh in range(0, FIN + 1, 4):
             ir(p, svh, 45)
             t = p.evaluate(LEGIBLES)
             if not t:
@@ -255,7 +266,7 @@ def textos(nav, url):
 
 ESTADO = """() => ({ marcada: document.querySelector('.fuga-marcar').getAttribute('aria-pressed') === 'true',
   series: document.querySelector('.capa-sesion [data-cifra=series]').textContent, volumen: document.querySelector('.capa-sesion [data-cifra=volumen]').textContent,
-  panel: document.querySelector('.capa-descanso').getBoundingClientRect().top < innerHeight && +(new DOMMatrix(getComputedStyle(document.querySelector('.capa-descanso')).transform).f) < 30,
+  panel: new DOMMatrix(document.querySelector('.capa-descanso').style.transform || 'none').f < 30,
   record: !!document.querySelector('.capa-sesion .serie-record') })"""
 
 
@@ -271,7 +282,7 @@ def serie(nav, url):
             p.wait_for_timeout(1300)
             comprobar(p.evaluate("getComputedStyle(document.querySelector('.fuga-fila')).opacity") == "1", "teclado: al llegar con el tabulador la fila está fuera")
         else:
-            ir(p, 295, 1100)
+            ir(p, 250, 1100)
         comprobar(p.evaluate(ESTADO)["marcada"] is False, f"{modo}: la serie espera sin marcar")
         b = p.locator(".fuga-marcar").bounding_box()
         comprobar(b["width"] >= 44 and b["height"] >= 44, f"{modo}: el botón mide {b['width']:.0f} × {b['height']:.0f}")
@@ -283,10 +294,11 @@ def serie(nav, url):
         cuenta = p.locator(".escenario .capa-descanso [data-cifra=cuenta]").text_content()
         p.wait_for_timeout(1500)
         comprobar(p.locator(".escenario .capa-descanso [data-cifra=cuenta]").text_content() != cuenta, f"{modo}: el descanso corre solo desde {cuenta}")
+        comprobar(float(p.evaluate("getComputedStyle(document.querySelector('.fuga-descanso')).opacity")) > .9, f"{modo}: tras verla marcada sale el panel del descanso")
         # Al seguir bajando, ni se repite ni salta.
         p.evaluate("""() => { window.__n = 0; new MutationObserver((l) => { window.__n += l.length; }).observe(document.querySelector('.fuga-marcar'), { attributes: true, attributeFilter: ['aria-pressed'] });
           window.__c = []; new MutationObserver(() => window.__c.push(document.querySelector('.escenario .capa-descanso [data-cifra=cuenta]').textContent)).observe(document.querySelector('.escenario .capa-descanso [data-cifra=cuenta]'), { childList: true, characterData: true, subtree: true }); }""")
-        for s in range(300, 480, 6):
+        for s in range(255, 420, 6):
             ir(p, s, 40)
         p.wait_for_timeout(700)
         n, c = p.evaluate("[window.__n, window.__c]")
@@ -295,23 +307,23 @@ def serie(nav, url):
         comprobar(n == 0 and p.evaluate(ESTADO)["series"] == "1", f"{modo}: al bajar no se repite")
         comprobar(len(subidas) <= 1 and all(s <= 15 for s in subidas), f"{modo}: la cuenta solo sube con «+15 s» {subidas}")
         # Al subir se deshace.
-        ir(p, 230, 1200)
+        ir(p, 195, 1200)
         e = p.evaluate(ESTADO)
         comprobar(not e["marcada"] and e["series"] == "0" and e["volumen"] == "0" and not e["panel"], f"{modo}: al subir se deshace ({e})")
         p.context.close()
     p = abrir(nav, url, MOVIL)
-    ir(p, 300, 1100)
+    ir(p, 250, 1100)
     p.locator(".fuga-marcar").tap()
     p.wait_for_timeout(600)
     puesta = p.evaluate(ESTADO)["marcada"]
-    ir(p, 275, 1100)
+    ir(p, 232, 1100)
     comprobar(puesta and not p.evaluate(ESTADO)["marcada"], "marcada a mano y subiendo sin pasar por el punto del scroll, se deshace")
-    ir(p, 360)
+    ir(p, 300)
     comprobar(p.evaluate(ESTADO)["marcada"], "sin tocarla, la marca el scroll")
-    ir(p, 700)
+    ir(p, 560)
     e = p.evaluate(ESTADO)
     comprobar(e["record"] and e["series"] == "3" and e["volumen"] == "2.260", f"en el récord, tres series ({e})")
-    ir(p, 210, 1200)
+    ir(p, 195, 1200)
     e = p.evaluate(ESTADO)
     comprobar(not e["record"] and e["series"] == "0" and not e["marcada"] and p.locator(".escenario .capa-sesion .pm-hora, .escenario .pm-hora").first.text_content() == "19:00", f"al volver arriba, como al principio ({e})")
     ir(p, 0, 1200)
@@ -323,7 +335,7 @@ def serie(nav, url):
     p.add_init_script("{ const n = performance.now.bind(performance); performance.now = () => Math.floor(n() / 100) * 100; }")
     p.goto(url, wait_until="load")
     p.wait_for_selector("html.en-marcha", timeout=9000)
-    ir(p, 295, 1100)
+    ir(p, 250, 1100)
     p.locator(".fuga-marcar").tap()
     p.wait_for_timeout(1700)
     cuenta = p.locator(".escenario .capa-descanso [data-cifra=cuenta]").text_content()
@@ -340,14 +352,14 @@ def beta(nav, url):
         comprobar(radio[0] == radio[1], f"{nombre}: el foco no cambia la forma del botón {radio}")
         p.wait_for_selector("html.en-marcha", timeout=9000)
         malos = []
-        for svh in range(792, 832, 3):
+        for svh in range(TOTAL + 8, FIN + 1, 3):
             ir(p, svh, 60)
             quien = p.evaluate("""() => { const r = document.querySelector('.cierre .accion').getBoundingClientRect(); const y = r.top + r.height / 2; if (y > innerHeight || y < 0) return 'fuera';
               return [.1, .5, .9].every((f) => document.elementFromPoint(r.left + r.width * f, y)?.closest('a')?.getAttribute('href') === '/beta'); }""")
             if quien is False:
                 malos.append(svh)
         comprobar(not malos, f"{nombre}: el botón del cierre se puede pulsar en toda la animación {malos or ''}")
-        ir(p, 829, 1200)
+        ir(p, FIN, 2600)
         lleno = p.evaluate("['.cierre .accion-llena', '.reloj-dia .lente'].map((s) => getComputedStyle(document.querySelector(s)).opacity)")
         comprobar(lleno == ["1", "0"], f"{nombre}: al final la lente es el botón {lleno}")
         chicos = p.evaluate("[...document.querySelectorAll('main a.accion, .cabecera a')].map((e) => [e.className, e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 44 || r.height < 44)).map(([c, r]) => `${c} ${Math.round(r.width)}×${Math.round(r.height)}`)")
@@ -369,9 +381,16 @@ A_MEDIAS = """() => {
     if (visible(t) && Math.abs(p - Math.round(p)) > .02) fuera.push('cifra ' + i);
   });
   const lente = r.querySelector('.lente'), l = lente.getBoundingClientRect(), b = r.getBoundingClientRect();
-  if (scrollY < document.querySelector('.cierre').offsetTop - innerHeight && visible(lente) && Math.abs(Math.abs(l.left + l.width / 2 - b.left - b.width / 2) / em - .7305) > .05) fuera.push('lente a medio camino');
+  if (scrollY < 5.85 * innerHeight && visible(lente) && Math.abs(Math.abs(l.left + l.width / 2 - b.left - b.width / 2) / em - .7305) > .05) fuera.push('lente a medio camino');
   const lleno = document.querySelector('.cierre .accion-llena'), s = getComputedStyle(lleno);
   if (lleno.getBoundingClientRect().top < innerHeight && (s.clipPath !== 'none' || (s.opacity > .02 && s.opacity < .98))) fuera.push('botón a medias');
+  // Las piezas: o no están o están posadas en su sitio.
+  for (const e of document.querySelectorAll('[data-momento]')) {
+    let op = 1; for (let n = e; n; n = n.parentElement) op *= getComputedStyle(n).opacity;
+    if (getComputedStyle(e).visibility === 'hidden' || op < .06) continue;
+    const m = new DOMMatrix(getComputedStyle(e).transform);
+    if (op < .94 || Math.abs(m.e) > 1 || Math.abs(m.f) > 1 || Math.abs(m.a - 1) > .01) fuera.push('pieza ' + e.dataset.momento + ' a medias');
+  }
   return fuera;
 }"""
 
@@ -380,22 +399,23 @@ def reposo(nav, url):
     for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
         p = abrir(nav, url, opciones)
         malos = {}
-        for svh in [*range(0, 832, 10), 764, 776, 788, 806, 812, 816]:
+        for svh in [*range(0, FIN, 10), 592, 596, 600, 604, FIN]:
             ir(p, svh, 1400)
             m = p.evaluate(A_MEDIAS)
             if m:
                 malos[svh] = m
         comprobar(not malos, f"{nombre}: parada en cualquier punto, nada a medias {malos or ''}")
         p.context.close()
-    for ancho, alto in ((390, 664), (360, 640), (768, 1024)):
+    for ancho, alto in ((390, 664), (360, 640), (320, 568), (768, 1024)):
         p = abrir(nav, url, {**MOVIL, "viewport": {"width": ancho, "height": alto}})
-        ir(p, 715, 1800)
-        d = p.evaluate("""() => { const s = document.querySelector('.escenario .capa-sesion'), a = s.querySelector('.ej-aviso-titulo').getBoundingClientRect(),
-          c = s.querySelector('[data-pieza="cabecera"]').getBoundingClientRect(), f = s.querySelector('.serie-record').getBoundingClientRect();
-          const texto = document.querySelector('.record-antes').getBoundingClientRect(), movil = document.querySelector('.escenario .movil').getBoundingClientRect();
-          return { aviso: Math.round(a.top), cabecera: Math.round(c.bottom), fila: Math.round(f.bottom), alto: innerHeight, texto: Math.round(texto.bottom), movil: Math.round(movil.top) }; }""")
-        comprobar(d["texto"] <= d["movil"] + 1, f"{ancho}×{alto}: el móvil no tapa el texto del récord ({d['texto']} / {d['movil']})")
-        comprobar(d["aviso"] >= d["cabecera"] - 1 and d["fila"] <= d["alto"] + 1, f"{ancho}×{alto}: el aviso de récord y su fila se ven enteros {d}")
+        ir(p, 560, 2400)
+        d = p.evaluate("""() => { const z = document.querySelector('[data-momento=record]'), a = z.querySelector('.ej-aviso-titulo').getBoundingClientRect(),
+          f = z.querySelector('.serie').getBoundingClientRect(), caja = z.getBoundingClientRect(), texto = document.querySelector('.record-antes').getBoundingClientRect();
+          return { aviso: Math.round(a.top), fila: Math.round(f.bottom), alto: innerHeight, texto: Math.round(texto.bottom), pieza: Math.round(caja.top),
+            op: +getComputedStyle(z).opacity, textoOp: +getComputedStyle(document.querySelector('.record')).opacity }; }""")
+        comprobar(d["op"] > .9 and d["textoOp"] > .9, f"{ancho}×{alto}: en el récord están la marca y su pieza {d}")
+        comprobar(d["texto"] <= d["pieza"] + 1, f"{ancho}×{alto}: la pieza no tapa el texto del récord ({d['texto']} / {d['pieza']})")
+        comprobar(d["aviso"] >= 0 and d["fila"] <= d["alto"] + 1, f"{ancho}×{alto}: el aviso de récord y su fila se ven enteros {d}")
         p.context.close()
     p = abrir(nav, url, MOVIL, espera=False, reduced_motion="reduce")
     n = p.evaluate("[...document.querySelectorAll('.frases li')].filter((l) => l.getBoundingClientRect().height > 2).length")
@@ -411,7 +431,158 @@ def reposo(nav, url):
     p.context.close()
 
 
-PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo)}
+# Los textos que se ven en la ventana, con su tamaño de verdad (cuerpo × zoom × escala).
+CUERPOS = """() => {
+  const fuera = [], ver = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = ver.nextNode());) {
+    const e = n.parentElement, t = n.data.trim();
+    if (!t || e.closest('script,style,.solo-lector,.odo')) continue;
+    let op = 1; for (let p = e; p; p = p.parentElement) op *= getComputedStyle(p).opacity;
+    const c = getComputedStyle(e); if (c.visibility === 'hidden' || op < .06) continue;
+    const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
+    if (!b.width || b.bottom <= 0 || b.top >= innerHeight) continue;
+    const escala = e.offsetWidth ? e.getBoundingClientRect().width / (e.offsetWidth * (e.currentCSSZoom || 1)) : 1;
+    const px = parseFloat(c.fontSize) * (e.currentCSSZoom || 1) * Math.min(1, escala);
+    if (px < 11.9) fuera.push(`${t.slice(0, 24)} ${px.toFixed(1)} px`);
+  }
+  return fuera;
+}"""
+
+# Qué piezas de la interfaz se ven (opacidad y sitio), y si asoma algún marco de teléfono.
+PIEZAS = """() => {
+  const visto = (e) => { let op = 1; for (let n = e; n; n = n.parentElement) op *= getComputedStyle(n).opacity;
+    const r = e.getBoundingClientRect(); return op > .5 && getComputedStyle(e).visibility !== 'hidden' && r.width > 0 && r.top < innerHeight - 24 && r.bottom > 24; };
+  const marco = [...document.querySelectorAll('.movil')].filter((m) => visto(m) && getComputedStyle(m).paddingTop !== '0px').length;
+  const piezas = [...document.querySelectorAll('[data-momento]')].filter(visto).map((e) => e.dataset.momento);
+  const anchos = [...document.querySelectorAll('[data-momento]')].filter(visto).map((e) => e.getBoundingClientRect().width);
+  return { marco, piezas, ancho: anchos.length ? Math.min(...anchos) : 0, vw: innerWidth };
+}"""
+
+
+def movil(nav, url):
+    momentos = ((0, "hoy"), (170, "hoy"), (240, "fila"), (340, "descanso"), (440, "series"), (500, "record"), (560, "record"))
+    for ancho, alto in ESTRECHO:
+        p = abrir(nav, url, {**MOVIL, "viewport": {"width": ancho, "height": alto}})
+        malos, chicos, marcos = [], set(), []
+        for svh, pieza in momentos:
+            ir(p, svh, 1600)
+            d = p.evaluate(PIEZAS)
+            chicos.update(p.evaluate(CUERPOS))
+            if d["marco"]:
+                marcos.append(svh)
+            if d["piezas"] != [pieza] or d["ancho"] < ancho - 42:
+                malos.append((svh, d["piezas"], round(d["ancho"])))
+        ir(p, FIN, 2600)
+        chicos.update(p.evaluate(CUERPOS))
+        comprobar(not marcos, f"{ancho}×{alto}: sin marco de teléfono {marcos or ''}")
+        comprobar(not malos, f"{ancho}×{alto}: en cada momento su pieza, a todo el ancho {malos or ''}")
+        comprobar(not chicos, f"{ancho}×{alto}: ningún texto por debajo de 12 px {sorted(chicos)[:6] if chicos else ''}")
+        p.context.close()
+
+
+# El mayor rectángulo libre de la ventana, en parte del total: libre es donde no hay texto, pieza,
+# reloj, lente, botón ni marca.
+HUECO = """() => {
+  const PASO = 8, W = Math.ceil(innerWidth / PASO), H = Math.ceil(innerHeight / PASO);
+  const lleno = Array.from({ length: H }, () => new Uint8Array(W));
+  const opaco = (e) => { let op = 1; for (let n = e; n; n = n.parentElement) op *= getComputedStyle(n).opacity; return op > .15 && getComputedStyle(e).visibility !== 'hidden'; };
+  const pintar = (r) => { for (let y = Math.max(0, Math.floor(r.top / PASO)); y < Math.min(H, Math.ceil(r.bottom / PASO)); y++)
+    for (let x = Math.max(0, Math.floor(r.left / PASO)); x < Math.min(W, Math.ceil(r.right / PASO)); x++) lleno[y][x] = 1; };
+  for (const e of document.querySelectorAll('.movil, [data-momento], .cara-llena, .lente, .accion, .marca, .firma, .record-marca'))
+    if (opaco(e)) pintar(e.getBoundingClientRect());
+  const ver = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = ver.nextNode());) {
+    const e = n.parentElement; if (!n.data.trim() || e.closest('script,style,.solo-lector,.odo') || !opaco(e)) continue;
+    const r = document.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) pintar(b);
+  }
+  let mejor = 0; const alto = new Array(W).fill(0);
+  for (let y = 0; y < H; y++) {
+    const pila = [];
+    for (let x = 0; x <= W; x++) {
+      if (x < W) alto[x] = lleno[y][x] ? 0 : alto[x] + 1;
+      const h = x < W ? alto[x] : 0; let desde = x;
+      while (pila.length && pila[pila.length - 1][1] >= h) { const [i, hh] = pila.pop(); mejor = Math.max(mejor, hh * (x - i)); desde = i; }
+      pila.push([desde, h]);
+    }
+  }
+  return mejor / (W * H);
+}"""
+
+
+def huecos(nav, url):
+    for nombre, opciones in (("360×640", {**MOVIL, "viewport": {"width": 360, "height": 640}}), ("móvil", MOVIL), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones)
+        malos, peor = {}, 0.0
+        fin = int(p.evaluate("(document.documentElement.scrollHeight - innerHeight) / innerHeight * 100"))
+        for svh in [*range(0, fin, 12), fin]:
+            # A mitad del cruce (lo disparado aún en marcha) y ya posado.
+            for espera in (250, 1100):
+                ir(p, svh, 0) if espera == 250 else None
+                p.wait_for_timeout(espera)
+                v = p.evaluate(HUECO)
+                peor = max(peor, v)
+                if v > 1 / 3:
+                    malos[svh] = max(round(v, 2), malos.get(svh, 0))
+        comprobar(not malos, f"{nombre}: ningún hueco de más de un tercio (el peor, {peor:.2f}) {malos or ''}")
+        p.context.close()
+
+
+EN_CIERRE = """() => {
+  const l = document.querySelector('.reloj-dia .lente'), b = document.querySelector('.cierre .accion'), r = l.getBoundingClientRect(), q = b.getBoundingClientRect();
+  const op = (e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= getComputedStyle(n).opacity; return getComputedStyle(e).visibility === 'hidden' ? 0 : o; };
+  const firma = document.querySelector('.cierre .firma');
+  return { lente: op(l), y: r.top + r.height / 2, x: r.left + r.width / 2, boton: q.top + q.height / 2, bx: q.left + q.width / 2,
+    lleno: op(document.querySelector('.accion-llena')), borde: op(b) > .05 && getComputedStyle(b).boxShadow !== 'none',
+    firma: firma ? op(firma) : 0, dentro: q.top >= 0 && q.bottom <= innerHeight };
+}"""
+
+
+def cierre(nav, url):
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones)
+        ir(p, TOTAL - 30, 1800)
+        antes = p.evaluate(EN_CIERRE)
+        comprobar(antes["lleno"] < .05 and not antes["borde"], f"{nombre}: antes de que llegue la lente no hay botón {antes['lleno'], antes['borde']}")
+        ir(p, TOTAL + 20, 0)
+        camino = []
+        for _ in range(14):
+            p.wait_for_timeout(90)
+            camino.append(p.evaluate(EN_CIERRE))
+        p.wait_for_timeout(1500)
+        fin = p.evaluate(EN_CIERRE)
+        vistos = [c for c in camino if c["lente"] > .6 and antes["y"] + 60 < c["y"] < c["boton"] - 30]
+        comprobar(len(vistos) >= 2, f"{nombre}: la lente se ve bajando hacia el botón ({len(vistos)} fotos a medio camino)")
+        comprobar(fin["dentro"] and fin["lleno"] > .98 and fin["lente"] < .05, f"{nombre}: acaba siendo el botón {fin['lleno'], fin['lente'], fin['dentro']}")
+        comprobar(abs(fin["x"] - fin["bx"]) < 4 and abs(fin["y"] - fin["boton"]) < 4, f"{nombre}: la lente llega al centro del botón ({fin['x']:.0f},{fin['y']:.0f} / {fin['bx']:.0f},{fin['boton']:.0f})")
+        comprobar(fin["firma"] > .98, f"{nombre}: el cierre lleva la firma de la marca")
+        p.context.close()
+
+
+def cristal(nav, url):
+    def lum(rgb):
+        v = rgb / 255
+        v = np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4)
+        return v @ np.array([.2126, .7152, .0722])
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        for nivel in ("base", "alta"):
+            p = abrir(nav, url + "?debug=motion&nivel=" + nivel, opciones)
+            p.add_style_tag(content="[aria-label='Panel de medida']{display:none}")
+            p.wait_for_timeout(1200)
+            e = opciones.get("device_scale_factor", 1)
+            x, y, w, h = p.evaluate("(() => { const r = document.querySelector('.reloj-dia .lente').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()")
+            img = lum(foto(p).astype(float))
+            # El tramo recto del filo, arriba y abajo: el píxel más claro del canto frente al de fuera.
+            for lado, filas, fuera in (("arriba", (y, y + 3), y - 6), ("abajo", (y + h - 3, y + h), y + h + 6)):
+                col = slice(int((x + w * .4) * e), int((x + w * .6) * e))
+                canto = np.median(img[int(filas[0] * e):int(filas[1] * e) + 1, col].max(axis=0))
+                fondo = np.median(img[int(fuera * e), col])
+                razon = (canto + .05) / (fondo + .05)
+                # 3:1, lo que WCAG 1.4.11 pide a un borde para que se vea.
+                comprobar(razon >= 3, f"{nombre}, {nivel}: el filo de {lado} se distingue del fondo ({razon:.1f}:1)")
+            p.context.close()
+
+
+PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal)}
 
 
 def main() -> int:

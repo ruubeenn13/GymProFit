@@ -128,15 +128,18 @@ public class UnDiaImpactoWebTest {
         assertEquals("se tacha algo más que la marca de antes", antes, tachada.group(1));
         Matcher frases = Pattern.compile("<ol class=\"frases\"[^>]*>(.*?)</ol>", Pattern.DOTALL).matcher(html);
         assertTrue("las frases de la escena van en una lista", frases.find());
-        assertTrue("faltan frases: cada paso de la sesión tiene la suya", cuenta(frases.group(1), "<li") >= 6);
+        assertEquals("cinco frases, una por paso de la sesión", 5, cuenta(frases.group(1), "<li"));
+        String dichas = texto(frases.group(1));
+        assertFalse("«¿Necesitas más? +15 s.» se quitó", dichas.contains("Necesitas más"));
+        assertFalse("«Igualar no es récord.» se quitó", dichas.contains("Igualar no es récord"));
     }
 
     @Test
     public void lasAlturasSonLasDefinitivasYNadaQuedaDeLaPersiana() throws IOException {
         String css = css();
         assertFalse("la persiana se quitó", Pattern.compile("persiana|lama").matcher(css).find());
-        assertTrue("la pista fija su alto en el CSS", Pattern.compile("\\.pista \\{[^}]*grid-template: 830svh").matcher(css).find());
-        assertTrue("las escenas se fijan con sticky", Pattern.compile("\\.escenario, \\.entreno \\{[^}]*position: sticky").matcher(css).find());
+        assertTrue("la pista fija su alto en el CSS", Pattern.compile("\\.pista \\{[^}]*grid-template: 750svh").matcher(css).find());
+        assertTrue("las escenas se fijan con sticky", Pattern.compile("\\.escenario, \\.entreno[^{]*\\{[^}]*position: sticky").matcher(css).find());
         for (Path js : movimiento()) {
             assertFalse(js.getFileName() + " cambia el alto de la página",
                     Pattern.compile("style\\.(height|minHeight|paddingTop|marginTop)|\\b(minHeight|paddingBottom)\\s*:").matcher(leer(js)).find());
@@ -224,7 +227,7 @@ public class UnDiaImpactoWebTest {
             int antes = html.lastIndexOf("<span class=\"solo-lector\">", m.start());
             assertTrue("un texto troceado no tiene su texto entero para el lector delante", antes >= 0 && m.start() - antes < 400);
         }
-        assertTrue("faltan textos troceados (titular, transición, frases y récord): " + n, n >= 10);
+        assertTrue("faltan textos troceados (titular, transición, frases y récord): " + n, n >= 9);
     }
 
     // ── Ayudantes ──────────────────────────────────────────────────────────

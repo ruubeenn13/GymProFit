@@ -1,10 +1,10 @@
 // ============================================================
 // lente.js — la lente que une el día (PLAN-UN-DIA.md §1, «La lente»).
 //
-// El único que escribe la lente: las líneas de tiempo solo dicen por dónde va (p, de la hora a
-// los minutos; c, del reloj al botón del cierre) y aquí se pinta en cada fotograma que cambia.
-// En el cierre se vuelve maciza en cuanto sale del reloj, toma el contorno del botón y, al
-// llegar, el botón se rellena y ella se apaga.
+// El único que escribe la lente: las escenas solo dicen por dónde va (p, de la hora a los
+// minutos; c, del reloj al botón del cierre) y aquí se pinta en cada fotograma que cambia.
+// En el cierre baja del reloj siendo cristal, con las cifras apagándose; pasada la mitad toma
+// el contorno del botón, se vuelve naranja al llegar y el botón la releva.
 // Al moverse se despierta: aumenta más y, donde hay refracción, dobla más el canto. Al pararse
 // se posa en su medida quieta, en la que ninguna cifra se corta; por eso el cambio de la base
 // (la copia del reloj en DOM) a la alta (lente-alta.js, WebGL) no se nota.
@@ -27,46 +27,52 @@ export function crearLente(reloj, ruedas, largo, nivel) {
   const L = { p: 0, c: 0 };
   let g = null, viveza = 0, antes = null, clave = '', alta = null, luz = [0.95, 0.95, 0.95], quitada = false;
 
-  /** Dónde están el reloj y el botón. Las dos cosas suben a la vez en el cierre: la distancia es fija. */
+  /** Dónde están el reloj y el botón, cada uno en su capa: las dos están fijas en el mismo sitio. */
   function medir() {
     const cuerpo = parseFloat(getComputedStyle(reloj).fontSize);
     const col = (i) => reloj.querySelector(`.cara-llena [data-col="${i}"]`).getBoundingClientRect();
-    const b = boton.getBoundingClientRect();
+    const b = boton.getBoundingClientRect(), capa = boton.closest('.cierre').getBoundingClientRect();
     g = {
       cuerpo, y: 0.0495 * cuerpo, lado: (col(3).right - col(1).right + col(2).left - col(0).left) / 4,
-      dx: b.left + b.width / 2 - (reloj.offsetLeft + reloj.offsetWidth / 2),
-      dy: b.top + scrollY + b.height / 2 - (largo() + reloj.offsetTop + reloj.offsetHeight / 2),
+      dx: b.left - capa.left + b.width / 2 - (reloj.offsetLeft + reloj.offsetWidth / 2),
+      dy: b.top - capa.top + b.height / 2 - (reloj.offsetTop + reloj.offsetHeight / 2),
       sx: b.width / lente.offsetWidth, sy: b.height / lente.offsetHeight, alto: lente.offsetHeight,
     };
     clave = '';
   }
 
   const suave = (x) => x * x * (3 - 2 * x);
+  const parte = (v, de, a) => suave(Math.max(0, Math.min(1, (v - de) / (a - de))));
   function pintar() {
-    const viaje = suave(L.c);
-    const x0 = (2 * L.p - 1) * g.lado;
-    // Baja abriéndose hacia fuera y encogiendo pronto: pasa al lado de la marca, no por encima.
-    const x = x0 + (g.dx - x0) * viaje + 0.5 * g.cuerpo * Math.sin(Math.PI * viaje), y = g.y + (g.dy - g.y) * viaje;
+    const c = L.c, x0 = (2 * L.p - 1) * g.lado;
+    // En escritorio el reloj se centra en el cierre: la lente va con él y descuenta lo que se mueve.
+    const x = x0 + (g.dx - Number(gsap.getProperty(reloj, 'x')) - x0) * c, y = g.y + (g.dy - g.y) * c;
     // Cuánto se ha movido desde el fotograma anterior, en cuerpos de reloj.
     const paso = antes ? Math.hypot(x - antes[0], y - antes[1]) / g.cuerpo : 0;
     antes = [x, y];
     viveza += (Math.min(1, paso * 30) - viveza) * (paso * 30 > viveza ? 0.3 : 0.1);
     if (viveza < 0.004) viveza = 0;
-    const nueva = `${x.toFixed(1)} ${y.toFixed(1)} ${viveza.toFixed(3)} ${L.c.toFixed(4)} ${alta ? ruedas.pos.join() + luz : ''}`;
+    const nueva = `${x.toFixed(1)} ${y.toFixed(1)} ${viveza.toFixed(3)} ${c.toFixed(4)} ${alta ? ruedas.pos.join() + luz : ''}`;
     if (nueva === clave) return;
     clave = nueva;
     const k = 1 + DESPIERTA * viveza;
-    const pronto = 1 - (1 - viaje) ** 4, sx = 1 + (g.sx - 1) * pronto, sy = 1 + (g.sy - 1) * pronto;
+    // Hasta pasada la mitad del camino es la misma lente; luego se estira hasta ser el botón.
+    const forma = parte(c, 0.55, 1), sx = 1 + (g.sx - 1) * forma, sy = 1 + (g.sy - 1) * forma;
     lente.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${sx}, ${sy})`;
     // Los extremos, redondos aunque el ancho y el alto escalen distinto.
     const radio = (g.alto * sy) / 2;
-    lente.style.borderRadius = L.c ? `${radio / sx}px / ${radio / sy}px` : '';
-    maciza.style.opacity = suave(Math.min(1, L.c / 0.3));
-    const hecha = L.c > 0.999;
+    lente.style.borderRadius = c ? `${radio / sx}px / ${radio / sy}px` : '';
+    maciza.style.opacity = parte(c, 0.75, 1);
+    const hecha = c > 0.999;
     lente.style.opacity = hecha ? 0 : 1;
     boton.classList.toggle('llegada', hecha);
     copia.style.transform = `translate(-50%, -50%) scale(${k}) translate(${-x}px, ${-y}px)`;
-    if (alta && viaje < 0.6) alta.pintar(x / g.cuerpo, y / g.cuerpo, viveza, ruedas.pos, luz);
+    // En el camino queda el vidrio solo: las cifras se apagan al salir del reloj.
+    const cifras = c ? String(1 - parte(c, 0, 0.3)) : '';
+    copia.style.opacity = c ? cifras : '';
+    const lienzo = lente.querySelector('.lente-alta');
+    if (lienzo) lienzo.style.opacity = cifras;
+    if (alta && c < 0.3) alta.pintar(x / g.cuerpo, y / g.cuerpo, viveza, ruedas.pos, luz);
   }
 
   medir();
