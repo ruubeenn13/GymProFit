@@ -8,6 +8,21 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `b43921a4` | fix(android): con letra grande, «Descanso sin pauta» y las demás filas con un dato al lado ya no encogen su segunda línea: el dato baja debajo (GP-285, lote 5a). |
+| `f86e086b` | fix(android): con letra grande, en inglés y en Android 7, el botón de Notificaciones y las fichas de «Acerca de» ya no parten palabras (GP-285, lote 5a). |
+| `c6b9195b` | fix(android): con letra 2,0 en un móvil de 320 dp, Perfil, «Tus datos», Notificaciones, Acerca de, el alta y el cambio de contraseña ya no parten palabras ni cortan botones, y el error del código del correo se ve con el teclado abierto (GP-285, lote 5a). |
+| `18359862` | fix(android): con letra grande, el campo ya no sale por arriba de la pantalla al abrirse el teclado (GP-285, lote 5a). |
+| `985b6de3` | fix(android): peso, altura, edad y actividad van en una fila en el Perfil de un móvil estrecho (GP-285, lote 5a). |
+| `12d07c0c` | fix(android): con el teclado abierto, el error de un campo queda a la vista (GP-285, lote 5a). |
+| `cc9e3d3d` | fix(android): las pestañas de la barra ya no se cortan a 320 dp (GP-295). |
+| `3122768c` | feat(android): la bienvenida, Entrar, recuperar contraseña y «Guarda tu plan» en Liquid Glass (GP-285, lote 5a). |
+| `bd3c44f4` | feat(android): el alta en Liquid Glass (GP-285, lote 5a). |
+| `82502350` | feat(android): eliminar la cuenta y cambiar o verificar el correo y la contraseña en Liquid Glass (GP-285, lote 5a). |
+| `15619cdd` | feat(android): Acerca de y las licencias en Liquid Glass (GP-285, lote 5a). |
+| `a4825252` | feat(android): Avisos y Notificaciones en Liquid Glass (GP-285, lote 5a). |
+| `39fb5fe1` | feat(android): «Tus datos» en Liquid Glass (GP-285, lote 5a). |
+| `1816c52e` | feat(android): Perfil en Liquid Glass; con letra grande sus filas se apilan y el correo ya no aplasta su título (GP-285, lote 5a; GP-058). |
+| `74bae09d` | feat(android): base de cristal de las pantallas de cuenta y alta; los diálogos de tema e idioma pasan a hojas (GP-285, lote 5a). |
 | `9a10d0cb` | fix(web): la política de privacidad suma Google (ML Kit), por los datos de diagnóstico del lector de códigos de barras, y Google (Gmail), el buzón al que llegan los correos a las direcciones de gymprofit.app. |
 | `a35b06b3` | fix(web): la política de privacidad nombra los proveedores actuales: TiDB Cloud en lugar de Aiven para la base, Sentry para los informes de fallo de la API y el texto de cada aviso en la fila de Firebase; `ProveedoresPrivacidadWebTest` fija la lista. |
 | `04deac3a` | build(api): Tomcat 10.1.63, Netty 4.1.142, HttpClient 5.6.6, HttpCore 5.4.4 y Jackson 2.21.10 (GP-322). |
