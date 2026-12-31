@@ -8,6 +8,19 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `1a47ae54` | refactor(web): en «Un día», el botón de la cabecera mira una clase en lugar de un `:has()` sobre toda la página (GP-323). |
+| `21993d09` | fix(web): en «Un día», el botón de la beta de la cabecera aguanta hasta que llega el del cierre (GP-323). |
+| `c0c3a703` | fix(web): en «Un día» a 320 px, el peso y las repeticiones vuelven a caber en sus campos (GP-323). |
+| `91ea984d` | fix(web): en «Un día», lo que bloqueaba según el jurado: la marca del récord ya no se queda puesta tras un salto, la entrada se va de una vez, la cabecera enseña el botón de la beta, los botones de muestra no van en naranja, el descanso cabe a 320 px y la entradilla dice que la app es gratis (GP-323). |
+| `c187fc54` | fix(web): en «Un día», las tres series alinean sus columnas (GP-323). |
+| `b54ba9d3` | fix(web): girar el móvil ya no devuelve «Un día» al principio (GP-323). |
+| `d36b1f20` | fix(web): en «Un día», la marca del récord se apaga al entrar el cierre y ya no se lee bajo el titular (GP-323). |
+| `1460c997` | fix(web): en «Un día», la marca de antes del récord espera a que la nueva acabe de entrar (GP-323). |
+| `0713ae30` | fix(web): las tarjetas sueltas de «Un día» son opacas: en tableta se leía el móvil a través y en la página quieta un texto bajaba de AA (GP-323). |
+| `153c2ad0` | perf(web): «Un día» responde antes al toque mientras carga: con CPU ×4, mediana de 18 pasadas de unos 240 a 156 ms y bloqueo de 620 a 400 ms (GP-323). |
+| `dd80542e` | build(web): el zip de Cloudflare sale de `scripts/zip-web.py`, que deja fuera `/un-dia`; `web/README.md` explica el despliegue y el arreglo urgente desde `main` (GP-323). |
+| `e9040d47` | feat(web): las legales, la beta y la 404 en Astro llevan los brillos de la app, quietos, en lugar de la persiana (GP-323). Sin publicar en la web. |
+| `3c7c2754` | feat(web): «Un día» sin marco de teléfono en móvil, con menos frases, la lente quieta legible como cristal y un cierre en el que la lente acaba siendo el botón (GP-323). |
 | `ebee37f3` | fix(web): las páginas de la beta en Astro enlazan @gymprofitapp, como las publicadas (GP-323). |
 | `8945e6c2` | fix(web): los enlaces y menciones a redes de `/beta` y `/beta/dentro` van a @gymprofitapp; antes mandaban a una cuenta ajena. `RedesWebTest` lo vigila. Hace falta subir el zip de la web. |
 | `d25af9b1` | perf(web): la refracción de «Un día» ya no para el hilo principal al compilar; Lighthouse móvil en frío, de 89 (TBT 435 ms) a 99 (TBT 93 ms) (GP-323). |
