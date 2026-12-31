@@ -192,7 +192,7 @@ las mismas piezas de la app (`componentes/app/`), a tamaño de página.
 | 310–414, descanso | el panel suelto y su cuenta | la barra se vacía; 19:03 | cuenta atada al scroll; «+15 s» a mitad |
 | 414–486, series 2 y 3 | las dos filas | los minutos llegan a 19:05 | escribir, 150 ms por cifra |
 | 486–590, récord | la lente, que pasa a los minutos, y la fila de la serie 3 | el dorado se abre desde ella; aviso y fila de oro; la marca nueva entra y la de antes se tacha | dorado 700 ms; marca y tachado 850 ms |
-| pasado 596, cierre | la lente, que baja del reloj y se convierte en el botón | el escenario se apaga, el reloj vuelve a las 07:00; titular, botón y firma | lente 1,2 s: vidrio hasta la mitad del camino, luego toma la forma del botón y se vuelve naranja; al llegar, el botón de verdad la releva |
+| pasado 596, cierre | la lente, que baja del reloj y se convierte en el botón | el escenario se apaga, el reloj vuelve a las 07:00; titular, botón y firma | lente 0,8 s: vidrio hasta la mitad del camino, luego toma la forma del botón y se vuelve naranja; al llegar, el botón de verdad la releva. Las letras del titular esperan 600 ms: la lente no las cruza. Al entrar el pie, el reloj se apaga antes de meterse bajo la cabecera |
 
 **La serie 1.** El ✓ de la fila suelta es un `<button>` de 48 px o más. Entre que la fila está fuera y el
 24 % de la sesión, quien visita puede marcarla con el dedo, el ratón o el teclado: se marca, sube la

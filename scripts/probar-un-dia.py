@@ -29,6 +29,8 @@ Sin nombres pasa todas; con nombres, solo esas (sirve para lanzarlas en paralelo
 · cierre     Se ve que la lente baja del reloj y se convierte en el botón, también en el móvil,
              y el cierre lleva la firma de la marca.
 · cristal    La lente quieta se distingue como cristal: su filo de arriba contrasta con el fondo.
+· cruce      La lente no pasa por encima del titular del cierre con las letras ya a la vista.
+· alfinal    Al final del todo, el reloj no queda cortado bajo la cabecera.
 
 Falla (código 1) si alguna no se cumple.
 """
@@ -336,7 +338,7 @@ def serie(nav, url):
         # Al subir se deshace.
         ir(p, 195, 1200)
         e = p.evaluate(ESTADO)
-        comprobar(not e["marcada"] and e["series"] == "0" and e["volumen"] == "0" and not e["panel"], f"{modo}: al subir se deshace ({e})")
+        comprobar(not e["marcada"] and e["series"] == "0" and e["volumen"] == "0" and not e["panel"], f"{modo}: fuera de la sesión, como al principio ({e})")
         p.context.close()
     p = abrir(nav, url, MOVIL)
     ir(p, 250, 1100)
@@ -363,6 +365,8 @@ def serie(nav, url):
     p.goto(url, wait_until="load")
     p.wait_for_selector("html.en-marcha", timeout=9000)
     ir(p, 250, 1100)
+    ir(p, 232, 1100)
+    comprobar(not p.evaluate(ESTADO)["marcada"], "la que marcó el scroll sí se deshace al subir")
     p.locator(".fuga-marcar").tap()
     p.wait_for_timeout(1700)
     cuenta = p.locator(".escenario .capa-descanso [data-cifra=cuenta]").text_content()
@@ -598,6 +602,77 @@ def cierre(nav, url):
         vistos = [c for c in camino if c["lente"] > .6 and antes["y"] + 60 < c["y"] < c["boton"] - 30]
         comprobar(len(vistos) >= 2, f"{nombre}: la lente se ve bajando hacia el botón ({len(vistos)} fotos a medio camino)")
         comprobar(fin["dentro"] and fin["lleno"] > .98 and fin["lente"] < .05, f"{nombre}: acaba siendo el botón {fin['lleno'], fin['lente'], fin['dentro']}")
+# Fotograma a fotograma al entrar en el cierre: la lente encima de letras del titular que ya asoman.
+LENTE_SOBRE_TITULAR = """() => new Promise((fin) => {
+  const lente = document.querySelector('.reloj-dia .lente'), inicio = performance.now();
+  const op = (e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= getComputedStyle(n).opacity; return getComputedStyle(e).visibility === 'hidden' ? 0 : o; };
+  let cuadros = 0, vistos = 0;
+  (function mirar(t) {
+    const l = lente.getBoundingClientRect(), hay = op(lente) > .15;
+    const pisa = [...document.querySelectorAll('.cierre h2 .tit-car > span')].some((c) => {
+      if (op(c) < .25) return false;
+      const r = c.getBoundingClientRect(), m = c.parentElement.getBoundingClientRect();
+      const a = Math.max(r.top, m.top), b = Math.min(r.bottom, m.bottom);
+      // Menos de un cuarto de la letra fuera de la máscara es la punta de una tilde: no se lee.
+      if (b - a < r.height * .3) return false;
+      vistos++;
+      return hay && Math.min(l.right, r.right) - Math.max(l.left, r.left) > 2 && Math.min(l.bottom, b) - Math.max(l.top, a) > 4;
+    });
+    cuadros += pisa;
+    t - inicio < 2200 ? requestAnimationFrame(mirar) : fin({ cuadros, vistos: vistos > 0 });
+  })(inicio);
+})"""
+
+
+def cruce(nav, url):
+    """La lente baja al botón sin pasar por encima del titular del cierre ya legible."""
+    for nombre, opciones in (("móvil", MOVIL), ("360×640", {**MOVIL, "viewport": {"width": 360, "height": 640}}),
+                             ("768×1024", {**MOVIL, "viewport": {"width": 768, "height": 1024}}), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones)
+        for vuelta in (1, 2):
+            ir(p, TOTAL - 30, 1800)
+            p.evaluate("y => scrollTo({ top: y * innerHeight / 100, behavior: 'instant' })", TOTAL + 20)
+            d = p.evaluate(LENTE_SOBRE_TITULAR)
+            comprobar(d["vistos"] and d["cuadros"] == 0, f"{nombre}, vez {vuelta}: la lente no cruza el titular ya visible ({d['cuadros']} fotogramas)")
+        p.context.close()
+
+
+# Las cifras del reloj del escenario: tapadas por la cabecera, enteras o fuera.
+RELOJ_ARRIBA = """() => {
+  const r = document.querySelector('.reloj-dia'), em = parseFloat(getComputedStyle(r).fontSize);
+  let o = 1; for (let n = r; n; n = n.parentElement) o *= getComputedStyle(n).opacity;
+  if (getComputedStyle(r).visibility === 'hidden') o = 0;
+  const tinta = r.querySelector('.cara-llena [data-col="0"]').getBoundingClientRect().top + .187 * em;
+  return { op: o, tinta: Math.round(tinta), cabecera: Math.round(document.querySelector('.cabecera').getBoundingClientRect().bottom) };
+}"""
+
+
+def alfinal(nav, url):
+    """Al final del todo, el «07:00» no queda cortado bajo la cabecera: entero o fuera."""
+    casos = (("móvil", MOVIL), ("360×640", {**MOVIL, "viewport": {"width": 360, "height": 640}}), ("320×568", {**MOVIL, "viewport": {"width": 320, "height": 568}}),
+             ("768×1024", {**MOVIL, "viewport": {"width": 768, "height": 1024}}), ("escritorio", MESA), ("móvil sin GSAP", MOVIL))
+    for nombre, opciones in casos:
+        if "GSAP" in nombre:
+            p = nav.new_context(**opciones, reduced_motion="no-preference").new_page()
+            p.route("**/_astro/motor*.js", lambda r: r.abort())
+            p.goto(url, wait_until="load")
+        else:
+            p = abrir(nav, url, opciones)
+        ir(p, TOTAL + 56, 1800)
+        d = p.evaluate(RELOJ_ARRIBA)
+        comprobar(d["op"] > .9 and d["tinta"] >= d["cabecera"], f"{nombre}: en el cierre el reloj está entero {d}")
+        malos = []
+        for svh in range(TOTAL + 60, FIN + 9, 3):
+            ir(p, svh, 350)
+            d = p.evaluate(RELOJ_ARRIBA)
+            if d["op"] > .05 and d["tinta"] < d["cabecera"]:
+                malos.append((svh, d["tinta"]))
+        comprobar(not malos, f"{nombre}: hasta el final, el reloj no queda cortado bajo la cabecera {malos[:4] if malos else ''}")
+        ir(p, TOTAL + 56, 900)
+        comprobar(p.evaluate(RELOJ_ARRIBA)["op"] > .9, f"{nombre}: al volver del pie, el reloj vuelve")
+        p.context.close()
+
+
         comprobar(abs(fin["x"] - fin["bx"]) < 4 and abs(fin["y"] - fin["boton"]) < 4, f"{nombre}: la lente llega al centro del botón ({fin['x']:.0f},{fin['y']:.0f} / {fin['bx']:.0f},{fin['boton']:.0f})")
         comprobar(fin["firma"] > .98, f"{nombre}: el cierre lleva la firma de la marca")
         ir(p, TOTAL - 30, 1800)
@@ -811,7 +886,7 @@ def final(nav, url):
     p.context.close()
 
 
-PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes, ocultos, fondos, salto, estrecho, entrada, apuntarse, frase, final)}
+PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes, ocultos, fondos, salto, estrecho, entrada, apuntarse, frase, final, cruce, alfinal)}
 
 
 def main() -> int:

@@ -45,6 +45,8 @@ function arrancar() {
     const tramo = p < 35 ? 'entrada' : s < -0.01 ? 'viaje' : s < RECORD ? 'sesion' : p < TRAMOS.total + 6 ? 'record' : 'cierre';
     estado.escena = tramo;
     estado.progreso = Math.max(0, Math.min(100, Math.round((p / TRAMOS.total) * 100)));
+    // Pasado el final de la pista, las capas fijas se sueltan y suben (un-dia.css, .pie-dentro).
+    raiz.classList.toggle('pie-dentro', scrollY > $('.pista').offsetHeight - $('.escenario').offsetHeight + 4);
     if (raiz.classList.contains('en-marcha')) return;
     if (raiz.dataset.tramo !== tramo) {
       raiz.dataset.tramo = tramo;

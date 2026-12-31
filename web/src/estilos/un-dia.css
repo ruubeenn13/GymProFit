@@ -498,13 +498,17 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     /* 135 %: la tilde de la Ñ sobresale por arriba y con menos asoma bajo la máscara. */
     .cierre h2 .tit-car > span { transform: translateY(135%); }
     &.cierre-en .cierre h2 { opacity: 1; }
-    &.cierre-en .cierre h2 .tit-car > span { transform: none; transition: transform 560ms var(--salida); transition-delay: calc(var(--i) * 14ms); }
+    /* Las letras esperan a que la lente, que baja al botón (0,8 s), haya dejado libre el titular. */
+    &.cierre-en .cierre h2 .tit-car > span { transform: none; transition: transform 560ms var(--salida); transition-delay: calc(600ms + var(--i) * 14ms); }
     &.cierre-en .cierre a { pointer-events: auto; }
     &.cierre-en .cierre :is(.firma, .cierre-nota) { opacity: 1; transition: opacity 250ms var(--salida) 100ms; }
     &.cierre-en .cierre > p:has(.accion) { opacity: 1; transition: none; }
     .cierre .accion { opacity: 0; }
     .cierre .accion.llegada { opacity: 1; }
     &.en-marcha .reloj-dia .lente { transition: opacity 250ms var(--salida); }
+    /* Al entrar el pie, las capas fijas suben con él: el reloj se va antes de meterse bajo la cabecera. */
+    .escenario > .reloj-dia { transition: opacity 120ms var(--salida); }
+    &.pie-dentro .escenario > .reloj-dia { opacity: 0; }
     /* El escenario se apaga: quedan el reloj, ya solo, y lo del cierre. */
     .movil-ventana, .fugas, .record-movil { transition: opacity 300ms var(--salida); }
     /* El texto del récord también: el titular del cierre sube por su sitio. */
