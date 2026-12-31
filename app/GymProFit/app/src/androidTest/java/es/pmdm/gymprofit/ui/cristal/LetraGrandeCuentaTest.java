@@ -270,6 +270,30 @@ public class LetraGrandeCuentaTest {
         });
     }
 
+    // Con la fila ya apilada, una pasada sin límite de ancho (la que hace su padre antes de
+    // repartir) deja la segunda línea en su letra mínima; la siguiente no puede decidir con esa
+    // letra que ya cabe al lado del valor.
+    @Test
+    public void una_letra_ya_encogida_no_impide_que_el_valor_baje() {
+        enElHilo(() -> {
+            Context c = grande();
+            View fila = inflar(c, R.layout.view_fila_ajuste);
+            texto(fila, R.id.tvTitulo, "Descanso sin pauta");
+            texto(fila, R.id.tvSub, "En el entrenamiento libre y los ejercicios añadidos");
+            texto(fila, R.id.tvValor, "90 s");
+            TextView sub = fila.findViewById(R.id.tvSub);
+            View grupo = (View) sub.getParent().getParent();
+            medir(fila, dp(c, 280), 0);
+            int libre = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            grupo.measure(libre, libre);
+            grupo.requestLayout();
+            medir(fila, dp(c, 280), 0);
+            sinPartir(sub);
+            assertTrue("el valor sigue al lado del texto",
+                    arriba(fila.findViewById(R.id.tvValor), fila) >= arriba(sub, fila) + sub.getHeight());
+        });
+    }
+
     @Test
     public void los_botones_largos_salen_enteros() {
         enElHilo(() -> {
