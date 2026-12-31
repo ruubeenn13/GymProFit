@@ -66,6 +66,7 @@ export function crearLente(reloj, ruedas, largo, nivel) {
     const hecha = c > 0.999;
     lente.style.opacity = hecha ? 0 : 1;
     boton.classList.toggle('llegada', hecha);
+    document.documentElement.classList.toggle('lente-llegada', hecha);
     copia.style.transform = `translate(-50%, -50%) scale(${k}) translate(${-x}px, ${-y}px)`;
     // En el camino queda el vidrio solo: las cifras se apagan al salir del reloj.
     const cifras = c ? String(1 - parte(c, 0, 0.3)) : '';
@@ -112,6 +113,7 @@ export function crearLente(reloj, ruedas, largo, nivel) {
       gsap.ticker.remove(pintar);
       alta?.quitar();
       boton.classList.remove('llegada');
+      document.documentElement.classList.remove('lente-llegada');
       delete document.documentElement.dataset.lente;
     },
   };
