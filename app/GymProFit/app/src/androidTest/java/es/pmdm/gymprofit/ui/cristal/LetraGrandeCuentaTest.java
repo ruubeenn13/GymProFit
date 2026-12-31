@@ -358,6 +358,28 @@ public class LetraGrandeCuentaTest {
         });
     }
 
+    // «adjustResize» solo, en Android 8 o menos, abre el teclado al entrar y tapa media pantalla.
+    @Test
+    public void al_entrar_en_un_formulario_no_sale_el_teclado() throws Exception {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Class<?>[] pantallas = {
+                es.pmdm.gymprofit.ui.activities.TusDatosActivity.class,
+                es.pmdm.gymprofit.ui.activities.LoginActivity.class,
+                es.pmdm.gymprofit.ui.activities.EliminarCuentaActivity.class,
+                es.pmdm.gymprofit.ui.activities.CambiarCorreoActivity.class,
+                es.pmdm.gymprofit.ui.activities.CambiarPasswordActivity.class };
+        for (Class<?> pantalla : pantallas) {
+            int modo = app.getPackageManager().getActivityInfo(
+                    new android.content.ComponentName(app, pantalla), 0).softInputMode;
+            assertEquals(pantalla.getSimpleName() + " abre el teclado al entrar",
+                    android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN,
+                    modo & android.view.WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE);
+            assertEquals(pantalla.getSimpleName() + " no se encoge con el teclado",
+                    android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+                    modo & android.view.WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST);
+        }
+    }
+
     // Lo que baja una vista respecto a un grupo que la contiene.
     private static int arriba(View v, View grupo) {
         int y = 0;
