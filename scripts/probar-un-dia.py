@@ -244,6 +244,26 @@ PIEZAS_SUELTAS = ("fila", "panel", "series", "pieza record", "hoy")
 ENCIMA = {frozenset(("lente", "cierre")), *(frozenset((a, "movil")) for a in (*PIEZAS_SUELTAS, "pista")), *(frozenset((a, b)) for a in PIEZAS_SUELTAS for b in PIEZAS_SUELTAS if a != b)}
 
 
+# Fotograma a fotograma mientras entra el récord: lo que asoma de cada letra frente a «antes».
+ENTRADA_RECORD = """() => new Promise((fin) => {
+  const antes = document.querySelector('.record-antes'), inicio = performance.now();
+  let peor = 0;
+  (function mirar(t) {
+    let op = 1; for (let n = antes; n; n = n.parentElement) op *= getComputedStyle(n).opacity;
+    if (op >= .06) {
+      const rango = document.createRange(); rango.selectNodeContents(antes);
+      for (const a of rango.getClientRects()) for (const c of document.querySelectorAll('.record-cifra .car')) {
+        const r = c.getBoundingClientRect(), m = c.parentElement.getBoundingClientRect();
+        const arriba = Math.max(r.top, m.top) + r.height * .14, abajo = Math.min(r.bottom, m.bottom) - r.height * .14;
+        const alto = Math.min(abajo, a.bottom - a.height * .12) - Math.max(arriba, a.top + a.height * .12);
+        if (abajo - arriba > 3 && Math.min(r.right, a.right) - Math.max(r.left, a.left) > 2) peor = Math.max(peor, alto);
+      }
+    }
+    t - inicio < 1600 ? requestAnimationFrame(mirar) : fin(Math.round(peor));
+  })(inicio);
+})"""
+
+
 def textos(nav, url):
     for nombre, opciones in (("móvil", MOVIL), ("móvil 360", {**MOVIL, "viewport": {"width": 360, "height": 640}}), ("escritorio", MESA), ("1024", dict(viewport={"width": 1024, "height": 768}))):
         p = abrir(nav, url, opciones)
@@ -261,6 +281,10 @@ def textos(nav, url):
                         choques.setdefault(f"{a} y {b}", []).append(svh)
         comprobar(not choques, f"{nombre}: ningún texto pisa a otro {choques or ''}")
         comprobar(not vacios, f"{nombre}: siempre hay algo en pantalla {vacios or ''}")
+        ir(p, 440, 900)
+        p.evaluate("scrollTo({ top: 576 * innerHeight / 100, behavior: 'instant' })")
+        pisado = p.evaluate(ENTRADA_RECORD)
+        comprobar(pisado <= 2, f"{nombre}: al entrar el récord, la cifra no pasa por encima de la marca de antes ({pisado} px)")
         p.context.close()
 
 

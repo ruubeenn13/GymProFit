@@ -147,8 +147,9 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const entradaRecord = gsap.timeline({ paused: true })
     .to(recordRotulo, { opacity: 1, duration: 0.2 }, 0)
     .to(marcaPartida.chars, { yPercent: 0, duration: 0.45, stagger: { amount: 0.2 }, ease: SALIDA }, 0)
-    .to(recordAntes, { opacity: 1, duration: 0.2 }, 0.25)
-    .to(tachon, { drawSVG: '100%', duration: 0.45, ease: SALIDA }, 0.4);
+    // La de antes espera a que las últimas letras de la marca hayan subido: si no, la cruzan.
+    .to(recordAntes, { opacity: 1, duration: 0.2 }, 0.4)
+    .to(tachon, { drawSVG: '100%', duration: 0.45, ease: SALIDA }, 0.55);
   const textoRecord = {
     entra: (espera) => gsap.delayedCall(espera, () => entradaRecord.timeScale(1).play()),
     sale: () => entradaRecord.timeScale(4).reverse(),
