@@ -79,7 +79,7 @@ EN_VIVO = """() => {
 }"""
 
 
-def recorrido(nav, url: str, ancho: int, alto: int, desde: int = 0, hasta: int = 832) -> int:
+def recorrido(nav, url: str, ancho: int, alto: int, desde: int = 0, hasta: int = 0) -> int:
     """El contraste a lo largo del scroll; devuelve cuántos textos bajan de AA."""
     e = 2 if ancho < 1000 else 1
     pagina = nav.new_context(viewport={"width": ancho, "height": alto}, device_scale_factor=e, reduced_motion="no-preference").new_page()
@@ -88,7 +88,9 @@ def recorrido(nav, url: str, ancho: int, alto: int, desde: int = 0, hasta: int =
     pagina.add_style_tag(content="html.sin-texto :not(.odo *)" + SIN_TEXTO[1:])
     ver = lambda: np.asarray(Image.open(io.BytesIO(pagina.screenshot())).convert("RGB")).astype(float)
     peores, aparte, medidos = {}, {}, 0
-    for svh in range(desde, hasta + 1, 8):
+    # Sin tramo, hasta el final de la página.
+    hasta = hasta or int(pagina.evaluate("(document.documentElement.scrollHeight - innerHeight) / innerHeight * 100"))
+    for svh in [*range(desde, hasta, 8), hasta]:
         pagina.evaluate("y => scrollTo({ top: y * innerHeight / 100, behavior: 'instant' })", svh)
         pagina.wait_for_timeout(700)
         # Las dos fotos tienen que ser del mismo instante: si algo se movía entre medias, se repite.

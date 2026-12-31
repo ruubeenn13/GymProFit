@@ -626,7 +626,18 @@ def ocultos(nav, url):
     ctx.close()
 
 
-PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes, ocultos)}
+def fondos(nav, url):
+    """Las piezas sueltas tapan lo que tienen detrás (en tableta, el móvil): su tarjeta es opaca."""
+    p = abrir(nav, url, {**MOVIL, "viewport": {"width": 768, "height": 1024}})
+    claras = p.evaluate("""() => [...document.querySelectorAll('.fuga :is(.ej, .desc, .fin, .hoy)')].filter((e) => {
+      const c = getComputedStyle(e, e.classList.contains('ej') ? '::before' : null);
+      return !c.backgroundImage.includes('rgb(51, 54, 62)');
+    }).map((e) => e.closest('.fuga').className.replace('fuga ', '') + ' ' + e.className)""")
+    comprobar(not claras, f"tableta: cada pieza suelta lleva su fondo opaco {claras or ''}")
+    p.context.close()
+
+
+PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes, ocultos, fondos)}
 
 
 def main() -> int:

@@ -288,6 +288,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
   .movil .pantalla :is(.pm-fondo, .pm-estado, .cab, .ini-fecha, .ini-saludo, .ini-barra, .ej-menu, .ej-anadir) { display: none; }
   .movil .pantalla :is(.ini-hoy, .ej) { margin: 0; }
   .record-movil .capa-descanso { display: none; }
+  /* Sin marco no hay fondo de pantalla detrás: opaca, para que el oro se lea sobre los brillos. */
+  .movil .pantalla .ej::before { background: linear-gradient(160deg, #2A2D34, #17191E); }
   .entrada-movil, .record-movil { margin-inline: 0; }
   .escenario { padding-inline: var(--margen); }
 }
@@ -410,7 +412,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     .fuga-fila, .fuga-descanso, .fuga-series, .fuga-record { --zf: 1; bottom: 16px; left: max(20px, calc((100vw - 520px) / 2)); right: max(20px, calc((100vw - 520px) / 2)); }
     .fuga .pieza { zoom: var(--zf); }
     /* Fuera del móvil no hay nada detrás que desenfocar: cada pieza lleva su fondo. */
-    .fuga :is(.ej::before, .desc, .fin, .hoy) { background: linear-gradient(160deg, #33363E, #191B20); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    /* La tarjeta del ejercicio pinta en ::before, que dentro de :is() se descarta sin avisar: va aparte. */
+    .fuga :is(.desc, .fin, .hoy), .fugas .fuga .ej::before { background: linear-gradient(160deg, #33363E, #191B20); -webkit-backdrop-filter: none; backdrop-filter: none; }
     .fuga .ej { margin: 0; }
     .fuga .ej :is(.ej-menu, .ej-anadir) { display: none; }
     /* Sin récord, el aviso ni ocupa: con .fugas delante gana a lo de EjercicioEnVivo.astro. */
