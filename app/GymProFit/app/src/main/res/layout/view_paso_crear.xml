@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:indeterminate="true"
-            app:indicatorColor="?attr/colorOnPrimaryContainer"
+            app:indicatorColor="@color/gp_cristal_acento"
             app:indicatorSize="18dp"
             app:trackThickness="2dp"
             android:importantForAccessibility="no" />
@@ -31,7 +31,7 @@
             android:layout_height="match_parent"
             android:src="@drawable/ic_ms_check_circle_fill"
             android:visibility="invisible"
-            app:tint="?attr/colorPrimary"
+            app:tint="@color/gp_cristal_grafico"
             android:importantForAccessibility="no" />
     </FrameLayout>
 

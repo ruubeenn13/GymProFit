@@ -35,11 +35,12 @@ public final class RequisitosUi {
         TextView tv = fila.findViewById(R.id.tvRequisito);
         ImageView icono = fila.findViewById(R.id.ivRequisito);
         tv.setText(texto);
-        int verde = ContextCompat.getColor(ctx, R.color.gp_success);
+        int verde = ContextCompat.getColor(ctx, R.color.gp_cristal_exito);
+        int principal = MaterialColors.getColor(fila, com.google.android.material.R.attr.colorOnSurface);
         int gris = MaterialColors.getColor(fila, com.google.android.material.R.attr.colorOnSurfaceVariant);
         icono.setImageResource(cumplido ? R.drawable.ic_ms_check_circle_fill : R.drawable.ic_ms_radio_button_unchecked);
         icono.setImageTintList(ColorStateList.valueOf(cumplido ? verde : gris));
-        tv.setTextColor(cumplido ? verde : gris);
+        tv.setTextColor(cumplido ? principal : gris);
         fila.setContentDescription(ctx.getString(cumplido ? R.string.requisito_cumplido_a11y : R.string.requisito_pendiente_a11y,
                 ctx.getString(texto)));
         fila.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
@@ -62,8 +63,8 @@ public final class RequisitosUi {
         Context ctx = barra.getContext();
         LinearLayout tramos = barra.findViewById(R.id.tramosFortaleza);
         int llenos = vacia ? 0 : r.segmentos;
-        int verde = ContextCompat.getColor(ctx, R.color.gp_success);
-        int pista = ContextCompat.getColor(ctx, R.color.gp_meter_track);
+        int verde = ContextCompat.getColor(ctx, R.color.gp_cristal_exito);
+        int pista = ContextCompat.getColor(ctx, R.color.gp_cristal_pista);
         int aviso = MaterialColors.getColor(barra, androidx.appcompat.R.attr.colorPrimary);
         for (int i = 0; i < tramos.getChildCount(); i++) {
             View t = tramos.getChildAt(i);

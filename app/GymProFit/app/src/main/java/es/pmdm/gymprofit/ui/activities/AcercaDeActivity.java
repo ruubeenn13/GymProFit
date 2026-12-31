@@ -9,8 +9,8 @@ import android.provider.ContactsContract;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 
 // ============================================================
@@ -46,9 +46,9 @@ public class AcercaDeActivity extends AppCompatActivity {
             }
         );
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        PantallaCristal.montar(this, findViewById(R.id.scrollPantalla))
+                .titulo(getString(R.string.ajustes_acerca))
+                .alVolver(this::finish);
 
         // La versión se lee del build: un texto fijo se quedaba atrás en cada entrega.
         ((android.widget.TextView) findViewById(R.id.tvVersion))

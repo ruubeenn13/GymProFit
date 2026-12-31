@@ -14,7 +14,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
 import java.util.function.Supplier;
@@ -75,14 +74,12 @@ public final class FotoPerfil {
     /** Pregunta de dónde sacar la foto: galería o cámara. */
     public void elegir() {
         Activity act = actividad.get();
-        String[] opciones = {act.getString(R.string.perfil_foto_galeria), act.getString(R.string.perfil_foto_camara)};
-        new MaterialAlertDialogBuilder(act)
-                .setTitle(R.string.perfil_cambiar_foto)
-                .setItems(opciones, (d, cual) -> {
-                    if (cual == 0) galeria.launch("image/*");
-                    else pedirPermisoCamara();
-                })
-                .show();
+        java.util.List<es.pmdm.gymprofit.utils.UIHelper.MenuAction> acciones = java.util.Arrays.asList(
+                new es.pmdm.gymprofit.utils.UIHelper.MenuAction(-1,
+                        act.getString(R.string.perfil_foto_galeria), () -> galeria.launch("image/*")),
+                new es.pmdm.gymprofit.utils.UIHelper.MenuAction(-1,
+                        act.getString(R.string.perfil_foto_camara), this::pedirPermisoCamara));
+        HojaMenu.mostrar(act, act.getString(R.string.perfil_cambiar_foto), acciones);
     }
 
     private void pedirPermisoCamara() {

@@ -1421,6 +1421,18 @@ Fotogramas: sin medir, con la excepción del 22-12-2026 (ver «Medida de fotogra
 
 Fotogramas: sin medir, con la misma excepción.
 
+**Excepción del lote 5** (24-12-2026, decisión del propietario): el lote 5 (5a y 5b) **puede llevar cristal vivo nuevo y fusionarse sin medirlo** en el Xiaomi 17T, con las protecciones del lote 4: como mucho dos cristales vivos a la vez, `VigiaCristal` en cada actividad que los use, los tres niveles y el guion de medida preparado sin ejecutar. No se pide el móvil y un emulador no cuenta como prueba de rendimiento.
+
+**Actualización (GP-285, lote 5a, 24-12-2026): Perfil, ajustes, alta y acceso.** Perfil, Tus datos, Avisos, Notificaciones, Acerca de, las licencias, eliminar la cuenta, cambiar el correo y la contraseña, verificar el correo, la bienvenida, el alta, «Guarda tu plan», Entrar y recuperar la contraseña pasan a Liquid Glass, con sus hojas y diálogos. No hay maqueta; la lógica, los textos, las validaciones, los datos y la API no cambian. Lo que se decide:
+
+- **Estas pantallas comparten un fondo** (el de Entrenar y Progreso) y un tema propio (`ThemeOverlay.GymProFit.CristalCuenta`).
+- **Cristal vivo solo en el panel de «Tus datos» y en las hojas.** La cabecera con «volver» no se desplaza sobre nada que haya que dejar ver, y los pies de Entrar, Avisos, el alta y «Guarda tu plan» son fijos: el contenido acaba donde empiezan.
+- **Cerrar sesión y eliminar la cuenta nunca van de principal de marca.** Sus confirmaciones son una hoja sin botón de marca.
+- **Los diálogos de estas pantallas son hojas de cristal** (tema, idioma, foto, confirmar, avisos de Entrar). Los del sistema (permisos, galería, bibliotecas de código abierto) se quedan como los pinta Android.
+- **A letra grande (1,3 o más), un pie se queda solo con su acción**: el texto legal y «¿Ya tienes cuenta?» pasan al final de lo que se desplaza, y el panel de «Tus datos» se pone en columna. Si no, a 320 dp no se veía el campo que se estaba escribiendo.
+
+Fotogramas: sin medir, con la excepción del lote 5.
+
 **Consecuencias.** Hay dos sistemas de tarjeta conviviendo hasta que pasen todas las pantallas, y la barra de cristal flota ya sobre pestañas que aún son opacas. El contenido pasa por debajo de la barra, así que cada pestaña lleva relleno inferior y un foco de teclado o de TalkBack puede caer en algo que queda debajo. Sobre cristal no valen `gp_primary` ni `gp_text_secondary` como texto: los colores salen del tema de cristal. Lo que se infla por código se infla con el contexto de su padre. El componente es nuestro y hay que mantenerlo: `RenderNode`, `RenderEffect` y AGSL son API públicas y estables, pero una versión nueva de Android se prueba en los tres niveles. Ningún nivel empeora los fotogramas lentos de forma apreciable en los tres emuladores (API 36, 0,73 % → 0,82 %; API 32, 0,73 % → 1,2 %; API 24, 0,0 % → 0,0 %), así que ninguno baja de nivel de salida. Son cifras de emulador con la GPU del equipo: sirven para comparar antes y después, no para predecir un móvil lento; para eso está el vigía. (Desde el 01-12-2026 tampoco se usan para comparar el coste de GPU: ver «Medida de fotogramas».)
 
 **Qué la invalidaría.** Que mantener el componente cueste más que depender de una librería (por ejemplo, que una versión de Android rompa `RenderNode` con efecto y la librería ya lo tenga resuelto); que el vigía baje de nivel en móviles corrientes, lo que diría que el nivel 1 es demasiado caro tal como está; o un rediseño de marca posterior. Las reglas de legibilidad no caducan con el diseño: valen para el que venga.

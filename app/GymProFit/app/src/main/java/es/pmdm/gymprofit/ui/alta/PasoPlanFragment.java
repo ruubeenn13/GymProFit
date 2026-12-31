@@ -327,7 +327,10 @@ public class PasoPlanFragment extends PasoAltaFragment {
         List<View> filas = new ArrayList<>();
         for (VistaPrevia.Rutina rutina : rutinas) {
             View fila = getLayoutInflater().inflate(R.layout.item_rutina_plan, lista, false);
-            ((TextView) fila.findViewById(R.id.tvNombreRutinaPlan)).setText(rutina.getNombre());
+            es.pmdm.gymprofit.ui.widget.TextoSinPartir nombre = fila.findViewById(R.id.tvNombreRutinaPlan);
+            // «Cuerpo completo A»: la letra del día no se queda sola en su línea.
+            nombre.unirFinalCorto(true);
+            nombre.setText(rutina.getNombre());
             String ejercicios = tresEjercicios(rutina, idioma);
             TextView tvEj = fila.findViewById(R.id.tvEjerciciosRutinaPlan);
             tvEj.setText(ejercicios);

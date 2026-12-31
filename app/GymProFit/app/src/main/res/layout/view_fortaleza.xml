@@ -51,5 +51,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/espacio_8"
         android:accessibilityLiveRegion="polite"
-        android:textAppearance="@style/TextAppearance.GymProFit.Enlace" />
+        android:textAppearance="@style/TextAppearance.GymProFit.Enlace"
+                android:textColor="@color/gp_cristal_enlace" />
 </LinearLayout>

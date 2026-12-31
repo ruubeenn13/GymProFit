@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.HashMap;
 import java.util.Map;
 
+import es.pmdm.gymprofit.ui.cristal.PantallaCristal;
 import es.pmdm.gymprofit.R;
 import es.pmdm.gymprofit.model.auth.TokenResponse;
 import es.pmdm.gymprofit.model.usuario.Usuario;
@@ -77,8 +78,10 @@ public class LoginActivity extends AppCompatActivity {
         es.pmdm.gymprofit.envivo.SesionEnCursoRepositorio.get(this).usarCuenta(prefsManager.getUsuarioId());
 
         inicializarVistas();
-        ((com.google.android.material.appbar.MaterialToolbar) findViewById(R.id.toolbar))
-                .setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        PantallaCristal.montar(this, findViewById(R.id.scrollEntrar))
+                .sinTitulo()
+                .conPieFijo()
+                .alVolver(() -> getOnBackPressedDispatcher().onBackPressed());
         // Tras cerrar sesión, Entrar es la única pantalla: atrás lleva a la bienvenida, que
         // tiene «Empezar» y el idioma, en vez de cerrar la app (GP-103).
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
@@ -103,18 +106,12 @@ public class LoginActivity extends AppCompatActivity {
         // Una sola vez: al recrear la pantalla (cambio de tema) el extra seguiría ahí.
         if (getIntent().getBooleanExtra(EXTRA_CUENTA_DESACTIVADA, false)) {
             getIntent().removeExtra(EXTRA_CUENTA_DESACTIVADA);
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.login_cuenta_desactivada_titulo)
-                    .setMessage(R.string.login_cuenta_desactivada_mensaje)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+            es.pmdm.gymprofit.ui.widget.HojaConfirmar.mostrar(this, R.string.login_cuenta_desactivada_titulo,
+                    R.string.login_cuenta_desactivada_mensaje, android.R.string.ok, 0, null);
         } else if (getIntent().getBooleanExtra(EXTRA_PASSWORD_CAMBIADA, false)) {
             getIntent().removeExtra(EXTRA_PASSWORD_CAMBIADA);
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.cambiar_password_vuelve_titulo)
-                    .setMessage(R.string.cambiar_password_vuelve_mensaje)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+            es.pmdm.gymprofit.ui.widget.HojaConfirmar.mostrar(this, R.string.cambiar_password_vuelve_titulo,
+                    R.string.cambiar_password_vuelve_mensaje, android.R.string.ok, 0, null);
         }
     }
 

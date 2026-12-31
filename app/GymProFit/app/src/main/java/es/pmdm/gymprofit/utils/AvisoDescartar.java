@@ -52,6 +52,28 @@ public final class AvisoDescartar {
     }
 
     /**
+     * Como {@link #instalar(AppCompatActivity, Toolbar, BooleanSupplier)}, en una pantalla de cristal
+     * (GP-285, lote 5a): la pregunta sale en una hoja y la flecha es el botón de su cabecera.
+     *
+     * @return lo que hace volver, para el botón de la cabecera.
+     */
+    public static Runnable instalarEnCristal(AppCompatActivity act, BooleanSupplier hayCambios) {
+        Runnable volver = () -> {
+            if (!hayCambios.getAsBoolean()) act.finish();
+            else es.pmdm.gymprofit.ui.widget.HojaConfirmar.mostrar(act, R.string.descartar_titulo,
+                    R.string.descartar_mensaje, R.string.descartar_confirmar, R.string.descartar_seguir,
+                    act::finish);
+        };
+        act.getOnBackPressedDispatcher().addCallback(act, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                volver.run();
+            }
+        });
+        return volver;
+    }
+
+    /**
      * Sale directo si no hay nada que perder; si lo hay, pregunta antes. Para una cabecera
      * que no es una Toolbar (la X de crear un alimento, lote 1.6.2).
      */

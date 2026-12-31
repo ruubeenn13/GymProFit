@@ -21,21 +21,30 @@
         android:layout_width="8dp"
         android:layout_height="8dp" />
 
-    <TextView
-        android:id="@+id/tvNombreMacro"
+    <!-- El nombre y sus gramos, uno sobre otro si no caben. -->
+    <es.pmdm.gymprofit.ui.widget.FilaQueSeApila
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:layout_marginStart="7dp"
-        android:textSize="@dimen/text_caption" />
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/tvValorMacro"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFeatureSettings="tnum"
-        android:textSize="@dimen/text_caption"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvNombreMacro"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="@dimen/text_caption" />
+
+        <TextView
+            android:id="@+id/tvValorMacro"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:textSize="@dimen/text_caption"
+            android:textStyle="bold" />
+    </es.pmdm.gymprofit.ui.widget.FilaQueSeApila>
     </LinearLayout>
 
     <TextView

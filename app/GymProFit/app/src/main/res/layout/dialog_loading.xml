@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   dialog_loading — Overlay modal de carga reutilizable.
-  Spinner indeterminado centrado + mensaje. El fondo redondeado (colorSurface)
-  lo aplica LoadingDialog por código, igual que el resto de diálogos (UIHelper),
-  para evitar crashes de ?attr en drawables. No se hardcodea ningún texto: el
-  mensaje se inyecta desde LoadingDialog (feedback_cargando / feedback_cargando_servidor).
+  Spinner indeterminado centrado + mensaje, sobre cristal opaco (LoadingDialog). No se hardcodea
+  ningún texto: el mensaje se inyecta desde LoadingDialog (feedback_cargando /
+  feedback_cargando_servidor).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/dialogRoot"
@@ -21,7 +20,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:indeterminate="true"
-        android:indeterminateTint="?attr/colorPrimary" />
+        android:indeterminateTint="@color/gp_cristal_grafico" />
 
     <!-- Mensaje de carga; el texto lo fija LoadingDialog según el contexto -->
     <TextView
@@ -31,6 +30,6 @@
         android:layout_marginTop="18dp"
         android:gravity="center"
         android:textSize="@dimen/text_body"
-        android:textColor="?attr/colorOnSurface" />
+        android:textColor="@color/gp_cristal_texto" />
 
 </LinearLayout>

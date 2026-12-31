@@ -2,31 +2,72 @@
 <!--
   activity_alta — el cuestionario del alta (GP-103): la cabecera con atrás y la barra de
   los cuatro capítulos, que se queda mientras cambian las preguntas debajo.
+  En Liquid Glass desde GP-285, lote 5a (DEC-070).
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/raizPantalla"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="?attr/android:colorBackground"
+    android:clipChildren="false"
+    android:theme="@style/ThemeOverlay.GymProFit.CristalCuenta">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.GymProFit.Cabecera"
-            android:background="?android:attr/colorBackground"
+    <es.pmdm.gymprofit.ui.cristal.LienzoCristal
+        android:id="@id/lienzoCristal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:contentInsetStartWithNavigation="0dp">
+        android:layout_height="match_parent">
 
-        <es.pmdm.gymprofit.ui.alta.BarraCapitulos
-            android:id="@+id/barraCapitulos"
+        <View
+            android:id="@+id/fondoAmbiental"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="14dp" />
-    </com.google.android.material.appbar.MaterialToolbar>
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/contenedorAlta"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-</LinearLayout>
+        <LinearLayout
+            android:id="@id/contenidoPantalla"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/margen_pantalla"
+                android:paddingTop="@dimen/espacio_8"
+                android:paddingEnd="@dimen/margen_pantalla"
+                android:paddingBottom="@dimen/espacio_4">
+
+                <es.pmdm.gymprofit.ui.widget.BotonCristal
+                    android:id="@id/btnVolverPantalla"
+                    style="@style/Widget.GymProFit.Boton.Cristal"
+                    android:layout_width="@dimen/zona_tactil"
+                    android:layout_height="@dimen/zona_tactil"
+                    android:contentDescription="@string/ficha_atras"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    app:icon="@drawable/ic_ms_arrow_back"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="24dp" />
+
+                <es.pmdm.gymprofit.ui.alta.BarraCapitulos
+                android:id="@+id/barraCapitulos"
+                android:layout_width="0dp"
+                    android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_8" />
+            </LinearLayout>
+
+            <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/contenedorAlta"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+        </LinearLayout>
+
+        <include layout="@layout/view_bordes_cristal" />
+    </es.pmdm.gymprofit.ui.cristal.LienzoCristal>
+</FrameLayout>

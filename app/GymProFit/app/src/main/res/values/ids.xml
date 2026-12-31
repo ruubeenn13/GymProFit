@@ -40,6 +40,7 @@
     <item name="tvTituloPantalla" type="id"/>
     <item name="estadoPantalla" type="id"/>
     <item name="veloCabecera" type="id"/>
+    <item name="veloSobrePie" type="id"/>
     <item name="veloBajoCabecera" type="id"/>
     <item name="veloLadoIzquierdo" type="id"/>
     <item name="veloLadoDerecho" type="id"/>
