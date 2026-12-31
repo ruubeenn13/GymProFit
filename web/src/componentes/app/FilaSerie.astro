@@ -33,7 +33,7 @@ const hecha = estado === 'hecha';
   .serie:has(.toca)::before, .serie-record::after { opacity: 1; }
   .serie > * { position: relative; z-index: 1; }
   .s-num { flex: 0 0 48px; text-align: center; font-size: 16px; }
-  .s-anterior { flex: 1.3; display: grid; font-size: 16px; color: var(--a-texto-2); padding-left: 2px; white-space: nowrap; }
+  .s-anterior { flex: 1.3 1 0; min-width: 68px; display: grid; font-size: 16px; color: var(--a-texto-2); padding-left: 2px; white-space: nowrap; }
   .s-anterior > * { grid-area: 1 / 1; }
   .s-record { font-weight: 600; color: var(--a-oro-fila); opacity: 0; }
   .serie-record .s-record { opacity: 1; }
