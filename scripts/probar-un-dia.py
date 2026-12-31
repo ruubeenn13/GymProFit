@@ -14,8 +14,9 @@ Sin nombres pasa todas; con nombres, solo esas (sirve para lanzarlas en paralelo
              refracción pintan las mismas cifras en el mismo sitio.
 · textos     En todo el recorrido no hay dos textos de la página que se pisen ni un momento sin
              nada que leer.
-· serie      La serie se marca con el dedo, el ratón y el teclado; al seguir no se repite y al
-             subir se deshace. Sin tocarla, la marca el scroll.
+· serie      La serie se marca con el dedo, el ratón y el teclado; al seguir no se repite, y lo
+             marcado a mano se conserva mientras la sesión esté en pantalla. Sin tocarla, la marca
+             el scroll y subir la deshace.
 · beta       El botón del cierre recibe el clic durante toda la animación, y el de la entrada
              se ve entero en la primera pantalla. Todo lo pulsable mide 44 px o más.
 
@@ -28,9 +29,9 @@ Sin nombres pasa todas; con nombres, solo esas (sirve para lanzarlas en paralelo
 · huecos     En ningún punto del recorrido queda libre más de un tercio de pantalla de una pieza.
 · cierre     Se ve que la lente baja del reloj y se convierte en el botón, también en el móvil,
              y el cierre lleva la firma de la marca.
-· cristal    La lente quieta se distingue como cristal: su filo de arriba contrasta con el fondo.
 · cruce      La lente no pasa por encima del titular del cierre con las letras ya a la vista.
 · alfinal    Al final del todo, el reloj no queda cortado bajo la cabecera.
+· cristal    La lente quieta se distingue como cristal: su filo de arriba contrasta con el fondo.
 
 Falla (código 1) si alguna no se cumple.
 """
@@ -335,8 +336,12 @@ def serie(nav, url):
         subidas = [b - a for a, b in zip(seg, seg[1:]) if b > a]
         comprobar(n == 0 and p.evaluate(ESTADO)["series"] == "1", f"{modo}: al bajar no se repite")
         comprobar(len(subidas) <= 1 and all(s <= 15 for s in subidas), f"{modo}: la cuenta solo sube con «+15 s» {subidas}")
-        # Al subir se deshace.
-        ir(p, 195, 1200)
+        # Al subir se conserva mientras la sesión esté en pantalla, y se olvida al salir de ella.
+        for s in (250, 222, 195, 170):
+            ir(p, s, 1200)
+            e = p.evaluate(ESTADO)
+            comprobar(e["marcada"] and e["series"] == "1" and e["volumen"] == "800", f"{modo}: a {s} svh la marca sigue ({e})")
+        ir(p, 100, 1200)
         e = p.evaluate(ESTADO)
         comprobar(not e["marcada"] and e["series"] == "0" and e["volumen"] == "0" and not e["panel"], f"{modo}: fuera de la sesión, como al principio ({e})")
         p.context.close()
@@ -345,10 +350,23 @@ def serie(nav, url):
     p.locator(".fuga-marcar").tap()
     p.wait_for_timeout(600)
     puesta = p.evaluate(ESTADO)["marcada"]
+    # Un rebote del dedo: unos píxeles arriba y abajo no la deshacen.
+    ir(p, 243, 500)
+    ir(p, 250, 500)
     ir(p, 232, 1100)
-    comprobar(puesta and not p.evaluate(ESTADO)["marcada"], "marcada a mano y subiendo sin pasar por el punto del scroll, se deshace")
+    comprobar(puesta and p.evaluate(ESTADO)["marcada"], "marcada a mano, un rebote o subir un poco no la deshacen")
+    # Pasado el punto en que la marcaría el scroll y de vuelta: sigue siendo la de la mano.
+    ir(p, 300)
+    ir(p, 232, 1100)
+    comprobar(p.evaluate(ESTADO)["marcada"], "marcada a mano, pasar el punto del scroll y volver no la deshace")
+    frases = p.evaluate("[...document.querySelectorAll('.frases li')].filter((l) => getComputedStyle(l).opacity === '1' && [...l.querySelectorAll('.car')].some((c) => Math.abs(new DOMMatrix(getComputedStyle(c).transform).f) < 4)).length")
+    comprobar(frases <= 1, f"marcada a mano, al volver no hay dos frases a la vez ({frases})")
+    ir(p, 100, 1100)
+    comprobar(not p.evaluate(ESTADO)["marcada"], "al salir de la sesión, la de la mano se olvida")
     ir(p, 300)
     comprobar(p.evaluate(ESTADO)["marcada"], "sin tocarla, la marca el scroll")
+    ir(p, 232, 1100)
+    comprobar(not p.evaluate(ESTADO)["marcada"], "la que marcó el scroll sí se deshace al subir")
     ir(p, 560)
     e = p.evaluate(ESTADO)
     comprobar(e["record"] and e["series"] == "3" and e["volumen"] == "2.260", f"en el récord, tres series ({e})")
@@ -365,8 +383,6 @@ def serie(nav, url):
     p.goto(url, wait_until="load")
     p.wait_for_selector("html.en-marcha", timeout=9000)
     ir(p, 250, 1100)
-    ir(p, 232, 1100)
-    comprobar(not p.evaluate(ESTADO)["marcada"], "la que marcó el scroll sí se deshace al subir")
     p.locator(".fuga-marcar").tap()
     p.wait_for_timeout(1700)
     cuenta = p.locator(".escenario .capa-descanso [data-cifra=cuenta]").text_content()
@@ -586,22 +602,6 @@ CRUCE_CIERRE = """() => new Promise((fin) => {
 })"""
 
 
-def cierre(nav, url):
-    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
-        p = abrir(nav, url, opciones)
-        ir(p, TOTAL - 30, 1800)
-        antes = p.evaluate(EN_CIERRE)
-        comprobar(antes["lleno"] < .05 and not antes["borde"], f"{nombre}: antes de que llegue la lente no hay botón {antes['lleno'], antes['borde']}")
-        ir(p, TOTAL + 20, 0)
-        camino = []
-        for _ in range(14):
-            p.wait_for_timeout(90)
-            camino.append(p.evaluate(EN_CIERRE))
-        p.wait_for_timeout(1500)
-        fin = p.evaluate(EN_CIERRE)
-        vistos = [c for c in camino if c["lente"] > .6 and antes["y"] + 60 < c["y"] < c["boton"] - 30]
-        comprobar(len(vistos) >= 2, f"{nombre}: la lente se ve bajando hacia el botón ({len(vistos)} fotos a medio camino)")
-        comprobar(fin["dentro"] and fin["lleno"] > .98 and fin["lente"] < .05, f"{nombre}: acaba siendo el botón {fin['lleno'], fin['lente'], fin['dentro']}")
 # Fotograma a fotograma al entrar en el cierre: la lente encima de letras del titular que ya asoman.
 LENTE_SOBRE_TITULAR = """() => new Promise((fin) => {
   const lente = document.querySelector('.reloj-dia .lente'), inicio = performance.now();
@@ -673,6 +673,22 @@ def alfinal(nav, url):
         p.context.close()
 
 
+def cierre(nav, url):
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones)
+        ir(p, TOTAL - 30, 1800)
+        antes = p.evaluate(EN_CIERRE)
+        comprobar(antes["lleno"] < .05 and not antes["borde"], f"{nombre}: antes de que llegue la lente no hay botón {antes['lleno'], antes['borde']}")
+        ir(p, TOTAL + 20, 0)
+        camino = []
+        for _ in range(14):
+            p.wait_for_timeout(90)
+            camino.append(p.evaluate(EN_CIERRE))
+        p.wait_for_timeout(1500)
+        fin = p.evaluate(EN_CIERRE)
+        vistos = [c for c in camino if c["lente"] > .6 and antes["y"] + 60 < c["y"] < c["boton"] - 30]
+        comprobar(len(vistos) >= 2, f"{nombre}: la lente se ve bajando hacia el botón ({len(vistos)} fotos a medio camino)")
+        comprobar(fin["dentro"] and fin["lleno"] > .98 and fin["lente"] < .05, f"{nombre}: acaba siendo el botón {fin['lleno'], fin['lente'], fin['dentro']}")
         comprobar(abs(fin["x"] - fin["bx"]) < 4 and abs(fin["y"] - fin["boton"]) < 4, f"{nombre}: la lente llega al centro del botón ({fin['x']:.0f},{fin['y']:.0f} / {fin['bx']:.0f},{fin['boton']:.0f})")
         comprobar(fin["firma"] > .98, f"{nombre}: el cierre lleva la firma de la marca")
         ir(p, TOTAL - 30, 1800)

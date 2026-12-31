@@ -10,7 +10,8 @@
 // scroll: cualquier cifra suya es una cifra entera.
 //
 // La serie 1 la puede marcar quien visita: el ✓ de la fila que ha salido es un botón de verdad.
-// Marcada a mano, el scroll no la repite; al subir, se deshace.
+// Marcada a mano, el scroll no la repite ni la deshace: se conserva mientras la sesión esté en
+// pantalla, y se olvida al volver a Inicio. La que marca el scroll sí se deshace al subir.
 // ============================================================
 import {
   gsap, SplitText, ceder, letras, escalaMovil,
@@ -276,7 +277,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
 
   // ── La serie 1: la marca quien visita o, si no, el scroll ───────────────
   let marcada = false;
-  let aMano = null;      // en qué punto de la escena la marcó quien visita
+  let aMano = false;     // la marcó quien visita: el scroll ya no la toca
   let pasarAl = false;   // marcada a mano: tras ver el check, se pasa al descanso
   let pasando = null;
   let desde = null;      // cuándo empezó su descanso, en ms: corre en segundos de verdad
@@ -286,7 +287,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   function marcarPrimera(si, en = null, trazar = true) {
     if (marcada === si) return;
     marcada = si;
-    aMano = si ? en : null;
+    aMano = si && en !== null;
     pasando?.kill();
     pasarAl = false;
     if (si && en !== null) pasando = gsap.delayedCall(0.9, () => { pasarAl = true; dia.actualizar(); });
@@ -401,7 +402,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const PASOS = [
     { en: 0.14, hacer: () => teclear(0), deshacer: () => borrar(0) },
     { en: AUTO, // Quien pasa de largo de un salto (tecla Fin) no ve un check a destiempo.
-      hacer: (p) => { marcarPrimera(true, null, p < AUTO + 0.05); aMano = null; }, deshacer: () => marcarPrimera(false) },
+      hacer: (p) => marcarPrimera(true, null, p < AUTO + 0.05), deshacer: () => { if (!aMano) marcarPrimera(false); } },
     { en: 0.34, hacer: () => irA(2), deshacer: () => { dia.irA(dia.entreno, true); dia.volverA(dia.entreno); } },
     { en: CUENTA[0] + (CUENTA[1] - CUENTA[0]) * MAS15, hacer: () => pulsar(sinMarco ? $('[data-pieza="mas15"]', fugaDescanso) : mas15), deshacer: () => {} },
     { en: CUENTA[1], hacer: () => avisarFin(true), deshacer: () => avisarFin(false) },
@@ -417,16 +418,17 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   ];
   let hechos = 0;
 
+  // La sesión sale de la pantalla en este svh: por encima de él, Inicio.
+  const sale = TRAMOS.viaje[0] + 102;
   const momento = (p) => {
     if (p < FILA) return sinMarco ? 'hoy' : null;
-    if (p < DESCANSO) return marcada && aMano !== null && pasarAl ? 'descanso' : 'fila';
+    if (p < DESCANSO) return aMano && pasarAl ? 'descanso' : 'fila';
     return p < SERIES ? 'descanso' : p < RECORD ? 'series' : 'record';
   };
   dia.alMover.push((t, cerrado) => {
     punto = (t - ini) / dura;
     const p = Math.max(0, Math.min(1, punto));
-    // Marcada a mano: al subir un poco se deshace, sin esperar al punto en que la marca el scroll.
-    if (aMano !== null && p < aMano - 0.012) marcarPrimera(false);
+    if (aMano && t < sale) marcarPrimera(false);
     while (hechos < PASOS.length && PASOS[hechos].en <= p) PASOS[hechos++].hacer(p);
     while (hechos > 0 && PASOS[hechos - 1].en > p) PASOS[--hechos].deshacer();
     cuenta = Math.max(0, Math.min(1, (p - CUENTA[0]) / (CUENTA[1] - CUENTA[0])));
@@ -436,7 +438,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     mostrar(cerrado ? null : momento(punto));
   });
   // Marcada a mano, la frase del descanso no espera a su punto.
-  dia.adelantar(() => (marcada && aMano !== null && pasarAl && punto < AUTO ? partidas[2] : null));
+  dia.adelantar(() => (aMano && pasarAl && punto >= FILA && punto < AUTO ? partidas[2] : null));
   // En el cierre la luz dorada se apaga y el reloj vuelve a su color.
   dia.alCerrar.push((si) => { if (dorado) { dia.lente.oro(!si); gsap.to(luzOro, { opacity: si ? 0 : 1, duration: s(400), overwrite: 'auto' }); } });
 

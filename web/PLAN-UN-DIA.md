@@ -197,8 +197,10 @@ las mismas piezas de la app (`componentes/app/`), a tamaño de página.
 **La serie 1.** El ✓ de la fila suelta es un `<button>` de 48 px o más. Entre que la fila está fuera y el
 24 % de la sesión, quien visita puede marcarla con el dedo, el ratón o el teclado: se marca, sube la
 cabecera y empieza el descanso, que corre en segundos de verdad hasta que el scroll lo alcanza. Si no la
-toca, la marca el scroll. Marcada a mano, seguir bajando no la repite; subir la deshace. Al llegar con el
-tabulador, la página va al momento en que se puede marcar.
+toca, la marca el scroll, y esa sí se deshace al subir. Marcada a mano, el scroll ya no la toca: ni la
+repite ni la deshace al subir (un rebote del dedo no la borra). Se conserva mientras la sesión esté en
+pantalla y se olvida al volver a Inicio (por encima de los 162 svh). Al llegar con el tabulador, la página
+va al momento en que se puede marcar.
 
 **Qué no pasa nunca.** Dos textos que se pisan; una pantalla sin nada que leer; más de un tercio de
 pantalla libre y sin función; un botón que se mueve en bucle; una cifra cortada con la lente quieta. Cada
@@ -310,11 +312,11 @@ Abreviaturas: **M** = versión móvil, **E** = escritorio (vale para tableta sal
 
 ### 7:00 · Entrada
 
-- **Qué se ve.** El reloj, `07:00`, enorme, en Barlow Condensed 700 (`clamp(120px, 38vw, 320px)`), y
-  debajo el titular (el único `h1`) y una línea. La acción «Entra en la beta», visible desde el primer
 - **Titular de la prueba (GP-323).** «Tu entreno, / serie a serie.», con la segunda línea en naranja: la
   página solo enseña el entreno. El titular **«entreno y dieta» vuelve cuando existan las 14:00 y las
   23:00**, en la tarea posterior a la fusión; la entradilla sí dice que la app apunta comidas y peso.
+- **Qué se ve.** El reloj, `07:00`, enorme, en Barlow Condensed 700 (`clamp(120px, 38vw, 320px)`), y
+  debajo el titular (el único `h1`) y una línea. La acción «Entra en la beta», visible desde el primer
   pantallazo. La etiqueta «Un día de ejemplo».
 - **Luz.** Amanecer: una luz baja desde la izquierda, en `#FFB27A` (`on-primary-container-dark`), que
   sube del 0 al 24 % de opacidad en su punto más claro (tabla de la luz, arriba).
