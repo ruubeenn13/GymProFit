@@ -59,23 +59,47 @@ despliega nada**. El dominio `gymprofit.app` apunta a ese proyecto.
 
 ## Cómo se despliega a mano
 
-1. Si ha cambiado `portada.css` o un script de la portada, poner su versión nueva en
-   la página, desde la raíz del repositorio: `python scripts/versionar-hojas-web.py`
-   (versiona `public/`, donde ya solo queda la portada del dorsal; lo que construye
-   Astro lleva el hash en el nombre y no lo necesita). Con `--comprobar` solo dice si falta; el test
+Antes de fusionar «Un día», `main` no tiene Astro: se comprime el **contenido** de `web/`
+(no la carpeta), sin `README.md`, `DISENO.md`, `PRODUCT.md`, `PLAN-UN-DIA.md` ni
+`.impeccable/`, con `_headers` y `404.html` dentro. Si ha cambiado `portada.css` o un
+script de la portada, antes `python scripts/versionar-hojas-web.py`.
+
+**Desde la fusión, lo que se comprime es `web/dist/`**, nunca `web/`:
+
+1. Si ha cambiado `portada.css` o un script de la portada: `python scripts/versionar-hojas-web.py`
+   (versiona `public/`, donde ya solo queda la portada del dorsal; lo que construye Astro
+   lleva el hash en el nombre). Con `--comprobar` solo dice si falta; el test
    `HojasVersionadasWebTest` también falla si una hoja cambia y su versión no.
-2. En `main` (sin Astro): comprimir el **contenido** de `web/`, no la carpeta,
-   **sin** `README.md`, `DISENO.md`, `PRODUCT.md`, `PLAN-UN-DIA.md` ni `.impeccable/`:
-   son documentación del diseño, no páginas. `_headers` y `404.html` van dentro.
-   Con Astro: `npm ci && npm run build` y comprimir el **contenido de `web/dist/`**,
-   donde la documentación ya no está.
-3. Proyecto `gymprofit` en Cloudflare Pages → pestaña **Implementaciones** → subir
-   el zip.
+2. `cd web && npm ci && npm run build && cd ..`
+3. `python scripts/zip-web.py` (o `python scripts/zip-web.py <ruta del zip>`). Comprime el
+   contenido de `dist` y **deja `/un-dia` fuera** hasta que sustituya a la portada: al
+   terminar abre el zip y, si lleva `un-dia.html` o documentación, o le falta `_headers`,
+   `404.html` o una página, lo borra y sale con error. El día que «Un día» sea la portada,
+   se vacía `SIN_PUBLICAR` en ese script.
+4. Proyecto `gymprofit` en Cloudflare Pages → pestaña **Implementaciones** → subir el zip.
 
 Lo del contenido no es manía: el zip se descomprime en la raíz del sitio, así que
-si dentro va una carpeta `web/`, todo queda colgando de `/web/...` y las rutas
-absolutas del HTML —`/_astro/...`, `/fuentes/...`, `/img/...`— apuntan a ficheros
-que no existen. El sitio se ve sin estilos y sin tipografía.
+si dentro va una carpeta, todo queda colgando de ella y las rutas absolutas del
+HTML —`/_astro/...`, `/fuentes/...`, `/img/...`— apuntan a ficheros que no existen.
+El sitio se ve sin estilos y sin tipografía.
+
+### Un arreglo urgente de la web publicada
+
+Se sale de `main`, no de la rama en la que se esté trabajando, para no publicar a medias lo
+que haya en ella. Mientras «Un día» no esté fusionada es igual, pero sin `npm` ni script: se
+comprime `web/` como se dice arriba.
+
+```
+git fetch origin
+git switch -c hotfix/<id>-<descripcion> origin/main
+# el arreglo, sus tests (WebTest) y su commit
+cd web && npm ci && npm run build && cd ..
+python scripts/zip-web.py
+```
+
+Se sube el zip, se comprueba en `gymprofit.app` y la rama se fusiona en `main` por la vía de
+siempre (PR con el CI en verde). Las ramas largas traen después ese arreglo con un `merge`
+de `main`.
 
 ## Vista previa para el móvil (nunca producción)
 
@@ -218,10 +242,12 @@ GSAP. Todas comparten `src/componentes/comunes/Pagina.astro` y `src/estilos/mund
   es cambiar también esa copia, en el mismo commit.
 - **El reloj de cabecera es la marca.** Cada página marca su hora: las legales, las 7:00;
   la beta, las 19:00; la 404, las 25:61. Es decorativo (`aria-hidden`).
-- **La luz, quieta.** Las lamas de la portada, una capa pintada una vez, arriba y
-  apagándose hacia abajo. Su opacidad, por tema, sale de medir el contraste de cada texto
-  sobre el punto más claro de una banda: `LuzQuietaWebTest` falla si un texto baja de
-  4,5:1. Las legales y la beta, en claro y oscuro; la 404, siempre en carbón.
+- **La luz, quieta.** Los brillos de la app (`Ambiente.java`, por `ambiente.json`), una capa
+  pintada una vez, arriba y apagándose hacia abajo: los de Inicio en las legales y los de la
+  sesión en la beta y la 404, con los colores de noche o de día según el tema. Sin cristal ni
+  lente. Su opacidad, por hoja y tema (`--luz-alfa`), sale de medir el contraste de cada
+  texto: `LuzQuietaWebTest` recorre la capa y falla si un texto baja de 4,5:1. Las legales y
+  la beta, en claro y oscuro; la 404, siempre en carbón.
 - **Transición entre páginas** con View Transitions entre documentos: solo
   `@view-transition` en CSS, sin JavaScript ni `ClientRouter`, con el reloj como elemento
   compartido (la hora sale por arriba y entra la nueva) y nada con movimiento reducido.
