@@ -347,7 +347,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 
     .luz { position: fixed; inset: 0; height: auto; }
     .cabecera { position: fixed; }
-    &.entrada-fuera:not(.cierre-en) .cab-beta { display: inline-flex; animation: aparece 250ms var(--salida); }
+    /* Aguanta hasta que la lente es ya el botón grande: en ningún momento falta uno. */
+    &.entrada-fuera:not(:has(.cierre .accion.llegada)) .cab-beta { display: inline-flex; animation: aparece 250ms var(--salida); }
     /* Al final la página sube por detrás de la cabecera: que no se monte en el logo. */
     &.cierre-en .cabecera { background: linear-gradient(var(--carbon) 60%, transparent); }
     .luz-inicio { animation: luz-entra 1200ms var(--salida) backwards; }
