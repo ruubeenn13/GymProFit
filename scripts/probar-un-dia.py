@@ -563,6 +563,24 @@ EN_CIERRE = """() => {
 }"""
 
 
+# Fotograma a fotograma al entrar en el cierre: letras de la marca y del titular que se pisan.
+CRUCE_CIERRE = """() => new Promise((fin) => {
+  const cajas = (s) => [...document.querySelectorAll(s)].map((c) => {
+    for (let n = c; n; n = n.parentElement) { const e = getComputedStyle(n); if (+e.opacity < .25 || e.visibility === 'hidden') return null; }
+    const r = c.getBoundingClientRect(), m = c.parentElement.getBoundingClientRect();
+    const b = [r.left, Math.max(r.top, m.top) + r.height * .14, r.right, Math.min(r.bottom, m.bottom) - r.height * .14];
+    return b[3] - b[1] > 3 ? b : null;
+  }).filter(Boolean);
+  const inicio = performance.now();
+  let cuadros = 0;
+  (function mirar(t) {
+    const a = cajas('.record-cifra .car'), b = cajas('.cierre h2 .tit-car > span');
+    if (a.some((x) => b.some((y) => Math.min(x[2], y[2]) - Math.max(x[0], y[0]) > 2 && Math.min(x[3], y[3]) - Math.max(x[1], y[1]) > 2))) cuadros++;
+    t - inicio < 1600 ? requestAnimationFrame(mirar) : fin(cuadros);
+  })(inicio);
+})"""
+
+
 def cierre(nav, url):
     for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
         p = abrir(nav, url, opciones)
@@ -581,6 +599,10 @@ def cierre(nav, url):
         comprobar(fin["dentro"] and fin["lleno"] > .98 and fin["lente"] < .05, f"{nombre}: acaba siendo el botón {fin['lleno'], fin['lente'], fin['dentro']}")
         comprobar(abs(fin["x"] - fin["bx"]) < 4 and abs(fin["y"] - fin["boton"]) < 4, f"{nombre}: la lente llega al centro del botón ({fin['x']:.0f},{fin['y']:.0f} / {fin['bx']:.0f},{fin['boton']:.0f})")
         comprobar(fin["firma"] > .98, f"{nombre}: el cierre lleva la firma de la marca")
+        ir(p, TOTAL - 30, 1800)
+        p.evaluate("y => scrollTo({ top: y * innerHeight / 100, behavior: 'instant' })", TOTAL + 20)
+        cruzados = p.evaluate(CRUCE_CIERRE)
+        comprobar(cruzados == 0, f"{nombre}: la marca se apaga antes de que suba el titular del cierre ({cruzados} fotogramas pisados)")
         p.context.close()
 
 

@@ -488,7 +488,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     &.en-marcha .reloj-dia .lente { transition: opacity 250ms var(--salida); }
     /* El escenario se apaga: quedan el reloj, ya solo, y lo del cierre. */
     .movil-ventana, .fugas, .record-movil { transition: opacity 300ms var(--salida); }
-    &.cierre-en :is(.movil-ventana, .fugas, .record-movil) { opacity: 0; }
+    /* El texto del récord también: el titular del cierre sube por su sitio. */
+    &.cierre-en :is(.movil-ventana, .fugas, .record-movil, .record-escena) { opacity: 0; }
     &.cierre-en .lista .fuga-marcar { pointer-events: none; }
 
     @media (min-width: 1024px) {
