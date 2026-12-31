@@ -171,6 +171,11 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
   font: 700 18px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em;
 }
 .logo { background: var(--carbon); border-radius: 18%; }
+/* El botón de la beta, a mano mientras el grande no está en pantalla (solo en movimiento). */
+.cab-beta {
+  display: none; margin-left: auto; pointer-events: auto; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  font: 700 15px/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+}
 
 /* ── El escenario: el móvil y lo que se escapa de él ───────────────────── */
 .dia { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 2; overflow-x: clip; }
@@ -342,6 +347,9 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
 
     .luz { position: fixed; inset: 0; height: auto; }
     .cabecera { position: fixed; }
+    &.entrada-fuera:not(.cierre-en) .cab-beta { display: inline-flex; animation: aparece 250ms var(--salida); }
+    /* Al final la página sube por detrás de la cabecera: que no se monte en el logo. */
+    &.cierre-en .cabecera { background: linear-gradient(var(--carbon) 60%, transparent); }
     .luz-inicio { animation: luz-entra 1200ms var(--salida) backwards; }
     .luz-escena, .reloj-escena, .record-hora, .entrada-movil { display: none; }
 
@@ -441,6 +449,8 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     .pose-hoy { position: absolute; left: 20px; right: 20px; top: var(--bajo-reloj); transform: translateY(calc(84svh - var(--bajo-reloj))); }
     .pose-hoy .fuga { position: static; opacity: 1; }
     @media (min-width: 600px) { .pose-hoy { display: none; } }
+    /* En pantallas bajas el botón de la entrada llega más abajo: «Hoy toca» asoma menos. */
+    @media (max-width: 599px) and (max-height: 600px) { .pose-hoy { transform: translateY(calc(87svh - var(--bajo-reloj))); } }
     @media (max-width: 599px) {
       .escenario > .movil-ventana, .record-movil, .fuga-check { display: none; }
       /* «Hoy toca», entero bajo la frase y con «Empezar» a la vista: sin el carrusel. */
@@ -448,9 +458,17 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
       /* El panel es la pieza más baja: algo más grande y más arriba, para no dejar hueco. */
       .fuga-descanso { --zf: 1.12; bottom: max(16px, 9svh); }
     }
+    /* En un móvil estrecho los tres botones no caben junto a la cuenta: bajan a su fila. */
+    @media (max-width: 379px) {
+      .fuga-descanso { --zf: 1; }
+      .fuga-descanso .desc-botones { grid-column: 1 / -1; margin-top: 8px; }
+    }
+    /* Las piezas sueltas son una muestra: sus botones no llevan el naranja de los que sí se pulsan. */
+    .fugas .fuga .maciza, .pose-hoy .hoy .maciza { background: var(--a-cristal-alto); color: var(--a-texto); box-shadow: inset 0 0 0 1px var(--a-cristal-borde); }
     /* En móvil, la marca ya se lee en grande encima: la pieza lleva el nombre, el aviso y su fila. */
     @media (max-width: 599px), (max-height: 600px) {
-      .fuga-record .ej :is(.ej-pauta, .ej-notas, .ej-record, .ej-ultima) { display: none; }
+      /* El aviso dorado repite la marca, que ya se lee en grande: queda la fila. */
+      .fuga-record .ej :is(.ej-pauta, .ej-notas, .ej-record, .ej-ultima, .ej-aviso) { display: none; }
       .fugas .fuga-record { bottom: 8px; }
     }
 
@@ -465,11 +483,11 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     .frases .frase-display { position: absolute; inset: 0 0 auto; margin: 0; opacity: 0; font-size: var(--frase); }
     .frases li.solo-viaje { width: auto; height: auto; overflow: visible; clip-path: none; }
     .record-escena { display: block; position: static; padding: 0; }
-    .record { opacity: 0; gap: 2px; }
+    .record { opacity: 0; gap: 10px; }
     .record-cifra { font-size: clamp(44px, min(15vw, 13svh), 150px); }
     .tachada s { text-decoration: none; }
     .record-tachon { display: block; position: absolute; left: -2%; top: 54%; width: 104%; height: 14px; translate: 0 -50%; overflow: visible; }
-    .record-tachon path { fill: none; stroke: var(--oro); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .record-tachon path { fill: none; stroke: var(--oro); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
     .record-movil { position: absolute; margin: 0; left: var(--movil-izq); top: var(--movil-arriba); scale: var(--ps); transform-origin: 0 0; visibility: hidden; }
 
     /* El cierre es la última capa: todo se queda en su sitio y la lente baja del reloj, ya solo,

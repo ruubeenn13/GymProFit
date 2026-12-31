@@ -228,20 +228,21 @@ LEGIBLES = """() => {
   const fuera = [];
   for (const [quien, s] of [['titular', '.titular'], ['linea', '.entrada-linea'], ['boton', '.entrada-accion'], ['etiqueta', '.etiqueta'], ['transicion', '.frase-transicion'],
     ...[1,2,3,4,5].map((n) => ['frase ' + n, `.frases li:nth-child(${n})`]), ['record', '.record-cifra'], ['rotulo', '.record-rotulo'], ['antes', '.record-antes'],
-    ['fila', '.fuga-fila'], ['panel', '.fuga-descanso'], ['series', '.fuga-series'], ['pieza record', '.fuga-record'], ['hoy', '.fuga-hoy'], ['pista', '.fuga-pista'], ['movil', '.escenario .movil'], ['lente', '.cierre-en .reloj-dia .lente'], ['cierre', '.cierre h2'], ['beta', '.cierre .accion']]) {
+    ['fila', '.fuga-fila'], ['panel', '.fuga-descanso'], ['series', '.fuga-series'], ['pieza record', '.fuga-record'], ['hoy', '.fuga-hoy'], ['pista', '.fuga-pista'], ['movil', '.escenario .movil'], ['lente', '.cierre-en .reloj-dia .lente'], ['cierre', '.cierre h2'], ['beta', '.cierre .accion'], ['cabecera', '.cab-beta']]) {
     const e = document.querySelector(s); if (!e) continue;
     let op = 1; for (let n = e; n; n = n.parentElement) op *= getComputedStyle(n).opacity;
     if (op < .06 || getComputedStyle(e).visibility === 'hidden') continue;
     const cars = [...e.querySelectorAll('.car, .tit-car > span')];
     const cajas = cars.length ? cars.map((c) => { const r = c.getBoundingClientRect(), m = c.parentElement.getBoundingClientRect(); return [Math.max(r.left, m.left), Math.max(r.top + r.height * .14, m.top + r.height * .14), r.right, Math.min(r.bottom - r.height * .14, m.bottom - r.height * .14)]; }).filter((b) => b[3] - b[1] > 3 && b[2] > b[0])
-      : (() => { const r = document.createRange(); r.selectNodeContents(e); const c = ['fila', 'panel', 'series', 'pieza record', 'hoy', 'pista', 'movil', 'lente', 'boton', 'beta'].includes(quien) ? [e.getBoundingClientRect()] : [...r.getClientRects()]; return c.filter((b) => b.width > 1).map((b) => [b.left, b.top + b.height * .12, b.right, b.bottom - b.height * .12]); })();
+      : (() => { const r = document.createRange(); r.selectNodeContents(e); const c = ['fila', 'panel', 'series', 'pieza record', 'hoy', 'pista', 'movil', 'lente', 'boton', 'beta', 'cabecera'].includes(quien) ? [e.getBoundingClientRect()] : [...r.getClientRects()]; return c.filter((b) => b.width > 1).map((b) => [b.left, b.top + b.height * .12, b.right, b.bottom - b.height * .12]); })();
     const vis = cajas.filter((b) => b[3] > 0 && b[1] < innerHeight); if (vis.length) fuera.push([quien, vis]);
   }
   return fuera;
 }"""
 # La pieza que ha salido del móvil va encima de él a propósito.
 PIEZAS_SUELTAS = ("fila", "panel", "series", "pieza record", "hoy")
-ENCIMA = {frozenset(("lente", "cierre")), *(frozenset((a, "movil")) for a in (*PIEZAS_SUELTAS, "pista")), *(frozenset((a, b)) for a in PIEZAS_SUELTAS for b in PIEZAS_SUELTAS if a != b)}
+# La lente acaba siendo el botón: al llegar se funden en el mismo sitio (lo comprueba «cierre»).
+ENCIMA = {frozenset(("lente", "cierre")), frozenset(("lente", "beta")), *(frozenset((a, "movil")) for a in (*PIEZAS_SUELTAS, "pista")), *(frozenset((a, b)) for a in PIEZAS_SUELTAS for b in PIEZAS_SUELTAS if a != b)}
 
 
 # Fotograma a fotograma mientras entra el récord: lo que asoma de cada letra frente a «antes».
@@ -683,7 +684,130 @@ def fondos(nav, url):
     p.context.close()
 
 
-PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes, ocultos, fondos)}
+# Lo que se ve de verdad de un elemento: opacidad heredada y visibilidad.
+VISTO = """(s) => [...document.querySelectorAll(s)].map((e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= getComputedStyle(n).opacity;
+  return getComputedStyle(e).visibility === 'hidden' || !e.getClientRects().length ? 0 : o; })"""
+MARCA_PUESTA = """() => [...document.querySelectorAll('.record-cifra .car')].some((c) => {
+  const r = c.getBoundingClientRect(), m = c.parentElement.getBoundingClientRect();
+  return Math.min(r.bottom, m.bottom) - Math.max(r.top, m.top) > 8 && r.bottom > 0 && r.top < innerHeight; }) && getComputedStyle(document.querySelector('.record')).opacity > .05"""
+
+
+def salto(nav, url):
+    """Saltar de golpe a través del récord (la barra de scroll): la marca no se queda puesta encima de otra cosa."""
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones)
+        for destino in (240, 0):
+            malas = 0
+            for _ in range(3):
+                ir(p, 600, 1500)
+                ir(p, destino, 1500)
+                malas += p.evaluate(MARCA_PUESTA)
+            comprobar(not malas, f"{nombre}: de 600 a {destino} svh de un salto, la marca se quita ({malas} de 3 se quedó)")
+        p.context.close()
+
+
+def estrecho(nav, url):
+    """El panel del descanso cabe entero en 360 y 320: botones dentro y sin tocar la cuenta."""
+    for w, h in ((320, 568), (360, 640), (390, 664)):
+        p = abrir(nav, url, {**MOVIL, "viewport": {"width": w, "height": h}})
+        ir(p, 340, 1600)
+        r = p.evaluate("""() => { const d = document.querySelector('.fuga-descanso .desc').getBoundingClientRect(), c = document.querySelector('.fuga-descanso .desc-cuenta');
+          const rg = document.createRange(); rg.selectNodeContents(c); const n = rg.getBoundingClientRect();
+          const cosas = [...document.querySelectorAll('.fuga-descanso :is(.desc-boton, .desc-barra)')].map((e) => e.getBoundingClientRect());
+          return { fuera: cosas.filter((b) => b.left < d.left + 8 || b.right > d.right - 8).length + (d.left < 0 || d.right > innerWidth),
+            pisa: cosas.filter((b) => Math.min(b.right, n.right + 6) - Math.max(b.left, n.left) > 0 && Math.min(b.bottom, n.bottom) - Math.max(b.top, n.top) > 4).length }; }""")
+        comprobar(not r["fuera"] and not r["pisa"], f"{w}×{h}: el panel del descanso cabe {r}")
+        ir(p, 560, 1600)
+        monta = p.evaluate("""() => { const f = document.querySelector('.fuga-record [data-n="3"]'), rg = document.createRange(); rg.selectNodeContents(f.querySelector('.s-record'));
+          return Math.round(rg.getBoundingClientRect().right - f.querySelector('.s-campo').getBoundingClientRect().left); }""")
+        comprobar(monta <= 0, f"{w}×{h}: «¡Récord!» no se mete bajo el peso ({monta} px)")
+        ir(p, 0, 1600)
+        tapa = p.evaluate("Math.round(document.querySelector('.entrada-accion a').getBoundingClientRect().bottom - document.querySelector('.pose-hoy .hoy').getBoundingClientRect().top)")
+        comprobar(tapa <= 0, f"{w}×{h}: al llegar, «Hoy toca» no tapa el botón de la beta ({tapa} px)")
+        p.context.close()
+
+
+def entrada(nav, url):
+    """Al empezar a bajar no hay huecos ni textos a medias: la entrada se va de una vez y la frase entra."""
+    for nombre, opciones in (("móvil", MOVIL), ("360×640", {**MOVIL, "viewport": {"width": 360, "height": 640}}), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones)
+        huecos_, medias = {}, {}
+        for svh in range(0, 61, 4):
+            ir(p, svh, 1400)
+            v = p.evaluate(HUECO)
+            if v > 1 / 3:
+                huecos_[svh] = round(v, 2)
+            ops = p.evaluate(VISTO, ".titular, .entrada-linea, .entrada-accion, .etiqueta")
+            if any(.05 < o < .95 for o in ops):
+                medias[svh] = [round(o, 2) for o in ops]
+        comprobar(not huecos_, f"{nombre}: ningún hueco al salir de la entrada {huecos_ or ''}")
+        comprobar(not medias, f"{nombre}: parado, ningún texto de la entrada a medias {medias or ''}")
+        p.context.close()
+
+
+def apuntarse(nav, url):
+    """En cualquier punto hay un botón de la beta a la vista, y las piezas de muestra no parecen pulsables."""
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones)
+        sin = []
+        for svh in range(0, FIN + 1, 20):
+            ir(p, svh, 700)
+            ok = p.evaluate("""() => [...document.querySelectorAll('a[href="/beta"]')].some((a) => { let o = 1; for (let n = a; n; n = n.parentElement) o *= getComputedStyle(n).opacity;
+              const r = a.getBoundingClientRect(); return o > .5 && getComputedStyle(a).visibility !== 'hidden' && r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight; })""")
+            if not ok:
+                sin.append(svh)
+        comprobar(not sin, f"{nombre}: siempre hay un botón de la beta a la vista {sin or ''}")
+        falsos = p.evaluate("""() => [...document.querySelectorAll('.fugas :is(.hoy-empezar, .desc-boton), .pose-hoy .hoy-empezar')]
+          .filter((e) => getComputedStyle(e).backgroundImage.includes('rgb(255, 1') || getComputedStyle(e).boxShadow.includes('rgb(255, 1')).map((e) => e.textContent.trim())""")
+        comprobar(not falsos, f"{nombre}: los botones de muestra van apagados {falsos or ''}")
+        p.context.close()
+
+
+def frase(nav, url):
+    """«La tercera, con 82,5 kg» no se lee antes de que la tercera fila tenga 82,5."""
+    for nombre, opciones in (("móvil", MOVIL), ("escritorio", MESA)):
+        p = abrir(nav, url, opciones)
+        antes = []
+        for svh in range(240, 471, 6):
+            ir(p, svh, 700)
+            se_lee = p.evaluate("""() => { const c = [...document.querySelectorAll('.frases li')].find((l) => l.textContent.includes('La tercera'));
+              return +getComputedStyle(c).opacity > .5 && [...c.querySelectorAll('.car')].some((x) => Math.abs(new DOMMatrix(getComputedStyle(x).transform).f) < 4); }""")
+            kg = p.evaluate("document.querySelector('.fuga-series [data-n=\\'3\\'] .s-valor').textContent.trim()")
+            if se_lee and kg != "82,5":
+                antes.append(svh)
+        comprobar(not antes, f"{nombre}: la frase no se adelanta a la fila {antes or ''}")
+        p.context.close()
+
+
+def final(nav, url):
+    """Récord sin repetir y legible; al final, el reloj no se monta en el logo; girar no pierde el sitio."""
+    p = abrir(nav, url, MOVIL)
+    ir(p, 560, 1800)
+    r = p.evaluate("""() => { const a = document.querySelector('.fuga-record .ej-aviso'), c = document.querySelector('.record-cifra').getBoundingClientRect(), b = document.querySelector('.record-antes').getBoundingClientRect();
+      return { repetido: !!a && a.getClientRects().length > 0, aire: b.top - c.bottom }; }""")
+    comprobar(not r["repetido"], "móvil: el récord no sale dos veces en la misma pantalla")
+    comprobar(r["aire"] >= 8, f"móvil: entre la marca y la de antes hay aire ({r['aire']:.0f} px)")
+    ir(p, FIN, 1800)
+    fondo = p.evaluate("getComputedStyle(document.querySelector('.cabecera')).backgroundImage")
+    comprobar(fondo != "none", "móvil: al final, la cabecera tapa lo que sube por detrás")
+    p.context.close()
+    p = abrir(nav, url, MOVIL)
+    ir(p, 350, 1500)
+    sitio = "scrollY / (document.documentElement.scrollHeight - innerHeight)"
+    antes = p.evaluate(sitio)
+    p.set_viewport_size({"width": 664, "height": 390})
+    p.wait_for_timeout(5000)
+    despues = p.evaluate(sitio)
+    comprobar(abs(despues - antes) < .05, f"girar el móvil no pierde el sitio ({antes:.2f} → {despues:.2f})")
+    p.context.close()
+    p = abrir(nav, url, MOVIL, espera=False, reduced_motion="reduce")
+    p.wait_for_timeout(1200)
+    xs = p.evaluate("""[...document.querySelector('.ej').querySelectorAll('.serie')].map((f) => Math.round(f.querySelector('.s-campo').getBoundingClientRect().x))""")
+    comprobar(len(set(xs)) == 1, f"sin movimiento: las tres filas alinean el peso {xs}")
+    p.context.close()
+
+
+PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes, ocultos, fondos, salto, estrecho, entrada, apuntarse, frase, final)}
 
 
 def main() -> int:

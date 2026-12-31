@@ -63,7 +63,7 @@ const FRASES = [
   { en: 0, texto: `La sesión de hoy, ya montada: ${dia.hoyToca.rutina}.` },
   { en: 0.14, texto: 'Lo de la última vez, en gris. Tú escribes lo de hoy.' },
   { en: 0.24, texto: 'La marcas y empieza el descanso.' },
-  { en: 0.56, texto: `${dia.horas.record}. La tercera, con ${s3.kg} kg.` },
+  { en: 0.63, texto: `${dia.horas.record}. La tercera, con ${s3.kg} kg.` },
   { en: 0.74, texto: 'Récord. Te lo dice al marcarla, no al día siguiente.' },
 ];
 ---
@@ -74,7 +74,7 @@ const FRASES = [
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Un día con GymProFit · prueba</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="GymProFit apunta tus series, tus comidas y tu peso, y te dice qué toca hoy. App para Android, en beta.">
+<meta name="description" content="GymProFit apunta tus series, tus comidas y tu peso, y te dice qué toca hoy. App gratis para Android, en beta.">
 <meta name="theme-color" content="#08090B">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="/img/favicon.png" type="image/png">
@@ -90,6 +90,7 @@ const FRASES = [
 
 <header class="cabecera">
   <a class="marca" href="/"><img class="logo" src="/img/logo.svg" alt="" width="28" height="28"><span>GymProFit</span></a>
+  <a class="cab-beta maciza" href="/beta">Entra en la beta</a>
 </header>
 
 <main class="dia">
@@ -105,7 +106,7 @@ const FRASES = [
           ))}</span>
         ))}</span>
       </h1>
-      <p class="entrada-linea">GymProFit apunta tus series, tus comidas y tu peso, y te dice qué toca hoy. App para Android, en beta.</p>
+      <p class="entrada-linea">GymProFit apunta tus series, tus comidas y tu peso, y te dice qué toca hoy. App gratis para Android, en beta.</p>
       <p class="entrada-accion"><a class="accion maciza" href="/beta"><span class="accion-txt">Entra en la beta</span></a></p>
       <p class="etiqueta">Un día de ejemplo · {dia.dia.nombre}</p>
     </div>

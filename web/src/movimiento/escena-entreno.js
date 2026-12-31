@@ -150,10 +150,13 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     // La de antes espera a que las últimas letras de la marca hayan subido: si no, la cruzan.
     .to(recordAntes, { opacity: 1, duration: 0.2 }, 0.4)
     .to(tachon, { drawSVG: '100%', duration: 0.45, ease: SALIDA }, 0.55);
+  // La llamada pendiente se mata al salir: si no, tras un salto de la barra de scroll la marca
+  // entraba igual y se quedaba encima de otra escena.
+  let llamada = null;
   const textoRecord = {
-    entra: (espera) => gsap.delayedCall(espera, () => entradaRecord.timeScale(1).play()),
-    sale: () => entradaRecord.timeScale(4).reverse(),
-    fuera: () => entradaRecord.pause(0),
+    entra: (espera) => (llamada = gsap.delayedCall(espera, () => entradaRecord.timeScale(1).play())),
+    sale: () => { llamada?.kill(); entradaRecord.timeScale(4).reverse(); },
+    fuera: () => { llamada?.kill(); entradaRecord.pause(0); },
   };
   await ceder();
 
@@ -356,7 +359,9 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
       // overwrite 'auto': verFila mueve la misma tarjeta con y.
       gsap.to(ejercicio, { '--pliegue': `${si ? 0 : pliegue}px`, ...t, overwrite: 'auto' });
     });
-    if (si) gsap.fromTo(vistos(trofeo, $('[data-pieza="trofeo"]', fugaRecord)), { scale: 0.5 }, { scale: 1, duration: s(450), ease: ENFATIZADA });
+    // En móvil el aviso suelto no se enseña: animar lo oculto obliga a maquetar la página entera.
+    const trofeos = vistos(trofeo, $('[data-pieza="trofeo"]', fugaRecord)).filter((e) => e.getClientRects().length);
+    if (si && trofeos.length) gsap.fromTo(trofeos, { scale: 0.5 }, { scale: 1, duration: s(450), ease: ENFATIZADA });
   }
 
   // Chispas DOM: salen de la lente, en los minutos, y se apagan (CHISPAS, 700 ms). Una vez, al bajar.
@@ -402,9 +407,10 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     { en: CUENTA[1], hacer: () => avisarFin(true), deshacer: () => avisarFin(false) },
     { en: SERIES, hacer: () => { irA(3); enElMovil(() => gsap.to(capaDescanso, { y: 260, duration: s(250), ease: ESTANDAR, overwrite: true })); },
       deshacer: () => { irA(2); enElMovil(() => gsap.to(capaDescanso, { y: 0, duration: s(350), ease: ENFATIZADA, overwrite: true })); } },
-    { en: 0.61, hacer: () => { verFila(1); teclear(1); }, deshacer: () => { verFila(0); borrar(1); } },
-    { en: 0.655, hacer: () => marcar(1, true), deshacer: () => marcar(1, false) },
-    { en: 0.69, hacer: () => { verFila(2); teclear(2); }, deshacer: () => { verFila(1); borrar(2); } },
+    { en: 0.58, hacer: () => { verFila(1); teclear(1); }, deshacer: () => { verFila(0); borrar(1); } },
+    { en: 0.605, hacer: () => marcar(1, true), deshacer: () => marcar(1, false) },
+    // La tercera se teclea a la vez que la frase la nombra (data-en 0.63).
+    { en: 0.63, hacer: () => { verFila(2); teclear(2); }, deshacer: () => { verFila(1); borrar(2); } },
     { en: RECORD, hacer: () => { marcar(2, true); marcarRecord(true); verFila(2); },
       deshacer: () => { marcarRecord(false); marcar(2, false); verFila(2); } },
     { en: 0.76, hacer: () => { oro(true); chispear(); }, deshacer: () => oro(false) },
