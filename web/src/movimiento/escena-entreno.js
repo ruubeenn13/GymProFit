@@ -76,8 +76,13 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const cuentas = $$('[data-cifra="cuenta"]', escenario);
   const quedas = $$('[data-pieza="descanso-barra"]', escenario);
   const mas15 = $$('[data-pieza="mas15"]', escenario);
-  const paneles = [panel, $('.desc', fugaDescanso)];
-  const fines = [fin, $('[data-pieza="fin"]', fugaDescanso)];
+  // Sin marco, el móvil del escenario no se ve (display: none): se le cambian textos y clases,
+  // pero no se anima. GSAP, para leer el transform de algo oculto, lo lleva a <html>, lo mide y
+  // lo devuelve, y cada vez obliga a maquetar la página entera: se notaba al tocar mientras carga.
+  const enElMovil = (hacer) => { if (!sinMarco) hacer(); };
+  const vistos = (delMovil, suelto) => (sinMarco ? [suelto] : [delMovil, suelto]);
+  const paneles = vistos(panel, $('.desc', fugaDescanso));
+  const fines = vistos(fin, $('[data-pieza="fin"]', fugaDescanso));
 
   const frases = $$('.frases li', escena);
   const record = $('.record', escena);
@@ -108,15 +113,17 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   await ceder();
 
   // ── Estado inicial ──────────────────────────────────────────────────────
-  gsap.set(capaDescanso, { visibility: 'visible', y: 260 });
+  enElMovil(() => gsap.set(capaDescanso, { visibility: 'visible', y: 260 }));
   gsap.set(fines, { autoAlpha: 0, y: -12 });
   // El aviso no se pliega en el layout (era CLS): se apaga, las filas suben lo que mide y el
   // fondo de la tarjeta se acorta lo mismo (--pliegue, EjercicioEnVivo.astro).
   const pliegue = 81;
   let plegado = true;
-  gsap.set(aviso, { autoAlpha: 0 });
-  gsap.set(filasEj, { y: -pliegue });
-  gsap.set(ejercicio, { '--pliegue': `${pliegue}px` });
+  enElMovil(() => {
+    gsap.set(aviso, { autoAlpha: 0 });
+    gsap.set(filasEj, { y: -pliegue });
+    gsap.set(ejercicio, { '--pliegue': `${pliegue}px` });
+  });
   ejercicio.classList.remove('sin-record');
   gsap.set(trazo, { drawSVG: '0%' });
   gsap.set(record, { opacity: 1 });
@@ -200,10 +207,12 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     cifra.tiempo.textContent = d.tiempo;
     cifra.volumen.textContent = d.volumen;
     cifra.series.textContent = String(n);
-    gsap.to(barra, { scaleX: n / total, duration: s(500), ease: ESTANDAR });
-    // CIFRA: cae 6 px y pasa de 0,3 a 1, 250 ms.
-    gsap.fromTo([cifra.tiempo, cifra.volumen, cifra.series], { y: -6, opacity: 0.3 },
-      { y: 0, opacity: 1, duration: s(250), ease: ESTANDAR, overwrite: true });
+    enElMovil(() => {
+      gsap.to(barra, { scaleX: n / total, duration: s(500), ease: ESTANDAR });
+      // CIFRA: cae 6 px y pasa de 0,3 a 1, 250 ms.
+      gsap.fromTo([cifra.tiempo, cifra.volumen, cifra.series], { y: -6, opacity: 0.3 },
+        { y: 0, opacity: 1, duration: s(250), ease: ESTANDAR, overwrite: true });
+    });
   }
   const pulsar = (el) => gsap.fromTo(el, { scale: 1 }, { scale: 0.94, duration: s(140), ease: ESTANDAR, yoyo: true, repeat: 1 });
 
@@ -212,7 +221,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     for (const f of par(n)) {
       f.marca.classList.toggle('toca', !si);
       f.el.classList.toggle('por-hacer', !si);
-      if (si) gsap.fromTo(f.marca.firstElementChild, { scale: 0.4 }, { scale: 1, duration: s(260), ease: ENFATIZADA });
+      if (si && !(sinMarco && f === fila[n])) gsap.fromTo(f.marca.firstElementChild, { scale: 0.4 }, { scale: 1, duration: s(260), ease: ENFATIZADA });
     }
     if (fila[n + 1]) {
       for (const f of par(n + 1)) {
@@ -290,7 +299,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
         .to(fugaCheck, { opacity: 0, duration: s(260), ease: ESTANDAR }, s(900));
     }
     // El descanso sube desde abajo (momento 26, 450 ms).
-    gsap.to(capaDescanso, { y: si ? 0 : 260, duration: s(si ? 450 : 250), ease: si ? ENFATIZADA : ESTANDAR, overwrite: true });
+    enElMovil(() => gsap.to(capaDescanso, { y: si ? 0 : 260, duration: s(si ? 450 : 250), ease: si ? ENFATIZADA : ESTANDAR, overwrite: true }));
     clearInterval(tictac);
     desde = si && en !== null ? performance.now() : null;
     if (desde) tictac = setInterval(ponerCuenta, 250);
@@ -340,11 +349,13 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     tuRecord.textContent = si ? recordFinal : recordInicial;
     plegado = !si;
     const t = si ? { duration: s(350), ease: ENFATIZADA } : { duration: s(250), ease: ESTANDAR };
-    gsap.to(aviso, { autoAlpha: si ? 1 : 0, ...t, overwrite: true });
-    gsap.to(filasEj, { y: si ? 0 : -pliegue, ...t, overwrite: true });
-    // overwrite 'auto': verFila mueve la misma tarjeta con y.
-    gsap.to(ejercicio, { '--pliegue': `${si ? 0 : pliegue}px`, ...t, overwrite: 'auto' });
-    if (si) gsap.fromTo([trofeo, $('[data-pieza="trofeo"]', fugaRecord)], { scale: 0.5 }, { scale: 1, duration: s(450), ease: ENFATIZADA });
+    enElMovil(() => {
+      gsap.to(aviso, { autoAlpha: si ? 1 : 0, ...t, overwrite: true });
+      gsap.to(filasEj, { y: si ? 0 : -pliegue, ...t, overwrite: true });
+      // overwrite 'auto': verFila mueve la misma tarjeta con y.
+      gsap.to(ejercicio, { '--pliegue': `${si ? 0 : pliegue}px`, ...t, overwrite: 'auto' });
+    });
+    if (si) gsap.fromTo(vistos(trofeo, $('[data-pieza="trofeo"]', fugaRecord)), { scale: 0.5 }, { scale: 1, duration: s(450), ease: ENFATIZADA });
   }
 
   // Chispas DOM: salen de la lente, en los minutos, y se apagan (CHISPAS, 700 ms). Una vez, al bajar.
@@ -386,10 +397,10 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     { en: AUTO, // Quien pasa de largo de un salto (tecla Fin) no ve un check a destiempo.
       hacer: (p) => { marcarPrimera(true, null, p < AUTO + 0.05); aMano = null; }, deshacer: () => marcarPrimera(false) },
     { en: 0.34, hacer: () => irA(2), deshacer: () => { dia.irA(dia.entreno, true); dia.volverA(dia.entreno); } },
-    { en: CUENTA[0] + (CUENTA[1] - CUENTA[0]) * MAS15, hacer: () => pulsar(mas15), deshacer: () => {} },
+    { en: CUENTA[0] + (CUENTA[1] - CUENTA[0]) * MAS15, hacer: () => pulsar(sinMarco ? $('[data-pieza="mas15"]', fugaDescanso) : mas15), deshacer: () => {} },
     { en: CUENTA[1], hacer: () => avisarFin(true), deshacer: () => avisarFin(false) },
-    { en: SERIES, hacer: () => { irA(3); gsap.to(capaDescanso, { y: 260, duration: s(250), ease: ESTANDAR, overwrite: true }); },
-      deshacer: () => { irA(2); gsap.to(capaDescanso, { y: 0, duration: s(350), ease: ENFATIZADA, overwrite: true }); } },
+    { en: SERIES, hacer: () => { irA(3); enElMovil(() => gsap.to(capaDescanso, { y: 260, duration: s(250), ease: ESTANDAR, overwrite: true })); },
+      deshacer: () => { irA(2); enElMovil(() => gsap.to(capaDescanso, { y: 0, duration: s(350), ease: ENFATIZADA, overwrite: true })); } },
     { en: 0.61, hacer: () => { verFila(1); teclear(1); }, deshacer: () => { verFila(0); borrar(1); } },
     { en: 0.655, hacer: () => marcar(1, true), deshacer: () => marcar(1, false) },
     { en: 0.69, hacer: () => { verFila(2); teclear(2); }, deshacer: () => { verFila(1); borrar(2); } },

@@ -266,7 +266,8 @@ def textos(nav, url):
 
 ESTADO = """() => ({ marcada: document.querySelector('.fuga-marcar').getAttribute('aria-pressed') === 'true',
   series: document.querySelector('.capa-sesion [data-cifra=series]').textContent, volumen: document.querySelector('.capa-sesion [data-cifra=volumen]').textContent,
-  panel: new DOMMatrix(document.querySelector('.capa-descanso').style.transform || 'none').f < 30,
+  panel: innerWidth < 600 ? +getComputedStyle(document.querySelector('.fuga-descanso')).opacity > .5
+    : new DOMMatrix(document.querySelector('.capa-descanso').style.transform || 'none').f < 30,
   record: !!document.querySelector('.capa-sesion .serie-record') })"""
 
 
@@ -288,7 +289,8 @@ def serie(nav, url):
         comprobar(b["width"] >= 44 and b["height"] >= 44, f"{modo}: el botón mide {b['width']:.0f} × {b['height']:.0f}")
         x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
         {"dedo": lambda: p.touchscreen.tap(x, y), "ratón": lambda: p.mouse.click(x, y), "teclado": lambda: p.keyboard.press("Enter")}[modo]()
-        p.wait_for_timeout(700)
+        # Sin marco, el panel es la pieza suelta, que releva a la fila casi un segundo después.
+        p.wait_for_timeout(1700 if modo == "dedo" else 700)
         e = p.evaluate(ESTADO)
         comprobar(e["marcada"] and e["series"] == "1" and e["volumen"] == "800" and e["panel"], f"{modo}: se marca y empieza el descanso ({e})")
         cuenta = p.locator(".escenario .capa-descanso [data-cifra=cuenta]").text_content()
@@ -599,7 +601,32 @@ def relojes(nav, url):
             p.close()
 
 
-PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes)}
+ESPIA = """window.__movidos = [];
+const antes = Node.prototype.appendChild;
+Node.prototype.appendChild = function (n) {
+  if (this === document.documentElement && n.nodeType === 1 && n.tagName !== 'SCRIPT') window.__movidos.push(n.getAttribute('class') || n.tagName);
+  return antes.call(this, n);
+};"""
+
+
+def ocultos(nav, url):
+    """Sin marco, GSAP no anima el móvil oculto: para medirlo lo llevaría a <html> y lo devolvería."""
+    ctx = nav.new_context(**MOVIL, reduced_motion="no-preference")
+    ctx.add_init_script(ESPIA)
+    p = ctx.new_page()
+    p.goto(url, wait_until="load")
+    p.wait_for_selector("html.en-marcha", timeout=9000)
+    p.wait_for_timeout(1000)
+    al_cargar = p.evaluate("window.__movidos.splice(0)")
+    for svh in (*range(0, FIN + 1, 20), *range(FIN, -1, -40)):
+        ir(p, svh, 120)
+    al_bajar = sorted(set(p.evaluate("window.__movidos")))
+    comprobar(not al_cargar, f"móvil: al cargar no se traslada nada oculto {al_cargar or ''}")
+    comprobar(not al_bajar, f"móvil: ni al recorrer la página {al_bajar or ''}")
+    ctx.close()
+
+
+PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes, ocultos)}
 
 
 def main() -> int:

@@ -230,6 +230,15 @@ public class UnDiaImpactoWebTest {
         assertTrue("faltan textos troceados (titular, transición, frases y récord): " + n, n >= 9);
     }
 
+    @Test
+    public void lasFuentesDeLaPrimeraPantallaSePrecargan() throws IOException {
+        String html = pagina();
+        for (String fuente : new String[]{"barlow-400", "barlow-600", "barlow-condensed-600", "barlow-condensed-700"}) {
+            assertTrue("sin precarga, " + fuente + " llega tarde y obliga a maquetar otra vez",
+                    Pattern.compile("<link rel=\"preload\" href=\"/fuentes/" + fuente + "\\.woff2\" as=\"font\"").matcher(html).find());
+        }
+    }
+
     // ── Ayudantes ──────────────────────────────────────────────────────────
 
     /** El texto que llega al lector de pantalla: sin lo que cuelga de un aria-hidden="true". */
