@@ -66,6 +66,23 @@ public class UnDiaWebTest {
     }
 
     @Test
+    public void laPaginaNoPrometeLoQueNoEnsena() throws IOException {
+        // Sin las escenas de las 14:00 ni de las 23:00, los rótulos solo hablan del entreno.
+        String html = pagina();
+        for (String resto : new String[]{"tu dieta", "por fin juntos", "Comes y lo apuntas"}) {
+            assertFalse("la página sigue diciendo «" + resto + "»", html.contains(resto));
+        }
+    }
+
+    @Test
+    public void elPieSoloDiceQueEsUnaPrueba() throws IOException {
+        Matcher m = Pattern.compile("(?s)<p class=\"cierre-nota\"[^>]*>(.*?)</p>").matcher(pagina());
+        assertTrue("falta la nota del cierre", m.find());
+        assertEquals("la nota solo dice que es una prueba, sin enlaces a otra portada",
+                "Página de prueba.", m.group(1).trim());
+    }
+
+    @Test
     public void ningunaCifraDeLaInterfazEstaEscritaAMano() throws IOException {
         String html = pagina();
         Set<String> delJson = numeros(texto(new String(Files.readAllBytes(json()), StandardCharsets.UTF_8)));

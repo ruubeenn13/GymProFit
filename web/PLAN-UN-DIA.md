@@ -312,6 +312,9 @@ Abreviaturas: **M** = versión móvil, **E** = escritorio (vale para tableta sal
 
 - **Qué se ve.** El reloj, `07:00`, enorme, en Barlow Condensed 700 (`clamp(120px, 38vw, 320px)`), y
   debajo el titular (el único `h1`) y una línea. La acción «Entra en la beta», visible desde el primer
+- **Titular de la prueba (GP-323).** «Tu entreno, / serie a serie.», con la segunda línea en naranja: la
+  página solo enseña el entreno. El titular **«entreno y dieta» vuelve cuando existan las 14:00 y las
+  23:00**, en la tarea posterior a la fusión; la entradilla sí dice que la app apunta comidas y peso.
   pantallazo. La etiqueta «Un día de ejemplo».
 - **Luz.** Amanecer: una luz baja desde la izquierda, en `#FFB27A` (`on-primary-container-dark`), que
   sube del 0 al 24 % de opacidad en su punto más claro (tabla de la luz, arriba).

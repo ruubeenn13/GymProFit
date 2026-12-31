@@ -49,13 +49,14 @@ const partir = (partes) => {
     palabras: texto.split(' ').map((p) => [...p].map((c) => ({ c, i: n++ }))),
   }));
 };
-const TITULAR = [['Tu entreno y tu dieta,', false], ['por fin juntos.', true]];
+// «Entreno y dieta» vuelve cuando la página enseñe las 14:00 y las 23:00 (PLAN-UN-DIA.md §1).
+const TITULAR = [['Tu entreno,', false], ['serie a serie.', true]];
 const CIERRE = [['Mañana, otra vez.', false]];
 
 // Lo que se trocea en caracteres en el navegador (SplitText) va dos veces: entero para el
 // lector de pantalla y troceado, oculto a él (SplitText sin aria, que no puede poner aria-label
 // en un <p> ni en un <li>).
-const TRANSICION = ['Comes y lo apuntas.', `A las ${dia.horas.entreno}, a entrenar.`];
+const TRANSICION = `A las ${dia.horas.entreno}, a entrenar.`;
 
 // Las frases de cada paso de la sesión. Cortas, a tamaño de display, y solo lo que la app
 // hace de verdad. data-en: el punto de la escena (0 a 1) en que pasa a leerse.
@@ -116,7 +117,7 @@ const FRASES = [
   <section class="hora transicion" aria-label={`De las ${dia.horas.entrada} a las ${dia.horas.entreno}`}>
     <LuzEscena escena="sesion" />
     <RelojLente hora={dia.horas.entreno} clase="reloj-escena" />
-    <p class="frase-display frase-transicion"><span class="solo-lector">{TRANSICION.join(' ')}</span><span class="letras" aria-hidden="true">{TRANSICION[0]}<br />{TRANSICION[1]}</span></p>
+    <p class="frase-display frase-transicion"><span class="solo-lector">{TRANSICION}</span><span class="letras" aria-hidden="true">{TRANSICION}</span></p>
   </section>
 
   <div class="escenario">
@@ -210,7 +211,7 @@ const FRASES = [
     ))}</span></h2>
     <p><a class="accion hueca" href="/beta"><span class="accion-txt">Entra en la beta</span><span class="accion-llena maciza" aria-hidden="true"><span class="accion-txt">Entra en la beta</span></span></a></p>
     <p class="firma"><img class="logo" src="/img/logo.svg" alt="" width="34" height="34"><span>GymProFit</span></p>
-    <p class="cierre-nota">Prueba de «Un día». La portada de hoy sigue en <a href="/">gymprofit.app</a>.</p>
+    <p class="cierre-nota">Página de prueba.</p>
   </section>
 
   </div>

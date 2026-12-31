@@ -209,7 +209,10 @@ public class UnDiaImpactoWebTest {
                 h1.group(0).substring(0, h1.group(0).indexOf('>')).contains("aria-label"));
         String leido = normal(paraLector(h1.group(1)));
         assertEquals("el lector tiene que leer el titular entero y una sola vez",
-                "Tu entreno y tu dieta, por fin juntos.", leido);
+                "Tu entreno, serie a serie.", leido);
+        assertTrue("la segunda línea, en naranja, es «serie a serie.»", Pattern.compile(
+                "<span class=\"tit-linea naranja\"[^>]*>(?:(?!tit-linea).)*", Pattern.DOTALL).matcher(h1.group(1))
+                .results().anyMatch(r -> normal(sinEtiquetas(r.group())).startsWith("serie a serie.")));
         // Lo que se ve (las letras troceadas) dice lo mismo que lo que se lee.
         String todo = normal(sinEtiquetas(h1.group(1)));
         String visto = todo.replaceFirst(Pattern.quote(leido), "");
