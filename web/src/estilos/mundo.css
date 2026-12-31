@@ -8,11 +8,11 @@
      beta, las 19:00; la 404, una que no existe) y es el elemento compartido de las View
      Transitions entre documentos: al cambiar de página se queda en su sitio y rueda a la
      hora nueva. Solo CSS, sin JavaScript ni ClientRouter, y nada con movimiento reducido.
-   · La luz quieta: las lamas de una persiana proyectadas arriba, una capa, pintada una vez.
-     Su color y su opacidad los pone la hoja de cada página (--luz, --luz-alfa) por tema, con
-     el contraste AA de todos los textos medido sobre su punto más claro.
+   · La luz quieta: los brillos de la app (Ambiente.java) detrás de la cabecera y el
+     titular, una capa pintada una vez. Los pone Pagina.astro; su opacidad, la hoja de cada
+     página (--luz-alfa) por tema, con el contraste AA de todos los textos medido encima.
 
-   Cada página define en su hoja: --fondo, --texto, --texto-2, --enlace, --acento, --luz y
+   Cada página define en su hoja: --fondo, --texto, --texto-2, --enlace, --acento y
    --luz-alfa (y su versión clara, si la tiene).
    ============================================================ */
 
@@ -53,25 +53,15 @@ strong, b { font-weight: 600; }
 }
 
 /* ── La luz quieta ──────────────────────────────────────────────────────── */
-/* Un trozo de ventana proyectado arriba: bandas de luz separadas por la sombra fina de cada
-   lama. Detrás de todo y sin puntero; se desvanece antes de llegar al texto largo. */
+/* Los brillos de la app, quietos, detrás de todo y sin puntero; se desvanecen antes de llegar
+   al texto largo. Sin cristal ni lente. */
 .luz {
-  position: absolute; inset: 0 0 auto; height: min(100svh, 860px); overflow: hidden;
-  pointer-events: none; z-index: 0;
-  /* Se apaga hacia abajo: el trozo de ventana no tiene borde */
+  position: absolute; inset: 0 0 auto; height: min(100svh, 860px); pointer-events: none; z-index: 0;
+  /* Las medidas que piden los degradados de ambiente.ts */
+  --u: calc(100vmin / 390); --alto: min(100svh, 860px); --sube: 0px;
+  background-image: var(--brillos); opacity: var(--luz-alfa);
   -webkit-mask-image: linear-gradient(#000 55%, transparent);
   mask-image: linear-gradient(#000 55%, transparent);
-}
-.lamas {
-  position: absolute; left: -35%; top: -30%; width: 170%; height: 160%;
-  background: repeating-linear-gradient(180deg,
-    rgb(var(--luz) / var(--luz-alfa)) 0 4.4%,
-    rgb(var(--luz) / calc(var(--luz-alfa) * .55)) 5.4%,
-    rgb(var(--luz) / 0) 6.2% 7.4%);
-  -webkit-mask-image: radial-gradient(48% 42% at 50% 50%, #000 0 38%, transparent 100%);
-  mask-image: radial-gradient(48% 42% at 50% 50%, #000 0 38%, transparent 100%);
-  transform: var(--lamas, translate(-18%, -6%) rotate(-11deg) skewX(-32deg) scale(1.25, .8));
-  transform-origin: 50% 50%;
 }
 @media (forced-colors: active) { .luz { display: none; } }
 

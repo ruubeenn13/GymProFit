@@ -1,16 +1,16 @@
 {
-  "_origen": "Ambiente.java (geometría y curva) y values-night/colors.xml (gp_ambiente_*); los cruza CristalWebTest. rx y ry, en 390.ᵃ partes del lado corto. «pagina» multiplica la opacidad de cada brillo al salir del móvil a la página: lo más que cabe bajo el tope de luminancia de LuzDelDiaWebTest.",
+  "_origen": "Ambiente.java (geometría y curva) y values-night/colors.xml (gp_ambiente_*; colorClaro, los de values/colors.xml, para las páginas secundarias en claro); los cruza CristalWebTest. rx y ry, en 390.ᵃ partes del lado corto. «pagina» multiplica la opacidad de cada brillo al salir del móvil a la página: lo más que cabe bajo el tope de luminancia de LuzDelDiaWebTest.",
   "base": "#08090B",
   "fin": 0.7,
   "inicio": [
-    { "color": "#42FF6A00", "cx": 0.9, "cy": 0.08, "rx": 420, "ry": 320 },
-    { "color": "#73BE2814", "cx": 0, "cy": 0.42, "rx": 360, "ry": 300 },
-    { "color": "#593C5AC8", "cx": 0.85, "cy": 0.78, "rx": 380, "ry": 320 }
+    { "color": "#42FF6A00", "colorClaro": "#8CFF7A28", "cx": 0.9, "cy": 0.08, "rx": 420, "ry": 320 },
+    { "color": "#73BE2814", "colorClaro": "#4DFF606E", "cx": 0, "cy": 0.42, "rx": 360, "ry": 300 },
+    { "color": "#593C5AC8", "colorClaro": "#5C507DFF", "cx": 0.85, "cy": 0.78, "rx": 380, "ry": 320 }
   ],
   "sesion": [
-    { "color": "#42FF6A00", "cx": 1, "cy": 0, "rx": 380, "ry": 300 },
-    { "color": "#2EE8B84B", "cx": 0, "cy": 0.6, "rx": 340, "ry": 300 },
-    { "color": "#663C5AC8", "cx": 0.9, "cy": 0.95, "rx": 360, "ry": 300 }
+    { "color": "#42FF6A00", "colorClaro": "#8CFF7A28", "cx": 1, "cy": 0, "rx": 380, "ry": 300 },
+    { "color": "#2EE8B84B", "colorClaro": "#73E8B84B", "cx": 0, "cy": 0.6, "rx": 340, "ry": 300 },
+    { "color": "#663C5AC8", "colorClaro": "#5C507DFF", "cx": 0.9, "cy": 0.95, "rx": 360, "ry": 300 }
   ],
   "pagina": {
     "inicio": { "opacidad": [1.35, 1.27, 1.55], "tamano": [1, 1, 1] },

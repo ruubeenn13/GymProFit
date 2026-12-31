@@ -7,9 +7,8 @@
    tipografía, el reloj de las 19:00 (la hora de entrenar) y la luz de la tarde, quieta: deja
    la tela, el formulario como dorsal y el troquel, que eran de la portada de GP-205.
 
-   La luz: el naranja de los vídeos, lateral como la de las 19:00 de la portada. Opacidad
-   medida contra cada texto en su punto más claro: en oscuro el límite AA es 0,35 (lo marca el
-   enlace) y se usa 0,26; en claro, 0,17, y se usa 0,14.
+   La luz: los brillos de la sesión de la app. En oscuro van como en la app; en claro, al
+   34 %: el límite AA es 0,36 (lo marca el enlace). Lo comprueba LuzQuietaWebTest.
 
    Sin JavaScript (DEC-050): todo el movimiento es CSS y solo entra con
    prefers-reduced-motion: no-preference. Sin esa preferencia la página se pinta quieta y
@@ -29,9 +28,7 @@
   --enlace:    #F08A2E;   /* el naranja como texto: 7,8:1 sobre el fondo */
   --sobre-naranja: #0B0C0E; /* 6,3:1 sobre el naranja */
   --sobre-acento: #0B0C0E;
-  --luz: 232 113 10;
-  --luz-alfa: .26;
-  --lamas: translate(22%, -4%) rotate(24deg) skewX(18deg) scale(.9, 1.1);
+  --luz-alfa: 1;
 
   /* Las curvas de la página (web/DISENO.md): entrar deprisa y posarse, sin rebote */
   --frenada: cubic-bezier(0.23, 1, 0.32, 1);
@@ -56,9 +53,11 @@
     --texto-2: #57524A;   /* 6,9:1 sobre el fondo */
     --enlace:  #A44700;   /* 5,4:1 sobre el fondo */
     --dorado:  #9C7A1F;
-    --luz-alfa: .14;
+    --luz-alfa: .34;
   }
 }
+/* Fuera de :root: la 404 no tiene tema claro y no debe cambiar */
+@media (prefers-color-scheme: light) { .luz { background-image: var(--brillos-claro); } }
 
 body { line-height: 1.55; }
 

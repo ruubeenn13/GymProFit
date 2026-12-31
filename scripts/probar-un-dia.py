@@ -582,7 +582,24 @@ def cristal(nav, url):
             p.context.close()
 
 
-PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal)}
+def relojes(nav, url):
+    """Los relojes de las páginas secundarias, sin nada recortado por su máscara."""
+    base = url.rsplit("/", 1)[0]
+    for ancho, alto in ((320, 568), (390, 664), (900, 700), (1440, 900)):
+        for ruta, sel in (("/no-existe", ".perdido-hora > span"), ("/no-existe", ".reloj-cabecera .reloj-cifra"), ("/beta", ".reloj-cabecera .reloj-cifra"), ("/privacidad", ".reloj-cabecera .reloj-cifra")):
+            p = nav.new_page(viewport={"width": ancho, "height": alto}, reduced_motion="reduce", color_scheme="dark")
+            p.goto(base + ruta, wait_until="load")
+            p.wait_for_timeout(400)
+            con = foto(p)
+            # La misma página sin recortar: si cambia algún píxel, algo se cortaba.
+            p.add_style_tag(content=f"{sel} {{ overflow: visible !important; }}")
+            p.wait_for_timeout(150)
+            n = int((np.abs(con - foto(p)).sum(axis=2) > 40).sum())
+            comprobar(n == 0, f"{ancho}×{alto} {ruta} {sel}: entero ({n} píxeles cortados)")
+            p.close()
+
+
+PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes)}
 
 
 def main() -> int:

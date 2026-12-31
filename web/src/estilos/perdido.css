@@ -5,9 +5,7 @@
    25:61, en el reloj de cabecera y en grande, como el reloj gigante de la portada: lleno, un
    poco más claro que el carbón, con el trazo de la hora. Siempre en carbón, como la portada.
 
-   La luz es la de la noche (#56C2D6, el agua de la app en oscuro), la más apagada del día.
-   Límite AA medido contra cada texto en su punto más claro: 0,22 (lo marca el naranja del
-   enlace); se usa 0,16.
+   La luz: los brillos de la sesión, como en la app de noche (LuzQuietaWebTest).
    ============================================================ */
 
 :root {
@@ -17,9 +15,7 @@
   --enlace:    #FF6A00;
   --acento:    #FF6A00;
   --sobre-acento: #1A0E00;
-  --luz: 86 194 214;
-  --luz-alfa: .16;
-  --lamas: translate(14%, 10%) rotate(-28deg) skewX(24deg) scale(1.1, .9);
+  --luz-alfa: 1;
   --ancho: 1120px;
   color-scheme: dark;
 }
@@ -31,7 +27,8 @@
 /* Las 25:61, enormes: cada cifra en su máscara, para que caiga desde arriba al cargar */
 .perdido-hora {
   display: flex; margin: 0 0 .02em -.04em;
-  font: 700 clamp(132px, 41vw, 400px)/.9 var(--cond);
+  /* 40vw: a 320 px las cinco cifras caben enteras; con 41vw la máscara las recortaba. */
+  font: 700 clamp(112px, 40vw, 400px)/.9 var(--cond);
   font-variant-numeric: tabular-nums; letter-spacing: -.02em;
   color: #1F2228; -webkit-text-stroke: 2px rgb(255 106 0 / .55);
 }

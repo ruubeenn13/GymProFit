@@ -65,7 +65,7 @@ public class CristalWebTest {
     @Test
     public void losBrillosSonLosDelFondoAmbiental() throws IOException {
         JsonObject a = JsonParser.parseString(leer(web("src/datos/ambiente.json"))).getAsJsonObject();
-        String noche = leer(res("values-night/colors.xml"));
+        String noche = leer(res("values-night/colors.xml")), dia = leer(res("values/colors.xml"));
         String ambiente = leer(WebDist.raiz().resolve("app/GymProFit/app/src/main/java/es/pmdm/gymprofit/ui/cristal/Ambiente.java"));
         assertEquals(recurso(noche, "color", "gp_ambiente_base"), a.get("base").getAsString());
         assertTrue("el brillo muere en otro punto", ambiente.contains(String.format(Locale.ROOT, "FIN = %.2ff", a.get("fin").getAsDouble())));
@@ -75,6 +75,9 @@ public class CristalWebTest {
             for (int i = 0; i < 3; i++) {
                 JsonObject b = brillos.get(i).getAsJsonObject();
                 assertEquals(escena[0] + " " + (i + 1), recurso(noche, "color", escena[1] + (i + 1)), b.get("color").getAsString());
+                // Los de día los usan las páginas secundarias en tema claro.
+                assertTrue(escena[0] + " " + (i + 1) + " sin color de día", b.has("colorClaro"));
+                assertEquals(escena[0] + " " + (i + 1) + " de día", recurso(dia, "color", escena[1] + (i + 1)), b.get("colorClaro").getAsString());
                 String enJava = String.format(Locale.ROOT, "new Brillo(%.2ff, %.2ff, %df / 390f, %df / 390f",
                         b.get("cx").getAsDouble(), b.get("cy").getAsDouble(), b.get("rx").getAsInt(), b.get("ry").getAsInt());
                 assertTrue("Ambiente.java no tiene " + enJava, ambiente.contains(enJava));

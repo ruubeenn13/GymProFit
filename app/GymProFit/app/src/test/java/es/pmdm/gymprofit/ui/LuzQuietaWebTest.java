@@ -1,6 +1,12 @@
 package es.pmdm.gymprofit.ui;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import org.junit.Test;
 
@@ -14,35 +20,51 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 // ============================================================
-// LuzQuietaWebTest — la luz de las páginas secundarias no deja ningún texto por debajo de AA
-// (fase 4 de «Un día»).
+// LuzQuietaWebTest — la luz de las páginas secundarias son los brillos de la app, quietos, y no
+// dejan ningún texto por debajo de AA (GP-323).
 //
-// Cada hoja (lectura.css, beta.css, perdido.css) pone una luz de ventana quieta detrás de la
-// cabecera y el titular: bandas de --luz con opacidad --luz-alfa sobre --fondo. Donde la banda
-// es más clara, el fondo deja de ser --fondo, y el texto suelto que cae encima tiene que seguir
-// en 4,5:1. Se comprueba en cada tema que la hoja tiene (oscuro y, si lo tiene, claro), con el
-// color de cada banda en su punto más claro y los tres colores de texto: --texto, --texto-2 y
-// --enlace. Subir --luz-alfa por encima del límite hace fallar el test.
+// Detrás de la cabecera y el titular van los tres brillos de Ambiente.java (ambiente.json), con
+// sus colores de noche o de día, y cada hoja (lectura.css, beta.css, perdido.css) dice con qué
+// opacidad (--luz-alfa). Se recorre la capa punto a punto, en cuatro pantallas, y en cada uno
+// los tres colores de texto (--texto, --texto-2 y --enlace) tienen que dar 4,5:1 sobre lo que
+// queda de fondo. Subir --luz-alfa por encima del límite hace fallar el test.
+// Sin persiana, sin cristal y sin lente.
 // ============================================================
 public class LuzQuietaWebTest {
 
-    private static final String[] HOJAS = {"lectura.css", "beta.css", "perdido.css"};
+    /** Cada hoja y la escena de brillos que lleva: la mañana en las legales, la tarde en el resto. */
+    private static final String[][] HOJAS = {{"lectura.css", "inicio"}, {"beta.css", "sesion"}, {"perdido.css", "sesion"}};
     private static final String[] TEXTOS = {"--texto", "--texto-2", "--enlace"};
+    private static final int[][] PANTALLAS = {{360, 640}, {390, 664}, {768, 1024}, {1440, 900}};
     private static final Pattern CLARO = Pattern.compile("@media \\(prefers-color-scheme: light\\) \\{\\s*:root \\{([^}]*)\\}");
 
     @Test
+    public void laLuzSonLosBrillosDeLaAppSinPersianaNiCristal() throws IOException {
+        String armazon = leer("src/componentes/comunes/Pagina.astro");
+        String mundo = leer("src/estilos/mundo.css");
+        assertTrue("Pagina.astro no pone los brillos de la app", armazon.contains("brillos("));
+        assertFalse("queda la persiana en Pagina.astro", armazon.contains("lamas"));
+        assertFalse("queda la persiana en mundo.css", mundo.contains("lamas") || mundo.contains("repeating-linear-gradient"));
+        for (String f : new String[]{armazon, mundo, leer("src/estilos/lectura.css"), leer("src/estilos/beta.css"), leer("src/estilos/perdido.css")}) {
+            assertFalse("las páginas secundarias no llevan cristal ni lente",
+                    f.contains("backdrop-filter") || f.contains("class=\"lente") || f.contains("cristal-vivo"));
+        }
+    }
+
+    @Test
     public void cadaTextoSigueEnAASobreLaLuz() throws IOException {
+        JsonObject ambiente = ambiente();
         int temas = 0;
-        for (String hoja : HOJAS) {
-            String css = leer(hoja);
+        for (String[] hoja : HOJAS) {
+            String css = leer("src/estilos/" + hoja[0]);
             Map<String, String> oscuro = variables(bloque(css));
-            comprobar(hoja + " (oscuro)", oscuro);
+            comprobar(hoja[0] + " (oscuro)", oscuro, ambiente.getAsJsonArray(hoja[1]), "color");
             temas++;
             Matcher claro = CLARO.matcher(css);
             if (claro.find()) {
                 Map<String, String> vars = new HashMap<>(oscuro);
                 vars.putAll(variables(claro.group(1)));
-                comprobar(hoja + " (claro)", vars);
+                comprobar(hoja[0] + " (claro)", vars, ambiente.getAsJsonArray(hoja[1]), "colorClaro");
                 temas++;
             }
         }
@@ -50,32 +72,57 @@ public class LuzQuietaWebTest {
     }
 
     @Test
-    public void elTestVeUnaLuzDemasiadoFuerte() {
+    public void elTestVeUnaLuzDemasiadoFuerte() throws IOException {
         Map<String, String> vars = new HashMap<>();
-        vars.put("--fondo", "#0B0C0E");
-        vars.put("--luz", "255 178 122");
-        vars.put("--luz-alfa", ".5");
-        vars.put("--texto", "#F2F2F3");
-        vars.put("--texto-2", "#A1A9B6");
-        vars.put("--enlace", "#FF6A00");
+        vars.put("--fondo", "#F1F1EE");
+        vars.put("--luz-alfa", "1");
+        vars.put("--texto", "#17181C");
+        vars.put("--texto-2", "#5A5C62");
+        vars.put("--enlace", "#B83E00");
         try {
-            comprobar("prueba", vars);
+            comprobar("prueba", vars, ambiente().getAsJsonArray("inicio"), "colorClaro");
         } catch (AssertionError esperado) {
             return;
         }
-        throw new AssertionError("una luz al 50 % debería dejar el enlace por debajo de 4,5:1");
+        throw new AssertionError("los brillos claros al 100 % deberían dejar el enlace por debajo de 4,5:1");
     }
 
-    private static void comprobar(String nombre, Map<String, String> v) {
+    /** Recorre la capa de luz y comprueba el peor punto de cada color de texto. */
+    private static void comprobar(String nombre, Map<String, String> v, JsonArray brillos, String clave) throws IOException {
+        double fin = ambiente().get("fin").getAsDouble();
         double[] fondo = hex(v.get("--fondo"));
-        String[] luz = v.get("--luz").trim().split("\\s+");
-        double alfa = Double.parseDouble(v.get("--luz-alfa"));
-        double[] mezcla = new double[3];
-        for (int i = 0; i < 3; i++) mezcla[i] = fondo[i] * (1 - alfa) + Double.parseDouble(luz[i]) * alfa;
-        for (String t : TEXTOS) {
-            double ratio = contraste(hex(v.get(t)), mezcla);
-            assertTrue(String.format("%s: %s da %.2f:1 sobre la luz (α %.2f)", nombre, t, ratio, alfa), ratio >= 4.5);
+        double opacidad = Double.parseDouble(v.get("--luz-alfa"));
+        double[] peor = {99, 99, 99};
+        for (int[] pantalla : PANTALLAS) {
+            double ancho = pantalla[0], alto = Math.min(pantalla[1], 860), u = Math.min(pantalla[0], pantalla[1]) / 390.0;
+            for (int iy = 0; iy <= 60; iy++) {
+                for (int ix = 0; ix <= 60; ix++) {
+                    double[] color = fondo.clone();
+                    // El primer fondo de CSS queda arriba: se pinta del último al primero.
+                    for (int i = brillos.size() - 1; i >= 0; i--) {
+                        JsonObject b = brillos.get(i).getAsJsonObject();
+                        String argb = b.get(clave).getAsString();
+                        double dx = (ancho * ix / 60 - b.get("cx").getAsDouble() * ancho) / (b.get("rx").getAsDouble() * u);
+                        double dy = (alto * iy / 60 - b.get("cy").getAsDouble() * alto) / (b.get("ry").getAsDouble() * u);
+                        double x = Math.min(1, Math.hypot(dx, dy) / fin);
+                        double a = Integer.parseInt(argb.substring(1, 3), 16) / 255.0 * (1 - x * x * (3 - 2 * x)) * opacidad;
+                        for (int c = 0; c < 3; c++) {
+                            color[c] = color[c] * (1 - a) + Integer.parseInt(argb.substring(3 + 2 * c, 5 + 2 * c), 16) * a;
+                        }
+                    }
+                    for (int t = 0; t < TEXTOS.length; t++) peor[t] = Math.min(peor[t], contraste(hex(v.get(TEXTOS[t])), color));
+                }
+            }
         }
+        for (int t = 0; t < TEXTOS.length; t++) {
+            assertTrue(String.format("%s: %s da %.2f:1 sobre la luz (opacidad %.2f)", nombre, TEXTOS[t], peor[t], opacidad), peor[t] >= 4.5);
+        }
+    }
+
+    private static JsonObject ambiente() throws IOException {
+        JsonObject a = JsonParser.parseString(leer("src/datos/ambiente.json")).getAsJsonObject();
+        for (JsonElement b : a.getAsJsonArray("inicio")) assertTrue("falta colorClaro", b.getAsJsonObject().has("colorClaro"));
+        return a;
     }
 
     private static Map<String, String> variables(String bloque) {
@@ -114,9 +161,9 @@ public class LuzQuietaWebTest {
         return l;
     }
 
-    private static String leer(String hoja) throws IOException {
-        Path p = WebDist.web().resolve("src/estilos").resolve(hoja);
-        assertTrue("no existe web/src/estilos/" + hoja, Files.isRegularFile(p));
+    private static String leer(String ruta) throws IOException {
+        Path p = WebDist.web().resolve(ruta);
+        assertTrue("no existe web/" + ruta, Files.isRegularFile(p));
         return new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
     }
 }

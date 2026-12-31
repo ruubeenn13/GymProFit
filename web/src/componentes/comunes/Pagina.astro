@@ -1,7 +1,8 @@
 ---
 /**
  * El armazón de las páginas secundarias (fase 4 de «Un día»): la cabecera del documento, la
- * luz quieta detrás de todo y la cabecera con la marca y el reloj. Sin ningún script: todo
+ * luz quieta detrás de todo (los brillos de la app: los de Inicio a las 07:00 y los de la
+ * sesión en el resto) y la cabecera con la marca y el reloj. Sin ningún script: todo
  * lo que se mueve (la transición entre páginas) es CSS de mundo.css.
  *
  * Cada recurso va con ruta absoluta: la 404 se sirve en cualquier ruta.
@@ -16,8 +17,12 @@
  */
 import '../../estilos/mundo.css';
 import Reloj from '../dia/Reloj.astro';
+import { brillos } from '../dia/ambiente';
 
 const { titulo, descripcion, noindex = false, hora, colorOscuro, colorClaro, clase } = Astro.props;
+const escena = hora === '07:00' ? 'inicio' : 'sesion';
+// Los de día solo donde hay tema claro: la 404 es siempre de noche.
+const luz = `--brillos:${brillos(escena, false)}` + (colorClaro ? `;--brillos-claro:${brillos(escena, false, true)}` : '');
 ---
 <!doctype html>
 <html lang="es">
@@ -36,7 +41,7 @@ const { titulo, descripcion, noindex = false, hora, colorOscuro, colorClaro, cla
 <link rel="preload" href="/fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body class={clase}>
-<div class="luz" aria-hidden="true"><span class="lamas"></span></div>
+<div class="luz" aria-hidden="true" style={luz}></div>
 
 <header class="sitio">
   <a class="marca" href="/">

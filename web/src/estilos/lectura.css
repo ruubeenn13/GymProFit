@@ -6,10 +6,8 @@
    colores son los tokens de la app (values/colors.xml y values-night/colors.xml), como en la
    hoja de antes. Claro y oscuro.
 
-   La luz: #FFB27A, la del amanecer de la portada. Su opacidad sale de medir el contraste de
-   cada texto sobre el punto más claro de una banda (scripts de la fase 4, informe del lote):
-   en oscuro el límite AA es 0,20 (lo marca el naranja de los enlaces) y se usa 0,16; en
-   claro, 0,22 (también el enlace) y se usa 0,18.
+   La luz: los brillos de Inicio. En oscuro van como en la app; en claro, al 20 %: el límite AA
+   es 0,21 (lo marca el naranja de los enlaces). Lo comprueba LuzQuietaWebTest.
    ============================================================ */
 
 :root {
@@ -22,8 +20,7 @@
   --texto:     #F2F2F3;
   --texto-2:   #A1A9B6;
   --enlace:    #FF6A00;
-  --luz: 255 178 122;
-  --luz-alfa: .16;
+  --luz-alfa: 1;
   --ancho: 820px;
   color-scheme: light dark;
 }
@@ -38,9 +35,11 @@
     --texto:     #17181C;
     --texto-2:   #5A5C62;
     --enlace:    #B83E00;
-    --luz-alfa: .18;
+    --luz-alfa: .2;
   }
 }
+/* Fuera de :root: la 404 no tiene tema claro y no debe cambiar */
+@media (prefers-color-scheme: light) { .luz { background-image: var(--brillos-claro); } }
 
 body { line-height: 1.65; }
 main .wrap { max-width: var(--ancho); margin: 0 auto; padding: 40px var(--margen) 72px; }
