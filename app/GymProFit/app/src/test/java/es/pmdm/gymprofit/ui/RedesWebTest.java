@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 // ============================================================
 // RedesWebTest — la web solo manda a las cuentas de GymProFit.
@@ -71,12 +70,11 @@ public class RedesWebTest {
         Path raiz = Paths.get("").toAbsolutePath();
         while (raiz != null && !Files.isDirectory(raiz.resolve("web"))) raiz = raiz.getParent();
         assertNotNull("no se encuentra la carpeta web", raiz);
-        try (Stream<Path> todos = Files.walk(raiz.resolve("web"))) {
-            List<Path> ficheros = todos.filter(p -> p.toString().matches(".*\\.(html|css|js)"))
-                    .collect(Collectors.toList());
-            assertFalse("web/ no tiene páginas", ficheros.isEmpty());
-            return ficheros;
-        }
+        List<Path> ficheros = ArbolWeb.ficheros(raiz.resolve("web")).stream()
+                .filter(p -> p.toString().matches(".*\\.(html|css|js)"))
+                .collect(Collectors.toList());
+        assertFalse("web/ no tiene páginas", ficheros.isEmpty());
+        return ficheros;
     }
 
     private static String leer(Path fichero) throws IOException {
