@@ -1,6 +1,7 @@
 package com.gymprofit.api.config.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.gymprofit.api.exceptions.MensajesError;
 import com.gymprofit.api.exceptions.Response;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,7 +30,8 @@ import java.io.IOException;
 public class JwtEntryPoint implements AuthenticationEntryPoint {
 
     private final Logger logger = LoggerFactory.getLogger(JwtEntryPoint.class);
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    // Fuera de Spring MVC: mismos valores que el mapeador de la API (Jackson 2, GP-137).
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
     // Corre antes del DispatcherServlet: el idioma sale de la petición (GP-109).
     private final MensajesError mensajes;
 

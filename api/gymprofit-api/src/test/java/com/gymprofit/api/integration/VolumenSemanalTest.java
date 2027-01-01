@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -55,13 +55,13 @@ class VolumenSemanalTest extends AbstractOwnershipTest {
         JsonNode r = semanas(owner, "desde=" + LUNES + "&semanas=3");
 
         assertThat(r).hasSize(3);
-        assertThat(r.get(0).get("inicio").asText()).startsWith("2026-09-14");
+        assertThat(r.get(0).get("inicio").asString()).startsWith("2026-09-14");
         assertThat(r.get(0).get("volumenKg").asDouble()).isEqualTo(830);
         assertThat(r.get(0).get("sesiones").asInt()).isEqualTo(2);
-        assertThat(r.get(1).get("inicio").asText()).startsWith("2026-09-21");
+        assertThat(r.get(1).get("inicio").asString()).startsWith("2026-09-21");
         assertThat(r.get(1).get("volumenKg").asDouble()).isZero();
         assertThat(r.get(1).get("sesiones").asInt()).isZero();
-        assertThat(r.get(2).get("inicio").asText()).startsWith("2026-09-28");
+        assertThat(r.get(2).get("inicio").asString()).startsWith("2026-09-28");
         assertThat(r.get(2).get("volumenKg").asDouble()).isEqualTo(800);
     }
 
@@ -127,9 +127,9 @@ class VolumenSemanalTest extends AbstractOwnershipTest {
         JsonNode r = semanas(owner, "desde=2024-09-23T00:00:00&semanas=104");
 
         assertThat(r).hasSize(104);
-        assertThat(r.get(0).get("inicio").asText()).startsWith("2024-09-23");
+        assertThat(r.get(0).get("inicio").asString()).startsWith("2024-09-23");
         assertThat(r.get(0).get("volumenKg").asDouble()).isEqualTo(500);
-        assertThat(r.get(103).get("inicio").asText()).startsWith("2026-09-14");
+        assertThat(r.get(103).get("inicio").asString()).startsWith("2026-09-14");
         assertThat(r.get(103).get("volumenKg").asDouble()).isEqualTo(600);
         assertThat(r.get(52).get("volumenKg").asDouble()).isZero();
     }
@@ -224,7 +224,7 @@ class VolumenSemanalTest extends AbstractOwnershipTest {
             JsonNode f = lista.get(i);
             if (i > 0) filas.append(',');
             filas.append("{\"numero\":%d,\"repeticiones\":%d,\"peso\":%s,\"completada\":%s}"
-                    .formatted(i + 1, f.get(0).asInt(), f.get(1).asText(), f.get(2).asBoolean()));
+                    .formatted(i + 1, f.get(0).asInt(), f.get(1).asString(), f.get(2).asBoolean()));
         }
         String cuerpo = """
                 {"claveIdempotencia":"%s","fechaInicio":"%s","duracionMinutos":50,"completada":true,

@@ -8,6 +8,7 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `b24e7959` | build(api): la API pasa a Spring Boot 4.2, con las mismas respuestas que antes para la app; el tope de metaspace sube a 180 MB (GP-137). |
 | `2e9bfc81` | fix(android): en Android 8 o menos, Tus datos, Entrar, eliminar cuenta y cambiar correo o contraseña ya no abren con el teclado puesto (GP-285, lote 5a). |
 | `b43921a4` | fix(android): con letra grande, «Descanso sin pauta» y las demás filas con un dato al lado ya no encogen su segunda línea: el dato baja debajo (GP-285, lote 5a). |
 | `f86e086b` | fix(android): con letra grande, en inglés y en Android 7, el botón de Notificaciones y las fichas de «Acerca de» ya no parten palabras (GP-285, lote 5a). |

@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import com.gymprofit.api.enums.NivelExperiencia;
 import com.gymprofit.api.enums.TipoObjetivo;
@@ -64,19 +64,19 @@ class ProgramaSeguidoTest extends AbstractOwnershipTest {
         seguir(owner, "GIM-TP", 60);
 
         JsonNode s = json(pedir(owner, "es", "GET /programas/seguido", null));
-        assertThat(s.get("programa").get("codigo").asText()).isEqualTo("GIM-TP");
+        assertThat(s.get("programa").get("codigo").asString()).isEqualTo("GIM-TP");
         assertThat(s.get("minutos").asInt()).isEqualTo(60);
         assertThat(s.get("posicionInicial").asInt()).isEqualTo(1);
         assertThat(s.get("posicionHoy").asInt()).isEqualTo(1);
         assertThat(s.get("ciclo")).hasSize(4);
-        assertThat(s.get("ciclo").get(1).get("rutinaNombre").asText()).isEqualTo("Pierna A");
+        assertThat(s.get("ciclo").get(1).get("rutinaNombre").asString()).isEqualTo("Pierna A");
         assertThat(nombres(s.get("rutinas"))).containsExactly("Torso A", "Pierna A", "Torso B", "Pierna B");
         assertThat(s.get("rutinas").get(0).get("ejercicios")).isNotEmpty();
         // Cada copia dice de qué programa es, en el idioma de la petición.
-        assertThat(s.get("rutinas").get(0).get("programaNombre").asText()).isEqualTo("Torso y pierna");
+        assertThat(s.get("rutinas").get(0).get("programaNombre").asString()).isEqualTo("Torso y pierna");
         JsonNode suya = json(pedir(owner, "en", "GET /rutinas/" + s.get("rutinas").get(0).get("id").asInt(), null));
-        assertThat(suya.get("programaNombre").asText()).isEqualTo("Upper/lower");
-        assertThat(suya.get("programaCodigo").asText()).isEqualTo("GIM-TP");
+        assertThat(suya.get("programaNombre").asString()).isEqualTo("Upper/lower");
+        assertThat(suya.get("programaCodigo").asString()).isEqualTo("GIM-TP");
     }
 
     @Test
@@ -134,9 +134,9 @@ class ProgramaSeguidoTest extends AbstractOwnershipTest {
                 Integer.class, owner.getId())).isOne();
         // La sesión sigue, y con el nombre de su rutina aunque esté desactivada.
         JsonNode s = json(pedir(owner, "es", "GET /sesiones/" + sesion, null));
-        assertThat(s.get("rutinaNombre").asText()).isEqualTo("Torso A");
+        assertThat(s.get("rutinaNombre").asString()).isEqualTo("Torso A");
         assertThat(json(pedir(owner, "es", "GET /sesiones/usuario/" + owner.getId(), null)).get(0)
-                .get("rutinaNombre").asText()).isEqualTo("Torso A");
+                .get("rutinaNombre").asString()).isEqualTo("Torso A");
     }
 
     @Test
@@ -201,8 +201,8 @@ class ProgramaSeguidoTest extends AbstractOwnershipTest {
         for (int i = 0; i < vista.get("rutinas").size(); i++) {
             JsonNode v = vista.get("rutinas").get(i);
             JsonNode c = creado.get("rutinas").get(i);
-            assertThat(v.get("codigo").asText()).isEqualTo(c.get("plantillaCodigo").asText());
-            assertThat(v.get("nombre").asText()).isEqualTo(c.get("nombre").asText());
+            assertThat(v.get("codigo").asString()).isEqualTo(c.get("plantillaCodigo").asString());
+            assertThat(v.get("nombre").asString()).isEqualTo(c.get("nombre").asString());
             assertThat(v.get("duracionMinutos").asInt()).isEqualTo(c.get("duracionMinutos").asInt());
             assertThat(pauta(v.get("ejercicios"))).isEqualTo(pauta(c.get("ejercicios")));
         }
@@ -229,7 +229,7 @@ class ProgramaSeguidoTest extends AbstractOwnershipTest {
         JsonNode vista = json(pedir(owner, "en", "GET /programas/GIM-TP/vista-previa?minutos=30", null));
         assertThat(vista.get("ajustes")).extracting(JsonNode::asText).containsExactly("AVANZADO", "FUERZA");
         JsonNode torso = vista.get("rutinas").get(0);
-        assertThat(torso.get("nombre").asText()).isEqualTo("Upper A");
+        assertThat(torso.get("nombre").asString()).isEqualTo("Upper A");
         assertThat(torso.get("seriesBasicos").asInt()).isEqualTo(2);
         assertThat(pedir(owner, "es", "GET /programas/GIM-TP/vista-previa?minutos=50", null).getStatus()).isEqualTo(400);
         assertThat(pedir(owner, "es", "GET /programas/NO-EXISTE/vista-previa", null).getStatus()).isEqualTo(404);
@@ -242,22 +242,22 @@ class ProgramaSeguidoTest extends AbstractOwnershipTest {
     void recomendado() throws Exception {
         perfil(owner, null, null);
         JsonNode r = json(pedir(owner, "es", "GET /programas/recomendado?equipamiento=GIMNASIO&dias=4", null));
-        assertThat(r.get("programa").get("codigo").asText()).isEqualTo("GIM-PE");
-        assertThat(r.get("nivel").asText()).isEqualTo("PRINCIPIANTE");
+        assertThat(r.get("programa").get("codigo").asString()).isEqualTo("GIM-PE");
+        assertThat(r.get("nivel").asString()).isEqualTo("PRINCIPIANTE");
         assertThat(r.get("nivelEnPerfil").asBoolean()).isFalse();
-        assertThat(r.get("motivo").asText()).contains("Editar perfil");
+        assertThat(r.get("motivo").asString()).contains("Editar perfil");
         JsonNode en = json(pedir(owner, "en", "GET /programas/recomendado?equipamiento=GIMNASIO&dias=4", null));
-        assertThat(en.get("motivo").asText()).contains("Edit profile");
-        assertThat(en.get("programa").get("nombre").asText()).isEqualTo("Getting started");
+        assertThat(en.get("motivo").asString()).contains("Edit profile");
+        assertThat(en.get("programa").get("nombre").asString()).isEqualTo("Getting started");
 
         perfil(owner, NivelExperiencia.INTERMEDIO, null);
         r = json(pedir(owner, "es", "GET /programas/recomendado?equipamiento=MANCUERNAS&dias=5", null));
-        assertThat(r.get("programa").get("codigo").asText()).isEqualTo("MAN-TPET");
+        assertThat(r.get("programa").get("codigo").asString()).isEqualTo("MAN-TPET");
         assertThat(r.has("motivo") && !r.get("motivo").isNull()).isFalse();
 
         r = json(pedir(owner, "es", "GET /programas/recomendado?equipamiento=PESO_CORPORAL&dias=6", null));
-        assertThat(r.get("programa").get("codigo").asText()).isEqualTo("PC-TP");
-        assertThat(r.get("motivo").asText()).contains("4 días");
+        assertThat(r.get("programa").get("codigo").asString()).isEqualTo("PC-TP");
+        assertThat(r.get("motivo").asString()).contains("4 días");
 
         for (String mal : List.of("equipamiento=GIMNASIO&dias=1", "equipamiento=GIMNASIO&dias=7", "dias=3",
                 "equipamiento=GIMNASIO", "equipamiento=KETTLEBELL&dias=3")) {
@@ -327,11 +327,11 @@ class ProgramaSeguidoTest extends AbstractOwnershipTest {
         assertThat(json(pedir(owner, "es", "GET /programas/GIM-TP/vista-previa?minutos=60", null)).get("ajustes"))
                 .isEmpty();
         assertThat(json(pedir(attacker, "es", "GET /programas/recomendado?equipamiento=GIMNASIO&dias=4", null))
-                .get("programa").get("codigo").asText()).isEqualTo("GIM-TP");
+                .get("programa").get("codigo").asString()).isEqualTo("GIM-TP");
         // Seguir el suyo no cierra el del dueño.
         seguir(attacker, "PC-PE", 30);
         assertThat(pedir(owner, "es", "GET /programas/seguido", null).getStatus()).isEqualTo(200);
-        assertThat(json(pedir(attacker, "es", "GET /programas/seguido", null)).get("programa").get("codigo").asText())
+        assertThat(json(pedir(attacker, "es", "GET /programas/seguido", null)).get("programa").get("codigo").asString())
                 .isEqualTo("PC-PE");
     }
 
@@ -377,15 +377,15 @@ class ProgramaSeguidoTest extends AbstractOwnershipTest {
 
     private static List<String> nombres(JsonNode rutinas) {
         List<String> n = new ArrayList<>();
-        rutinas.forEach(r -> n.add(r.get("nombre").asText()));
+        rutinas.forEach(r -> n.add(r.get("nombre").asString()));
         return n;
     }
 
     private static List<String> pauta(JsonNode ejercicios) {
         List<String> p = new ArrayList<>();
-        ejercicios.forEach(e -> p.add(String.join("|", e.get("orden").asText(), e.get("ejercicioId").asText(),
-                e.get("series").asText(), e.get("repeticiones").asText(), e.get("repeticionesMin").asText(),
-                e.get("repeticionesMax").asText(), e.get("tiempoDescanso").asText(), e.get("tipo").asText(),
+        ejercicios.forEach(e -> p.add(String.join("|", e.get("orden").asString(), e.get("ejercicioId").asString(),
+                e.get("series").asString(), e.get("repeticiones").asString(), e.get("repeticionesMin").asString(),
+                e.get("repeticionesMax").asString(), e.get("tiempoDescanso").asString(), e.get("tipo").asString(),
                 String.valueOf(e.get("notas")))));
         return p;
     }

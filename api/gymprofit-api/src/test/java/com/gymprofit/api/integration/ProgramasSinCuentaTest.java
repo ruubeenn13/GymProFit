@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.enums.NivelExperiencia;
 import com.gymprofit.api.enums.TipoObjetivo;
 import io.jsonwebtoken.Jwts;
@@ -60,8 +60,8 @@ class ProgramasSinCuentaTest extends AbstractOwnershipTest {
     @DisplayName("sin token y sin nivel: 200, como un perfil sin nivel")
     void sin_token_sin_nivel() throws Exception {
         JsonNode r = json(sinToken("GET " + RECOMENDADO));
-        assertThat(r.get("programa").get("codigo").asText()).isEqualTo("GIM-PE");
-        assertThat(r.get("nivel").asText()).isEqualTo("PRINCIPIANTE");
+        assertThat(r.get("programa").get("codigo").asString()).isEqualTo("GIM-PE");
+        assertThat(r.get("nivel").asString()).isEqualTo("PRINCIPIANTE");
         assertThat(r.get("nivelEnPerfil").asBoolean()).isFalse();
 
         JsonNode v = json(sinToken("GET " + VISTA));
@@ -72,8 +72,8 @@ class ProgramasSinCuentaTest extends AbstractOwnershipTest {
     @DisplayName("sin token con nivel y objetivo: los del cuestionario, y nivelEnPerfil a false")
     void sin_token_con_parametros() throws Exception {
         JsonNode r = json(sinToken("GET " + RECOMENDADO + "&nivel=INTERMEDIO"));
-        assertThat(r.get("programa").get("codigo").asText()).isEqualTo("GIM-TP");
-        assertThat(r.get("nivel").asText()).isEqualTo("INTERMEDIO");
+        assertThat(r.get("programa").get("codigo").asString()).isEqualTo("GIM-TP");
+        assertThat(r.get("nivel").asString()).isEqualTo("INTERMEDIO");
         assertThat(r.get("nivelEnPerfil").asBoolean()).isFalse();
 
         JsonNode v = json(sinToken("GET " + VISTA + "&nivel=AVANZADO&objetivo=MEJORAR_FUERZA"));
@@ -87,7 +87,7 @@ class ProgramasSinCuentaTest extends AbstractOwnershipTest {
     @DisplayName("con token y parámetros no se mira el perfil, ni para los ajustes")
     void con_token_manda_el_parametro() throws Exception {
         JsonNode r = json(pedir(owner, "GET " + RECOMENDADO + "&nivel=PRINCIPIANTE").andReturn().getResponse());
-        assertThat(r.get("programa").get("codigo").asText()).isEqualTo("GIM-PE");
+        assertThat(r.get("programa").get("codigo").asString()).isEqualTo("GIM-PE");
         assertThat(r.get("nivelEnPerfil").asBoolean()).isFalse();
 
         // Solo el nivel: el objetivo del perfil (fuerza) no se cuela en los ajustes.
@@ -99,7 +99,7 @@ class ProgramasSinCuentaTest extends AbstractOwnershipTest {
         // Sin parámetros, el perfil, como hasta ahora.
         r = json(pedir(owner, "GET " + RECOMENDADO).andReturn().getResponse());
         assertThat(r.get("nivelEnPerfil").asBoolean()).isTrue();
-        assertThat(r.get("nivel").asText()).isEqualTo("AVANZADO");
+        assertThat(r.get("nivel").asString()).isEqualTo("AVANZADO");
     }
 
     @Test

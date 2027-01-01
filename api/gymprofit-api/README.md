@@ -2,9 +2,9 @@
 
 # GymProFit API
 
-### REST Backend — Spring Boot 3.5.7
+### REST Backend — Spring Boot 4.2.1
 
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.7-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.1-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![MariaDB](https://img.shields.io/badge/MariaDB-003545?style=for-the-badge&logo=mariadb&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-black?style=for-the-badge&logo=JSON%20web%20tokens)
@@ -20,17 +20,17 @@
 | Tecnología | Versión | Uso |
 |---|---|---|
 | Java | 21 | Lenguaje |
-| Spring Boot | 3.5.7 | Framework web |
+| Spring Boot | 4.2.1 | Framework web |
 | Spring Security | — | JWT + autorización por roles |
 | Spring Data JPA | — | ORM y CRUD estándar |
-| jOOQ | 3.19 | Consultas SQL complejas y tipadas |
-| Flyway | 11.15 | Migraciones de esquema |
+| jOOQ | 3.21.10 | Consultas SQL complejas y tipadas |
+| Flyway | 12.11.0 | Migraciones de esquema |
 | MapStruct | 1.6.3 | Mapeo DTO ↔ entidad |
-| Lombok | 1.18.38 | Reducción de boilerplate |
+| Lombok | 1.18.48 | Reducción de boilerplate |
 | JJWT | 0.13.0 | Generación y validación de tokens JWT |
-| SpringDoc OpenAPI | 2.8.15 | Documentación Swagger |
+| SpringDoc OpenAPI | 3.3.1 | Documentación Swagger |
 | MariaDB | — | Base de datos relacional |
-| JUnit 5 + Mockito | — | 329 tests unitarios, de controlador y de integración |
+| JUnit 5 + Mockito | — | 1439 tests unitarios, de controlador y de integración |
 | Maven | — | Gestión de dependencias |
 
 ---

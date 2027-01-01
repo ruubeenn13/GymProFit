@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.dto.entity.rutina.RutinaCreateDTO;
 import com.gymprofit.api.service.rutina.IRutinaService;
 import org.junit.jupiter.api.BeforeEach;
@@ -107,7 +107,7 @@ class EstiramientosPorTiempoTest extends AbstractOwnershipTest {
     @DisplayName("añadido a una rutina, un estiramiento estático queda en segundos y uno dinámico no")
     void en_una_rutina() throws Exception {
         aplicarMigracion();
-        assertThat(anadir("Quad_Stretch").get("medida").asText()).isEqualTo("SEGUNDOS");
-        assertThat(anadir("Dynamic_Chest_Stretch").get("medida").asText()).isEqualTo("REPETICIONES");
+        assertThat(anadir("Quad_Stretch").get("medida").asString()).isEqualTo("SEGUNDOS");
+        assertThat(anadir("Dynamic_Chest_Stretch").get("medida").asString()).isEqualTo("REPETICIONES");
     }
 }

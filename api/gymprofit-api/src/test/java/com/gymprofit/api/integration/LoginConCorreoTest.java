@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import com.gymprofit.api.enums.RoleType;
 import com.gymprofit.api.repository.jpa.IUsuarioRepository;
@@ -52,8 +52,8 @@ class LoginConCorreoTest extends AbstractOwnershipTest {
         for (String identificador : new String[]{"Buzon.Gp103@Test.Local", "buzon.gp103@test.local",
                 "BUZON.GP103@TEST.LOCAL", "correo-gp103"}) {
             JsonNode r = entrarOk(identificador, PASSWORD);
-            assertThat(r.get("username").asText()).as(identificador).isEqualTo("correo-gp103");
-            assertThat(r.get("token").asText()).isNotBlank();
+            assertThat(r.get("username").asString()).as(identificador).isEqualTo("correo-gp103");
+            assertThat(r.get("token").asString()).isNotBlank();
         }
     }
 
@@ -77,8 +77,8 @@ class LoginConCorreoTest extends AbstractOwnershipTest {
         vieja.setPassword(passwordEncoder.encode(PASSWORD));
         usuarioRepository.save(vieja);
 
-        assertThat(entrarOk("vieja@gp103", PASSWORD).get("username").asText()).isEqualTo("vieja@gp103");
-        assertThat(entrarOk("otro-buzon-gp103@test.local", PASSWORD).get("username").asText())
+        assertThat(entrarOk("vieja@gp103", PASSWORD).get("username").asString()).isEqualTo("vieja@gp103");
+        assertThat(entrarOk("otro-buzon-gp103@test.local", PASSWORD).get("username").asString())
                 .isEqualTo("vieja@gp103");
     }
 
@@ -89,7 +89,7 @@ class LoginConCorreoTest extends AbstractOwnershipTest {
                 "username", "flujo140-gp103", "email", "flujo140-gp103@test.local", "password", PASSWORD));
         assertThat(mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(alta))
                 .andReturn().getResponse().getStatus()).isEqualTo(201);
-        assertThat(entrarOk("flujo140-gp103", PASSWORD).get("username").asText()).isEqualTo("flujo140-gp103");
+        assertThat(entrarOk("flujo140-gp103", PASSWORD).get("username").asString()).isEqualTo("flujo140-gp103");
     }
 
     @Test
@@ -99,8 +99,8 @@ class LoginConCorreoTest extends AbstractOwnershipTest {
         MockHttpServletResponse r = mockMvc.perform(post("/auth/register")
                 .contentType(MediaType.APPLICATION_JSON).content(alta)).andReturn().getResponse();
         assertThat(r.getStatus()).isEqualTo(201);
-        String username = objectMapper.readTree(r.getContentAsString()).get("username").asText();
-        assertThat(entrarOk("nueva.gp103@test.local", PASSWORD).get("username").asText()).isEqualTo(username);
+        String username = objectMapper.readTree(r.getContentAsString()).get("username").asString();
+        assertThat(entrarOk("nueva.gp103@test.local", PASSWORD).get("username").asString()).isEqualTo(username);
     }
 
     // --- Ayudas --------------------------------------------------------------

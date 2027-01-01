@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -109,10 +109,10 @@ class ResumenSesionTest extends AbstractOwnershipTest {
 
         assertThat(r.get("anterior").get("sesionId").asInt()).isEqualTo(a);
         assertThat(r.get("anterior").get("volumenKg").asDouble()).isEqualTo(960 + 500);
-        assertThat(r.get("anterior").get("fecha").asText()).startsWith("2026-09-17T18:00");
+        assertThat(r.get("anterior").get("fecha").asString()).startsWith("2026-09-17T18:00");
         JsonNode p = ejercicio(r, press);
         assertThat(p.get("anterior").get("volumenKg").asDouble()).isEqualTo(960);
-        assertThat(p.get("anterior").get("fecha").asText()).startsWith("2026-09-17T18:00");
+        assertThat(p.get("anterior").get("fecha").asString()).startsWith("2026-09-17T18:00");
         assertThat(ejercicio(r, sentadilla).get("anterior").get("volumenKg").asDouble()).isEqualTo(500);
     }
 

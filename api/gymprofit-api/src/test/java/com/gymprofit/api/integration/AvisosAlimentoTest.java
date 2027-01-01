@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.dto.entity.productooff.ProductoOffImportDTO;
 import com.gymprofit.api.entity.Alimento;
 import com.gymprofit.api.entity.Usuario;
@@ -70,8 +70,8 @@ class AvisosAlimentoTest extends AbstractOwnershipTest {
 
         JsonNode aviso = pendientes().get(0);
         assertThat(aviso.get("alimentoId").asInt()).isEqualTo(catalogo.getId());
-        assertThat(aviso.get("nombre").asText()).isEqualTo("Zaviso yogur");
-        assertThat(aviso.get("motivo").asText()).isEqualTo("VALORES");
+        assertThat(aviso.get("nombre").asString()).isEqualTo("Zaviso yogur");
+        assertThat(aviso.get("motivo").asString()).isEqualTo("VALORES");
         assertThat(aviso.get("veces").asInt()).isEqualTo(1);
         // El alimento entero, para editarlo con el editor de siempre.
         assertThat(aviso.get("alimento").get("id").asInt()).isEqualTo(catalogo.getId());
@@ -122,8 +122,8 @@ class AvisosAlimentoTest extends AbstractOwnershipTest {
                 .andExpect(status().isNoContent());
         JsonNode aviso = pendientes().get(0);
         assertThat(aviso.get("alimentoId").isNull()).isTrue();
-        assertThat(aviso.get("barcode").asText()).isEqualTo("8400000730013");
-        assertThat(aviso.get("nombre").asText()).isEqualTo("Galletas zaviso");
+        assertThat(aviso.get("barcode").asString()).isEqualTo("8400000730013");
+        assertThat(aviso.get("nombre").asString()).isEqualTo("Galletas zaviso");
         assertThat(aviso.get("alimento").isNull()).isTrue();
 
         // Un código que no está en ninguna parte, 404.
@@ -221,7 +221,7 @@ class AvisosAlimentoTest extends AbstractOwnershipTest {
     }
 
     private static int veces(JsonNode lista, String motivo) {
-        for (JsonNode a : lista) if (motivo.equals(a.get("motivo").asText())) return a.get("veces").asInt();
+        for (JsonNode a : lista) if (motivo.equals(a.get("motivo").asString())) return a.get("veces").asInt();
         return 0;
     }
 }

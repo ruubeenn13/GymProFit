@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.dto.entity.productooff.ProductoOffImportDTO;
 import com.gymprofit.api.entity.Alimento;
 import com.gymprofit.api.entity.Usuario;
@@ -79,28 +79,28 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
     @DisplayName("sin nada tuyo, «arroz», «pollo» y «huevo» dan primero el básico, no un producto")
     void basico_primero(String q, String contiene) throws Exception {
         JsonNode primero = buscar(owner, q).get("content").get(0);
-        assertThat(primero.get("grupo").asText()).isEqualTo("BASICO");
+        assertThat(primero.get("grupo").asString()).isEqualTo("BASICO");
         assertThat(primero.get("revisado").asBoolean()).isTrue();
-        assertThat(primero.get("nombre").asText()).containsIgnoringCase(contiene);
+        assertThat(primero.get("nombre").asString()).containsIgnoringCase(contiene);
     }
 
     @ParameterizedTest(name = "«{0}» da «{1}»")
     @CsvSource({"platano, Plátano", "PLÁTANO, Plátano", "huevos, Huevo", "melocoton, Melocotón", "MELOCOTÓN, Melocotón"})
     @DisplayName("da igual tildes, mayúsculas, singular y plural")
     void tildes_mayusculas_plurales(String q, String esperado) throws Exception {
-        assertThat(buscar(owner, q).get("content").get(0).get("nombre").asText()).isEqualTo(esperado);
+        assertThat(buscar(owner, q).get("content").get(0).get("nombre").asString()).isEqualTo(esperado);
     }
 
     @Test
     @DisplayName("«pechga» da una pechuga: una errata en una palabra de 5 letras o más")
     void errata() throws Exception {
-        assertThat(buscar(owner, "pechga").get("content").get(0).get("nombre").asText()).contains("Pechuga");
+        assertThat(buscar(owner, "pechga").get("content").get(0).get("nombre").asString()).contains("Pechuga");
     }
 
     @Test
     @DisplayName("«pollo pechuga» da «Pechuga de pollo»: da igual el orden y el «de»")
     void orden_de_las_palabras() throws Exception {
-        assertThat(buscar(owner, "pollo pechuga").get("content").get(0).get("nombre").asText())
+        assertThat(buscar(owner, "pollo pechuga").get("content").get(0).get("nombre").asString())
                 .startsWith("Pechuga de pollo");
     }
 
@@ -108,10 +108,10 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
     @DisplayName("un producto se encuentra por su marca, sin id y con su código para importarlo")
     void por_marca() throws Exception {
         JsonNode primero = buscar(owner, "lacteosdelnorte").get("content").get(0);
-        assertThat(primero.get("grupo").asText()).isEqualTo("PRODUCTO");
+        assertThat(primero.get("grupo").asString()).isEqualTo("PRODUCTO");
         assertThat(primero.get("id").isNull()).isTrue();
-        assertThat(primero.get("barcode").asText()).isEqualTo("8400000900042");
-        assertThat(primero.get("nombre").asText()).isEqualTo("Yogur natural cremoso");
+        assertThat(primero.get("barcode").asString()).isEqualTo("8400000900042");
+        assertThat(primero.get("nombre").asString()).isEqualTo("Yogur natural cremoso");
     }
 
     @Test
@@ -125,7 +125,7 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
         pagina.get("content").forEach(n -> ids.add(n.get("id").isNull() ? -1 : n.get("id").asInt()));
         assertThat(ids).doesNotContain(ajeno.getId());
         assertThat(pagina.get("content").get(0).get("id").asInt()).isEqualTo(mio.getId());
-        assertThat(pagina.get("content").get(0).get("grupo").asText()).isEqualTo("TUYO");
+        assertThat(pagina.get("content").get(0).get("grupo").asString()).isEqualTo("TUYO");
 
         assertThat(buscar(owner, "zxqwvk").get("content")).isEmpty();
         assertThat(buscar(guest, "zxqwvk").get("content")).isEmpty();
@@ -141,10 +141,10 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
         apuntar(owner, platano, LocalDateTime.now().minusDays(2));
 
         JsonNode primero = buscar(owner, "pla").get("content").get(0);
-        assertThat(primero.get("grupo").asText()).isEqualTo("TUYO");
+        assertThat(primero.get("grupo").asString()).isEqualTo("TUYO");
         assertThat(primero.get("id").asInt()).isEqualTo(platano);
         // A quien no lo ha apuntado le sale como básico.
-        assertThat(buscar(attacker, "platano").get("content").get(0).get("grupo").asText()).isEqualTo("BASICO");
+        assertThat(buscar(attacker, "platano").get("content").get(0).get("grupo").asString()).isEqualTo("BASICO");
     }
 
     @Test
@@ -153,15 +153,15 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
         Integer platano = jdbc.queryForObject(
                 "SELECT id FROM alimentos WHERE fuente = 'CIQUAL' AND codigo_origen = '13005'", Integer.class);
         apuntar(owner, platano, LocalDateTime.now().minusDays(61));
-        assertThat(buscar(owner, "platano").get("content").get(0).get("grupo").asText()).isEqualTo("BASICO");
+        assertThat(buscar(owner, "platano").get("content").get(0).get("grupo").asString()).isEqualTo("BASICO");
     }
 
     @Test
     @DisplayName("sin texto: lo tuyo por uso reciente y después los básicos habituales, sin productos")
     void sin_texto() throws Exception {
         JsonNode vacia = buscar(owner, "");
-        assertThat(vacia.get("content").get(0).get("nombre").asText()).isEqualTo("Huevo");
-        vacia.get("content").forEach(n -> assertThat(n.get("grupo").asText()).isEqualTo("BASICO"));
+        assertThat(vacia.get("content").get(0).get("nombre").asString()).isEqualTo("Huevo");
+        vacia.get("content").forEach(n -> assertThat(n.get("grupo").asString()).isEqualTo("BASICO"));
 
         Alimento viejo = alimentoDe(owner, "Bizcocho de casa");
         Alimento usado = alimentoDe(owner, "Gazpacho de casa");
@@ -169,7 +169,7 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
         JsonNode content = buscar(owner, null).get("content");
         assertThat(content.get(0).get("id").asInt()).isEqualTo(usado.getId());
         assertThat(content.get(1).get("id").asInt()).isEqualTo(viejo.getId());
-        assertThat(content.get(2).get("grupo").asText()).isEqualTo("BASICO");
+        assertThat(content.get(2).get("grupo").asString()).isEqualTo("BASICO");
     }
 
     @Test
@@ -184,7 +184,7 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
                     .header("Authorization", bearer(owner))));
             total = respuesta.get("totalElements").asInt();
             for (JsonNode n : respuesta.get("content")) {
-                String clave = n.get("id").isNull() ? "P" + n.get("barcode").asText() : "A" + n.get("id").asInt();
+                String clave = n.get("id").isNull() ? "P" + n.get("barcode").asString() : "A" + n.get("id").asInt();
                 assertThat(vistos.add(clave)).as("repetido: " + clave).isTrue();
                 recorridos++;
             }
@@ -210,7 +210,7 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
                     .param("q", "pqzmuchas").param("page", String.valueOf(pagina)).param("size", "7")
                     .header("Authorization", bearer(owner))));
             assertThat(respuesta.get("totalElements").asInt()).isEqualTo(30);
-            respuesta.get("content").forEach(n -> recorridos.add(n.get("barcode").asText()));
+            respuesta.get("content").forEach(n -> recorridos.add(n.get("barcode").asString()));
             if (respuesta.get("last").asBoolean()) break;
         }
         List<String> esperados = new ArrayList<>();
@@ -226,8 +226,8 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
                 .header("Authorization", bearer(owner)))).get("content");
         assertThat(content).isNotEmpty();
         content.forEach(n -> {
-            assertThat(n.get("categoria").asText()).isEqualTo("Carnes y aves");
-            assertThat(n.get("grupo").asText()).isNotEqualTo("PRODUCTO");
+            assertThat(n.get("categoria").asString()).isEqualTo("Carnes y aves");
+            assertThat(n.get("grupo").asString()).isNotEqualTo("PRODUCTO");
         });
     }
 
@@ -236,8 +236,8 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
     void ingles() throws Exception {
         JsonNode primero = json(mockMvc.perform(get("/alimentos/buscar").param("q", "banana")
                 .header("Accept-Language", "en").header("Authorization", bearer(owner)))).get("content").get(0);
-        assertThat(primero.get("nombre").asText()).isEqualTo("Banana");
-        assertThat(primero.get("raciones").get(0).get("nombre").asText()).isEqualTo("1 medium banana");
+        assertThat(primero.get("nombre").asString()).isEqualTo("Banana");
+        assertThat(primero.get("raciones").get(0).get("nombre").asString()).isEqualTo("1 medium banana");
     }
 
     @Test
@@ -259,10 +259,10 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
         JsonNode primero = buscar(owner, "kzenvase").get("content").get(0);
         assertThat(primero.get("id").isNull()).isTrue();
         JsonNode raciones = primero.get("raciones");
-        assertThat(raciones.get(0).get("nombre").asText()).isEqualTo("1 unidad");
+        assertThat(raciones.get(0).get("nombre").asString()).isEqualTo("1 unidad");
         assertThat(raciones.get(0).get("gramos").asDouble()).isEqualTo(125.0);
         assertThat(raciones.get(0).get("id").isNull()).isTrue();
-        assertThat(raciones.get(1).get("nombre").asText()).isEqualTo("1 ración");
+        assertThat(raciones.get(1).get("nombre").asString()).isEqualTo("1 ración");
     }
 
     // --- Andamiaje ----------------------------------------------------------
@@ -282,9 +282,9 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
         assertThat(ultima.get("cantidadGramos").decimalValue()).isEqualByComparingTo("120");
         assertThat(ultima.get("racionId").asInt()).isEqualTo(rebanada);
         assertThat(ultima.get("raciones").decimalValue()).isEqualByComparingTo("3");
-        assertThat(ultima.get("racionNombre").asText()).isEqualTo("1 rebanada");
+        assertThat(ultima.get("racionNombre").asString()).isEqualTo("1 rebanada");
         assertThat(ultima.get("racionGramos").decimalValue()).isEqualByComparingTo("40");
-        assertThat(ultima.get("racionUnidadPlural").asText()).isEqualTo("rebanadas");
+        assertThat(ultima.get("racionUnidadPlural").asString()).isEqualTo("rebanadas");
         assertThat(porId(buscar(owner, "kzultima"), nunca.getId()).get("ultima").isNull()).isTrue();
 
         // El mismo día, manda la última creada.
@@ -319,7 +319,7 @@ class BusquedaAlimentosTest extends AbstractOwnershipTest {
         apuntarCon(attacker, platano, LocalDateTime.now().minusDays(1), "250", null, null);
         apuntarCon(owner, platano, LocalDateTime.now().minusDays(2), "118", null, null);
         JsonNode fila = porId(buscar(owner, "platano"), platano);
-        assertThat(fila.get("grupo").asText()).isEqualTo("TUYO");
+        assertThat(fila.get("grupo").asString()).isEqualTo("TUYO");
         assertThat(fila.get("ultima").get("cantidadGramos").decimalValue()).isEqualByComparingTo("118");
         // Lo que apunta otro no es «ultima» de nadie más.
         assertThat(porId(buscar(guest, "platano"), platano).get("ultima").isNull()).isTrue();

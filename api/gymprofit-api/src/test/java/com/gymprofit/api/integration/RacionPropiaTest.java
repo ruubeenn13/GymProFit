@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Alimento;
 import com.gymprofit.api.repository.jpa.IAlimentoRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -57,12 +57,12 @@ class RacionPropiaTest extends AbstractOwnershipTest {
     void crear_y_leer() throws Exception {
         int id = crearPropio("[{\"unidad\":\"REBANADA\",\"gramos\":28}]");
         JsonNode a = leer(id);
-        assertThat(a.get("marca").asText()).isEqualTo("Abuela");
+        assertThat(a.get("marca").asString()).isEqualTo("Abuela");
         JsonNode r = a.get("raciones").get(0);
-        assertThat(r.get("nombre").asText()).isEqualTo("1 rebanada");
+        assertThat(r.get("nombre").asString()).isEqualTo("1 rebanada");
         assertThat(r.get("gramos").asDouble()).isEqualTo(28.0);
-        assertThat(r.get("clave").asText()).isEqualTo("REBANADA");
-        assertThat(r.get("unidadPlural").asText()).isEqualTo("rebanadas");
+        assertThat(r.get("clave").asString()).isEqualTo("REBANADA");
+        assertThat(r.get("unidadPlural").asString()).isEqualTo("rebanadas");
     }
 
     @Test
@@ -77,7 +77,7 @@ class RacionPropiaTest extends AbstractOwnershipTest {
                 .andExpect(status().isOk());
         JsonNode r = leer(id).get("raciones").get(0);
         assertThat(r.get("id").asInt()).isEqualTo(racionId);
-        assertThat(r.get("clave").asText()).isEqualTo("ENVASE");
+        assertThat(r.get("clave").asString()).isEqualTo("ENVASE");
         assertThat(r.get("gramos").asDouble()).isEqualTo(45.0);
         Integer usada = jdbc.queryForObject("SELECT COUNT(*) FROM alimentos_comida WHERE racion_id = ?", Integer.class, racionId);
         assertThat(usada).isEqualTo(1);

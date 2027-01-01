@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -137,7 +137,7 @@ class RecordsTest extends AbstractOwnershipTest {
 
         JsonNode puntos = leer(attacker, "/records/ejercicio/" + press + "/progresion");
         assertThat(puntos).hasSize(2);
-        assertThat(puntos.findValuesAsText("peso")).doesNotContain("80", "90", "80.00", "90.00");
+        assertThat(puntos.findValuesAsString("peso")).doesNotContain("80", "90", "80.00", "90.00");
 
         // Un tercero sin entrenar no ve nada del catálogo compartido.
         Usuario tercero = crearUsuario("__records_tercero__", com.gymprofit.api.enums.RoleType.USER);
@@ -166,7 +166,7 @@ class RecordsTest extends AbstractOwnershipTest {
         JsonNode r = leer(owner, "/progreso-ejercicios/usuario/" + owner.getId() + "/record-destacado");
         assertThat(r.get("peso").decimalValue()).isEqualByComparingTo("85");
         assertThat(r.get("repeticiones").asInt()).isEqualTo(3);
-        assertThat(r.get("ejercicioNombre").asText()).isEqualTo("Ejercicio IDOR test");
+        assertThat(r.get("ejercicioNombre").asString()).isEqualTo("Ejercicio IDOR test");
     }
 
     @Test

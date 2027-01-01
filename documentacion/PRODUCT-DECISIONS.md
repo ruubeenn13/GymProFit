@@ -789,7 +789,7 @@ El `LIKE` con comodín delante no usa índice: barre la tabla entera en cada pul
   | Parte | Tope | Medido |
   |---|---|---|
   | Heap (Serial, el que elige la JVM con 1 CPU) | 160 MB | 74 MB vivos en reposo; como mucho 108 tras un GC completo, al reconstruir el índice con el anterior vivo |
-  | Metaspace (con el espacio de clases) | 150 MB | 125 tras recorrer la app entera |
+  | Metaspace (con el espacio de clases) | 180 MB (150 hasta GP-137) | 125 tras recorrer la app entera; con Spring Boot 4 y Firebase y Sentry cargados, 145 (132 con 3.5 en la misma prueba) |
   | Code cache (solo C1) | 24 MB | 16 |
   | Memoria directa | 16 MB | 0 |
   | Pilas de hilos | 512 KB cada una | 32–35 hilos; Tomcat con 20 como mucho y 5 conexiones a la base |

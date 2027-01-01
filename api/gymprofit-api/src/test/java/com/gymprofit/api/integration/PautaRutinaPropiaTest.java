@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.dto.entity.rutina.RutinaCreateDTO;
 import com.gymprofit.api.service.rutina.IRutinaService;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,17 +65,17 @@ class PautaRutinaPropiaTest extends AbstractOwnershipTest {
         assertThat(r.get("repeticionesMin").asInt()).isEqualTo(8);
         assertThat(r.get("repeticionesMax").asInt()).isEqualTo(12);
         assertThat(r.get("repeticiones").asInt()).isEqualTo(12);
-        assertThat(r.get("medida").asText()).isEqualTo("REPETICIONES");
+        assertThat(r.get("medida").asString()).isEqualTo("REPETICIONES");
     }
 
     @Test
     @DisplayName("crear por segundos y pasar a repeticiones con PATCH")
     void segundos_y_vuelta() throws Exception {
         JsonNode r = crear(",\"repeticionesMin\":30,\"repeticionesMax\":45,\"medida\":\"SEGUNDOS\"");
-        assertThat(r.get("medida").asText()).isEqualTo("SEGUNDOS");
+        assertThat(r.get("medida").asString()).isEqualTo("SEGUNDOS");
         assertThat(r.get("repeticiones").asInt()).isEqualTo(45);
         JsonNode p = patch(r.get("id").asInt(), "{\"repeticionesMin\":6,\"repeticionesMax\":10,\"medida\":\"REPETICIONES\"}");
-        assertThat(p.get("medida").asText()).isEqualTo("REPETICIONES");
+        assertThat(p.get("medida").asString()).isEqualTo("REPETICIONES");
         assertThat(p.get("repeticionesMin").asInt()).isEqualTo(6);
         assertThat(p.get("repeticionesMax").asInt()).isEqualTo(10);
         assertThat(p.get("repeticiones").asInt()).isEqualTo(10);
@@ -93,7 +93,7 @@ class PautaRutinaPropiaTest extends AbstractOwnershipTest {
         JsonNode p = patch(s.get("id").asInt(), "{\"repeticiones\":40}");
         assertThat(p.get("repeticionesMin").asInt()).isEqualTo(40);
         assertThat(p.get("repeticionesMax").asInt()).isEqualTo(40);
-        assertThat(p.get("medida").asText()).isEqualTo("SEGUNDOS");
+        assertThat(p.get("medida").asString()).isEqualTo("SEGUNDOS");
         // Un PATCH que no toca la pauta (el orden) la deja como estaba.
         JsonNode o = patch(s.get("id").asInt(), "{\"orden\":2}");
         assertThat(o.get("repeticionesMin").asInt()).isEqualTo(40);

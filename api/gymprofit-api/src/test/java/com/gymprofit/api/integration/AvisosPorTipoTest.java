@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.DeviceToken;
 import com.gymprofit.api.enums.TipoLogro;
 import com.gymprofit.api.repository.jpa.IDeviceTokenRepository;

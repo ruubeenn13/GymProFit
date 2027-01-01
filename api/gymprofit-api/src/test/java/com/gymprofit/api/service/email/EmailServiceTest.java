@@ -3,8 +3,8 @@ package com.gymprofit.api.service.email;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.gymprofit.api.config.BrevoClientConfig;
 import com.gymprofit.api.entity.Usuario;
 import org.junit.jupiter.api.AfterEach;
@@ -152,13 +152,13 @@ class EmailServiceTest {
 
         brevo.verify();
         JsonNode cuerpo = json.readTree(enviado.toString());
-        assertThat(cuerpo.path("sender").path("name").asText()).isEqualTo("GymProFit");
-        assertThat(cuerpo.path("sender").path("email").asText()).isEqualTo("no-reply@gymprofit.app");
-        assertThat(cuerpo.path("to").get(0).path("email").asText()).isEqualTo("ruben@example.com");
-        assertThat(cuerpo.path("to").get(0).path("name").asText()).isEqualTo("ruben");
-        assertThat(cuerpo.path("subject").asText()).contains(CODIGO);
-        assertThat(cuerpo.path("textContent").asText()).contains(CODIGO).contains("15 minutos");
-        assertThat(cuerpo.path("htmlContent").asText()).contains(CODIGO).contains("<!DOCTYPE html>");
+        assertThat(cuerpo.path("sender").path("name").asString()).isEqualTo("GymProFit");
+        assertThat(cuerpo.path("sender").path("email").asString()).isEqualTo("no-reply@gymprofit.app");
+        assertThat(cuerpo.path("to").get(0).path("email").asString()).isEqualTo("ruben@example.com");
+        assertThat(cuerpo.path("to").get(0).path("name").asString()).isEqualTo("ruben");
+        assertThat(cuerpo.path("subject").asString()).contains(CODIGO);
+        assertThat(cuerpo.path("textContent").asString()).contains(CODIGO).contains("15 minutos");
+        assertThat(cuerpo.path("htmlContent").asString()).contains(CODIGO).contains("<!DOCTYPE html>");
     }
 
     /**
@@ -184,7 +184,7 @@ class EmailServiceTest {
         servicio("prod", buzon, builder.build(), CLAVE_API)
                 .enviarCodigoRecuperacion(usuario(), CODIGO, MINUTOS);
 
-        String html = json.readTree(enviado.toString()).path("htmlContent").asText();
+        String html = json.readTree(enviado.toString()).path("htmlContent").asString();
         assertThat(html).contains("Restablece tu contraseña").doesNotContain("Hola, ruben</");
         assertThat(html).contains("TU CÓDIGO").contains(CODIGO);
         assertThat(html).contains("Tu contraseña no ha cambiado y nadie ha entrado en tu cuenta.");
@@ -212,7 +212,7 @@ class EmailServiceTest {
         servicio("prod", buzon, builder.build(), CLAVE_API)
                 .enviarCodigoRecuperacion(usuario, CODIGO, MINUTOS);
 
-        String html = json.readTree(enviado.toString()).path("htmlContent").asText();
+        String html = json.readTree(enviado.toString()).path("htmlContent").asString();
         assertThat(html).contains("&lt;a href=&quot;http://malo&quot;&gt;pulsa&lt;/a&gt;");
         assertThat(html).doesNotContain("<a href=\"http://malo\"");
     }
@@ -363,12 +363,12 @@ class EmailServiceTest {
 
         brevo.verify();
         JsonNode cuerpo = json.readTree(enviado.toString());
-        assertThat(cuerpo.path("to").get(0).path("email").asText()).isEqualTo("ruben@example.com");
-        assertThat(cuerpo.path("subject").asText()).isEqualTo(CODIGO + " es tu código de GymProFit");
-        assertThat(cuerpo.path("textContent").asText())
+        assertThat(cuerpo.path("to").get(0).path("email").asString()).isEqualTo("ruben@example.com");
+        assertThat(cuerpo.path("subject").asString()).isEqualTo(CODIGO + " es tu código de GymProFit");
+        assertThat(cuerpo.path("textContent").asString())
                 .contains(CODIGO).contains("15 minutos").containsIgnoringCase("verifica")
                 .doesNotContainIgnoringCase("contraseña nueva");
-        assertThat(cuerpo.path("htmlContent").asText()).contains(CODIGO).containsIgnoringCase("verifica");
+        assertThat(cuerpo.path("htmlContent").asString()).contains(CODIGO).containsIgnoringCase("verifica");
     }
 
     // Un rechazo del proveedor deja ERROR en el log, sin el código, y no lanza.
@@ -430,28 +430,28 @@ class EmailServiceTest {
     @Test
     void elAsuntoYElPreheaderDicenElCodigo_enLosDosCorreos(@TempDir Path buzon) throws Exception {
         JsonNode verificacion = enviado(s -> s.enviarCodigoVerificacion(usuario(), CODIGO, MINUTOS), buzon);
-        assertThat(verificacion.path("subject").asText()).isEqualTo(CODIGO + " es tu código de GymProFit");
-        assertThat(verificacion.path("htmlContent").asText())
+        assertThat(verificacion.path("subject").asString()).isEqualTo(CODIGO + " es tu código de GymProFit");
+        assertThat(verificacion.path("htmlContent").asString())
                 .contains(">" + CODIGO + " es tu código de GymProFit</div>");
 
         JsonNode recuperacion = enviado(s -> s.enviarCodigoRecuperacion(usuario(), CODIGO, MINUTOS), buzon);
-        assertThat(recuperacion.path("subject").asText()).isEqualTo(CODIGO + " es tu código de GymProFit");
+        assertThat(recuperacion.path("subject").asString()).isEqualTo(CODIGO + " es tu código de GymProFit");
     }
 
     @Test
     void elSaludoLlevaElNombreYDosPuntos_ySinNombreSoloHola(@TempDir Path buzon) throws Exception {
         JsonNode conNombre = enviado(s -> s.enviarCodigoVerificacion(conNombre("Rubén"), CODIGO, MINUTOS), buzon);
-        assertThat(conNombre.path("textContent").asText()).contains("Hola, Rubén:");
-        assertThat(conNombre.path("htmlContent").asText()).contains("Hola, Rubén:");
+        assertThat(conNombre.path("textContent").asString()).contains("Hola, Rubén:");
+        assertThat(conNombre.path("htmlContent").asString()).contains("Hola, Rubén:");
 
         JsonNode sinNombre = enviado(s -> s.enviarCodigoVerificacion(usuario(), CODIGO, MINUTOS), buzon);
-        assertThat(sinNombre.path("textContent").asText()).contains("Hola:").doesNotContain("Hola, ruben");
+        assertThat(sinNombre.path("textContent").asString()).contains("Hola:").doesNotContain("Hola, ruben");
     }
 
     @Test
     void laCabeceraLlevaElLogoRealYElPieElCorreoDeSoporte(@TempDir Path buzon) throws Exception {
         String html = enviado(s -> s.enviarCodigoVerificacion(usuario(), CODIGO, MINUTOS), buzon)
-                .path("htmlContent").asText();
+                .path("htmlContent").asString();
         assertThat(html).contains("src=\"https://gymprofit.app/img/logo-correo.png\"")
                 .contains("alt=\"GymProFit\"")
                 .contains("soporte@gymprofit.app");
@@ -466,15 +466,15 @@ class EmailServiceTest {
     void enInglesTodoElCorreoVaEnIngles(@TempDir Path buzon) throws Exception {
         org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.ENGLISH);
         JsonNode correo = enviado(s -> s.enviarCodigoVerificacion(conNombre("Ruben"), CODIGO, MINUTOS), buzon);
-        assertThat(correo.path("subject").asText()).isEqualTo(CODIGO + " is your GymProFit code");
-        assertThat(correo.path("textContent").asText()).contains("Hi Ruben,").contains("15 minutes")
+        assertThat(correo.path("subject").asString()).isEqualTo(CODIGO + " is your GymProFit code");
+        assertThat(correo.path("textContent").asString()).contains("Hi Ruben,").contains("15 minutes")
                 .doesNotContain("Hola").doesNotContain("minutos");
-        assertThat(correo.path("htmlContent").asText()).contains("lang=\"en\"")
+        assertThat(correo.path("htmlContent").asString()).contains("lang=\"en\"")
                 .contains("Verify your email").contains("Questions?");
 
         JsonNode recuperacion = enviado(s -> s.enviarCodigoRecuperacion(usuario(), CODIGO, MINUTOS), buzon);
-        assertThat(recuperacion.path("subject").asText()).isEqualTo(CODIGO + " is your GymProFit code");
-        assertThat(recuperacion.path("textContent").asText()).contains("Hi,").contains("Reset your password");
+        assertThat(recuperacion.path("subject").asString()).isEqualTo(CODIGO + " is your GymProFit code");
+        assertThat(recuperacion.path("textContent").asString()).contains("Hi,").contains("Reset your password");
     }
 
     // --- Ayudas -------------------------------------------------------------

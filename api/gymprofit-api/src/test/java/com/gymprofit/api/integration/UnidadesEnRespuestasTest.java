@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.dto.entity.productooff.ProductoOffImportDTO;
 import com.gymprofit.api.entity.Alimento;
 import com.gymprofit.api.entity.AlimentoRacion;
@@ -105,12 +105,12 @@ class UnidadesEnRespuestasTest extends AbstractOwnershipTest {
     @DisplayName("GET /alimentos/{id}: la ración con su unidad, en español y en inglés")
     void por_id() throws Exception {
         JsonNode es = json(get("/alimentos/" + pan.getId()), "es").get("raciones").get(0);
-        assertThat(es.get("nombre").asText()).isEqualTo("1 rebanada");
-        assertThat(es.get("unidad").asText()).isEqualTo("rebanada");
-        assertThat(es.get("unidadPlural").asText()).isEqualTo("rebanadas");
+        assertThat(es.get("nombre").asString()).isEqualTo("1 rebanada");
+        assertThat(es.get("unidad").asString()).isEqualTo("rebanada");
+        assertThat(es.get("unidadPlural").asString()).isEqualTo("rebanadas");
         JsonNode en = json(get("/alimentos/" + pan.getId()), "en").get("raciones").get(0);
-        assertThat(en.get("unidad").asText()).isEqualTo("slice");
-        assertThat(en.get("unidadPlural").asText()).isEqualTo("slices");
+        assertThat(en.get("unidad").asString()).isEqualTo("slice");
+        assertThat(en.get("unidadPlural").asString()).isEqualTo("slices");
     }
 
     @Test
@@ -123,12 +123,12 @@ class UnidadesEnRespuestasTest extends AbstractOwnershipTest {
         boolean vistoPan = false, vistoYogur = false;
         for (JsonNode a : content) {
             JsonNode r = a.get("raciones").get(0);
-            if (a.get("nombre").asText().startsWith("Pan")) {
-                assertThat(r.get("unidadPlural").asText()).isEqualTo("rebanadas");
+            if (a.get("nombre").asString().startsWith("Pan")) {
+                assertThat(r.get("unidadPlural").asString()).isEqualTo("rebanadas");
                 vistoPan = true;
-            } else if (a.get("nombre").asText().startsWith("Yogur")) {
-                assertThat(r.get("unidad").asText()).isEqualTo("unidad");
-                assertThat(r.get("unidadPlural").asText()).isEqualTo("unidades");
+            } else if (a.get("nombre").asString().startsWith("Yogur")) {
+                assertThat(r.get("unidad").asString()).isEqualTo("unidad");
+                assertThat(r.get("unidadPlural").asString()).isEqualTo("unidades");
                 vistoYogur = true;
             }
         }
@@ -141,11 +141,11 @@ class UnidadesEnRespuestasTest extends AbstractOwnershipTest {
         productoOffService.importarLote(List.of(new ProductoOffImportDTO("8400000740029", "Batido kzunidad",
                 "Marca", 70.0, 3.0, 10.0, 1.0, null, null, null, "200 ml", 50, null, null)));
         JsonNode es = json(get("/alimentos/codigo/8400000740029"), "es").get("raciones").get(0);
-        assertThat(es.get("unidadPlural").asText()).isEqualTo("envases");
+        assertThat(es.get("unidadPlural").asString()).isEqualTo("envases");
         em.flush();
         em.clear();
         JsonNode en = json(get("/alimentos/codigo/8400000740029"), "en").get("raciones").get(0);
-        assertThat(en.get("unidadPlural").asText()).isEqualTo("packs");
+        assertThat(en.get("unidadPlural").asString()).isEqualTo("packs");
     }
 
     @Test
@@ -154,14 +154,14 @@ class UnidadesEnRespuestasTest extends AbstractOwnershipTest {
         String anadir = "{\"fecha\":\"2026-10-02\",\"tipoComida\":\"MERIENDA\",\"alimentoId\":" + pan.getId()
                 + ",\"racionId\":" + rebanadaId + ",\"raciones\":2}";
         JsonNode es = json(post("/comidas/anadir").contentType("application/json").content(anadir), "es").get("linea");
-        assertThat(es.get("racionNombre").asText()).isEqualTo("1 rebanada");
-        assertThat(es.get("racionUnidad").asText()).isEqualTo("rebanada");
-        assertThat(es.get("racionUnidadPlural").asText()).isEqualTo("rebanadas");
+        assertThat(es.get("racionNombre").asString()).isEqualTo("1 rebanada");
+        assertThat(es.get("racionUnidad").asString()).isEqualTo("rebanada");
+        assertThat(es.get("racionUnidadPlural").asString()).isEqualTo("rebanadas");
         int comidaId = es.get("comidaId").asInt();
         em.flush();
         em.clear();
         JsonNode en = json(get("/alimentos-comida/comida/" + comidaId), "en").get(0);
-        assertThat(en.get("racionUnidad").asText()).isEqualTo("slice");
-        assertThat(en.get("racionUnidadPlural").asText()).isEqualTo("slices");
+        assertThat(en.get("racionUnidad").asString()).isEqualTo("slice");
+        assertThat(en.get("racionUnidadPlural").asString()).isEqualTo("slices");
     }
 }

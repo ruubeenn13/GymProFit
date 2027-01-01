@@ -1,6 +1,6 @@
 # CLAUDE.md — reglas de trabajo en GymProFit
 
-Producto comercial real: app Android (Java, vistas XML) + API Spring Boot 3.5 / Java 21 / MariaDB.
+Producto comercial real: app Android (Java, vistas XML) + API Spring Boot 4.2 / Java 21 / MariaDB.
 Monorepo: `api/gymprofit-api` · `app/GymProFit` · `db` · `web` · `documentacion`.
 
 `web` es el sitio estático de `gymprofit.app`, desplegado por subida directa a Cloudflare Pages: un push aquí no despliega nada (ver `web/README.md`).

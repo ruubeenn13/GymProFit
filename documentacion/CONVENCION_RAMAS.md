@@ -20,7 +20,7 @@ Reglas fijas del repositorio. El resumen vive en `CLAUDE.md` («Cómo se entrega
   - **Gradle:** APK de release compilado e instrumentados en API 36.
   - **GitHub Actions:** el CI de `main` tras la fusión.
 - **Mayores:** no se fusionan sueltas. Se evalúan una a una, con su tarea, y la que se fusione pasa las comprobaciones de su ecosistema.
-  - **Spring Boot 4 y Flyway 12–13 van juntas, en GP-137**, y están ignoradas en `dependabot.yml`. Lo que solo funciona con Spring Boot 4 (springdoc 3.x) va con ellas.
+  - **Un Spring Boot mayor va con su tarea**, como GP-137 (de 3.5 a 4.2), y está ignorado en `dependabot.yml`, igual que los mayores de springdoc, que van atados a él. La versión de Flyway la pone Spring Boot.
 - **CI en rojo:** no se fuerza. Se mira el motivo antes de decidir: un 429 de Maven Central o de otro repositorio es un fallo de red y se reintenta; otra causa se cuenta al propietario.
 - **Sin fusión automática.** Cada fusión la pide o la autoriza el propietario.
 - **Etiquetas** que usa `dependabot.yml`: `dependencies`, `backend`, `android` y `ci`; tienen que existir en el repositorio.

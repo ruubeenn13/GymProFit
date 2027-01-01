@@ -75,8 +75,7 @@ public class SecurityConfig {
     // Proveedor de autenticación DAO: usa IUsuarioService para cargar el usuario y el encoder para comparar contraseñas.
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(usuarioService);
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(usuarioService);
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }
