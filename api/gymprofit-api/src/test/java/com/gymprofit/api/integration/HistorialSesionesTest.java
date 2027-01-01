@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -93,17 +93,17 @@ class HistorialSesionesTest extends AbstractOwnershipTest {
         JsonNode x = sesion(historial(owner, null), s);
 
         assertThat(x.get("rutinaId").asInt()).isEqualTo(rutina);
-        assertThat(x.get("rutinaNombre").asText()).isEqualTo("Pierna A");
-        assertThat(x.get("fechaInicio").asText()).startsWith("2026-11-03T18:05");
+        assertThat(x.get("rutinaNombre").asString()).isEqualTo("Pierna A");
+        assertThat(x.get("fechaInicio").asString()).startsWith("2026-11-03T18:05");
         assertThat(x.get("duracionMinutos").asInt()).isEqualTo(50);
         assertThat(x.get("kilos").asDouble()).isEqualTo(960 + 1500);
         assertThat(x.get("series").asInt()).isEqualTo(5);
         assertThat(x.get("ejercicios").asInt()).isEqualTo(2);
         assertThat(x.get("kilosAnterior").asDouble()).isEqualTo(500);
         // De más a menos series: tres de cuádriceps antes que dos de pecho.
-        assertThat(x.get("musculos").get(0).get("musculo").asText()).isEqualTo("cuadriceps");
+        assertThat(x.get("musculos").get(0).get("musculo").asString()).isEqualTo("cuadriceps");
         assertThat(x.get("musculos").get(0).get("series").asInt()).isEqualTo(3);
-        assertThat(x.get("musculos").get(1).get("musculo").asText()).isEqualTo("pecho");
+        assertThat(x.get("musculos").get(1).get("musculo").asString()).isEqualTo("pecho");
         assertThat(x.get("musculos").get(1).get("series").asInt()).isEqualTo(2);
     }
 
@@ -221,13 +221,13 @@ class HistorialSesionesTest extends AbstractOwnershipTest {
 
         assertThat(h.get("semanas")).hasSize(2);
         JsonNode esta = h.get("semanas").get(0);
-        assertThat(esta.get("lunes").asText()).isEqualTo("2026-11-02");
+        assertThat(esta.get("lunes").asString()).isEqualTo("2026-11-02");
         assertThat(esta.get("entrenos").asInt()).isEqualTo(2);
         assertThat(esta.get("kilos").asDouble()).isEqualTo(1100);
         assertThat(esta.get("sesiones").get(0).get("id").asInt()).isEqualTo(martes);
         assertThat(esta.get("sesiones").get(1).get("id").asInt()).isEqualTo(lunes);
         JsonNode pasada = h.get("semanas").get(1);
-        assertThat(pasada.get("lunes").asText()).isEqualTo("2026-10-26");
+        assertThat(pasada.get("lunes").asString()).isEqualTo("2026-10-26");
         assertThat(pasada.get("sesiones").get(0).get("id").asInt()).isEqualTo(domingoAnterior);
     }
 
@@ -244,9 +244,9 @@ class HistorialSesionesTest extends AbstractOwnershipTest {
 
         JsonNode p1 = historial(owner, null);
         assertThat(p1.get("semanas")).hasSize(8);
-        assertThat(p1.get("semanas").get(0).get("lunes").asText()).isEqualTo("2026-11-02");
+        assertThat(p1.get("semanas").get(0).get("lunes").asString()).isEqualTo("2026-11-02");
         for (JsonNode w : p1.get("semanas")) assertThat(w.get("sesiones")).hasSize(2);
-        String cursor = p1.get("siguiente").asText();
+        String cursor = p1.get("siguiente").asString();
         assertThat(cursor).isEqualTo("2026-09-14");
 
         JsonNode p2 = historial(owner, cursor);
@@ -310,14 +310,14 @@ class HistorialSesionesTest extends AbstractOwnershipTest {
         JsonNode lista = objectMapper.readTree(json);
 
         JsonNode r = rutinaDe(lista, rutina);
-        assertThat(r.get("musculos").get(0).get("musculo").asText()).isEqualTo("cuadriceps");
+        assertThat(r.get("musculos").get(0).get("musculo").asString()).isEqualTo("cuadriceps");
         assertThat(r.get("musculos").get(0).get("series").asInt()).isEqualTo(4);
-        assertThat(r.get("musculos").get(1).get("musculo").asText()).isEqualTo("pecho");
+        assertThat(r.get("musculos").get(1).get("musculo").asString()).isEqualTo("pecho");
         JsonNode ultimas = r.get("ultimas");
         assertThat(ultimas).hasSize(6);
         assertThat(ultimas.get(0).get("sesionId").asInt()).isEqualTo(ids.get(1));
         assertThat(ultimas.get(5).get("sesionId").asInt()).isEqualTo(ids.get(6));
-        assertThat(ultimas.get(5).get("fecha").asText()).startsWith("2026-11-02T18:00");
+        assertThat(ultimas.get(5).get("fecha").asString()).startsWith("2026-11-02T18:00");
         assertThat(ultimas.get(5).get("kilos").asDouble()).isEqualTo(110 * 8);
         assertThat(ultimas.get(5).get("record").asBoolean()).isTrue();
 

@@ -7,7 +7,9 @@ import com.gymprofit.api.repository.jpa.IRefreshTokenRepository;
 import com.gymprofit.api.repository.jpa.IUsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.hibernate.exception.SnapshotIsolationException;
 import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,9 +79,10 @@ public class RefreshTokenService {
      * <p>La revocación es condicional y en una sola sentencia: si entre validar y rotar
      * alguien lo ha revocado (un cierre de todas las sesiones, u otra rotación del mismo
      * token), no se emite nada y responde 401. MySQL lo cuenta como 0 filas; MariaDB con
-     * {@code innodb_snapshot_isolation} (la de local y CI), como error 1020, que llega
-     * como CannotAcquireLockException porque la fila cambió después de leerla. Los dos
-     * casos son el mismo, y se contestan igual. La transacción se deshace entera al lanzar.
+     * {@code innodb_snapshot_isolation} (la de local y CI), como error 1020, porque la fila
+     * cambió después de leerla: Hibernate 7 le da su propia SnapshotIsolationException, que
+     * Spring no traduce a un fallo de bloqueo y deja en JpaSystemException. Los dos casos
+     * son el mismo, y se contestan igual. La transacción se deshace entera al lanzar.
      *
      * @throws InvalidCredentialsException si el token ya no estaba vigente al revocarlo.
      */
@@ -89,6 +92,11 @@ public class RefreshTokenService {
         try {
             revocados = refreshTokenRepository.revocarSiVigente(actual.getId());
         } catch (CannotAcquireLockException e) {
+            throw new InvalidCredentialsException("error.refresh.caducado");
+        } catch (JpaSystemException e) {
+            if (!(e.getCause() instanceof SnapshotIsolationException)) {
+                throw e;
+            }
             throw new InvalidCredentialsException("error.refresh.caducado");
         }
         if (revocados == 0) {

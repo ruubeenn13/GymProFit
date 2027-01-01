@@ -1,7 +1,7 @@
 package com.gymprofit.api.service.externo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.gymprofit.api.entity.Ejercicio;
 import com.gymprofit.api.enums.Dificultad;
 import com.gymprofit.api.enums.Equipamiento;
@@ -277,17 +277,17 @@ public class WgerImportService {
                     JsonNode es = traduccion(w, LANG_ES);
                     JsonNode en = traduccion(w, LANG_EN);
                     if (en == null) continue;
-                    String nombreEn = en.path("name").asText("").trim();
+                    String nombreEn = en.path("name").asString("").trim();
                     if (nombreEn.isEmpty()) continue;
-                    String nombreEs = es != null ? es.path("name").asText("").trim() : "";
-                    String descEs = es != null ? htmlATexto(es.path("description").asText("")) : "";
-                    String descEn = htmlATexto(en.path("description").asText(""));
+                    String nombreEs = es != null ? es.path("name").asString("").trim() : "";
+                    String descEs = es != null ? htmlATexto(es.path("description").asString("")) : "";
+                    String descEn = htmlATexto(en.path("description").asString(""));
                     indice.putIfAbsent(claveEstricta(nombreEn), new WgerEs(
                             nombreEs.isBlank() ? null : nombreEs,
                             descEs.isBlank() ? null : descEs,
                             descEn.isBlank() ? null : descEn));
                 }
-                hayMas = !pagina.path("next").isNull() && pagina.path("next").isTextual();
+                hayMas = !pagina.path("next").isNull() && pagina.path("next").isString();
                 offset += PAGE_SIZE;
             }
         } catch (Exception ex) {
@@ -302,7 +302,7 @@ public class WgerImportService {
         StringBuilder sb = new StringBuilder();
         int paso = 1;
         for (JsonNode inst : e.path("instructions")) {
-            String texto = inst.asText("").trim();
+            String texto = inst.asString("").trim();
             if (texto.isEmpty()) continue;
             if (sb.length() > 0) sb.append('\n');
             sb.append(paso++).append(". ").append(texto);
@@ -374,24 +374,24 @@ public class WgerImportService {
         JsonNode imagenes = nodo.path("images");
         if (!imagenes.isArray() || imagenes.isEmpty()) return Optional.empty();
 
-        String fedId = nodo.path("id").asText("");
-        String nombreEn = nodo.path("name").asText("").trim();
+        String fedId = nodo.path("id").asString("");
+        String nombreEn = nodo.path("name").asString("").trim();
         if (fedId.isEmpty() || nombreEn.isEmpty()) return Optional.empty();
 
-        String img1 = FED_IMG_BASE + imagenes.get(0).asText();
-        String img2 = imagenes.size() > 1 ? FED_IMG_BASE + imagenes.get(1).asText() : null;
+        String img1 = FED_IMG_BASE + imagenes.get(0).asString("");
+        String img2 = imagenes.size() > 1 ? FED_IMG_BASE + imagenes.get(1).asString("") : null;
 
         // Músculo primario → ES/EN + grupo grueso (chip). Fallback por categoría.
         JsonNode musculos = nodo.path("primaryMuscles");
-        String musculoKey = musculos.isArray() && !musculos.isEmpty() ? musculos.get(0).asText() : null;
+        String musculoKey = musculos.isArray() && !musculos.isEmpty() ? musculos.get(0).asString("") : null;
         String musculoEs = musculoKey != null ? MUSCULO_ES.get(musculoKey) : null;
         String musculoEn = musculoKey != null ? MUSCULO_EN.get(musculoKey) : null;
         GrupoMuscular grupo = (musculoKey != null && MUSCULO_GRUPO.containsKey(musculoKey))
                 ? MUSCULO_GRUPO.get(musculoKey)
-                : ("cardio".equalsIgnoreCase(nodo.path("category").asText("")) ? GrupoMuscular.CARDIO : GrupoMuscular.FULLBODY);
+                : ("cardio".equalsIgnoreCase(nodo.path("category").asString("")) ? GrupoMuscular.CARDIO : GrupoMuscular.FULLBODY);
 
         // Equipo FED → ES/EN.
-        String[] equipoFed = EQUIPO_FED.get(nodo.path("equipment").asText(null));
+        String[] equipoFed = EQUIPO_FED.get(nodo.path("equipment").asString(null));
         String fedProse = instruccionesFed(nodo);   // pasos EN numerados (descripción base)
 
         // BILINGÜE: el español es el del CSV del catálogo (GP-217); si el ejercicio no está,
@@ -418,7 +418,7 @@ public class WgerImportService {
         e.setGrupoMuscular(grupo);
         e.setMusculoPrimario(musculoEs);
         e.setMusculoPrimarioEn(musculoEn);
-        e.setDificultad(nivelFed(nodo.path("level").asText("")));
+        e.setDificultad(nivelFed(nodo.path("level").asString("")));
         e.setEquipoNecesario(equipoFed != null ? equipoFed[0] : "Sin equipo");
         e.setEquipoNecesarioEn(equipoFed != null ? equipoFed[1] : "Bodyweight");
         // La lista cerrada por la que filtra la administración, sacada del mismo texto
@@ -434,7 +434,7 @@ public class WgerImportService {
     // Primer músculo declarado por wger → clave FED (o null si wger no lo trae).
     private String musculoPrimarioWger(JsonNode ejercicioWger) {
         for (JsonNode m : ejercicioWger.path("muscles")) {
-            String key = WGER_MUSCULO.get(m.path("id").asInt());
+            String key = WGER_MUSCULO.get(m.path("id").asInt(0));
             if (key != null) return key;
         }
         return null;
@@ -452,7 +452,7 @@ public class WgerImportService {
     // Traducción de un idioma concreto dentro del array translations de wger.
     private JsonNode traduccion(JsonNode ejercicioWger, int idioma) {
         for (JsonNode t : ejercicioWger.path("translations")) {
-            if (t.path("language").asInt() == idioma) return t;
+            if (t.path("language").asInt(0) == idioma) return t;
         }
         return null;
     }
@@ -464,7 +464,7 @@ public class WgerImportService {
         JsonNode equipos = ejercicioWger.path("equipment");
         if (equipos.isEmpty()) return Dificultad.PRINCIPIANTE;
         for (JsonNode eq : equipos) {
-            String nombre = eq.path("name").asText("");
+            String nombre = eq.path("name").asString("");
             if (nombre.equals("Gym mat") || nombre.equals("none (bodyweight exercise)")) continue;
             return Dificultad.INTERMEDIO;
         }
@@ -475,7 +475,7 @@ public class WgerImportService {
     private String equipo(JsonNode ejercicioWger, boolean enEspanol) {
         StringBuilder sb = new StringBuilder();
         for (JsonNode eq : ejercicioWger.path("equipment")) {
-            String nombre = eq.path("name").asText("");
+            String nombre = eq.path("name").asString("");
             if (nombre.isEmpty()) continue;
             if (sb.length() > 0) sb.append(", ");
             sb.append(enEspanol ? EQUIPO_ES.getOrDefault(nombre, nombre) : nombre);
@@ -488,7 +488,7 @@ public class WgerImportService {
     private String imagenPrincipal(JsonNode ejercicioWger) {
         String primera = null;
         for (JsonNode img : ejercicioWger.path("images")) {
-            String url = img.path("image").asText("");
+            String url = img.path("image").asString("");
             if (url.isEmpty()) continue;
             if (primera == null) primera = url;
             if (img.path("is_main").asBoolean(false)) return url;

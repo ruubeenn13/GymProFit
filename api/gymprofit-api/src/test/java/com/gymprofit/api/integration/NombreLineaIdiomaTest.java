@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Alimento;
 import com.gymprofit.api.repository.jpa.IAlimentoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +62,7 @@ class NombreLineaIdiomaTest extends AbstractOwnershipTest {
     }
 
     private static JsonNode porCategoria(JsonNode lineas, String categoria) {
-        for (JsonNode l : lineas) if (categoria.equals(l.get("categoriaAlimento").asText())) return l;
+        for (JsonNode l : lineas) if (categoria.equals(l.get("categoriaAlimento").asString())) return l;
         throw new AssertionError("sin línea de " + categoria);
     }
 
@@ -70,16 +70,16 @@ class NombreLineaIdiomaTest extends AbstractOwnershipTest {
     @DisplayName("en inglés, el nombre en inglés y la categoría canónica")
     void en_ingles() throws Exception {
         JsonNode l = lineas("en");
-        assertThat(porCategoria(l, "Carnes y aves").get("nombreAlimento").asText()).isEqualTo("Chicken breast, grilled");
+        assertThat(porCategoria(l, "Carnes y aves").get("nombreAlimento").asString()).isEqualTo("Chicken breast, grilled");
         // Sin nombre en inglés, el español de respaldo.
-        assertThat(porCategoria(l, "Otro").get("nombreAlimento").asText()).isEqualTo("Cocido kznombre");
+        assertThat(porCategoria(l, "Otro").get("nombreAlimento").asString()).isEqualTo("Cocido kznombre");
     }
 
     @Test
     @DisplayName("en español, todo como siempre")
     void en_espanol() throws Exception {
         JsonNode l = lineas("es");
-        assertThat(porCategoria(l, "Carnes y aves").get("nombreAlimento").asText()).isEqualTo("Pechuga de pollo, a la plancha");
+        assertThat(porCategoria(l, "Carnes y aves").get("nombreAlimento").asString()).isEqualTo("Pechuga de pollo, a la plancha");
     }
 
     @Test
@@ -97,7 +97,7 @@ class NombreLineaIdiomaTest extends AbstractOwnershipTest {
                                 + ",\"cantidadGramos\":50}"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         JsonNode linea = objectMapper.readTree(cuerpo).get("linea");
-        assertThat(linea.get("nombreAlimento").asText()).isEqualTo("Egg kznombre");
-        assertThat(linea.get("categoriaAlimento").asText()).isEqualTo("Huevos");
+        assertThat(linea.get("nombreAlimento").asString()).isEqualTo("Egg kznombre");
+        assertThat(linea.get("categoriaAlimento").asString()).isEqualTo("Huevos");
     }
 }

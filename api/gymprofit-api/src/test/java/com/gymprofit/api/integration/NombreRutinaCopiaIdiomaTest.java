@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import com.gymprofit.api.enums.NivelExperiencia;
 import com.gymprofit.api.enums.TipoObjetivo;
@@ -61,13 +61,13 @@ class NombreRutinaCopiaIdiomaTest extends AbstractOwnershipTest {
 
         JsonNode es = json(pedir(owner, "es", "GET /rutinas/usuario/" + owner.getId() + "/activas", null));
         JsonNode torso = porCodigo(es, "GIM-TORSO-A");
-        assertThat(torso.get("nombre").asText()).isEqualTo("Torso A");
-        assertThat(torso.get("categoria").asText()).isEqualTo("Gimnasio");
-        assertThat(torso.get("descripcion").asText()).startsWith("Básicos:");
+        assertThat(torso.get("nombre").asString()).isEqualTo("Torso A");
+        assertThat(torso.get("categoria").asString()).isEqualTo("Gimnasio");
+        assertThat(torso.get("descripcion").asString()).startsWith("Básicos:");
 
         JsonNode en = json(pedir(owner, "en", "GET /rutinas/usuario/" + owner.getId() + "/activas", null));
-        assertThat(porCodigo(en, "GIM-TORSO-A").get("nombre").asText()).isEqualTo("Upper A");
-        assertThat(porCodigo(en, "GIM-TORSO-A").get("categoria").asText()).isEqualTo("Gym");
+        assertThat(porCodigo(en, "GIM-TORSO-A").get("nombre").asString()).isEqualTo("Upper A");
+        assertThat(porCodigo(en, "GIM-TORSO-A").get("categoria").asString()).isEqualTo("Gym");
     }
 
     @Test
@@ -76,8 +76,8 @@ class NombreRutinaCopiaIdiomaTest extends AbstractOwnershipTest {
         seguir(owner, "es");
         Integer id = copia(owner, "GIM-TORSO-A");
 
-        assertThat(json(pedir(owner, "en", "GET /rutinas/" + id, null)).get("nombre").asText()).isEqualTo("Upper A");
-        assertThat(json(pedir(owner, "es", "GET /rutinas/" + id, null)).get("nombre").asText()).isEqualTo("Torso A");
+        assertThat(json(pedir(owner, "en", "GET /rutinas/" + id, null)).get("nombre").asString()).isEqualTo("Upper A");
+        assertThat(json(pedir(owner, "es", "GET /rutinas/" + id, null)).get("nombre").asString()).isEqualTo("Torso A");
     }
 
     @Test
@@ -86,8 +86,8 @@ class NombreRutinaCopiaIdiomaTest extends AbstractOwnershipTest {
         seguir(owner, "en");
 
         JsonNode s = json(pedir(owner, "es", "GET /programas/seguido", null));
-        assertThat(s.get("ciclo").get(0).get("rutinaNombre").asText()).isEqualTo("Torso A");
-        assertThat(s.get("rutinas").get(0).get("nombre").asText()).isEqualTo("Torso A");
+        assertThat(s.get("ciclo").get(0).get("rutinaNombre").asString()).isEqualTo("Torso A");
+        assertThat(s.get("rutinas").get(0).get("nombre").asString()).isEqualTo("Torso A");
     }
 
     @Test
@@ -96,7 +96,7 @@ class NombreRutinaCopiaIdiomaTest extends AbstractOwnershipTest {
         seguir(owner, "en");
         Integer sesion = entrenar(owner, copia(owner, "GIM-TORSO-A"));
 
-        assertThat(json(pedir(owner, "es", "GET /sesiones/" + sesion, null)).get("rutinaNombre").asText())
+        assertThat(json(pedir(owner, "es", "GET /sesiones/" + sesion, null)).get("rutinaNombre").asString())
                 .isEqualTo("Torso A");
         assertThat(nombresDelHistorial(owner, "es")).containsExactly("Torso A");
         assertThat(nombresDelHistorial(owner, "en")).containsExactly("Upper A");
@@ -115,15 +115,15 @@ class NombreRutinaCopiaIdiomaTest extends AbstractOwnershipTest {
         Integer sesion = entrenar(owner, id);
 
         for (String idioma : List.of("es", "en")) {
-            assertThat(json(pedir(owner, idioma, "GET /rutinas/" + id, null)).get("nombre").asText()).isEqualTo("Mi torso");
-            assertThat(json(pedir(owner, idioma, "GET /sesiones/" + sesion, null)).get("rutinaNombre").asText())
+            assertThat(json(pedir(owner, idioma, "GET /rutinas/" + id, null)).get("nombre").asString()).isEqualTo("Mi torso");
+            assertThat(json(pedir(owner, idioma, "GET /sesiones/" + sesion, null)).get("rutinaNombre").asString())
                     .isEqualTo("Mi torso");
             assertThat(nombresDelHistorial(owner, idioma)).containsExactly("Mi torso");
             assertThat(json(pedir(owner, idioma, "GET /programas/seguido", null)).get("ciclo").get(0)
-                    .get("rutinaNombre").asText()).isEqualTo("Mi torso");
+                    .get("rutinaNombre").asString()).isEqualTo("Mi torso");
         }
         // Lo que no tocó (la categoría) sigue el idioma de la petición.
-        assertThat(json(pedir(owner, "es", "GET /rutinas/" + id, null)).get("categoria").asText()).isEqualTo("Gimnasio");
+        assertThat(json(pedir(owner, "es", "GET /rutinas/" + id, null)).get("categoria").asString()).isEqualTo("Gimnasio");
     }
 
     @Test
@@ -135,7 +135,7 @@ class NombreRutinaCopiaIdiomaTest extends AbstractOwnershipTest {
         Integer propia = jdbc.queryForObject("SELECT MAX(id) FROM rutinas WHERE usuario_id = ?", Integer.class, owner.getId());
         assertThat(propia).isNotEqualTo(id);
 
-        assertThat(json(pedir(owner, "en", "GET /rutinas/" + propia, null)).get("nombre").asText()).isEqualTo("Torso A");
+        assertThat(json(pedir(owner, "en", "GET /rutinas/" + propia, null)).get("nombre").asString()).isEqualTo("Torso A");
     }
 
     @Test
@@ -179,7 +179,7 @@ class NombreRutinaCopiaIdiomaTest extends AbstractOwnershipTest {
     private List<String> notas(Usuario quien, String idioma, Integer rutina) throws Exception {
         List<String> n = new ArrayList<>();
         json(pedir(quien, idioma, "GET /rutinas-ejercicios/rutina/" + rutina + "/ordenados", null))
-                .forEach(e -> n.add(e.get("notas").isNull() ? null : e.get("notas").asText()));
+                .forEach(e -> n.add(e.get("notas").isNull() ? null : e.get("notas").asString()));
         return n;
     }
 
@@ -207,12 +207,12 @@ class NombreRutinaCopiaIdiomaTest extends AbstractOwnershipTest {
     private List<String> nombresDelHistorial(Usuario quien, String idioma) throws Exception {
         List<String> nombres = new ArrayList<>();
         json(pedir(quien, idioma, "GET /sesiones/historial", null)).get("semanas")
-                .forEach(s -> s.get("sesiones").forEach(x -> nombres.add(x.get("rutinaNombre").asText())));
+                .forEach(s -> s.get("sesiones").forEach(x -> nombres.add(x.get("rutinaNombre").asString())));
         return nombres;
     }
 
     private static JsonNode porCodigo(JsonNode rutinas, String plantilla) {
-        for (JsonNode r : rutinas) if (plantilla.equals(r.get("plantillaCodigo").asText())) return r;
+        for (JsonNode r : rutinas) if (plantilla.equals(r.get("plantillaCodigo").asString())) return r;
         throw new AssertionError("sin copia de " + plantilla + " en " + rutinas);
     }
 

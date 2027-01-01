@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -72,7 +72,7 @@ class UltimaVezTest extends AbstractOwnershipTest {
         assertThat(r).hasSize(1);
         JsonNode ultima = r.get(0);
         assertThat(ultima.get("ejercicioId").asInt()).isEqualTo(press);
-        assertThat(ultima.get("fecha").asText()).startsWith("2026-09-20T18:00");
+        assertThat(ultima.get("fecha").asString()).startsWith("2026-09-20T18:00");
         assertThat(ultima.get("series")).hasSize(2);
         assertThat(ultima.get("series").get(0).get("numero").asInt()).isEqualTo(1);
         assertThat(ultima.get("series").get(0).get("peso").decimalValue()).isEqualByComparingTo("57.5");
@@ -95,7 +95,7 @@ class UltimaVezTest extends AbstractOwnershipTest {
         JsonNode series = ultimaVez(owner, String.valueOf(press)).get(0).get("series");
 
         assertThat(series).hasSize(2);
-        assertThat(series.findValuesAsText("peso")).doesNotContain("40", "40.00");
+        assertThat(series.findValuesAsString("peso")).doesNotContain("40", "40.00");
     }
 
     @Test

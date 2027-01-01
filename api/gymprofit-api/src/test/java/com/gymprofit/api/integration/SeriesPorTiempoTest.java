@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -98,7 +98,7 @@ class SeriesPorTiempoTest extends AbstractOwnershipTest {
     @DisplayName("récord por tiempo: la serie más larga; igualarla no cuenta; superarla sí")
     void record_por_tiempo() throws Exception {
         JsonNode primera = guardar(owner, "2026-09-21", planchaDe(30, 40));
-        assertThat(primera.get("primerasMarcas").get(0).get("tipo").asText()).isEqualTo("TIEMPO");
+        assertThat(primera.get("primerasMarcas").get(0).get("tipo").asString()).isEqualTo("TIEMPO");
         assertThat(primera.get("primerasMarcas").get(0).get("segundos").asInt()).isEqualTo(40);
 
         JsonNode igual = guardar(owner, "2026-09-23", planchaDe(40));
@@ -106,21 +106,21 @@ class SeriesPorTiempoTest extends AbstractOwnershipTest {
 
         JsonNode mejor = guardar(owner, "2026-09-25", planchaDe(35, 55));
         JsonNode record = mejor.get("recordsBatidos").get(0);
-        assertThat(record.get("tipo").asText()).isEqualTo("TIEMPO");
+        assertThat(record.get("tipo").asString()).isEqualTo("TIEMPO");
         assertThat(record.get("segundos").asInt()).isEqualTo(55);
         assertThat(record.get("segundosAnterior").asInt()).isEqualTo(40);
         assertThat(record.get("repeticiones").asInt()).isZero();
         assertThat(record.has("peso")).isFalse();
 
         JsonNode vigente = leer(owner, "/records").get("records").get(0);
-        assertThat(vigente.get("tipo").asText()).isEqualTo("TIEMPO");
+        assertThat(vigente.get("tipo").asString()).isEqualTo("TIEMPO");
         assertThat(vigente.get("segundos").asInt()).isEqualTo(55);
 
         JsonNode puntos = leer(owner, "/records/ejercicio/" + plancha + "/progresion");
         assertThat(puntos).hasSize(3);
         java.util.List<Integer> segundos = new java.util.ArrayList<>();
         for (JsonNode p : puntos) {
-            assertThat(p.get("tipo").asText()).isEqualTo("TIEMPO");
+            assertThat(p.get("tipo").asString()).isEqualTo("TIEMPO");
             segundos.add(p.get("segundos").asInt());
         }
         assertThat(segundos).containsExactlyInAnyOrder(40, 40, 55);

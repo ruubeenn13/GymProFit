@@ -41,14 +41,16 @@ EXPOSE 8080
 # medido con los 198 000 productos, Docker a 512 MB y NMT (informe del lote 1.6.5):
 #   · heap 160 MB, Serial (el que elige la JVM con 1 CPU). Lo vivo llega a ~108 MB al
 #     reconstruir el índice; con menos, un OOM tras el health sería un bucle de reinicios.
-#   · metaspace 150 MB (la app usa ~125 tras recorrerla entera), code cache 24 MB (solo C1:
-#     ahorra memoria y arranque, y la búsqueda no va más lenta), memoria directa 16 MB,
-#     pilas de 512 KB (los hilos no pasan de ~35).
+#   · metaspace 180 MB: con Spring Boot 4 la app usa ~145 tras recorrerla entera con
+#     Firebase y Sentry cargados (con 3.5, ~132), y el tope de 150 dejaba 5 (GP-137). El
+#     tope no reserva memoria: es lo que la JVM tolera antes de salir.
+#   · code cache 24 MB (solo C1: ahorra memoria y arranque, y la búsqueda no va más lenta),
+#     memoria directa 16 MB, pilas de 512 KB (los hilos no pasan de ~35).
 #   · Sin tope y medido: symbol ~55 MB, GC y resto ~10, y ~30 fuera de lo que cuenta la JVM.
-#   Total con todo al máximo: unos 445; quedan más de 40 libres.
+#   Total medido tras el recorrido: ~450 de 512 (con 3.5, ~428).
 # ExitOnOutOfMemoryError: si falta memoria de Java, sale con su mensaje y Render lo reinicia,
 # en vez de quedarse a medias. MALLOC_ARENA_MAX=2: menos arenas de malloc, menos memoria suelta.
 ENV MALLOC_ARENA_MAX=2
-ENTRYPOINT ["java", "-XX:+UseSerialGC", "-Xms96m", "-Xmx160m", "-XX:MaxMetaspaceSize=150m", \
+ENTRYPOINT ["java", "-XX:+UseSerialGC", "-Xms96m", "-Xmx160m", "-XX:MaxMetaspaceSize=180m", \
     "-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=24m", "-XX:MaxDirectMemorySize=16m", "-Xss512k", \
     "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]

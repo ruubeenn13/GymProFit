@@ -84,7 +84,7 @@ flowchart LR
 | Pieza | Dónde vive | Con qué |
 |---|---|---|
 | **App Android** | APK de prueba (Play, más adelante) | Java, vistas XML, Material 3, Retrofit, CameraX y ML Kit para el escáner |
-| **API** | [Render](https://render.com), en `api.gymprofit.app` | Spring Boot 3.5, Spring Security, JPA + jOOQ, Flyway, MapStruct |
+| **API** | [Render](https://render.com), en `api.gymprofit.app` | Spring Boot 4.2, Spring Security, JPA + jOOQ, Flyway, MapStruct |
 | **Base de datos** | Aiven for MySQL, con TLS verificado | 30 tablas, todo el esquema en migraciones |
 | **Panel** | Cloudflare Workers, en `admin.gymprofit.app`, detrás de Cloudflare Access | React, Vite, TypeScript y Vitest, sin librerías de componentes |
 | **Web** | Cloudflare Pages, en `gymprofit.app` | HTML y CSS a mano: portada, beta, privacidad, términos y borrado de cuenta |

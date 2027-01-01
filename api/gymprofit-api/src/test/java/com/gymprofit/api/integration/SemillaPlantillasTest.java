@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.service.programa.SembradorPlantillas;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -61,9 +61,9 @@ class SemillaPlantillasTest {
         assertThat(catalogo.get("rutinas")).hasSize(31);
         assertThat(catalogo.get("ejercicios")).hasSize(62);
         Set<String> codigos = new HashSet<>();
-        catalogo.get("rutinas").forEach(r -> codigos.add(r.get("codigo").asText()));
+        catalogo.get("rutinas").forEach(r -> codigos.add(r.get("codigo").asString()));
         catalogo.get("programas").forEach(p -> p.get("semana")
-                .forEach(c -> assertThat(codigos).as(p.get("codigo").asText()).contains(c.asText())));
+                .forEach(c -> assertThat(codigos).as(p.get("codigo").asString()).contains(c.asString())));
     }
 
     @Test
@@ -84,14 +84,14 @@ class SemillaPlantillasTest {
                 AND es_predefinida = 0 AND activa = 1 AND codigo IS NOT NULL""", Integer.class)).isEqualTo(31);
 
         for (JsonNode r : catalogo.get("rutinas")) {
-            String codigo = r.get("codigo").asText();
+            String codigo = r.get("codigo").asString();
             Map<String, Object> fila = jdbc.queryForMap(
                     "SELECT nombre, nombre_en, duracion_minutos, nivel, categoria_en FROM rutinas WHERE codigo = ?", codigo);
-            assertThat(fila.get("nombre")).as(codigo).isEqualTo(r.get("nombre").asText());
-            assertThat(fila.get("nombre_en")).as(codigo).isEqualTo(r.get("nombreEn").asText());
+            assertThat(fila.get("nombre")).as(codigo).isEqualTo(r.get("nombre").asString());
+            assertThat(fila.get("nombre_en")).as(codigo).isEqualTo(r.get("nombreEn").asString());
             assertThat(fila.get("duracion_minutos")).as(codigo).isEqualTo(r.get("duracionMinutos").asInt());
-            assertThat(fila.get("nivel")).as(codigo).isEqualTo(r.get("nivel").asText());
-            assertThat(fila.get("categoria_en")).as(codigo).isEqualTo(r.get("categoriaEn").asText());
+            assertThat(fila.get("nivel")).as(codigo).isEqualTo(r.get("nivel").asString());
+            assertThat(fila.get("categoria_en")).as(codigo).isEqualTo(r.get("categoriaEn").asString());
 
             assertThat(ejerciciosEnBase(codigo)).as(codigo).isEqualTo(ejerciciosEnJson(r, Set.of()));
         }
@@ -100,14 +100,14 @@ class SemillaPlantillasTest {
             List<String> semana = jdbc.queryForList("""
                     SELECT r.codigo FROM programa_rutina pr JOIN programas p ON p.id = pr.programa_id
                     JOIN rutinas r ON r.id = pr.rutina_id WHERE p.codigo = ? ORDER BY pr.posicion""",
-                    String.class, p.get("codigo").asText());
+                    String.class, p.get("codigo").asString());
             List<String> esperada = new ArrayList<>();
-            p.get("semana").forEach(c -> esperada.add(c.asText()));
-            assertThat(semana).as(p.get("codigo").asText()).isEqualTo(esperada);
+            p.get("semana").forEach(c -> esperada.add(c.asString()));
+            assertThat(semana).as(p.get("codigo").asString()).isEqualTo(esperada);
             assertThat(jdbc.queryForMap("SELECT nivel, equipamiento, dias_min, dias_max FROM programas WHERE codigo = ?",
-                    p.get("codigo").asText()))
-                    .containsEntry("nivel", p.get("nivel").asText())
-                    .containsEntry("equipamiento", p.get("equipamiento").asText())
+                    p.get("codigo").asString()))
+                    .containsEntry("nivel", p.get("nivel").asString())
+                    .containsEntry("equipamiento", p.get("equipamiento").asString())
                     .containsEntry("dias_min", p.get("diasMin").asInt())
                     .containsEntry("dias_max", p.get("diasMax").asInt());
         }
@@ -128,7 +128,7 @@ class SemillaPlantillasTest {
                 "GIM-EMPUJE · Cable_Crossover (no está en la base)");
 
         for (JsonNode r : catalogo.get("rutinas")) {
-            String codigo = r.get("codigo").asText();
+            String codigo = r.get("codigo").asString();
             assertThat(ejerciciosEnBase(codigo)).as(codigo)
                     .isEqualTo(ejerciciosEnJson(r, Set.of("Dead_Bug", "Cable_Crossover")));
         }
@@ -148,26 +148,26 @@ class SemillaPlantillasTest {
                 .contains("Goblet_Squat: Goblet Squat → Sentadilla goblet, con mancuerna o kettlebell");
         for (JsonNode e : catalogo.get("ejercicios")) {
             Map<String, Object> fila = jdbc.queryForMap(
-                    "SELECT nombre, nombre_revisado FROM ejercicios WHERE fed_id = ?", e.get("fedId").asText());
-            assertThat(fila.get("nombre")).as(e.get("fedId").asText()).isEqualTo(e.get("nombre").asText());
-            assertThat(fila.get("nombre_revisado")).as(e.get("fedId").asText()).isEqualTo(true);
+                    "SELECT nombre, nombre_revisado FROM ejercicios WHERE fed_id = ?", e.get("fedId").asString());
+            assertThat(fila.get("nombre")).as(e.get("fedId").asString()).isEqualTo(e.get("nombre").asString());
+            assertThat(fila.get("nombre_revisado")).as(e.get("fedId").asString()).isEqualTo(true);
         }
         assertThat(jdbc.queryForObject("SELECT equipamiento FROM ejercicios WHERE fed_id = 'Goblet_Squat'", String.class))
                 .isEqualTo("MANCUERNAS");
 
         JsonNode sideBridge = null;
         for (JsonNode e : catalogo.get("ejercicios")) {
-            if (e.get("fedId").asText().equals("Side_Bridge")) sideBridge = e;
+            if (e.get("fedId").asString().equals("Side_Bridge")) sideBridge = e;
         }
         Map<String, Object> side = jdbc.queryForMap(
                 "SELECT descripcion, descripcion_en FROM ejercicios WHERE fed_id = 'Side_Bridge'");
         assertThat(side.get("descripcion")).isEqualTo("Ya tenía una");
-        assertThat(side.get("descripcion_en")).isEqualTo(sideBridge.get("descripcionEnSiVacia").asText());
+        assertThat(side.get("descripcion_en")).isEqualTo(sideBridge.get("descripcionEnSiVacia").asString());
 
         jdbc.update("UPDATE ejercicios SET descripcion = '  ' WHERE fed_id = 'Side_Bridge'");
         CatalogoPlantillasDePrueba.resembrar(jdbc, dataSource);
         assertThat(jdbc.queryForObject("SELECT descripcion FROM ejercicios WHERE fed_id = 'Side_Bridge'", String.class))
-                .isEqualTo(sideBridge.get("descripcionSiVacia").asText());
+                .isEqualTo(sideBridge.get("descripcionSiVacia").asString());
     }
 
     // Una línea por ejercicio de la plantilla en la base, en orden.
@@ -190,14 +190,14 @@ class SemillaPlantillasTest {
     private static List<String> ejerciciosEnJson(JsonNode rutina, Set<String> omitidos) {
         List<String> lineas = new ArrayList<>();
         for (JsonNode e : rutina.get("ejercicios")) {
-            if (omitidos.contains(e.get("fedId").asText())) continue;
-            lineas.add(String.join(" | ", e.get("orden").asText(), e.get("fedId").asText(), e.get("tipo").asText(),
-                    e.get("series").asText(), "rep=" + e.get("max").asText(),
-                    e.get("min").asText() + "–" + e.get("max").asText(), e.get("medida").asText(),
-                    e.get("porLado").isNull() ? "null" : e.get("porLado").asText(),
-                    e.get("descansoSegundos").asText(),
-                    e.get("nota").isNull() ? "null" : e.get("nota").asText(),
-                    e.get("notaEn").isNull() ? "null" : e.get("notaEn").asText()));
+            if (omitidos.contains(e.get("fedId").asString())) continue;
+            lineas.add(String.join(" | ", e.get("orden").asString(), e.get("fedId").asString(), e.get("tipo").asString(),
+                    e.get("series").asString(), "rep=" + e.get("max").asString(),
+                    e.get("min").asString() + "–" + e.get("max").asString(), e.get("medida").asString(),
+                    e.get("porLado").isNull() ? "null" : e.get("porLado").asString(),
+                    e.get("descansoSegundos").asString(),
+                    e.get("nota").isNull() ? "null" : e.get("nota").asString(),
+                    e.get("notaEn").isNull() ? "null" : e.get("notaEn").asString()));
         }
         return lineas;
     }

@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.exceptions.InvalidDataException;
 import com.gymprofit.api.repository.jpa.IUsuarioRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -34,10 +34,10 @@ class EdadMinimaTest extends AbstractOwnershipTest {
         MockHttpServletResponse es = alta("trece-gp103@test.local", 13, "es");
         assertThat(es.getStatus()).isEqualTo(400);
         JsonNode cuerpo = objectMapper.readTree(es.getContentAsString());
-        assertThat(cuerpo.get("cause").asText()).isEqualTo(InvalidDataException.EDAD_MINIMA);
-        assertThat(cuerpo.get("message").asText()).contains("14");
+        assertThat(cuerpo.get("cause").asString()).isEqualTo(InvalidDataException.EDAD_MINIMA);
+        assertThat(cuerpo.get("message").asString()).contains("14");
         assertThat(objectMapper.readTree(alta("trece-gp103@test.local", 13, "en").getContentAsString())
-                .get("message").asText()).contains("14").containsIgnoringCase("years");
+                .get("message").asString()).contains("14").containsIgnoringCase("years");
         assertThat(usuarioRepository.findByEmail("trece-gp103@test.local")).isEmpty();
     }
 
@@ -47,7 +47,7 @@ class EdadMinimaTest extends AbstractOwnershipTest {
         for (int edad : new int[]{0, -1}) {
             MockHttpServletResponse r = alta("cero-gp103@test.local", edad, "es");
             assertThat(r.getStatus()).as("edad " + edad).isEqualTo(400);
-            assertThat(objectMapper.readTree(r.getContentAsString()).get("cause").asText())
+            assertThat(objectMapper.readTree(r.getContentAsString()).get("cause").asString())
                     .isEqualTo(InvalidDataException.EDAD_MINIMA);
         }
     }
@@ -68,7 +68,7 @@ class EdadMinimaTest extends AbstractOwnershipTest {
         MockHttpServletResponse r = pedir(owner, "PATCH /usuarios/" + owner.getId(), "{\"edad\":13}")
                 .andReturn().getResponse();
         assertThat(r.getStatus()).isEqualTo(400);
-        assertThat(objectMapper.readTree(r.getContentAsString()).get("cause").asText())
+        assertThat(objectMapper.readTree(r.getContentAsString()).get("cause").asString())
                 .isEqualTo(InvalidDataException.EDAD_MINIMA);
         assertThat(usuarioRepository.findById(owner.getId()).orElseThrow().getEdad()).isEqualTo(30);
 

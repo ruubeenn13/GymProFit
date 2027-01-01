@@ -1,6 +1,7 @@
 package com.gymprofit.api.config.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.gymprofit.api.exceptions.MensajesError;
 import com.gymprofit.api.exceptions.Response;
 import jakarta.servlet.FilterChain;
@@ -66,6 +67,9 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     // Texto del 429 en el idioma de la petición (GP-109). Por setter para que los tests
     // unitarios sigan construyendo el filtro con new; sin él, el texto sale en español.
     private MensajesError mensajes;
+
+    // Fuera de Spring MVC: mismos valores que el mapeador de la API (Jackson 2, GP-137).
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
 
     @Autowired
     void setMensajes(MensajesError mensajes) {
@@ -176,7 +180,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         String texto = mensajes != null
                 ? mensajes.texto(request, "error.demasiadasPeticiones")
                 : "Demasiadas peticiones. Inténtalo de nuevo en unos segundos.";
-        new ObjectMapper().writeValue(response.getWriter(),
+        objectMapper.writeValue(response.getWriter(),
                 Response.generalError(HttpStatus.TOO_MANY_REQUESTS.value(), texto));
     }
 

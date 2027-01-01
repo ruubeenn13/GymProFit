@@ -1,7 +1,7 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.gymprofit.api.service.programa.SembradorPlantillas;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -63,7 +63,7 @@ final class CatalogoPlantillasDePrueba {
     /** Deja los 62 ejercicios del catálogo en la base y activos. */
     static void asegurarEjercicios(JdbcTemplate jdbc) {
         for (JsonNode e : catalogo().get("ejercicios")) {
-            String fedId = e.get("fedId").asText();
+            String fedId = e.get("fedId").asString();
             int hay = jdbc.update("UPDATE ejercicios SET activo = 1 WHERE fed_id = ?", fedId);
             if (hay == 0) {
                 jdbc.update("""

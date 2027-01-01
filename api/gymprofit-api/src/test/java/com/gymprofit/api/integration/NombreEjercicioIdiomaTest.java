@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.dto.entity.rutina.RutinaCreateDTO;
 import com.gymprofit.api.dto.entity.rutinaejercicio.RutinaEjercicioCreateDTO;
 import com.gymprofit.api.entity.Ejercicio;
@@ -101,7 +101,7 @@ class NombreEjercicioIdiomaTest extends AbstractOwnershipTest {
 
     private static List<String> nombres(JsonNode lista) {
         List<String> r = new ArrayList<>();
-        lista.forEach(n -> r.add(n.get("nombreEjercicio").asText()));
+        lista.forEach(n -> r.add(n.get("nombreEjercicio").asString()));
         return r;
     }
 
@@ -112,7 +112,7 @@ class NombreEjercicioIdiomaTest extends AbstractOwnershipTest {
                 .containsExactly("Plank", "Remo con banda");
         assertThat(nombres(leer("en", "/rutinas-ejercicios/rutina/" + rutina)))
                 .containsExactlyInAnyOrder("Plank", "Remo con banda");
-        assertThat(leer("en", "/rutinas-ejercicios/" + primeraDeLaRutina).get("nombreEjercicio").asText())
+        assertThat(leer("en", "/rutinas-ejercicios/" + primeraDeLaRutina).get("nombreEjercicio").asString())
                 .isEqualTo("Plank");
 
         assertThat(nombres(leer("es", "/rutinas-ejercicios/rutina/" + rutina + "/ordenados")))
@@ -139,12 +139,12 @@ class NombreEjercicioIdiomaTest extends AbstractOwnershipTest {
         entrenar(plancha, "2026-09-16", "20");
 
         String destacado = "/progreso-ejercicios/usuario/" + owner.getId() + "/record-destacado";
-        assertThat(leer("en", destacado).get("ejercicioNombre").asText()).isEqualTo("Plank");
-        assertThat(leer("es", destacado).get("ejercicioNombre").asText()).isEqualTo("Plancha");
+        assertThat(leer("en", destacado).get("ejercicioNombre").asString()).isEqualTo("Plank");
+        assertThat(leer("es", destacado).get("ejercicioNombre").asString()).isEqualTo("Plancha");
 
         String estadisticas = "/usuarios/" + owner.getId() + "/estadisticas";
-        assertThat(leer("en", estadisticas).get("ejercicioMasFrecuente").asText()).isEqualTo("Plank");
-        assertThat(leer("es", estadisticas).get("ejercicioMasFrecuente").asText()).isEqualTo("Plancha");
+        assertThat(leer("en", estadisticas).get("ejercicioMasFrecuente").asString()).isEqualTo("Plank");
+        assertThat(leer("es", estadisticas).get("ejercicioMasFrecuente").asString()).isEqualTo("Plancha");
     }
 
     @Test
@@ -154,8 +154,8 @@ class NombreEjercicioIdiomaTest extends AbstractOwnershipTest {
         entrenar(soloEspanol, "2026-09-16", "20");
 
         assertThat(leer("en", "/progreso-ejercicios/usuario/" + owner.getId() + "/record-destacado")
-                .get("ejercicioNombre").asText()).isEqualTo("Remo con banda");
+                .get("ejercicioNombre").asString()).isEqualTo("Remo con banda");
         assertThat(leer("en", "/usuarios/" + owner.getId() + "/estadisticas")
-                .get("ejercicioMasFrecuente").asText()).isEqualTo("Remo con banda");
+                .get("ejercicioMasFrecuente").asString()).isEqualTo("Remo con banda");
     }
 }

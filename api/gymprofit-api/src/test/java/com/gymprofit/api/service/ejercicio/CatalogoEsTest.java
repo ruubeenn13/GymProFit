@@ -1,7 +1,7 @@
 package com.gymprofit.api.service.ejercicio;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -226,10 +226,10 @@ class CatalogoEsTest {
         CatalogoEs c = real();
         assertThat(catalogo.get("ejercicios")).hasSize(62);
         for (JsonNode e : catalogo.get("ejercicios")) {
-            assertThat(c.de(e.get("fedId").asText())).as(e.get("fedId").asText()).isPresent();
-            assertThat(c.de(e.get("fedId").asText()).orElseThrow().nombre()).isEqualTo(e.get("nombre").asText());
-            assertThat(c.de(e.get("fedId").asText()).orElseThrow().descripcion())
-                    .as("descripción de " + e.get("fedId").asText()).isNotEmpty();
+            assertThat(c.de(e.get("fedId").asString())).as(e.get("fedId").asString()).isPresent();
+            assertThat(c.de(e.get("fedId").asString()).orElseThrow().nombre()).isEqualTo(e.get("nombre").asString());
+            assertThat(c.de(e.get("fedId").asString()).orElseThrow().descripcion())
+                    .as("descripción de " + e.get("fedId").asString()).isNotEmpty();
         }
     }
 

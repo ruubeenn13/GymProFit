@@ -1,7 +1,7 @@
 package com.gymprofit.api.service.externo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.gymprofit.api.dto.entity.productooff.ProductoOffImportDTO;
 import com.gymprofit.api.exceptions.ExternalServiceException;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -73,10 +73,10 @@ public class OpenFoodFactsClient {
 
     // Mismos nombres de campo que datos/productos/filtrar_off.py.
     private ProductoOffImportDTO mapear(JsonNode producto, String barcode) {
-        String nombre = producto.path("product_name_es").asText("");
-        if (nombre.isBlank()) nombre = producto.path("product_name").asText("");
+        String nombre = producto.path("product_name_es").asString("");
+        if (nombre.isBlank()) nombre = producto.path("product_name").asString("");
         JsonNode n = producto.path("nutriments");
-        String codigo = producto.path("code").asText("");
+        String codigo = producto.path("code").asString("");
         return new ProductoOffImportDTO(
                 codigo.isBlank() ? barcode : codigo,
                 nombre,
@@ -89,14 +89,14 @@ public class OpenFoodFactsClient {
                 numero(producto, "serving_quantity"),
                 texto(producto, "serving_size"),
                 texto(producto, "quantity"),
-                producto.path("unique_scans_n").isNumber() ? producto.path("unique_scans_n").asInt() : 0,
+                producto.path("unique_scans_n").isNumber() ? producto.path("unique_scans_n").asInt(0) : 0,
                 numero(n, "alcohol_100g"),
                 numero(n, "polyols_100g"));
     }
 
     // brands: texto «a, b» en la API v2; a veces lista. Se queda la primera, como el script.
     private static String primeraMarca(JsonNode brands) {
-        String todas = brands.isArray() && !brands.isEmpty() ? brands.get(0).asText() : brands.asText("");
+        String todas = brands.isArray() && !brands.isEmpty() ? brands.get(0).asString("") : brands.asString("");
         String primera = todas.split(",")[0].strip();
         return primera.isEmpty() ? null : primera;
     }
@@ -105,9 +105,9 @@ public class OpenFoodFactsClient {
     private static Double numero(JsonNode nodo, String campo) {
         JsonNode v = nodo.path(campo);
         if (v.isNumber()) return v.asDouble();
-        if (v.isTextual()) {
+        if (v.isString()) {
             try {
-                return Double.parseDouble(v.asText().replace(',', '.'));
+                return Double.parseDouble(v.asString().replace(',', '.'));
             } catch (NumberFormatException e) {
                 return null;
             }
@@ -116,7 +116,7 @@ public class OpenFoodFactsClient {
     }
 
     private static String texto(JsonNode nodo, String campo) {
-        String t = nodo.path(campo).asText("");
+        String t = nodo.path(campo).asString("");
         return t.isBlank() ? null : t;
     }
 }

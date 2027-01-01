@@ -1,6 +1,6 @@
 package com.gymprofit.api.service.busqueda;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.dto.entity.productooff.ProductoOffImportDTO;
 import com.gymprofit.api.integration.AbstractOwnershipTest;
 import com.gymprofit.api.service.externo.LimiteOpenFoodFacts;
@@ -60,8 +60,8 @@ class LecturaCodigoIndiceTest extends AbstractOwnershipTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         JsonNode primero = objectMapper.readTree(cuerpo).get("content").get(0);
-        assertThat(primero.get("nombre").asText()).isEqualTo("Galletas qwzlecturas");
-        assertThat(primero.get("grupo").asText()).isEqualTo("PRODUCTO");
+        assertThat(primero.get("nombre").asString()).isEqualTo("Galletas qwzlecturas");
+        assertThat(primero.get("grupo").asString()).isEqualTo("PRODUCTO");
         assertThat(primero.get("id").isNull()).as("ya materializado: lleva id").isFalse();
     }
 }

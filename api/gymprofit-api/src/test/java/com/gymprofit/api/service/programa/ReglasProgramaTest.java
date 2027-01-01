@@ -1,7 +1,7 @@
 package com.gymprofit.api.service.programa;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.gymprofit.api.enums.MedidaSerie;
 import com.gymprofit.api.enums.Nivel;
 import com.gymprofit.api.enums.NivelExperiencia;
@@ -55,7 +55,7 @@ class ReglasProgramaTest {
         }
         for (JsonNode p : catalogo.get("programas")) {
             for (JsonNode c : p.get("semana")) {
-                NIVELES.computeIfAbsent(c.asText(), k -> new HashSet<>()).add(Nivel.valueOf(p.get("nivel").asText()));
+                NIVELES.computeIfAbsent(c.asString(), k -> new HashSet<>()).add(Nivel.valueOf(p.get("nivel").asString()));
             }
         }
     }
@@ -64,11 +64,11 @@ class ReglasProgramaTest {
         List<ReglasPrograma.Ejercicio> lista = new ArrayList<>();
         int i = 0;
         for (JsonNode e : rutina.get("ejercicios")) {
-            lista.add(new ReglasPrograma.Ejercicio(i++, TipoEjercicioRutina.valueOf(e.get("tipo").asText()),
+            lista.add(new ReglasPrograma.Ejercicio(i++, TipoEjercicioRutina.valueOf(e.get("tipo").asString()),
                     e.get("series").asInt(), e.get("min").asInt(), e.get("max").asInt(),
-                    MedidaSerie.valueOf(e.get("medida").asText()),
-                    e.get("porLado").isNull() ? null : PorLado.valueOf(e.get("porLado").asText()),
-                    e.get("descansoSegundos").asInt(), PESO_CORPORAL.contains(e.get("fedId").asText())));
+                    MedidaSerie.valueOf(e.get("medida").asString()),
+                    e.get("porLado").isNull() ? null : PorLado.valueOf(e.get("porLado").asString()),
+                    e.get("descansoSegundos").asInt(), PESO_CORPORAL.contains(e.get("fedId").asString())));
         }
         return lista;
     }
@@ -91,13 +91,13 @@ class ReglasProgramaTest {
         assertThat(catalogo.get("rutinas")).hasSize(31);
         for (JsonNode r : catalogo.get("rutinas")) {
             long cs = ReglasPrograma.centesimas(ejercicios(r));
-            assertThat(ReglasPrograma.redondear(cs)).as(r.get("codigo").asText())
+            assertThat(ReglasPrograma.redondear(cs)).as(r.get("codigo").asString())
                     .isEqualTo(r.get("duracionMinutos").asInt());
             // Con 60 min y el nivel del programa no se toca nada: sale la plantilla tal cual.
-            for (Nivel nivel : NIVELES.get(r.get("codigo").asText())) {
+            for (Nivel nivel : NIVELES.get(r.get("codigo").asString())) {
                 ReglasPrograma.Resultado res = ReglasPrograma.aplicar(ejercicios(r), nivel,
                         NivelExperiencia.valueOf(nivel.name()), TipoObjetivo.GANAR_MASA_MUSCULAR, 60);
-                assertThat(res.ejercicios()).as(r.get("codigo").asText()).isEqualTo(ejercicios(r));
+                assertThat(res.ejercicios()).as(r.get("codigo").asString()).isEqualTo(ejercicios(r));
                 assertThat(res.duracion()).isEqualTo(r.get("duracionMinutos").asInt());
             }
         }
@@ -109,13 +109,13 @@ class ReglasProgramaTest {
         Map<Integer, double[]> extremos = new HashMap<>();
         int casos = 0;
         for (JsonNode r : catalogo.get("rutinas")) {
-            for (Nivel nivelPrograma : NIVELES.get(r.get("codigo").asText())) {
+            for (Nivel nivelPrograma : NIVELES.get(r.get("codigo").asString())) {
                 for (NivelExperiencia perfil : nivelesDePerfil()) {
                     for (TipoObjetivo objetivo : objetivos()) {
                         for (int minutos : List.of(30, 45, 60, 75)) {
                             ReglasPrograma.Resultado res = ReglasPrograma.aplicar(ejercicios(r), nivelPrograma,
                                     perfil, objetivo, minutos);
-                            String caso = r.get("codigo").asText() + " " + nivelPrograma + " " + perfil + " "
+                            String caso = r.get("codigo").asString() + " " + nivelPrograma + " " + perfil + " "
                                     + objetivo + " " + minutos;
                             assertThat(res.minutos()).as(caso).isLessThanOrEqualTo(minutos);
                             assertThat(res.duracion()).as(caso).isLessThanOrEqualTo(minutos);
@@ -254,7 +254,7 @@ class ReglasProgramaTest {
 
     private static JsonNode rutina(String codigo) {
         for (JsonNode r : catalogo.get("rutinas")) {
-            if (r.get("codigo").asText().equals(codigo)) return r;
+            if (r.get("codigo").asString().equals(codigo)) return r;
         }
         throw new IllegalArgumentException(codigo);
     }

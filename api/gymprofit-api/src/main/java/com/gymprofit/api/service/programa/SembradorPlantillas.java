@@ -1,7 +1,7 @@
 package com.gymprofit.api.service.programa;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -74,7 +74,7 @@ public final class SembradorPlantillas {
         int filas = 0;
         for (JsonNode rutina : catalogo.get("rutinas")) {
             int id = insertarRutina(conexion, rutina);
-            rutinaPorCodigo.put(rutina.get("codigo").asText(), id);
+            rutinaPorCodigo.put(rutina.get("codigo").asString(), id);
             filas += insertarEjercicios(conexion, id, rutina, ejercicios, omitidos);
         }
 
@@ -109,11 +109,11 @@ public final class SembradorPlantillas {
                                                   Map<String, EjercicioBase> ejercicios) throws SQLException {
         List<String> cambiados = new ArrayList<>();
         for (JsonNode e : lista) {
-            String fedId = e.get("fedId").asText();
+            String fedId = e.get("fedId").asString();
             EjercicioBase base = ejercicios.get(fedId);
             if (base == null) continue; // ya sale en el informe al sembrar su rutina
 
-            String nombre = e.get("nombre").asText();
+            String nombre = e.get("nombre").asString();
             if (!Objects.equals(base.nombre(), nombre)) {
                 cambiados.add(fedId + ": " + base.nombre() + " → " + nombre);
             }
@@ -121,17 +121,17 @@ public final class SembradorPlantillas {
 
             if (e.hasNonNull("equipamiento")) {
                 actualizar(c, "UPDATE ejercicios SET equipamiento = ? WHERE id = ?",
-                        e.get("equipamiento").asText(), base.id());
+                        e.get("equipamiento").asString(), base.id());
             }
             if (e.hasNonNull("descripcionSiVacia")) {
                 actualizar(c, "UPDATE ejercicios SET descripcion = ? WHERE id = ? "
                         + "AND (descripcion IS NULL OR TRIM(descripcion) = '')",
-                        e.get("descripcionSiVacia").asText(), base.id());
+                        e.get("descripcionSiVacia").asString(), base.id());
             }
             if (e.hasNonNull("descripcionEnSiVacia")) {
                 actualizar(c, "UPDATE ejercicios SET descripcion_en = ? WHERE id = ? "
                         + "AND (descripcion_en IS NULL OR TRIM(descripcion_en) = '')",
-                        e.get("descripcionEnSiVacia").asText(), base.id());
+                        e.get("descripcionEnSiVacia").asString(), base.id());
             }
         }
         return cambiados;
@@ -152,15 +152,15 @@ public final class SembradorPlantillas {
                                      usuario_id, codigo, es_plantilla)
                 VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, NOW(), 1, NULL, ?, 1)""";
         try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, r.get("nombre").asText());
-            ps.setString(2, r.get("nombreEn").asText());
-            ps.setString(3, r.get("descripcion").asText());
-            ps.setString(4, r.get("descripcionEn").asText());
+            ps.setString(1, r.get("nombre").asString());
+            ps.setString(2, r.get("nombreEn").asString());
+            ps.setString(3, r.get("descripcion").asString());
+            ps.setString(4, r.get("descripcionEn").asString());
             ps.setInt(5, r.get("duracionMinutos").asInt());
-            ps.setString(6, r.get("nivel").asText());
-            ps.setString(7, r.get("categoria").asText());
-            ps.setString(8, r.get("categoriaEn").asText());
-            ps.setString(9, r.get("codigo").asText());
+            ps.setString(6, r.get("nivel").asString());
+            ps.setString(7, r.get("categoria").asString());
+            ps.setString(8, r.get("categoriaEn").asString());
+            ps.setString(9, r.get("codigo").asString());
             ps.executeUpdate();
             try (ResultSet k = ps.getGeneratedKeys()) {
                 k.next();
@@ -177,11 +177,11 @@ public final class SembradorPlantillas {
                                               rutina_id, ejercicio_id, repeticiones_min, repeticiones_max,
                                               medida, tipo, por_lado)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""";
-        String codigo = rutina.get("codigo").asText();
+        String codigo = rutina.get("codigo").asString();
         int filas = 0;
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             for (JsonNode e : rutina.get("ejercicios")) {
-                String fedId = e.get("fedId").asText();
+                String fedId = e.get("fedId").asString();
                 EjercicioBase base = ejercicios.get(fedId);
                 if (base == null || !base.activo()) {
                     omitidos.add(codigo + " · " + fedId + (base == null ? " (no está en la base)" : " (inactivo)"));
@@ -198,8 +198,8 @@ public final class SembradorPlantillas {
                 ps.setInt(8, base.id());
                 ps.setInt(9, e.get("min").asInt());
                 ps.setInt(10, e.get("max").asInt());
-                ps.setString(11, e.get("medida").asText());
-                ps.setString(12, e.get("tipo").asText());
+                ps.setString(11, e.get("medida").asString());
+                ps.setString(12, e.get("tipo").asString());
                 texto(ps, 13, e.get("porLado"));
                 ps.executeUpdate();
                 filas++;
@@ -210,7 +210,7 @@ public final class SembradorPlantillas {
 
     private static void texto(PreparedStatement ps, int i, JsonNode valor) throws SQLException {
         if (valor == null || valor.isNull()) ps.setNull(i, Types.VARCHAR);
-        else ps.setString(i, valor.asText());
+        else ps.setString(i, valor.asString());
     }
 
     private static void insertarPrograma(Connection c, JsonNode p, Map<String, Integer> rutinas) throws SQLException {
@@ -220,13 +220,13 @@ public final class SembradorPlantillas {
                                        equipamiento, dias_min, dias_max, activo)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)""";
         try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, p.get("codigo").asText());
-            ps.setString(2, p.get("nombre").asText());
-            ps.setString(3, p.get("nombreEn").asText());
-            ps.setString(4, p.get("descripcion").asText());
-            ps.setString(5, p.get("descripcionEn").asText());
-            ps.setString(6, p.get("nivel").asText());
-            ps.setString(7, p.get("equipamiento").asText());
+            ps.setString(1, p.get("codigo").asString());
+            ps.setString(2, p.get("nombre").asString());
+            ps.setString(3, p.get("nombreEn").asString());
+            ps.setString(4, p.get("descripcion").asString());
+            ps.setString(5, p.get("descripcionEn").asString());
+            ps.setString(6, p.get("nivel").asString());
+            ps.setString(7, p.get("equipamiento").asString());
             ps.setInt(8, p.get("diasMin").asInt());
             ps.setInt(9, p.get("diasMax").asInt());
             ps.executeUpdate();
@@ -240,12 +240,12 @@ public final class SembradorPlantillas {
                 "INSERT INTO programa_rutina (programa_id, rutina_id, posicion) VALUES (?, ?, ?)")) {
             int posicion = 1;
             for (JsonNode codigo : p.get("semana")) {
-                Integer rutinaId = rutinas.get(codigo.asText());
+                Integer rutinaId = rutinas.get(codigo.asString());
                 if (rutinaId == null) {
                     // El JSON es coherente (lo comprueba un test); si no lo fuera, mejor
                     // que la migración falle a que el programa quede con un día de menos.
-                    throw new IllegalStateException("El programa " + p.get("codigo").asText()
-                            + " pide la rutina " + codigo.asText() + ", que no está en el catálogo");
+                    throw new IllegalStateException("El programa " + p.get("codigo").asString()
+                            + " pide la rutina " + codigo.asString() + ", que no está en el catálogo");
                 }
                 ps.setInt(1, programaId);
                 ps.setInt(2, rutinaId);

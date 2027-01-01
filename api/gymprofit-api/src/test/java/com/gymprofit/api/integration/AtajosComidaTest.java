@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Alimento;
 import com.gymprofit.api.entity.Usuario;
 import com.gymprofit.api.pruebas.ContadorSentencias;
@@ -109,15 +109,15 @@ class AtajosComidaTest extends AbstractOwnershipTest {
         alimentoRepository.saveAndFlush(retirado);
 
         JsonNode r = recientes(owner, hoy, "MERIENDA").get(0);
-        assertThat(r.get("tipoComida").asText()).isEqualTo("MERIENDA");
-        assertThat(r.get("fecha").asText()).isEqualTo(hoy.minusDays(1).toString());
+        assertThat(r.get("tipoComida").asString()).isEqualTo("MERIENDA");
+        assertThat(r.get("fecha").asString()).isEqualTo(hoy.minusDays(1).toString());
         assertThat(r.get("kcal").asInt()).isEqualTo(203);
         assertThat(r.get("lineas")).hasSize(2);
         JsonNode primera = r.get("lineas").get(0);
-        assertThat(primera.get("nombreAlimento").asText()).isEqualTo("Pan integral kzatajo");
+        assertThat(primera.get("nombreAlimento").asString()).isEqualTo("Pan integral kzatajo");
         assertThat(primera.get("racionId").asInt()).isEqualTo(rebanada);
         assertThat(primera.get("raciones").decimalValue()).isEqualByComparingTo("2");
-        assertThat(primera.get("racionUnidadPlural").asText()).isEqualTo("rebanadas");
+        assertThat(primera.get("racionUnidadPlural").asString()).isEqualTo("rebanadas");
     }
 
     @Test
@@ -159,7 +159,7 @@ class AtajosComidaTest extends AbstractOwnershipTest {
                 linea(pavo, "60", 63));
 
         JsonNode r = json(copiar(owner, ayer, hoy, "MERIENDA"));
-        assertThat(r.get("comida").get("tipoComida").asText()).isEqualTo("MERIENDA");
+        assertThat(r.get("comida").get("tipoComida").asString()).isEqualTo("MERIENDA");
         assertThat(r.get("comida").get("totalCalorias").asInt()).isEqualTo(140 + 63);
         assertThat(r.get("lineas")).hasSize(2);
         JsonNode pan0 = r.get("lineas").get(0);

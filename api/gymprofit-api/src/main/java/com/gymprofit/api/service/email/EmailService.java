@@ -1,7 +1,7 @@
 package com.gymprofit.api.service.email;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.gymprofit.api.config.CorreoAsyncConfig;
 import com.gymprofit.api.entity.Usuario;
 import jakarta.annotation.PostConstruct;
@@ -301,7 +301,7 @@ public class EmailService implements IEmailService {
         }
         try {
             JsonNode identificador = objectMapper.readTree(cuerpo).path("messageId");
-            return identificador.isMissingNode() ? "sin messageId" : identificador.asText();
+            return identificador.isMissingNode() ? "sin messageId" : identificador.asString("");
         } catch (Exception e) {
             // La respuesta no era el JSON esperado. Es información que falta, no un fallo de envío.
             return "sin messageId";

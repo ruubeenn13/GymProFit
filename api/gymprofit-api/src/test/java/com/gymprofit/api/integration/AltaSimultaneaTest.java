@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.gymprofit.api.repository.jpa.IUsuarioRepository;
 import com.gymprofit.api.service.auth.NombreUsuario;
 import org.junit.jupiter.api.AfterEach;
@@ -8,7 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -121,8 +121,8 @@ class AltaSimultaneaTest {
                 .as("cuerpos %s / %s", ra.getContentAsString(), rb.getContentAsString())
                 .containsExactly(201, 201);
 
-        String ua = objectMapper.readTree(ra.getContentAsString()).get("username").asText();
-        String ub = objectMapper.readTree(rb.getContentAsString()).get("username").asText();
+        String ua = objectMapper.readTree(ra.getContentAsString()).get("username").asString();
+        String ub = objectMapper.readTree(rb.getContentAsString()).get("username").asString();
         assertThat(List.of(ua, ub)).containsExactlyInAnyOrder(BASE, BASE + "2");
         assertThat(usuarioRepository.findByUsername(ua).orElseThrow().getEmail()).isIn(CORREOS);
         assertThat(usuarioRepository.findByUsername(ub).orElseThrow().getEmail()).isIn(CORREOS);

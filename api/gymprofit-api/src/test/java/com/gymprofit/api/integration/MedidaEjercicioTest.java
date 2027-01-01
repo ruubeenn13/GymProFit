@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.dto.entity.rutina.RutinaCreateDTO;
 import com.gymprofit.api.entity.Ejercicio;
 import com.gymprofit.api.enums.MedidaSerie;
@@ -81,27 +81,27 @@ class MedidaEjercicioTest extends AbstractOwnershipTest {
     @Test
     @DisplayName("GET /ejercicios/{id} trae la medida; por defecto, repeticiones")
     void el_catalogo_la_sirve() throws Exception {
-        assertThat(leer("GET /ejercicios/" + plancha.getId(), null).get("medida").asText()).isEqualTo("SEGUNDOS");
-        assertThat(leer("GET /ejercicios/" + remo.getId(), null).get("medida").asText()).isEqualTo("REPETICIONES");
+        assertThat(leer("GET /ejercicios/" + plancha.getId(), null).get("medida").asString()).isEqualTo("SEGUNDOS");
+        assertThat(leer("GET /ejercicios/" + remo.getId(), null).get("medida").asString()).isEqualTo("REPETICIONES");
     }
 
     @Test
     @DisplayName("una build vieja añade la plancha sin medida: queda en segundos, la del ejercicio")
     void build_vieja_copia_la_del_ejercicio() throws Exception {
         JsonNode r = anadir(plancha, ",\"repeticiones\":30");
-        assertThat(r.get("medida").asText()).isEqualTo("SEGUNDOS");
-        assertThat(r.get("medidaEjercicio").asText()).isEqualTo("SEGUNDOS");
+        assertThat(r.get("medida").asString()).isEqualTo("SEGUNDOS");
+        assertThat(r.get("medidaEjercicio").asString()).isEqualTo("SEGUNDOS");
 
         JsonNode s = anadir(remo, ",\"repeticiones\":10");
-        assertThat(s.get("medida").asText()).isEqualTo("REPETICIONES");
+        assertThat(s.get("medida").asString()).isEqualTo("REPETICIONES");
     }
 
     @Test
     @DisplayName("la medida que manda la petición gana a la del ejercicio")
     void la_peticion_manda() throws Exception {
         JsonNode r = anadir(plancha, ",\"repeticionesMin\":8,\"repeticionesMax\":12,\"medida\":\"REPETICIONES\"");
-        assertThat(r.get("medida").asText()).isEqualTo("REPETICIONES");
-        assertThat(r.get("medidaEjercicio").asText()).isEqualTo("SEGUNDOS");
+        assertThat(r.get("medida").asString()).isEqualTo("REPETICIONES");
+        assertThat(r.get("medidaEjercicio").asString()).isEqualTo("SEGUNDOS");
     }
 
     /** La fila con ese fed_id en repeticiones: la que hay (en local) o una nueva (en CI). */

@@ -1,7 +1,7 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.gymprofit.api.config.security.JwtTokenProvider;
 import com.gymprofit.api.entity.PasswordResetCodigo;
 import com.gymprofit.api.entity.Role;
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.BeanPostProcessor;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -251,8 +251,8 @@ class VersionSesionTest {
     @Test
     @DisplayName("tras cambiar la contraseña, un access token de antes recibe 401 en una ruta protegida y en una pública")
     void cambio_cierra_access_de_antes() throws Exception {
-        String sesionA = entrar(PASSWORD).get("token").asText();
-        String sesionB = entrar(PASSWORD).get("token").asText();
+        String sesionA = entrar(PASSWORD).get("token").asString();
+        String sesionB = entrar(PASSWORD).get("token").asString();
         assertThat(protegida(sesionB)).as("control: antes del cambio, B entra").isEqualTo(200);
 
         cambiarContrasena(sesionA);
@@ -265,25 +265,25 @@ class VersionSesionTest {
     @Test
     @DisplayName("entrar justo después de cambiar la contraseña da un token que vale")
     void entrar_tras_cambio_200() throws Exception {
-        String sesionA = entrar(PASSWORD).get("token").asText();
+        String sesionA = entrar(PASSWORD).get("token").asString();
 
         cambiarContrasena(sesionA);
         JsonNode nueva = entrar(NUEVA);
 
-        assertThat(protegida(nueva.get("token").asText())).isEqualTo(200);
-        assertThat(renovar(nueva.get("refreshToken").asText()).getStatus()).isEqualTo(200);
+        assertThat(protegida(nueva.get("token").asString())).isEqualTo(200);
+        assertThat(renovar(nueva.get("refreshToken").asString()).getStatus()).isEqualTo(200);
     }
 
     @Test
     @DisplayName("restablecer por código cierra los access de antes, y entrar después vale")
     void restablecer_cierra_access_de_antes() throws Exception {
-        String antes = entrar(PASSWORD).get("token").asText();
+        String antes = entrar(PASSWORD).get("token").asString();
 
         restablecerPorCodigo();
 
         assertThat(protegida(antes)).as("ruta protegida").isEqualTo(401);
         assertThat(publica(antes)).as("ruta pública").isEqualTo(401);
-        assertThat(protegida(entrar(NUEVA).get("token").asText())).as("entrar después").isEqualTo(200);
+        assertThat(protegida(entrar(NUEVA).get("token").asString())).as("entrar después").isEqualTo(200);
     }
 
     @Test
@@ -292,7 +292,7 @@ class VersionSesionTest {
         String viejo = tokenSinVersion();
         assertThat(protegida(viejo)).as("desplegar no cierra la sesión a nadie").isEqualTo(200);
 
-        cambiarContrasena(entrar(PASSWORD).get("token").asText());
+        cambiarContrasena(entrar(PASSWORD).get("token").asString());
 
         assertThat(protegida(viejo)).isEqualTo(401);
     }
@@ -300,7 +300,7 @@ class VersionSesionTest {
     @Test
     @DisplayName("un refresh sellado con una versión menor no renueva, aunque nadie lo haya revocado")
     void refresh_de_version_menor_401() throws Exception {
-        String refresh = entrar(PASSWORD).get("refreshToken").asText();
+        String refresh = entrar(PASSWORD).get("refreshToken").asString();
 
         // Solo la versión, sin revocar nada: lo único que puede pararlo es la comparación.
         jdbc.update("UPDATE usuarios SET version_sesion = version_sesion + 1 WHERE id = ?", usuario.getId());
@@ -312,7 +312,7 @@ class VersionSesionTest {
     @DisplayName("un refresh que se cruza con el cambio no deja vivo ni el access ni el refresh")
     void refresh_cruzado_con_el_cambio() throws Exception {
         JsonNode b = entrar(PASSWORD);
-        String accessA = entrar(PASSWORD).get("token").asText();
+        String accessA = entrar(PASSWORD).get("token").asString();
 
         leido = new CountDownLatch(1);
         seguir = new CountDownLatch(1);
@@ -321,7 +321,7 @@ class VersionSesionTest {
         ExecutorService hilo = Executors.newSingleThreadExecutor();
         try {
             // B renueva y se queda parado justo después de leer su refresh, aún vigente.
-            Future<MockHttpServletResponse> refreshB = hilo.submit(() -> renovar(b.get("refreshToken").asText()));
+            Future<MockHttpServletResponse> refreshB = hilo.submit(() -> renovar(b.get("refreshToken").asString()));
             assertThat(leido.await(30, TimeUnit.SECONDS)).as("el refresh tiene que llegar a la barrera").isTrue();
 
             // Mientras, A cambia la contraseña y su transacción se confirma entera.
@@ -331,9 +331,9 @@ class VersionSesionTest {
             MockHttpServletResponse r = refreshB.get(60, TimeUnit.SECONDS);
             if (r.getStatus() == 200) {
                 JsonNode emitido = objectMapper.readTree(r.getContentAsString());
-                assertThat(protegida(emitido.get("token").asText()))
+                assertThat(protegida(emitido.get("token").asString()))
                         .as("el access que emitió el refresh cruzado").isEqualTo(401);
-                assertThat(renovar(emitido.get("refreshToken").asText()).getStatus())
+                assertThat(renovar(emitido.get("refreshToken").asString()).getStatus())
                         .as("el refresh que emitió el refresh cruzado").isEqualTo(401);
             } else {
                 assertThat(r.getStatus()).as("refresh cruzado: %s", r.getContentAsString()).isEqualTo(401);
@@ -343,6 +343,6 @@ class VersionSesionTest {
             hilo.shutdownNow();
         }
 
-        assertThat(protegida(b.get("token").asText())).as("el access de B de antes").isEqualTo(401);
+        assertThat(protegida(b.get("token").asString())).as("el access de B de antes").isEqualTo(401);
     }
 }

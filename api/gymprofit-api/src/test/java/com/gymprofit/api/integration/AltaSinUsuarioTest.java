@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.entity.Usuario;
 import com.gymprofit.api.enums.NivelActividad;
 import com.gymprofit.api.enums.RoleType;
@@ -128,7 +128,7 @@ class AltaSinUsuarioTest extends AbstractOwnershipTest {
     void sin_arroba() throws Exception {
         MockHttpServletResponse r = alta(Map.of("username", "ana@b.com", "email", "arroba-gp103@test.local"));
         assertThat(r.getStatus()).isEqualTo(400);
-        assertThat(objectMapper.readTree(r.getContentAsString()).get("cause").asText())
+        assertThat(objectMapper.readTree(r.getContentAsString()).get("cause").asString())
                 .isEqualTo(InvalidDataException.USERNAME_NO_VALIDO);
         assertThat(usuarioRepository.findByEmail("arroba-gp103@test.local")).isEmpty();
 
@@ -152,7 +152,7 @@ class AltaSinUsuarioTest extends AbstractOwnershipTest {
     void correo_en_uso() throws Exception {
         MockHttpServletResponse r = alta(Map.of("email", owner.getEmail()));
         assertThat(r.getStatus()).isEqualTo(400);
-        assertThat(objectMapper.readTree(r.getContentAsString()).get("cause").asText()).isEqualTo("EMAIL_EN_USO");
+        assertThat(objectMapper.readTree(r.getContentAsString()).get("cause").asString()).isEqualTo("EMAIL_EN_USO");
     }
 
     // --- Ayudas --------------------------------------------------------------
@@ -161,7 +161,7 @@ class AltaSinUsuarioTest extends AbstractOwnershipTest {
         MockHttpServletResponse r = alta(datos);
         assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(201);
         JsonNode json = objectMapper.readTree(r.getContentAsString());
-        String username = json.get("username").asText();
+        String username = json.get("username").asString();
         assertThat(username).doesNotContain("@");
         return username;
     }

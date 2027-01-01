@@ -1,6 +1,6 @@
 package com.gymprofit.api.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.gymprofit.api.dto.entity.productooff.ProductoOffImportDTO;
 import com.gymprofit.api.entity.Alimento;
 import com.gymprofit.api.entity.Usuario;
@@ -153,7 +153,7 @@ class FavoritosTest extends AbstractOwnershipTest {
         JsonNode alimento = json(pedir(owner, "PUT /favoritos/codigo/8400000730013"));
         assertThat(alimento.get("id").isNull()).isFalse();
         assertThat(alimento.get("favorito").asBoolean()).isTrue();
-        assertThat(alimento.get("nombre").asText()).isEqualTo("Batido kzfav");
+        assertThat(alimento.get("nombre").asString()).isEqualTo("Batido kzfav");
         // Repetir no lo materializa dos veces ni duplica el favorito.
         pedir(owner, "PUT /favoritos/codigo/8400000730013").andExpect(jsonPath("$.id").value(alimento.get("id").asInt()));
         assertThat(filas("favoritos", owner)).isEqualTo(1);
