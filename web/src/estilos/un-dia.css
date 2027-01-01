@@ -436,7 +436,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
       position: absolute; right: 0; top: 0; bottom: 0; width: 64px; min-width: 48px; min-height: 48px; margin: 0; padding: 0;
       border: 0; border-radius: 20px; background: none; cursor: pointer; touch-action: manipulation;
     }
-    /* Solo recibe el dedo con la fila fuera; con el teclado se llega siempre. */
+    /* Solo recibe el dedo con la fila fuera; escondida va inert (escena-entreno.js). */
     .lista .fuga-marcar { pointer-events: auto; }
     .fuga-marcar:focus-visible { outline: 3px solid var(--a-lente-acento); outline-offset: -3px; }
     .fuga-pista {

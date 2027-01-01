@@ -56,6 +56,10 @@ function arrancar() {
       [...estado.hora.replace(':', '')].forEach((d, i) => reloj.querySelectorAll(`[data-col="${i}"] .odo-tira`)
         .forEach((t) => t.style.setProperty('--d', d)));
       if (tramo !== 'entrada') raiz.classList.add('asentado');
+      // A cortes, el botón del cierre solo se ve en su tramo: fuera de él no se tabula.
+      const beta = $('.cierre .accion');
+      beta.tabIndex = tramo === 'cierre' ? 0 : -1;
+      if (tramo !== 'cierre' && document.activeElement === beta) beta.blur();
     }
     if (tramo === 'sesion') {
       const frases = [...document.querySelectorAll('.frases li')];

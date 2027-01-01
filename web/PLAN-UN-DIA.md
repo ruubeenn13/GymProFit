@@ -199,8 +199,13 @@ las mismas piezas de la app (`componentes/app/`), a tamaño de página.
 cabecera y empieza el descanso, que corre en segundos de verdad hasta que el scroll lo alcanza. Si no la
 toca, la marca el scroll, y esa sí se deshace al subir. Marcada a mano, el scroll ya no la toca: ni la
 repite ni la deshace al subir (un rebote del dedo no la borra). Se conserva mientras la sesión esté en
-pantalla y se olvida al volver a Inicio (por encima de los 162 svh). Al llegar con el tabulador, la página
-va al momento en que se puede marcar.
+pantalla y se olvida al volver a Inicio (por encima de los 162 svh).
+
+**El teclado (01-01-2027).** Nada invisible recibe el foco. El ✓ solo entra en el orden del tabulador con
+la fila fuera (escondida va `inert`) y el botón del cierre, cuando la lente ya lo ha dejado puesto; si se
+esconden teniendo el foco, lo sueltan. Con el dedo y el ratón, el del cierre se sigue pudiendo pulsar
+durante toda la animación. Consecuencia: tabulando desde arriba sin bajar se pasa del botón de la entrada
+al pie; antes de eso, el ✓ llevaba la página a su momento. Lo mide `scripts/probar-un-dia.py` (`foco`).
 
 **Qué no pasa nunca.** Dos textos que se pisan; una pantalla sin nada que leer; más de un tercio de
 pantalla libre y sin función; un botón que se mueve en bucle; una cifra cortada con la lente quieta. Cada

@@ -31,6 +31,8 @@ Sin nombres pasa todas; con nombres, solo esas (sirve para lanzarlas en paralelo
              y el cierre lleva la firma de la marca.
 · cruce      La lente no pasa por encima del titular del cierre con las letras ya a la vista.
 · alfinal    Al final del todo, el reloj no queda cortado bajo la cabecera.
+· foco       Nada invisible recibe el foco del teclado, con Tab ni con Mayús+Tab, y el que lo
+             tiene lo suelta al esconderse.
 · cristal    La lente quieta se distingue como cristal: su filo de arriba contrasta con el fondo.
 
 Falla (código 1) si alguna no se cumple.
@@ -302,16 +304,13 @@ ESTADO = """() => ({ marcada: document.querySelector('.fuga-marcar').getAttribut
 def serie(nav, url):
     for modo, opciones in (("dedo", MOVIL), ("ratón", MESA), ("teclado", MESA)):
         p = abrir(nav, url, opciones)
+        ir(p, 250, 1100)
         if modo == "teclado":
-            # Desde arriba del todo, con el tabulador: el foco lleva a la fila.
-            for _ in range(12):
+            for _ in range(6):
                 p.keyboard.press("Tab")
                 if p.evaluate("document.activeElement.classList.contains('fuga-marcar')"):
                     break
-            p.wait_for_timeout(1300)
-            comprobar(p.evaluate("getComputedStyle(document.querySelector('.fuga-fila')).opacity") == "1", "teclado: al llegar con el tabulador la fila está fuera")
-        else:
-            ir(p, 250, 1100)
+            comprobar(p.evaluate("document.activeElement.classList.contains('fuga-marcar')"), "teclado: con la fila fuera, el tabulador llega al ✓")
         comprobar(p.evaluate(ESTADO)["marcada"] is False, f"{modo}: la serie espera sin marcar")
         b = p.locator(".fuga-marcar").bounding_box()
         comprobar(b["width"] >= 44 and b["height"] >= 44, f"{modo}: el botón mide {b['width']:.0f} × {b['height']:.0f}")
@@ -902,7 +901,84 @@ def final(nav, url):
     p.context.close()
 
 
-PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes, ocultos, fondos, salto, estrecho, entrada, apuntarse, frase, final, cruce, alfinal)}
+# Lo que entra en el orden del tabulador y no se ve: ni un solo elemento, esté donde esté la página.
+TABULABLES_OCULTOS = """() => [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')].filter((e) => {
+  if (e.tabIndex < 0 || e.closest('[inert]') || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return false;
+  let o = 1; for (let n = e; n; n = n.parentElement) o *= getComputedStyle(n).opacity;
+  return o < .9;
+}).map((e) => e.className || e.textContent.trim())"""
+
+# Dónde está el foco y si se ve: opacidad heredada, visibilidad y dentro de la ventana.
+ENFOCADO = """() => { const e = document.activeElement; if (!e || e === document.body) return null;
+  let o = 1; for (let n = e; n; n = n.parentElement) o *= getComputedStyle(n).opacity;
+  const r = e.getBoundingClientRect();
+  return { quien: (e.className.split(' ')[0] || e.textContent.trim()) + (e.closest('.cierre') ? ' cierre' : e.closest('.entrada') ? ' entrada' : ''),
+    visto: o > .9 && getComputedStyle(e).visibility !== 'hidden' && r.width > 0 && r.bottom > 0 && r.top < innerHeight }; }"""
+
+
+def foco(nav, url):
+    """Nada invisible recibe el foco, con Tab ni con Mayús+Tab, y el que lo tiene lo suelta al esconderse."""
+    puntos = (0, 40, 100, 200, 250, 340, 440, 560, TOTAL - 5, TOTAL + 20, FIN)
+    for nombre, opciones, sin_gsap in (("móvil", MOVIL, False), ("escritorio", MESA, False), ("móvil sin GSAP", MOVIL, True)):
+        if sin_gsap:
+            p = nav.new_context(**opciones, reduced_motion="no-preference").new_page()
+            p.route("**/_astro/motor*.js", lambda r: r.abort())
+            p.goto(url, wait_until="load")
+            p.wait_for_timeout(1500)
+        else:
+            p = abrir(nav, url, opciones)
+        ocultos_ = {}
+        for svh in puntos:
+            ir(p, svh, 1300)
+            o = p.evaluate(TABULABLES_OCULTOS)
+            if o:
+                ocultos_[svh] = o
+        comprobar(not ocultos_, f"{nombre}: parada en cualquier punto, nada invisible está en el orden del tabulador {ocultos_ or ''}")
+        # El recorrido entero, ida y vuelta, desde arriba, desde la fila y desde el final.
+        for desde in (0, 250, 440, FIN):
+            for tecla in ("Tab", "Shift+Tab"):
+                ir(p, desde, 1300)
+                p.evaluate("document.activeElement?.blur()")
+                malos, vistos = [], []
+                for _ in range(8):
+                    p.keyboard.press(tecla)
+                    p.wait_for_timeout(700)
+                    e = p.evaluate(ENFOCADO)
+                    if not e:
+                        continue
+                    vistos.append(e["quien"])
+                    if not e["visto"]:
+                        malos.append(e["quien"])
+                comprobar(vistos and not malos, f"{nombre}, {tecla} desde {desde} svh: el foco siempre se ve {sorted(set(malos)) or ''}")
+        if not sin_gsap:
+            # Con la fila y con el botón del cierre a la vista, se llega a ellos; al esconderse, lo sueltan.
+            for svh, fuera, selector in ((250, 340, ".fuga-marcar"), (FIN, 440, ".cierre .accion")):
+                ir(p, svh, 1600)
+                # Partiendo de la cabecera (hacia el ✓) o del pie (hacia atrás, al cierre).
+                p.evaluate("s => document.querySelector(s).focus({ preventScroll: true })", ".pie a" if svh == FIN else ".marca")
+                llega = False
+                for _ in range(8):
+                    p.keyboard.press("Shift+Tab" if svh == FIN else "Tab")
+                    p.wait_for_timeout(200)
+                    llega = p.evaluate("s => document.activeElement === document.querySelector(s)", selector)
+                    if llega:
+                        break
+                comprobar(llega, f"{nombre}: a {svh} svh el tabulador llega a {selector}")
+                ir(p, fuera, 1600)
+                comprobar(not p.evaluate("s => document.activeElement === document.querySelector(s)", selector), f"{nombre}: al esconderse, {selector} suelta el foco")
+        p.context.close()
+    # Marcada a mano, la fila se va sola: el ✓ oculto no se queda con el foco ni vuelve a él.
+    p = abrir(nav, url, MOVIL)
+    ir(p, 250, 1100)
+    p.locator(".fuga-marcar").focus()
+    p.keyboard.press("Enter")
+    p.wait_for_timeout(2200)
+    comprobar(not p.evaluate("document.activeElement.classList.contains('fuga-marcar')"), "marcada con el teclado, al irse la fila el ✓ suelta el foco")
+    comprobar(not p.evaluate(TABULABLES_OCULTOS), "marcada con el teclado, el ✓ oculto no vuelve al orden del tabulador")
+    p.context.close()
+
+
+PRUEBAS = {f.__name__: f for f in (bajar, fallo, titulares, reloj, lente, textos, serie, beta, reposo, movil, huecos, cierre, cristal, relojes, ocultos, fondos, salto, estrecho, entrada, apuntarse, frase, final, cruce, alfinal, foco)}
 
 
 def main() -> int:

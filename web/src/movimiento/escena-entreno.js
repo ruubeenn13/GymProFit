@@ -9,7 +9,8 @@
 // y entra la nueva, y se deshace al volver hacia arriba. Solo la cuenta del descanso es la del
 // scroll: cualquier cifra suya es una cifra entera.
 //
-// La serie 1 la puede marcar quien visita: el ✓ de la fila que ha salido es un botón de verdad.
+// La serie 1 la puede marcar quien visita: el ✓ de la fila que ha salido es un botón de verdad, y
+// solo con ella fuera entra en el orden del tabulador.
 // Marcada a mano, el scroll no la repite ni la deshace: se conserva mientras la sesión esté en
 // pantalla, y se olvida al volver a Inicio. La que marca el scroll sí se deshace al subir.
 // ============================================================
@@ -29,10 +30,10 @@ const CUENTA = [0.3, 0.52], MAS15 = 0.47;
 
 /**
  * Prepara la escena y la engancha a la línea de tiempo del día.
- * @param {{RECORD: number, TRAMOS: object, largo: Function}} api
+ * @param {{RECORD: number, TRAMOS: object}} api
  * @param {object} dia  lo que devuelve escena-dia.js
  */
-export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
+export async function iniciar({ RECORD, TRAMOS }, dia) {
   const $ = (sel, raiz = document) => raiz.querySelector(sel);
   const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
   const sinMarco = dia.sinMarco;
@@ -198,6 +199,8 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     if (primera && nombre !== 'hoy') gsap.set(fugaHoy, { opacity: 0 });
     actual = nombre;
     primera = false;
+    // Escondida, la fila no recibe dedo ni teclado, y el ✓ suelta el foco si lo tenía.
+    fugaFila.inert = nombre !== 'fila';
     // Con el móvil detrás (tableta), se apaga mientras hay una pieza encima.
     if (!sinMarco && innerWidth < 1024) gsap.to(velo, { opacity: nombre ? 0.62 : 0, duration: 0.35, overwrite: true });
   }
@@ -302,12 +305,6 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     if (punto < FILA || punto >= AUTO) return;
     marcarPrimera(!marcada, punto);
     ponerPista();
-  });
-  // Con el tabulador se llega aunque la fila aún no haya salido: la página va a su momento.
-  boton.addEventListener('focus', () => {
-    if (punto >= FILA && punto < AUTO) return;
-    const destino = ((ini + dura * 0.15) / TRAMOS.total) * largo();
-    if (dia.lenis) dia.lenis.scrollTo(destino, { immediate: true, force: true }); else scrollTo(0, destino);
   });
   const ponerPista = () => gsap.to(pista, { opacity: punto >= FILA && punto < AUTO && !marcada ? 1 : 0, duration: s(150), overwrite: true });
 
@@ -436,7 +433,6 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const { x, y } = dia.lente.minutos();
   gsap.set(luzOro, { opacity: 0, scale: 1.2, transformOrigin: `${x.toFixed(0)}px ${(y - parseFloat(getComputedStyle(luzOro).top)).toFixed(0)}px` });
   await ceder();
-  fugaFila.inert = false;
 
   return { quitar() { clearInterval(tictac); pasando?.kill(); entradaRecord.kill(); tecleos.forEach((t) => t.tl.kill()); } };
 }
