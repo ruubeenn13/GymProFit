@@ -1,0 +1,86 @@
+---
+/**
+ * «Entra en la beta», la de los correos de beta abierta (DEC-052) (fase 4 de «Un día»): el texto, tal cual estaba en public/beta/entrar.html
+ * (TextoIgualWebTest); la firma pasa a la cabecera común. Sin JavaScript (DEC-050).
+ * El bloque «▼ APERTURA DE LA BETA» de abajo es el único que se cambia el día de
+ * apertura (DEC-052, web/README.md), aquí y no en otro sitio.
+ */
+import Pagina from '../../componentes/comunes/Pagina.astro';
+import '../../estilos/beta.css';
+---
+<Pagina titulo="Entra en la beta · GymProFit" descripcion="Los tres pasos para entrar en la beta de GymProFit en Google Play: unirte al grupo de probadores, aceptar la prueba e instalar la app." noindex hora="19:00" colorOscuro="#0B0C0E" colorClaro="#F5F1EA">
+
+<main class="marco dentro">
+
+  <section class="portada" aria-labelledby="titular">
+
+    <div class="golpe">
+      <h1 class="titular" id="titular">
+        <span style="--k: 3.53">Entra en</span>
+        <span style="--k: 3.15">la beta.</span>
+      </h1>
+      <span class="tajo" aria-hidden="true"></span>
+    </div>
+
+    <div class="llamada">
+      <p class="entrada"><strong>La beta es una prueba cerrada de Google Play.</strong> Necesitas una cuenta de Google, la misma en los tres pasos.</p>
+
+      <!-- Los correos de «beta abierta» enlazan aquí y la URL no cambia nunca (DEC-052).
+           El enlace al grupo solo va aquí y en /beta/dentro; el de Play, solo aquí. -->
+      <ol class="pasos">
+        <li class="paso">
+          <div>
+            <h2>Únete al grupo de probadores</h2>
+            <p>Con la cuenta de Google de tu móvil. Solo entran en la prueba las cuentas del grupo.</p>
+            <a class="boton hueco" href="https://groups.google.com/g/gymprofit-beta">Unirme al grupo</a>
+          </div>
+        </li>
+
+<!-- ▼ APERTURA DE LA BETA (DEC-052): el único bloque que se cambia el día de apertura.
+     Para abrir: quita el comentario que envuelve el paso con el enlace de Google Play
+     y borra el paso apagado de debajo. Ver web/README.md. -->
+<!--
+        <li class="paso">
+          <div>
+            <h2>Acepta la prueba en Google Play</h2>
+            <p>Con la misma cuenta de Google con la que te uniste al grupo.</p>
+            <a class="boton" href="https://play.google.com/apps/testing/com.gymprofit.app">Aceptar la prueba</a>
+          </div>
+        </li>
+-->
+        <li class="paso apagado">
+          <div>
+            <h2>Acepta la prueba en Google Play</h2>
+            <p>Te avisaremos por correo en cuanto abra.</p>
+            <span class="boton apagado" aria-disabled="true">Disponible el día de apertura</span>
+          </div>
+        </li>
+<!-- ▲ FIN DE LA APERTURA DE LA BETA -->
+
+        <li class="paso">
+          <div>
+            <h2>Instala GymProFit</h2>
+            <p>Desde Google Play, como cualquier app. Si al aceptar la prueba todavía no aparece, espera unos minutos.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="redes">
+        <a class="boton hueco" href="/beta">Volver a la beta</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie">
+    <p>Unirte al grupo es voluntario y lo gestiona Google con sus propias condiciones; nosotros solo vemos el correo de cada miembro. Lo cuenta la <a href="/privacidad#beta">política de privacidad</a>.</p>
+    <nav aria-label="Más de GymProFit">
+      <a href="/">Inicio</a>
+      <a href="/privacidad">Privacidad</a>
+      <a href="/terminos">Términos</a>
+      <a href="mailto:soporte@gymprofit.app">Soporte</a>
+    </nav>
+  </footer>
+
+</main>
+
+</Pagina>

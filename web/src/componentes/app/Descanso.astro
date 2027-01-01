@@ -1,0 +1,58 @@
+---
+/**
+ * El descanso entre series (componente 9): view_descanso.xml. Panel flotante de cristal vivo:
+ * «Descanso», la cuenta atrás en Number 40, −15 s, +15 s (cristal), Saltar (macizo), la barra
+ * que se vacía y «Siguiente: …». Y el aviso de fin, también vivo, con la campana.
+ *
+ * @prop {object} sesion  dia-ejemplo.json → sesion
+ * @prop {number} tras    la serie recién marcada (1 a 3): 2:00 y la barra llena
+ * @prop {boolean} fin    si lleva también el aviso de fin (lo enseña el movimiento)
+ */
+import Icono from './Icono.astro';
+const { sesion, tras, fin = false } = Astro.props;
+const serie = sesion.series[tras - 1];
+---
+<div class="desc cristal-vivo" data-pieza="descanso">
+  <div class="desc-textos">
+    <span class="desc-rotulo">{sesion.botones.descanso}</span>
+    <span class="number desc-cuenta" data-cifra="cuenta" data-segundos={sesion.descansoSegundos}>{sesion.descansoTexto}</span>
+  </div>
+  <div class="desc-botones">
+    <span class="desc-boton cristal">{sesion.botones.menos}</span>
+    <span class="desc-boton cristal" data-pieza="mas15">{sesion.botones.mas}</span>
+    <span class="desc-boton maciza">{sesion.botones.saltar}</span>
+  </div>
+  <span class="desc-barra"><span class="desc-barra-queda" data-pieza="descanso-barra"></span></span>
+  <span class="desc-siguiente" data-pieza="siguiente">{serie.siguiente}</span>
+</div>
+{fin && <div class="fin cristal-vivo" data-pieza="fin">
+  <Icono nombre="campana" />
+  <span class="fin-textos">
+    <span class="fin-titulo">{serie.aviso}</span>
+    <span class="fin-texto">{sesion.finTexto}</span>
+  </span>
+  <Icono nombre="cerrar" clase="ico fin-cerrar" />
+</div>}
+
+<style>
+  .desc { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 15px; border-radius: var(--a-radio-heroe); }
+  .desc-textos { display: flex; flex-direction: column; }
+  .desc-rotulo { font-size: 14px; line-height: 19px; color: var(--a-texto-2); }
+  .desc-cuenta { font-size: 40px; font-variant-numeric: tabular-nums; }
+  :global(.app) .desc-cuenta { line-height: 46px; }
+  .desc-botones { display: flex; gap: 8px; }
+  .desc-boton { height: 48px; padding: 0 12px; border-radius: 24px; display: grid; place-items: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .desc-boton.maciza { padding: 0 16px; }
+  .desc-barra { grid-column: 1 / -1; margin-top: 10px; height: 6px; border-radius: 3px; background: var(--a-pista); overflow: hidden; }
+  .desc-barra-queda {
+    display: block; height: 100%; border-radius: 3px; transform-origin: left;
+    background: linear-gradient(90deg, var(--a-descanso-alto), var(--a-descanso-bajo));
+  }
+  .desc-siguiente { grid-column: 1 / -1; margin-top: 8px; font-size: 14px; line-height: 19px; color: var(--a-texto-2); }
+  .fin { min-height: 72px; padding: 11px 3px 11px 17px; border-radius: var(--a-radio); display: flex; align-items: center; gap: 12px; }
+  .fin > :global(.ico) { width: 28px; height: 28px; color: var(--a-acento); }
+  .fin-textos { flex: 1; display: flex; flex-direction: column; }
+  .fin-titulo { font: 700 20px/1.2 "Barlow Condensed", sans-serif; }
+  .fin-texto { font-size: 15px; font-weight: 600; line-height: 20px; }
+  .fin :global(.fin-cerrar) { width: 24px; height: 24px; margin: 0 12px; color: inherit; }
+</style>

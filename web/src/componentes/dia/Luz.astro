@@ -1,0 +1,16 @@
+---
+/**
+ * La luz del día: los brillos ambientales de la pantalla que se enseña en cada hora, a tamaño
+ * de página (PLAN-UN-DIA.md §1, «La luz sale de la pantalla»). Una capa por escena (Inicio, la
+ * Sesión en vivo y el récord), con sus degradados pintados una vez: el movimiento solo funde su
+ * opacidad. Encima, el grano que rompe las bandas (DEC-070).
+ *
+ * LuzDelDiaWebTest mide el punto más claro de la mezcla: tope 0,045 de luminancia.
+ */
+import { brillos } from './ambiente';
+---
+<div class="luz" aria-hidden="true">
+  {(['inicio', 'sesion', 'oro'] as const).map((e) => (
+    <span class:list={['luz-capa', `luz-${e}`]}><span class="ambiente" style={`background-image:${brillos(e, true)}`}></span></span>
+  ))}
+</div>

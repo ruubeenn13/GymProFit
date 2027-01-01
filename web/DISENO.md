@@ -2,6 +2,11 @@
 
 Dirección del rediseño de toda la web. La identidad no cambia: fondo `#0B0C0E`, el naranja de la app `#FF6A00`, Barlow y Barlow Condensed servidas desde el dominio y el logo de `img/`. Lo que cambia es el mundo en que se ponen, la composición y el movimiento. Reglas técnicas: DEC-053 y `README.md`.
 
+## «Un día»: el titular
+
+Mientras la página solo enseñe el entreno, su titular es «Tu entreno, / serie a serie.». El de «entreno y
+dieta» vuelve cuando existan las escenas de las 14:00 y las 23:00 (`PLAN-UN-DIA.md` §1).
+
 ## El logo
 
 Uno solo (DEC-057): `img/logo.svg`, la G dorada con el trazo naranja del icono de la app, con `class="logo"` en las cabeceras y los pies. No se recolorea (ni opacidad), no cambia con el tema y no va en `<picture>`. Sobre oscuro va sola; sobre claro, la hoja le pone su baldosa `#0B0C0E` con esquinas del 18 %, como el icono. La caja es la misma en los dos temas, así que nada se mueve al cambiar. Un solo favicon (`img/favicon.png`, la baldosa) y `img/apple-touch-icon.png`, el icono opaco. Salen de `scripts/trazar-g-arranque.py logo`; `LogoUnicoWebTest` falla si una página vuelve a usar otro.
@@ -84,7 +89,7 @@ Etiquetas pequeñas en mayúsculas solo en la banda y en las líneas-guía: nada
 - **Grano** sobre una capa fija que no recibe el puntero (`position: fixed`, nunca sobre lo que se desplaza), con un ruido SVG en línea al 5 %: sin peticiones.
 - **Punto de la tela**: un patrón repetido de 3 px casi invisible; da superficie sin dibujar nada.
 - **Luz**: una sola, cálida y alta a la izquierda, como la de un gimnasio, muy tenue sobre la tela.
-- **Profundidad** con tres planos: tela, dorsal (sombra corta y teñida, no negra pura) y móvil (sombra larga). Nada de cristal ni brillos de neón.
+- **Profundidad** con tres planos: tela, dorsal (sombra corta y teñida, no negra pura) y móvil (sombra larga). Nada de cristal ni brillos de neón (en `/un-dia`, la prueba de «Un día», el cristal va solo en las piezas de la app y en la lente: `PLAN-UN-DIA.md` §1 y la propuesta DEC-071).
 - Una sola escala de radios: el dorsal con esquinas de 14 px (el Tyvek troquelado), los botones en píldora, el móvil con su canto.
 
 ## Referencias

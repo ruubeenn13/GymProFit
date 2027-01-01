@@ -1,0 +1,602 @@
+/* ============================================================
+   un-dia.css — la página de «Un día» (PLAN-UN-DIA.md §1, «Visto a través del cristal»).
+
+   Dos estados:
+   · Quieto: sin JavaScript, con movimiento reducido o en pantallas muy bajas. Cada escena en su
+     momento y completa, en el flujo normal: el reloj de cada hora con su lente, la luz quieta,
+     el móvil de las 19:00 con la sesión por empezar y el del récord con la sesión hecha.
+   · Viaje: con movimiento permitido y scripts (el @media del final). Cinco capas fijas con
+     sticky sobre una pista de 750 svh: las alturas las pone el CSS antes de que corra ningún
+     script (sin CLS). Mientras no hay GSAP (html sin .en-marcha), las escenas pasan a cortes
+     con data-tramo, que pone inicio.js.
+
+   Por debajo de 600 px no hay marco de teléfono: la interfaz va a tamaño real y a todo el
+   ancho, y solo la pieza que cuenta en cada momento.
+
+   Planos, de atrás adelante: luz → texto → escenario (reloj, móvil, piezas que se escapan y
+   lente) → cierre. Siempre en oscuro: sin tema claro.
+
+   El cristal solo está en las piezas de la app y en la lente (DEC-071): aquí no se usa
+   .cristal en ninguna tarjeta, menú ni texto de la página.
+   ============================================================ */
+
+@font-face { font-family: "Barlow Condensed"; src: url("/fuentes/barlow-condensed-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("/fuentes/barlow-condensed-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("/fuentes/barlow-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("/fuentes/barlow-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+/* La escala del móvil: quieto, la suya. Sin especificidad, para que el viaje ponga la que toque. */
+:where(html) { --ps: 1; }
+
+:root {
+  --carbon: #08090B;
+  --texto: #F2F2F3;
+  --texto-2: #A1A9B6;
+  --naranja: #FF6A00;
+  --sobre-naranja: #1A0E00;
+  --oro: #E8B84B;
+  /* El reloj gigante, fuera de la lente: una silueta. Dentro, encendido (--encendido). */
+  --silueta: #23262D;
+  --encendido: #F2F2F3;
+  /* Curvas de la página (web/DISENO.md); las de la interfaz, en tokens-app.css */
+  --salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --recorrido: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* La luz de cada hora no está aquí: sale de src/datos/ambiente.json (componentes/dia/ambiente.ts)
+     con los colores del fondo ambiental de la app. --u, un 390.º del lado corto. */
+  --u: calc(100vmin / 390);
+  --alto: 100svh;
+  --sube: 45vmin;
+
+  /* La composición. El reloj mide 2,44 em de punta a punta; --reloj-em lleva además lo que la
+     lente asoma por los lados. En móvil y tableta, el 90 % del ancho; en escritorio, el 62 % o lo
+     que deje libre el móvil, que va a su derecha (--ps, su escala). UnDiaImpactoWebTest fija los
+     dos rangos y scripts/probar-un-dia.py comprueba que quieto no lo tapa nada. */
+  --cab: 56px;
+  --margen: 20px;
+  --reloj-ancho: min(90vw, 80svh);
+  --reloj-em: 2.48;
+  --reloj-cuerpo: calc(var(--reloj-ancho) / var(--reloj-em));
+  --frase: clamp(28px, 7.6vw, 52px);
+  /* Debajo del reloj y de su lente. */
+  --bajo-reloj: calc(var(--cab) + 1.1 * var(--reloj-cuerpo) + 10px);
+
+  color-scheme: dark;
+  accent-color: var(--naranja);
+}
+@media (min-width: 1024px) {
+  :root {
+    --margen: max(64px, 5vw);
+    --reloj-ancho: min(62vw, 96svh, calc(100vw - 2 * var(--margen) - 56px - 414px * var(--ps)));
+    --frase: clamp(38px, 3.9vw, 72px);
+    --bajo-reloj: calc(var(--cab) + 1.1 * var(--reloj-cuerpo) + 24px);
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--carbon); -webkit-text-size-adjust: 100%; }
+body {
+  /* Sin fondo propio: el del html basta, y uno aquí taparía las capas fijas. */
+  margin: 0; color: var(--texto); position: relative;
+  font: 400 17px/1.5 "Barlow", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+::selection { background: var(--naranja); color: var(--sobre-naranja); }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; }
+.solo-lector {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.hora-num { font-variant-numeric: tabular-nums; }
+
+/* ── La luz: los brillos de la app ──────────────────────────────────────── */
+/* Cada capa es el fondo ambiental de una pantalla a tamaño de página, pintado una vez; la hora
+   solo funde su opacidad. Asoma --sube por arriba y por abajo para que ningún brillo se corte. */
+.luz { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--alto) + var(--sube)); z-index: 0; pointer-events: none; overflow: hidden; }
+.luz-capa { position: absolute; left: 0; right: 0; top: calc(-1 * var(--sube)); height: calc(var(--alto) + 2 * var(--sube)); opacity: 0; }
+.luz-inicio { opacity: 1; }
+.ambiente { position: absolute; inset: 0; }
+.luz-escena { position: absolute; left: 50%; width: 100vw; translate: -50% 0; top: calc(-1 * var(--sube)); height: calc(var(--alto) + 2 * var(--sube)); z-index: -1; pointer-events: none; }
+/* El grano que rompe las bandas de un degradado oscuro (DEC-070). */
+.luz::after, .luz-escena::after { content: ""; position: absolute; inset: 0; background: url("/img/grano.png") 0 0 / 128px; }
+
+/* ── El reloj gigante y la lente ────────────────────────────────────────── */
+.odo {
+  display: inline-flex; font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+  font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.01em; white-space: nowrap;
+}
+.odo-col { display: inline-block; height: 1em; overflow: hidden; }
+.odo-tira { display: flex; flex-direction: column; transform: translateY(calc(var(--d) * -1em)); }
+.odo-tira > span, .odo-dos { display: block; height: 1em; }
+/* El aire de los dos puntos deja sitio al borde de la lente: quieta no los corta. */
+.odo-dos { margin: 0 .11em; }
+
+.reloj-gigante {
+  /* El centro de la lente respecto al del reloj, y su aumento: el de las dos cifras de la hora, o
+     el de los minutos en el récord (media columna de los dos puntos más una cifra). */
+  --lado: .7305em; --lx: calc(-1 * var(--lado)); --ly: .0495em; --aumento: 1;
+  /* Lo que se ve a través de la lente: la luz de la hora, sin la silueta que tapa. */
+  --tinte: linear-gradient(90deg, #2A0F0C, #120A0A 45%, #1C0E06);
+  position: relative; width: fit-content; pointer-events: none; font-size: var(--reloj-cuerpo);
+}
+.reloj-gigante.reloj-escena:not(.reloj-entrada), .reloj-dia.tarde { --tinte: linear-gradient(90deg, #17130B, #0B0A0A 45%, #1A0D05); }
+.reloj-gigante.oro.oro { --lx: var(--lado); --tinte: linear-gradient(90deg, #2A210E, #1C160B); }
+.reloj-gigante .cara-llena { color: var(--silueta); display: flex; }
+.reloj-escena { margin: 0 auto; z-index: 0; }
+
+/* La lente de la barra de la app (67 × 52), a tamaño de reloj. Quieta caben dos cifras enteras y
+   los dos puntos quedan fuera: a esta altura, el canto redondo no llega a la esquina del 7. */
+.lente {
+  position: absolute; left: 50%; top: 50%; width: 1.264em; height: 1.04em; margin: -.52em 0 0 -.632em;
+  transform: translate(var(--lx), var(--ly)); border-radius: .52em; overflow: hidden;
+  /* Flota: deja su sombra en lo que tiene debajo. */
+  box-shadow: 0 .07em .18em -.04em rgb(0 0 0 / .7);
+  background: linear-gradient(160deg, rgb(255 255 255 / .16), rgb(255 255 255 / .05) 55%, rgb(255 255 255 / .09)), var(--tinte);
+}
+.lente-copia {
+  position: absolute; left: 50%; top: 50%; color: var(--encendido);
+  transform: translate(-50%, -50%) scale(var(--aumento)) translate(calc(-1 * var(--lx)), calc(-1 * var(--ly)));
+}
+.lente-copia .odo { display: flex; }
+/* El vidrio, encima de la base y de la refracción: un brillo arriba a la izquierda y el canto
+   entero, con el filo de luz arriba, la luz que se junta abajo y una pizca de color a los lados.
+   scripts/probar-un-dia.py (cristal) pide 3:1 a los dos filos. */
+.lente::before {
+  content: ""; position: absolute; z-index: 2; left: 8%; top: 5%; width: 56%; height: 34%; border-radius: 50%;
+  background: linear-gradient(170deg, rgb(255 255 255 / .28), rgb(255 255 255 / 0) 70%);
+}
+.lente::after {
+  content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / .8), inset 0 -2px 0 rgb(255 226 200 / .72),
+    inset 2px 0 0 rgb(150 205 255 / .38), inset -2px 0 0 rgb(255 150 90 / .5),
+    inset 0 0 0 1px rgb(255 255 255 / .3),
+    inset 0 .09em .12em -.06em rgb(255 255 255 / .6), inset 0 -.13em .14em -.08em rgb(255 190 140 / .65);
+}
+/* La versión alta (lente-alta.js) se pinta encima y la base se apaga debajo. */
+.lente-alta { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 300ms var(--salida); }
+.lente.alta .lente-alta { opacity: 1; }
+.lente.alta .lente-copia { opacity: 0; transition: opacity 300ms var(--salida); }
+/* Lo que la lente es al bajar al botón del cierre. */
+.lente-macizo { position: absolute; inset: 0; z-index: 1; opacity: 0; background: linear-gradient(var(--a-marca-alto), var(--a-marca-bajo)); }
+.oro { --encendido: var(--a-oro-fila); }
+
+/* ── Cabecera ───────────────────────────────────────────────────────────── */
+.cabecera {
+  position: absolute; inset: 0 0 auto; z-index: 20; height: var(--cab); padding: 0 var(--margen);
+  display: flex; align-items: center; pointer-events: none;
+}
+.marca {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none;
+  font: 700 18px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em;
+}
+.logo { background: var(--carbon); border-radius: 18%; }
+/* El botón de la beta, a mano mientras el grande no está en pantalla (solo en movimiento). */
+.cab-beta {
+  display: none; margin-left: auto; pointer-events: auto; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  font: 700 15px/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+}
+
+/* ── El escenario: el móvil y lo que se escapa de él ───────────────────── */
+.dia { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 2; overflow-x: clip; }
+.dia > *, .pista > * { position: relative; }
+.escenario { z-index: 1; }
+.escenario > .reloj-dia, .fugas, .velo, .capa-hoy, .escenario .capa-descanso { display: none; }
+
+.movil { margin: 0; }
+.pantalla { background: var(--a-base); border-radius: 40px; height: 844px; overflow: hidden; position: relative; isolation: isolate; }
+.capa-descanso { position: absolute; left: 12px; right: 12px; bottom: 46px; }
+
+/* El móvil con su canto: pantalla de 390 × 844 dentro de un marco de 414 × 868. */
+.movil {
+  width: 414px; padding: 12px; border-radius: 52px; background: #15171B;
+  box-shadow: inset 0 0 0 1px #2A2E35, 0 40px 80px -30px rgb(0 0 0 / .8);
+}
+.escenario, .entrada-movil, .record-movil { display: flex; justify-content: center; }
+.escenario { padding: 0 0 48px; }
+
+/* ── 7:00 · Entrada ─────────────────────────────────────────────────────── */
+.entrada { padding: var(--cab) var(--margen) 40px; }
+.entrada-texto { margin-top: calc(.1 * var(--reloj-cuerpo) + 10px); }
+.entrada-texto > * { margin: 0; }
+.titular {
+  font: 700 clamp(44px, 11.6vw, 96px)/.92 "Barlow Condensed", sans-serif; letter-spacing: -.012em;
+  text-transform: uppercase;
+}
+.tit-letras { display: block; }
+.tit-linea { display: block; text-wrap: balance; }
+.tit-linea.naranja { color: var(--naranja); }
+.tit-palabra { display: inline-block; white-space: nowrap; }
+/* Cada letra en su máscara, con hueco arriba (la tilde de la Ñ) y abajo: nada se corta. */
+.tit-car { display: inline-block; overflow: clip; padding-block: .2em .06em; margin-block: -.2em -.06em; }
+.tit-car > span { display: inline-block; }
+.entrada-linea { margin-top: 14px !important; max-width: 31em; color: var(--texto-2); font-size: 17px; }
+.entrada-accion { margin-top: 18px !important; }
+.accion {
+  position: relative; display: inline-flex; align-items: center; min-height: 56px; padding: 0 30px;
+  text-decoration: none;
+  font: 700 19px/1 "Barlow Condensed", sans-serif; letter-spacing: .05em; text-transform: uppercase;
+  transition: transform 160ms var(--salida);
+}
+.accion-txt { display: inline-block; }
+.accion:active { transform: scale(.97); }
+.etiqueta {
+  margin-top: 16px !important; font: 600 14px/1.2 "Barlow Condensed", sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--texto-2);
+}
+.entrada-movil { margin: 32px calc(-1 * var(--margen)) 0; }
+
+/* ── De 7:00 a 19:00 ────────────────────────────────────────────────────── */
+.transicion { padding: 60px var(--margen) 28px; display: grid; justify-items: center; gap: 24px; }
+.frase-display {
+  margin: 0; font: 700 clamp(34px, 8.6vw, 72px)/1 "Barlow Condensed", sans-serif; letter-spacing: -.005em;
+  text-wrap: balance;
+}
+/* Las palabras partidas por SplitText no se cortan por dentro («+15 s» lleva espacio duro). */
+.pal { white-space: nowrap; }
+/* La máscara de cada carácter, con sitio para tildes y rabos (y, p, g). */
+.car-mask { padding-block: .16em .2em; margin-block: -.16em -.2em; }
+.frase-transicion { position: relative; z-index: 1; max-width: 12em; text-align: center; }
+
+/* ── 19:00 · Torso A ────────────────────────────────────────────────────── */
+.entreno { padding: 24px var(--margen) 24px; }
+.entreno-titulo {
+  margin: 0 0 20px; font: 700 clamp(30px, 8vw, 56px)/1.05 "Barlow Condensed", sans-serif;
+}
+.frases { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.frases .frase-display { font-size: clamp(28px, 7vw, 48px); }
+/* Quieta, junto al móvil solo las tres que cuentan lo que se ve en él; las demás hablan de
+   pasos que aquí no salen y quedan para el lector de pantalla. */
+.frases li.solo-viaje { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ── El récord ──────────────────────────────────────────────────────────── */
+.record-escena { position: relative; z-index: 0; }
+.record-hora { position: relative; margin-top: 72px; }
+.record { position: relative; margin-top: 24px; display: grid; gap: 4px; }
+.record-trofeo { display: inline-grid; color: var(--oro); }
+.record-trofeo .ico { width: 24px; height: 24px; }
+.record-marca { margin: 0; display: flex; flex-direction: column; }
+.record-rotulo {
+  display: flex; align-items: center; gap: 8px; font: 600 15px/1.2 "Barlow Condensed", sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--oro);
+}
+/* Sin el atajo font: el minificador pone font-variant-numeric delante y el atajo la anula. */
+.record-cifra {
+  font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: clamp(56px, 15vw, 150px); line-height: .9;
+  color: var(--oro); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.record-antes { margin: 0; color: var(--texto-2); font-size: clamp(17px, 2.4vw, 24px); }
+/* El trazo va solo sobre la marca de antes, no sobre la frase. */
+.tachada { position: relative; display: inline-block; white-space: nowrap; }
+.tachada s { text-decoration-thickness: 2px; text-decoration-color: var(--oro); }
+.record-tachon { display: none; }
+.record-movil { margin: 32px calc(-1 * var(--margen)) 0; }
+
+/* ── Cierre y pie ───────────────────────────────────────────────────────── */
+.cierre { padding: 120px var(--margen) 56px; text-align: center; }
+.cierre h2 { margin: 0; text-wrap: balance; font: 700 clamp(48px, 13vw, 120px)/.95 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.cierre > p { margin: 32px 0 0; }
+/* El botón del cierre son dos capas con el mismo texto: el hueco, y encima el macizo, que el
+   movimiento abre desde la lente. Quieto se ve el macizo. */
+.accion.hueca { border-radius: 999px; box-shadow: inset 0 0 0 2px var(--naranja); }
+.accion-llena { position: absolute; inset: 0; display: grid; place-items: center; }
+.cierre-nota { color: var(--texto-2); font-size: 15px; }
+.cierre .firma { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 24px; font: 700 22px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.pie { position: relative; z-index: 2; padding: 24px 20px 40px; text-align: center; color: var(--texto-2); font-size: 15px; }
+.pie a { display: inline-block; padding: 10px 2px; }
+
+/* ── Sin marco: de 320 a 599 px ─────────────────────────────────────────── */
+/* Quieta, de cada móvil queda la pieza que cuenta, a tamaño real y a todo el ancho. */
+@media (max-width: 599px) {
+  .movil { width: auto; flex: 1; min-width: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .movil .pantalla { height: auto; border-radius: 0; background: none; overflow: visible; }
+  .movil .pantalla :is(.pm-fondo, .pm-estado, .cab, .ini-fecha, .ini-saludo, .ini-barra, .ej-menu, .ej-anadir) { display: none; }
+  .movil .pantalla :is(.ini-hoy, .ej) { margin: 0; }
+  .record-movil .capa-descanso { display: none; }
+  /* Sin marco no hay fondo de pantalla detrás: opaca, para que el oro se lea sobre los brillos. */
+  .movil .pantalla .ej::before { background: linear-gradient(160deg, #2A2D34, #17191E); }
+  .entrada-movil, .record-movil { margin-inline: 0; }
+  .escenario { padding-inline: var(--margen); }
+}
+
+/* La pista del viaje. Quieta no pinta caja: sus escenas son hijas de .dia. */
+.pista { display: contents; }
+
+/* ── Quieto, escritorio ─────────────────────────────────────────────────── */
+/* La misma composición en las tres escenas: el reloj y el texto a la izquierda, alineados, y el
+   móvil a la derecha, sin pisarlos. El de la sesión acompaña a las frases. */
+@media (min-width: 1024px) {
+  .dia { grid-template-columns: minmax(0, 1fr) calc(414px + var(--margen)); }
+  .entrada, .cierre, .record-escena { grid-column: 1 / -1; }
+  .reloj-escena { margin: 0; }
+  .entrada, .record-escena { display: grid; grid-template-columns: minmax(0, 1fr) 414px; column-gap: 56px; align-content: start; }
+  .entrada .reloj-escena, .entrada-texto, .record-hora, .record { grid-column: 1; }
+  .entrada-movil, .record-movil { grid-column: 2; grid-row: 1 / 5; margin: 0; }
+  .entrada-movil { margin-top: 16px; }
+  .entrada-texto { max-width: 46vw; }
+  .titular { font-size: clamp(44px, 5.4vw, 96px); }
+  .transicion { justify-items: start; align-content: start; padding-top: var(--cab); padding-right: 0; }
+  .transicion .luz-escena { left: 0; translate: none; }
+  .frase-transicion { text-align: left; max-width: none; font-size: var(--frase); }
+  .entreno { display: contents; }
+  .entreno-titulo, .frases { position: relative; grid-column: 1; margin-left: var(--margen); }
+  .entreno-titulo { margin-top: 48px; }
+  .escenario { grid-column: 2; grid-row: 2 / 5; padding: 56px var(--margen) 48px 0; }
+  .escenario .movil-ventana { position: sticky; top: max(16px, calc((100svh - 868px) / 2)); height: fit-content; }
+  .record-escena { grid-row: 5; padding: 72px var(--margen) 24px; }
+  .record-hora { margin-top: 0; }
+  .record-cifra { font-size: clamp(56px, 8.6vw, 150px); }
+  .record-hora .luz-escena { left: calc(-1 * var(--margen)); translate: none; }
+}
+
+/* ── Viaje: con movimiento y con scripts ────────────────────────────────── */
+/* Con menos de 480 px de alto (un móvil tumbado) no caben reloj, frase y móvil: se queda quieto. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 480px) {
+  /* ?debug=motion&control (depurar.js): la misma página quieta, como con movimiento reducido,
+     para medir solo el scroll del documento. :where() no suma especificidad. */
+  :where(html:not(.control)) {
+    /* El escalado del móvil: lo que quepa (tan(atan2()) da el cociente de dos longitudes). */
+    & { --ps: .7; --movil-izq: calc((100vw - 414px * var(--ps)) / 2); --movil-arriba: calc(var(--bajo-reloj) + 3.6 * var(--frase)); }
+    @supports (scale: tan(atan2(1px, 1px))) {
+      & { --ps: min(1, tan(atan2(100vw - 96px, 414px))); }
+      @media (min-width: 1024px) { & { --ps: min(1, tan(atan2(100svh - 112px, 868px))); } }
+    }
+    @media (min-width: 1024px) {
+      & { --movil-izq: calc(100vw - var(--margen) - 414px * var(--ps)); --movil-arriba: calc((100svh + 24px - 868px * var(--ps)) / 2); }
+    }
+
+    .luz { position: fixed; inset: 0; height: auto; }
+    .cabecera { position: fixed; }
+    /* Aguanta hasta que la lente es ya el botón grande: en ningún momento falta uno. */
+    &.entrada-fuera:not(.lente-llegada) .cab-beta { display: inline-flex; animation: aparece 250ms var(--salida); }
+    /* Al final la página sube por detrás de la cabecera: que no se monte en el logo. */
+    &.cierre-en .cabecera { background: linear-gradient(var(--carbon) 60%, transparent); }
+    .luz-inicio { animation: luz-entra 1200ms var(--salida) backwards; }
+    .luz-escena, .reloj-escena, .record-hora, .entrada-movil { display: none; }
+
+    /* La pista: 750 svh y, dentro, cinco capas fijas de una pantalla. Nada más pone alturas.
+       Va en su propia caja: Chrome suelta el sticky al acabar la rejilla, no la fila. */
+    .dia { display: block; }
+    .pista { display: grid; grid-template: 750svh / minmax(0, 1fr); }
+    .entrada, .transicion, .escenario, .entreno, .cierre {
+      grid-area: 1 / 1; position: sticky; top: 0; height: 100svh; align-self: start; display: block; padding: 0;
+    }
+    .transicion, .escenario, .entreno, .cierre { pointer-events: none; }
+    .escenario { z-index: 3; }
+    .cierre { z-index: 4; }
+
+    /* El reloj y la lente. La lente va por delante del móvil y de las piezas. */
+    .escenario > .reloj-dia { display: block; position: absolute; left: calc((100vw - 2.437 * var(--reloj-cuerpo)) / 2); top: var(--cab); }
+    .reloj-dia .lente { z-index: 5; }
+    .reloj-dia .odo-tira { animation: rueda 900ms var(--salida) backwards; }
+    /* Arranca en las 06:58: el primer fotograma ya es una hora. */
+    .reloj-dia [data-col="0"] .odo-tira { --desde: 0; animation-delay: 0ms; }
+    .reloj-dia [data-col="1"] .odo-tira { --desde: -1; animation-delay: 60ms; }
+    .reloj-dia [data-col="2"] .odo-tira { --desde: 5; animation-delay: 120ms; }
+    .reloj-dia [data-col="3"] .odo-tira { --desde: 8; animation-delay: 180ms; }
+    /* La lente cruza el reloj una vez, de fuera a la hora, y se posa. La copia hace el camino
+       contrario con la misma curva: lo de dentro es siempre lo que hay debajo. */
+    .reloj-dia .lente { animation: lente-cruza 1500ms cubic-bezier(.5, .05, .2, 1) 150ms backwards; }
+    .reloj-dia .lente-copia { animation: copia-cruza 1500ms cubic-bezier(.5, .05, .2, 1) 150ms backwards; }
+
+    /* El titular: cada letra sube desde el 62 % (no desde el 100 %, para que el titular se pinte
+       ya en el primer fotograma y siga siendo el LCP). */
+    .titular .tit-car > span { animation: car-sube 640ms var(--salida) backwards; animation-delay: calc(80ms + var(--i) * 11ms); }
+    .entrada-linea, .entrada-accion, .etiqueta { animation: aparece 600ms var(--salida) 380ms backwards; }
+    /* La entrada ya ha corrido: lo que se vuelve a montar (un cambio de ancho) no la repite. */
+    &.asentado :is(.lente, .lente-copia, .odo-tira, .movil-entra) { animation: none; }
+
+    .entrada-texto { position: absolute; left: var(--margen); right: var(--margen); top: var(--bajo-reloj); margin: 0; }
+
+    /* El móvil, en su sitio de la sesión; la pose de la entrada la pone el transform. */
+    .escenario > .movil-ventana { position: absolute; inset: 0 0 -60svh; height: auto; overflow: clip; }
+    .movil-pos {
+      position: absolute; left: var(--movil-izq); top: var(--movil-arriba); width: calc(414px * var(--ps)); height: calc(868px * var(--ps));
+      transform: translate(0, calc(84svh - var(--movil-arriba)));
+    }
+    /* La transición es la del récord: el móvil encoge un poco para que quepan el aviso y la fila. */
+    .movil-escala { width: 414px; transform-origin: 0 0; scale: var(--ps); transition: scale 350ms var(--salida), translate 350ms var(--salida); }
+    .movil { zoom: 1; }
+    .movil-entra { animation: movil-sube 1100ms var(--salida) 120ms backwards; rotate: -2deg; }
+    .capa { position: absolute; inset: 0; }
+    /* Con el móvil inclinado, Chrome pierde las esquinas del recorte de .pantalla: cada capa lleva las suyas. */
+    .capa-hoy, .capa-sesion { clip-path: inset(0% 0% 0% 0% round 40px); }
+    .capa-hoy { display: block; isolation: isolate; }
+    .escenario .capa-descanso {
+      /* Al fondo de lo que se ve del móvil, que en vertical asoma por debajo de la pantalla. */
+      display: block; visibility: hidden; inset: auto 12px max(46px, calc(868px - (100svh - var(--movil-arriba)) / var(--ps)));
+    }
+    .capa-descanso > .fin { position: absolute; inset: auto 0 0; }
+    .velo { display: block; position: absolute; inset: 0; background: #08090B; opacity: 0; }
+    /* Como en la app: la cabecera se queda y la lista pasa por debajo. */
+    .capa-sesion { overflow: hidden; isolation: isolate; }
+    /* Se corta a media altura del resumen, que es cristal vivo: nada asoma entre sus textos. */
+    .capa-sesion .lista { clip-path: inset(-46px 0 -2000px); }
+    .capa-sesion [data-pieza="cabecera"] { position: relative; z-index: 1; }
+
+    /* Las piezas sueltas. Cada una se dispara al cruzar su punto (escena-entreno.js): sale la de
+       antes y entra la nueva, así que parada en cualquier sitio no hay ninguna a medias. */
+    .fugas { display: block; position: absolute; inset: 0; }
+    .fuga { position: absolute; opacity: 0; transform-origin: 0 0; }
+    .fuga-fila, .fuga-descanso, .fuga-series, .fuga-record { --zf: 1; bottom: 16px; left: max(20px, calc((100vw - 520px) / 2)); right: max(20px, calc((100vw - 520px) / 2)); }
+    .fuga .pieza { zoom: var(--zf); }
+    /* Fuera del móvil no hay nada detrás que desenfocar: cada pieza lleva su fondo. */
+    /* La tarjeta del ejercicio pinta en ::before, que dentro de :is() se descarta sin avisar: va aparte. */
+    .fuga :is(.desc, .fin, .hoy), .fugas .fuga .ej::before { background: linear-gradient(160deg, #33363E, #191B20); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .fuga .ej { margin: 0; }
+    .fuga .ej :is(.ej-menu, .ej-anadir) { display: none; }
+    /* Sin récord, el aviso ni ocupa: con .fugas delante gana a lo de EjercicioEnVivo.astro. */
+    .fugas .fuga .ej.sin-record { --pliegue: 0px; }
+    .fugas .fuga .ej.sin-record .ej-aviso { display: none; }
+    .fugas .fuga .ej.sin-record .ej-filas { transform: none; }
+    .fuga-descanso .fin { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; zoom: var(--zf); }
+    .fila-marcable { position: relative; }
+    /* El ✓ de verdad: encima del dibujado, tan alto como la fila. */
+    .fuga-marcar {
+      position: absolute; right: 0; top: 0; bottom: 0; width: 64px; min-width: 48px; min-height: 48px; margin: 0; padding: 0;
+      border: 0; border-radius: 20px; background: none; cursor: pointer; touch-action: manipulation;
+    }
+    /* Solo recibe el dedo con la fila fuera; escondida va inert (escena-entreno.js). */
+    .lista .fuga-marcar { pointer-events: auto; }
+    .fuga-marcar:focus-visible { outline: 3px solid var(--a-lente-acento); outline-offset: -3px; }
+    .fuga-pista {
+      position: absolute; right: 4px; bottom: calc(100% + 8px); margin: 0; padding: 7px 14px; border-radius: 999px;
+      background: #1B1D22; color: var(--texto); font: 600 16px/1.2 "Barlow", sans-serif; opacity: 0;
+    }
+    /* «Hoy toca» suelto: asoma en la entrada, sube bajo la frase y, sin ella, se queda arriba.
+       La postura la lleva su caja; lo que entra y sale, la pieza. */
+    .pose-hoy { position: absolute; left: 20px; right: 20px; top: var(--bajo-reloj); transform: translateY(calc(84svh - var(--bajo-reloj))); }
+    .pose-hoy .fuga { position: static; opacity: 1; }
+    @media (min-width: 600px) { .pose-hoy { display: none; } }
+    /* En pantallas bajas el botón de la entrada llega más abajo: «Hoy toca» asoma menos. */
+    @media (max-width: 599px) and (max-height: 600px) { .pose-hoy { transform: translateY(calc(87svh - var(--bajo-reloj))); } }
+    @media (max-width: 599px) {
+      .escenario > .movil-ventana, .record-movil { display: none; }
+      /* «Hoy toca», entero bajo la frase y con «Empezar» a la vista: sin el carrusel. */
+      .pose-hoy .hoy .hoy-carrusel { display: none; }
+      /* El panel es la pieza más baja: algo más grande y más arriba, para no dejar hueco. */
+      .fuga-descanso { --zf: 1.12; bottom: max(16px, 9svh); }
+    }
+    /* En un móvil estrecho los tres botones no caben junto a la cuenta: bajan a su fila. */
+    @media (max-width: 379px) {
+      .fuga-descanso { --zf: 1; }
+      .fuga-descanso .desc-botones { grid-column: 1 / -1; margin-top: 8px; }
+    }
+    /* Las piezas sueltas son una muestra: sus botones no llevan el naranja de los que sí se pulsan. */
+    .fugas .fuga .maciza, .pose-hoy .hoy .maciza { background: var(--a-cristal-alto); color: var(--a-texto); box-shadow: inset 0 0 0 1px var(--a-cristal-borde); }
+    /* En móvil, la marca ya se lee en grande encima: la pieza lleva el nombre, el aviso y su fila. */
+    @media (max-width: 599px), (max-height: 600px) {
+      /* El aviso dorado repite la marca, que ya se lee en grande: queda la fila. */
+      .fuga-record .ej :is(.ej-pauta, .ej-notas, .ej-record, .ej-ultima, .ej-aviso) { display: none; }
+      .fugas .fuga-record { bottom: 8px; }
+    }
+
+    .chispas { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+    .chispa { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--oro); }
+
+    /* Los textos de cada paso, en el mismo sitio: debajo del reloj. */
+    .frase-transicion, .frases, .record { position: absolute; left: var(--margen); right: var(--margen); top: var(--bajo-reloj); margin: 0; }
+    .frase-transicion { font-size: var(--frase); max-width: none; text-align: left; opacity: 0; }
+    .entreno-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+    .frases { display: block; }
+    .frases .frase-display { position: absolute; inset: 0 0 auto; margin: 0; opacity: 0; font-size: var(--frase); }
+    .frases li.solo-viaje { width: auto; height: auto; overflow: visible; clip-path: none; }
+    .record-escena { display: block; position: static; padding: 0; }
+    .record { opacity: 0; gap: 10px; }
+    .record-cifra { font-size: clamp(44px, min(15vw, 13svh), 150px); }
+    .tachada s { text-decoration: none; }
+    .record-tachon { display: block; position: absolute; left: -2%; top: 54%; width: 104%; height: 14px; translate: 0 -50%; overflow: visible; }
+    .record-tachon path { fill: none; stroke: var(--oro); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .record-movil { position: absolute; margin: 0; left: var(--movil-izq); top: var(--movil-arriba); scale: var(--ps); transform-origin: 0 0; visibility: hidden; }
+
+    /* El cierre es la última capa: todo se queda en su sitio y la lente baja del reloj, ya solo,
+       al botón. Hasta que llega no hay botón; el enlace está ahí y se puede pulsar. */
+    .cierre { display: grid; align-content: center; justify-items: center; padding: var(--bajo-reloj) var(--margen) 16px; }
+    .cierre > * { opacity: 0; transition: opacity 200ms var(--salida); }
+    /* 135 %: la tilde de la Ñ sobresale por arriba y con menos asoma bajo la máscara. */
+    .cierre h2 .tit-car > span { transform: translateY(135%); }
+    &.cierre-en .cierre h2 { opacity: 1; }
+    /* Las letras esperan a que la lente, que baja al botón (0,8 s), haya dejado libre el titular. */
+    &.cierre-en .cierre h2 .tit-car > span { transform: none; transition: transform 560ms var(--salida); transition-delay: calc(600ms + var(--i) * 14ms); }
+    &.cierre-en .cierre a { pointer-events: auto; }
+    &.cierre-en .cierre :is(.firma, .cierre-nota) { opacity: 1; transition: opacity 250ms var(--salida) 100ms; }
+    &.cierre-en .cierre > p:has(.accion) { opacity: 1; transition: none; }
+    .cierre .accion { opacity: 0; }
+    .cierre .accion.llegada { opacity: 1; }
+    &.en-marcha .reloj-dia .lente { transition: opacity 250ms var(--salida); }
+    /* Al entrar el pie, las capas fijas suben con él: el reloj se va antes de meterse bajo la cabecera. */
+    .escenario > .reloj-dia { transition: opacity 120ms var(--salida); }
+    &.pie-dentro .escenario > .reloj-dia { opacity: 0; }
+    /* El escenario se apaga: quedan el reloj, ya solo, y lo del cierre. */
+    .movil-ventana, .fugas, .record-movil { transition: opacity 300ms var(--salida); }
+    /* El texto del récord también: el titular del cierre sube por su sitio. */
+    &.cierre-en :is(.movil-ventana, .fugas, .record-movil, .record-escena) { opacity: 0; }
+    &.cierre-en .lista .fuga-marcar { pointer-events: none; }
+
+    @media (min-width: 1024px) {
+      .escenario > .reloj-dia { left: var(--margen); }
+      .entrada-texto { right: auto; max-width: min(calc(100vw - 2 * var(--margen) - 56px - 414px * var(--ps)), 900px); }
+      .titular { font-size: clamp(44px, min(5.4vw, 9svh), 96px); }
+      .movil-pos { transform: translate(0, 4svh); }
+      .cierre { padding-inline: var(--margen); }
+      /* La frase de la transición, más grande: abajo a la izquierda no queda medio en blanco. */
+      .frase-transicion { font-size: min(5.6vw, 10svh); margin-top: 4svh; }
+      .frase-transicion, .frases, .record { right: auto; width: calc(100vw - 2 * var(--margen) - 56px - 414px * var(--ps)); }
+      .record-cifra { font-size: clamp(48px, min(9vw, 17svh), 170px); }
+      .record-trofeo .ico { width: 36px; height: 36px; }
+      .record-rotulo { font-size: 18px; }
+      /* Las piezas crecen con el alto de la ventana, abajo a la izquierda, debajo de la frase. Ahí
+         el ejercicio va sin su pauta ni sus marcas, que ya se leen en el móvil. */
+      .fuga-fila, .fuga-descanso, .fuga-series, .fuga-record {
+        --zf: 1.4; bottom: 24px; left: var(--margen); right: auto;
+        width: min(calc(100vw - 2 * var(--margen) - 56px - 414px * var(--ps)), 940px);
+      }
+      .fuga .ej :is(.ej-pauta, .ej-notas, .ej-record, .ej-ultima) { display: none; }
+      /* El récord ya se lee en grande encima: aquí, solo su fila. */
+      .fuga-record { --zf: 1.3; }
+      .fuga-record .ej :is(.ej-nombre, .ej-aviso) { display: none; }
+      @media (min-height: 860px) { .fuga-fila, .fuga-descanso { --zf: 1.75; } .fuga-record { --zf: 1.5; } }
+      @media (min-height: 1000px) and (min-width: 1500px) { .fuga-fila, .fuga-descanso { --zf: 2.1; } .fuga-series { --zf: 1.75; } .fuga-record { --zf: 1.7; } }
+    }
+
+    /* ── Sin GSAP todavía (o si no llega): las escenas a cortes ── */
+    &:not(.en-marcha) {
+      &[data-tramo]:not([data-tramo="entrada"]) {
+        .entrada { visibility: hidden; }
+        .capa-hoy, .luz-inicio { opacity: 0; }
+        .luz-sesion { opacity: 1; }
+        .movil-pos { transform: none; }
+        .movil-entra { rotate: 0deg; }
+        .fuga-hoy { opacity: 0; }
+      }
+      &[data-tramo="viaje"] {
+        .frase-transicion, .fuga-hoy { opacity: 1; }
+        .pose-hoy { transform: translateY(calc(3.6 * var(--frase))); }
+      }
+      &[data-tramo="sesion"] {
+        .frases .actual, .fuga-fila { opacity: 1; }
+      }
+      &[data-tramo="record"] {
+        .record, .fuga-record { opacity: 1; }
+        .movil-ventana { visibility: hidden; }
+        .record-movil { visibility: visible; }
+        .luz-sesion { opacity: 0; }
+        .luz-oro { opacity: 1; }
+      }
+      &[data-tramo="cierre"] {
+        :is(.movil-ventana, .fugas) { visibility: hidden; }
+        .cierre > *, .cierre .accion { opacity: 1; }
+        .cierre a { pointer-events: auto; }
+        .cierre h2 .tit-car > span { transform: none; }
+      }
+    }
+
+    /* Cursor propio (escritorio, solo con su clase): el del sistema vuelve en enlaces, botones y
+       campos, y el anillo se aparta. */
+    &.cursor-propio, &.cursor-propio body { cursor: none; }
+    &.cursor-propio a, &.cursor-propio button, &.cursor-propio input, &.cursor-propio [role="button"] { cursor: pointer; }
+    &.cursor-propio input[type="text"], &.cursor-propio input[type="email"], &.cursor-propio textarea { cursor: text; }
+  }
+
+  @keyframes luz-entra { from { opacity: 0; } }
+  @keyframes rueda { from { transform: translateY(calc((var(--d) + var(--desde, 3)) * -1em)); } }
+  @keyframes lente-cruza { from { transform: translate(1.95em, var(--ly)); opacity: 0; } 18% { opacity: 1; } }
+  @keyframes copia-cruza { from { transform: translate(-50%, -50%) scale(1.16) translate(-1.95em, calc(-1 * var(--ly))); } }
+  @keyframes car-sube { from { transform: translateY(62%); } }
+  /* Sin opacidad: lo que entra está pintado desde el primer fotograma (cuenta para el LCP). */
+  @keyframes aparece { from { transform: translateY(14px); } }
+  @keyframes movil-sube { from { translate: 0 120px; rotate: -8deg; } }
+}
+
+/* El cursor: un anillo pequeño. Lo crea escritorio.js. */
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 30; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
+  border: 1.5px solid rgb(242 242 243 / .55); pointer-events: none; opacity: 0; transition: opacity 200ms var(--salida);
+}
+.cursor.visible { opacity: 1; }
+.cursor.enlace { opacity: 0; }
+
+/* Lenis (solo con ratón): las reglas que pide su documentación. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }

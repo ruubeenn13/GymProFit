@@ -1,0 +1,28 @@
+---
+/**
+ * La pantalla de Inicio a las 7:00 (fragment_inicio.xml): el saludo, «Hoy toca» y la barra
+ * flotante, sobre el fondo ambiental de Inicio.
+ *
+ * @prop {object} dia  dia-ejemplo.json
+ */
+import PantallaMovil from './PantallaMovil.astro';
+import HoyToca from './HoyToca.astro';
+import BarraFlotante from './BarraFlotante.astro';
+const { dia } = Astro.props;
+const fecha = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+  .format(new Date(`${dia.dia.fecha}T00:00:00Z`));
+---
+<PantallaMovil escena="inicio" hora={dia.horas.entrada}>
+  <p class="ini-fecha">{fecha[0].toUpperCase() + fecha.slice(1)}</p>
+  <p class="ini-saludo display">{dia.saludo}</p>
+  <div class="ini-hoy"><HoyToca hoy={dia.hoyToca} /></div>
+  <div class="ini-barra"><BarraFlotante /></div>
+</PantallaMovil>
+
+<style>
+  .ini-fecha, .ini-saludo { margin: 0; padding: 0 20px; }
+  .ini-fecha { font-size: 14px; line-height: 19px; color: var(--a-texto-2); }
+  :global(.app) .ini-saludo { font-size: 34px; line-height: 45px; }
+  .ini-hoy { margin: 22px 20px 0; }
+  .ini-barra { position: absolute; left: 16px; right: 16px; bottom: 34px; }
+</style>

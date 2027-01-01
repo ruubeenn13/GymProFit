@@ -36,6 +36,9 @@ public class HojasVersionadasWebTest {
 
     private static final Pattern HOJA = Pattern.compile("<link rel=\"stylesheet\" href=\"([^\"]+)\">");
 
+    /** Las hojas escritas a mano que quedan en public/ (la portada del dorsal, hasta la fase 3). */
+    private static final String[] HOJAS_A_MANO = {"/portada.css"};
+
     @Test
     public void cadaPaginaPideSusHojasConLaVersionDeSuContenido() throws Exception {
         Path web = web();
@@ -48,12 +51,16 @@ public class HojasVersionadasWebTest {
             while (m.find()) {
                 hojas++;
                 String href = m.group(1);
+                if (deAstro(web, pagina, href)) continue;
                 Matcher v = Pattern.compile("^(/[a-z-]+\\.css)\\?v=([0-9a-f]{8})$").matcher(href);
                 assertTrue(web.relativize(pagina) + " pide una hoja sin versión: " + href, v.matches());
                 String esperada = version(web.resolve(v.group(1).substring(1)));
                 assertEquals(web.relativize(pagina) + ": " + v.group(1) + " ha cambiado y su versión no; "
                         + "regenera con scripts/versionar-hojas-web.py", esperada, v.group(2));
             }
+            // Astro mete dentro del HTML las hojas pequeñas (inlineStylesheets: 'auto'): no hay
+            // nada que versionar, porque viajan con la página, que se revalida siempre.
+            if (html.contains("<style>")) hojas++;
             assertTrue(web.relativize(pagina) + " no pide ninguna hoja", hojas > 0);
         }
     }
@@ -67,6 +74,7 @@ public class HojasVersionadasWebTest {
             while (lista.find()) {
                 for (String ruta : lista.group(1).trim().split("\\s+")) {
                     scripts++;
+                    if (deAstro(web, pagina, ruta)) continue;
                     Matcher v = Pattern.compile("^(/js/[A-Za-z0-9/_.-]+\\.js)\\?v=([0-9a-f]{8})$").matcher(ruta);
                     assertTrue(web.relativize(pagina) + " pide un script sin versión: " + ruta, v.matches());
                     assertEquals(web.relativize(pagina) + ": " + v.group(1) + " ha cambiado y su versión no; "
@@ -83,22 +91,45 @@ public class HojasVersionadasWebTest {
         String cabeceras = leer(web().resolve("_headers"));
         // Cada página, con una regla que la cubra y sin caché
         for (String ruta : new String[]{"/", "/beta", "/beta/*", "/privacidad", "/terminos", "/eliminar-cuenta",
-                "/*.html"}) {
+                "/*.html", "/un-dia"}) {
             assertEquals("la regla de " + ruta + " no pide revalidar", "no-cache", regla(cabeceras, ruta));
         }
-        for (String hoja : new String[]{"/estilo.css", "/beta.css", "/portada.css"}) {
+        for (String hoja : HOJAS_A_MANO) {
             assertEquals(hoja + " no lleva caché larga", "public, max-age=31536000, immutable", regla(cabeceras, hoja));
+        }
+        // Las hojas de las páginas que ya construye Astro (fase 4) no existen, ni su regla
+        for (String retirada : new String[]{"/estilo.css", "/beta.css"}) {
+            assertFalse("vuelve " + retirada + " en dist", Files.exists(web().resolve(retirada.substring(1))));
+            assertFalse("_headers aún tiene la regla de " + retirada,
+                    Pattern.compile("(?m)^" + Pattern.quote(retirada) + "\\s*$").matcher(cabeceras).find());
         }
         assertEquals("los scripts no llevan caché larga", "public, max-age=31536000, immutable",
                 regla(cabeceras, "/js/*"));
+        assertEquals("lo que construye Astro no lleva caché larga", "public, max-age=31536000, immutable",
+                regla(cabeceras, "/_astro/*"));
         // Las fuentes y las imágenes no van versionadas: no pueden ser immutable
         assertFalse("hay algo immutable que no va versionado",
-                cabeceras.replaceAll("(?m)^/((estilo|beta|portada)\\.css|js/\\*)\\R[^\\n]*\\R?", "").contains("immutable"));
+                cabeceras.replaceAll("(?m)^/(portada\\.css|js/\\*|_astro/\\*)\\R[^\\n]*\\R?", "")
+                        .contains("immutable"));
         // Ninguna regla con comodín para todo: Pages uniría su Cache-Control con el de las demás
         assertFalse("una regla /* se sumaría a las demás", Pattern.compile("(?m)^/\\*\\s*$").matcher(cabeceras).find());
     }
 
     // El Cache-Control de la regla de esa ruta exacta en _headers.
+    /**
+     * Lo que construye Astro (DEC-069) va en /_astro/ con el hash de su contenido en
+     * el nombre, no con ?v=: basta con que el nombre lo lleve y el fichero exista en dist.
+     * Devuelve false si la ruta no es de Astro, y entonces se comprueba su ?v=.
+     */
+    private static boolean deAstro(Path web, Path pagina, String ruta) {
+        if (!ruta.startsWith("/_astro/")) return false;
+        assertTrue(web.relativize(pagina) + " pide de /_astro/ algo sin hash en el nombre: " + ruta,
+                ruta.matches("^/_astro/[A-Za-z0-9_.-]+\\.[A-Za-z0-9_-]{8}\\.(css|js)$"));
+        assertTrue(web.relativize(pagina) + " pide " + ruta + ", que no está en dist",
+                Files.isRegularFile(web.resolve(ruta.substring(1))));
+        return true;
+    }
+
     private static String regla(String cabeceras, String ruta) {
         Matcher m = Pattern.compile("(?m)^" + Pattern.quote(ruta) + "\\s*\\R\\s+Cache-Control:\\s*(.+?)\\s*$")
                 .matcher(cabeceras);
@@ -128,6 +159,6 @@ public class HojasVersionadasWebTest {
         Path raiz = Paths.get("").toAbsolutePath();
         while (raiz != null && !Files.isDirectory(raiz.resolve("web"))) raiz = raiz.getParent();
         assertNotNull("no se encuentra la carpeta web", raiz);
-        return raiz.resolve("web");
+        return WebDist.dist();
     }
 }

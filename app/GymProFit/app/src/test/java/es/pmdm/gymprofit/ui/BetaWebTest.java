@@ -2,7 +2,6 @@ package es.pmdm.gymprofit.ui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -11,7 +10,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -99,7 +97,7 @@ public class BetaWebTest {
         Matcher caja = Pattern.compile("<div class=\"trampa\" aria-hidden=\"true\">\\s*<input[^>]*name=\"email_address_check\"")
                 .matcher(form);
         assertTrue("la trampa no está dentro de un contenedor aria-hidden", caja.find());
-        assertTrue("la trampa no se oculta en la hoja", pagina("beta.css").contains(".trampa {"));
+        assertTrue("la trampa no se oculta en la hoja", hoja().contains(".trampa {"));
     }
 
     @Test
@@ -216,7 +214,7 @@ public class BetaWebTest {
 
     @Test
     public void elEnlaceDePlaySoloEstaEnEntrarYElDelGrupoEnDentroYEntrar() throws IOException {
-        Path web = raiz().resolve("web");
+        Path web = WebDist.dist();
         List<Path> ficheros = ArbolWeb.ficheros(web).stream()
                 .filter(f -> !f.toString().matches(".*\\.(woff2|webp|png|ico|jpg|svg)$"))
                 .collect(Collectors.toList());
@@ -236,7 +234,7 @@ public class BetaWebTest {
     @Test
     public void entrarYaNoEsUnaRedireccion() {
         // DEC-052 sustituye a DEC-051: /beta/entrar es una página y ninguna regla le gana
-        assertFalse("vuelve web/_redirects", Files.exists(raiz().resolve("web").resolve("_redirects")));
+        assertFalse("vuelve web/_redirects", Files.exists(WebDist.dist().resolve("_redirects")));
     }
 
     @Test
@@ -254,7 +252,7 @@ public class BetaWebTest {
     public void enEscritorioElFormularioPesaComoElTitular() throws IOException {
         // GP-205: a 1280 y 1440 el formulario quedaba estrecho frente al titular. Su
         // columna no baja de 380 px y el formulario la llena hasta el borde derecho.
-        String css = pagina("beta.css");
+        String css = hoja();
         int escritorio = css.indexOf("@media (min-width: 900px)");
         assertTrue("beta.css no tiene bloque de escritorio", escritorio >= 0);
         String bloque = css.substring(escritorio);
@@ -262,6 +260,20 @@ public class BetaWebTest {
         assertTrue("la columna del formulario no tiene mínimo en px", columnas.find());
         assertTrue("la columna del formulario baja de 380 px: " + columnas.group(1), Integer.parseInt(columnas.group(1)) >= 380);
         assertTrue("el formulario no llena su columna en escritorio", bloque.contains(".alta { max-width: none;"));
+    }
+
+    @Test
+    public void enUnaPantallaBajaElFormularioSeAprieta() throws IOException {
+        // A 360 × 640 «Apuntarme» se quedaba a 1 px del borde. Con 700 px o menos de alto
+        // visible (svh), el formulario pierde 24 px: margen 18 → 10, relleno 18 → 14 y
+        // huecos 14 → 10. Por encima del umbral, igual que antes.
+        String css = hoja();
+        String escalon = "\\(100svh - 700px\\) \\* 1000";
+        for (String[] p : new String[][]{{"margin-top", "10", "18"}, {"padding", "14", "18"}, {"gap", "10", "14"}}) {
+            Pattern regla = Pattern.compile("\\.alta \\{[^}]*\\b" + p[0] + ": clamp\\(" + p[1] + "px, calc\\(" + p[1]
+                    + "px \\+ " + escalon + "\\), " + p[2] + "px\\);");
+            assertTrue("el formulario no aprieta su " + p[0] + " en pantallas bajas", regla.matcher(css).find());
+        }
     }
 
     @Test
@@ -281,7 +293,8 @@ public class BetaWebTest {
         }
         assertFalse("la política sigue pidiendo el tipo de móvil", texto.contains("tipo de móvil"));
         // La fila de Brevo en la tabla de proveedores, no cualquier mención.
-        Matcher brevo = Pattern.compile("<tr><td>Brevo</td>(.*?)</tr>", Pattern.DOTALL).matcher(html);
+        // Las celdas llevan role y data-label desde la fase 4 (la tabla se apila en móvil)
+        Matcher brevo = Pattern.compile("<tr\\b[^>]*><td\\b[^>]*>Brevo</td>(.*?)</tr>", Pattern.DOTALL).matcher(html);
         assertTrue("Brevo no está en la tabla de proveedores", brevo.find());
         assertTrue("Brevo no figura para la lista de espera", brevo.group(1).contains("lista de espera"));
         assertTrue("no dice que Brevo recibe los datos de conexión", brevo.group(1).contains("datos de conexión"));
@@ -306,7 +319,7 @@ public class BetaWebTest {
             assertTrue("los recuentos no dicen «" + debe + "»", recuentos.contains(debe));
         }
         assertFalse("la política sigue citando Firebase Analytics", texto.contains("Analytics"));
-        Matcher google = Pattern.compile("<tr><td>Google \\(Firebase\\)</td>(.*?)</tr>", Pattern.DOTALL).matcher(html);
+        Matcher google = Pattern.compile("<tr\\b[^>]*><td\\b[^>]*>Google \\(Firebase\\)</td>(.*?)</tr>", Pattern.DOTALL).matcher(html);
         assertTrue("Google (Firebase) no está en la tabla de proveedores", google.find());
         assertFalse("Firebase sigue figurando para el uso", google.group(1).contains("uso"));
     }
@@ -342,17 +355,18 @@ public class BetaWebTest {
                 .replaceAll(" ([.,:;])", "$1");
     }
 
+    // La hoja de la beta, en web/src/estilos (desde la fase 4 de «Un día» la construye Astro:
+    // en dist va minificada, con el hash en el nombre).
+    private static String hoja() throws IOException {
+        Path fichero = WebDist.web().resolve("src/estilos/beta.css");
+        assertTrue("no existe web/src/estilos/beta.css", Files.exists(fichero));
+        return new String(Files.readAllBytes(fichero), StandardCharsets.UTF_8);
+    }
+
     private static String pagina(String nombre) throws IOException {
-        Path fichero = raiz().resolve("web").resolve(nombre);
+        Path fichero = WebDist.dist().resolve(nombre);
         assertTrue("no existe web/" + nombre, Files.exists(fichero));
         return new String(Files.readAllBytes(fichero), StandardCharsets.UTF_8);
     }
 
-    // La raíz del repositorio: la primera carpeta hacia arriba que contiene web/.
-    private static Path raiz() {
-        Path raiz = Paths.get("").toAbsolutePath();
-        while (raiz != null && !Files.isDirectory(raiz.resolve("web"))) raiz = raiz.getParent();
-        assertNotNull("no se encuentra la carpeta web", raiz);
-        return raiz;
-    }
 }

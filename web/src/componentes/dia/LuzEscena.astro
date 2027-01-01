@@ -1,0 +1,11 @@
+---
+/**
+ * La luz de una escena en la página quieta (sin JavaScript o con movimiento reducido), cuando
+ * no hay una capa fija que la siga. Con movimiento no se ve: manda Luz.
+ *
+ * @prop {'inicio'|'sesion'|'oro'} escena
+ */
+import { brillos, type Escena } from './ambiente';
+interface Props { escena: Escena }
+---
+<span class="luz-escena" aria-hidden="true"><span class="ambiente" style={`background-image:${brillos(Astro.props.escena, true)}`}></span></span>

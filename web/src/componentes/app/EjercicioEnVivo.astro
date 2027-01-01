@@ -1,0 +1,83 @@
+---
+/**
+ * Ejercicio de la sesión en vivo (componente 7): item_envivo_ejercicio.xml, en cristal
+ * estático. Nombre en Display 20, pauta, el descanso en otra línea, «Tu récord» en oro, «La
+ * última vez», el aviso de récord (cristal dorado, con el trofeo lleno), los rótulos de
+ * columna, las filas (en el slot) y «Añadir serie».
+ *
+ * El aviso ocupa siempre su sitio (sin CLS): antes del récord (.sin-record) va apagado, las
+ * filas suben lo que mide con transform y el fondo de la tarjeta, que es un ::before con su
+ * borde, se acorta lo mismo con --pliegue. Cambiar el borde de abajo de un ::before no desplaza
+ * ningún nodo.
+ *
+ * @prop {object} sesion   dia-ejemplo.json → sesion
+ * @prop {boolean} record  si el récord de hoy ya se ha batido
+ */
+import Icono from './Icono.astro';
+const { sesion, record } = Astro.props;
+---
+<div class:list={['ej', { 'sin-record': !record }]} data-pieza="ejercicio">
+  <span class="ej-menu"><Icono nombre="masOpciones" /></span>
+  <p class="ej-nombre display">{sesion.ejercicio}</p>
+  <p class="ej-pauta">{sesion.pauta}</p>
+  <p class="ej-notas">{sesion.descanso}</p>
+  <p class="ej-record" data-pieza="tu-record"><Icono nombre="trofeo" /><span>{record ? sesion.recordDespues : sesion.recordAntes}</span></p>
+  <p class="ej-ultima">{sesion.ultimaVez}</p>
+  <div class="ej-aviso oro-app" data-pieza="aviso-record">
+    <span class="ej-trofeo" data-pieza="trofeo"><Icono nombre="trofeoLleno" /></span>
+    <span class="ej-aviso-texto">
+      <span class="number ej-aviso-titulo">{sesion.aviso}</span>
+      <span class="ej-aviso-antes">{sesion.avisoAntes}</span>
+    </span>
+  </div>
+  <div class="ej-filas" data-pieza="filas">
+    <div class="ej-columnas">
+      <span class="c-serie">Serie</span><span class="c-anterior">Anterior</span><span>kg</span><span>Reps</span><span class="c-hueco"></span>
+    </div>
+    <slot />
+    <span class="ej-anadir"><Icono nombre="mas" />Añadir serie</span>
+  </div>
+</div>
+
+<style>
+  .ej { position: relative; z-index: 0; margin: 24px 16px 0; padding: 16px 0 11px; }
+  .ej::before {
+    content: ""; position: absolute; z-index: -1; inset: 0 0 var(--pliegue, 0px); border-radius: 28px;
+    background: linear-gradient(160deg, var(--a-cristal-alto), var(--a-cristal-medio) 55%, var(--a-cristal-bajo)) border-box;
+    border: 1px solid var(--a-cristal-borde); box-shadow: inset 0 1px 0 var(--a-cristal-brillo);
+  }
+  .ej > p { margin: 0; padding: 0 16px; }
+  /* Lo que mide el aviso con su margen: 10 + 12 + 26 + 2 + 19 + 12. */
+  .sin-record { --pliegue: 81px; }
+  .sin-record .ej-aviso { opacity: 0; visibility: hidden; }
+  .sin-record .ej-filas { transform: translateY(-81px); }
+  .ej-menu { position: absolute; right: 4px; top: 16px; width: 48px; height: 48px; display: grid; place-items: center; }
+  .ej-menu :global(.ico) { width: 24px; height: 24px; }
+  .ej .ej-nombre { font-size: 20px; line-height: 26px; }
+  .ej-pauta { font-size: 16px; line-height: 21px; margin-top: 2px !important; }
+  .ej-notas, .ej-ultima { font-size: 14px; line-height: 19px; color: var(--a-texto-2); margin-top: 2px !important; }
+  .ej-record { display: flex; align-items: center; gap: 7px; font-size: 14px; line-height: 24px; color: var(--a-oro); margin-top: 4px !important; }
+  .ej-record :global(.ico) { width: 24px; height: 24px; }
+  .ej-ultima { margin-top: 4px !important; }
+  .ej-aviso { margin: 10px 12px 0; padding: 12px 14px; display: flex; align-items: center; gap: 12px; border-radius: 16px; }
+  .ej-trofeo { width: 34px; height: 34px; display: grid; place-items: center; color: var(--a-oro-fila); }
+  .ej-trofeo :global(.ico) { width: 24px; height: 24px; }
+  .ej-aviso-texto { display: flex; flex-direction: column; gap: 2px; }
+  :global(.app) .ej-aviso-titulo { font-size: 20px; line-height: 26px; color: var(--a-oro-fila); }
+  .ej-aviso-antes { font-size: 14px; line-height: 19px; }
+  .ej-columnas { display: flex; gap: 6px; padding: 10px 8px 4px 12px; font-size: 13px; line-height: 17px; color: var(--a-texto-2); }
+  .ej-columnas > span { flex: 1; text-align: center; }
+  .ej-columnas .c-serie { flex: 0 0 48px; }
+  .ej-columnas .c-anterior { flex: 1.3 1 0; min-width: 68px; text-align: left; padding-left: 2px; }
+  .ej-columnas .c-hueco { flex: 0 0 48px; }
+  @media (max-width: 379px) {
+    .ej-columnas { gap: 3px; padding-inline: 4px; }
+    .ej-columnas .c-serie { flex-basis: 24px; }
+    .ej-columnas .c-anterior { min-width: 60px; }
+  }
+  .ej-anadir {
+    height: 40px; margin: 10px 12px 0; border: 1px dashed var(--a-tenue); border-radius: 20px; display: flex;
+    align-items: center; justify-content: center; gap: 8px; font: 700 16px/1 "Barlow Condensed", sans-serif;
+  }
+  .ej-anadir :global(.ico) { width: 20px; height: 20px; }
+</style>

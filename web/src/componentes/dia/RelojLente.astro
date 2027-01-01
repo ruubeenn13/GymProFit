@@ -1,0 +1,23 @@
+---
+/**
+ * El reloj gigante con la lente: la cápsula de la barra de la app, de cristal, delante del
+ * reloj. Fuera de ella la hora es una silueta; dentro, otra copia del mismo reloj, ampliada,
+ * recortada y encendida. Solo DOM y transform: --lx y --ly (en em del reloj) dicen dónde está
+ * el centro de la lente respecto al del reloj, y la copia se coloca sola para que lo que se ve
+ * dentro sea lo que hay debajo.
+ *
+ * Decorativo: la hora de cada escena se lee en su texto.
+ *
+ * @prop {string} hora   «07:00»
+ * @prop {string} clase  reloj-dia (fijo, con movimiento) o reloj-escena (quieto)
+ */
+import Odometro from './Odometro.astro';
+const { hora, clase } = Astro.props;
+---
+<div class:list={['reloj-gigante', clase]} aria-hidden="true">
+  <Odometro hora={hora} clase="cara-llena" />
+  <span class="lente">
+    <span class="lente-copia"><Odometro hora={hora} clase="cara-lente" /></span>
+    <span class="lente-macizo"></span>
+  </span>
+</div>

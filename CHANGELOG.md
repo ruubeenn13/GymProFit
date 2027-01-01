@@ -8,6 +8,27 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `06986ffe` | fix(web): en «Un día», el teclado ya no deja el foco en nada invisible: el ✓ y el botón del cierre solo se tabulan cuando se ven (GP-323). |
+| `4ca5421c` | fix(web): en «Un día», la segunda serie tiene su propia frase (GP-323). |
+| `6417ab8b` | fix(web): en «Un día», se quita el check gigante de escritorio, que cruzaba la tarjeta (GP-323). |
+| `5be35e28` | docs(web): las órdenes de la vista previa de `web/README.md` funcionan en PowerShell y avisan de que su formulario de `/beta` envía al Brevo real (GP-323). |
+| `1202b5f5` | fix(web): en «Un día», la serie marcada con el dedo ya no se deshace al rebotar: se conserva mientras la sesión esté en pantalla (GP-323). |
+| `530fdc0a` | fix(web): en el cierre de «Un día», la lente ya no cruza el titular y el reloj no se corta bajo la cabecera al final (GP-323). |
+| `da80c5f0` | fix(web): el titular de «Un día» pasa a «Tu entreno, serie a serie.», sin la frase de la comida ni el enlace a la portada antigua en el pie (GP-323). |
+| `1a47ae54` | refactor(web): en «Un día», el botón de la cabecera mira una clase en lugar de un `:has()` sobre toda la página (GP-323). |
+| `21993d09` | fix(web): en «Un día», el botón de la beta de la cabecera aguanta hasta que llega el del cierre (GP-323). |
+| `c0c3a703` | fix(web): en «Un día» a 320 px, el peso y las repeticiones vuelven a caber en sus campos (GP-323). |
+| `91ea984d` | fix(web): en «Un día», lo que bloqueaba según el jurado: la marca del récord ya no se queda puesta tras un salto, la entrada se va de una vez, la cabecera enseña el botón de la beta, los botones de muestra no van en naranja, el descanso cabe a 320 px y la entradilla dice que la app es gratis (GP-323). |
+| `c187fc54` | fix(web): en «Un día», las tres series alinean sus columnas (GP-323). |
+| `b54ba9d3` | fix(web): girar el móvil ya no devuelve «Un día» al principio (GP-323). |
+| `d36b1f20` | fix(web): en «Un día», la marca del récord se apaga al entrar el cierre y ya no se lee bajo el titular (GP-323). |
+| `1460c997` | fix(web): en «Un día», la marca de antes del récord espera a que la nueva acabe de entrar (GP-323). |
+| `0713ae30` | fix(web): las tarjetas sueltas de «Un día» son opacas: en tableta se leía el móvil a través y en la página quieta un texto bajaba de AA (GP-323). |
+| `153c2ad0` | perf(web): «Un día» responde antes al toque mientras carga: con CPU ×4, mediana de 18 pasadas de unos 240 a 156 ms y bloqueo de 620 a 400 ms (GP-323). |
+| `dd80542e` | build(web): el zip de Cloudflare sale de `scripts/zip-web.py`, que deja fuera `/un-dia`; `web/README.md` explica el despliegue y el arreglo urgente desde `main` (GP-323). |
+| `e9040d47` | feat(web): las legales, la beta y la 404 en Astro llevan los brillos de la app, quietos, en lugar de la persiana (GP-323). Sin publicar en la web. |
+| `3c7c2754` | feat(web): «Un día» sin marco de teléfono en móvil, con menos frases, la lente quieta legible como cristal y un cierre en el que la lente acaba siendo el botón (GP-323). |
+| `ebee37f3` | fix(web): las páginas de la beta en Astro enlazan @gymprofitapp, como las publicadas (GP-323). |
 | `2e9bfc81` | fix(android): en Android 8 o menos, Tus datos, Entrar, eliminar cuenta y cambiar correo o contraseña ya no abren con el teclado puesto (GP-285, lote 5a). |
 | `b43921a4` | fix(android): con letra grande, «Descanso sin pauta» y las demás filas con un dato al lado ya no encogen su segunda línea: el dato baja debajo (GP-285, lote 5a). |
 | `f86e086b` | fix(android): con letra grande, en inglés y en Android 7, el botón de Notificaciones y las fichas de «Acerca de» ya no parten palabras (GP-285, lote 5a). |
@@ -25,6 +46,25 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 | `1816c52e` | feat(android): Perfil en Liquid Glass; con letra grande sus filas se apilan y el correo ya no aplasta su título (GP-285, lote 5a; GP-058). |
 | `74bae09d` | feat(android): base de cristal de las pantallas de cuenta y alta; los diálogos de tema e idioma pasan a hojas (GP-285, lote 5a). |
 | `8945e6c2` | fix(web): los enlaces y menciones a redes de `/beta` y `/beta/dentro` van a @gymprofitapp; antes mandaban a una cuenta ajena. `RedesWebTest` lo vigila. Hace falta subir el zip de la web. |
+| `d25af9b1` | perf(web): la refracción de «Un día» ya no para el hilo principal al compilar; Lighthouse móvil en frío, de 89 (TBT 435 ms) a 99 (TBT 93 ms) (GP-323). |
+| `c80f9f41` | test(web): medidor de fotogramas de «Un día», con la refracción y sin ella (GP-323). |
+| `f19bdb2e` | test(web): el medidor de contraste de «Un día» espera a que pinte (GP-323). |
+| `583b2c0f` | docs(web): el plan de «Un día» dice qué va con el scroll y qué se dispara (GP-323). |
+| `2d32baf6` | fix(web): parada en cualquier punto, «Un día» no deja nada a medias (GP-323). |
+| `a79cda13` | docs(web): el reparto del movimiento de «Un día», al día con lo construido (GP-323). |
+| `99649cb0` | test(web): contraste de «Un día» también a mitad de los cruces (GP-323). |
+| `4780094b` | fix(web): la luz de una escena de «Un día» ya no se suma a la de otra (GP-323). |
+| `14d86625` | test(web): recorrido de «Un día» en el navegador y hora del récord cruzada con su serie (GP-323). |
+| `21cdeab2` | feat(web): el movimiento de «Un día», con la lente del reloj al botón (GP-323). |
+| `fada6061` | fix(web): cada escena de «Un día» enseña su hora y su momento, y el reloj se lee entero (GP-323). |
+| `5f7e1f77` | docs(web): lo medido con las piezas quietas de «Un día» (GP-323). |
+| `0c8f41cb` | test(web): contraste de cada texto de «Un día» sobre los píxeles pintados (GP-323). |
+| `e0a6ae30` | feat(web): refracción de la lente con WebGL, aún sin conectar (GP-323). |
+| `af72d113` | feat(web): «Un día» pasa al cristal de la app, con su luz y la lente en el reloj (GP-323). |
+| `04203e98` | feat(web): el día de ejemplo trae el saludo y lo que viene tras el récord (GP-323). |
+| `5afe6d3f` | feat(web): el día de ejemplo trae lo que enseña hoy «Hoy toca» (GP-323). |
+| `cee299d8` | docs(web,decisiones): «Un día» se ve a través del cristal, con cinco escenas (GP-323). |
+| `c969086b` | fix(web): la política en Astro nombra los proveedores que ya nombra la publicada (GP-323). |
 | `9a10d0cb` | fix(web): la política de privacidad suma Google (ML Kit), por los datos de diagnóstico del lector de códigos de barras, y Google (Gmail), el buzón al que llegan los correos a las direcciones de gymprofit.app. |
 | `a35b06b3` | fix(web): la política de privacidad nombra los proveedores actuales: TiDB Cloud en lugar de Aiven para la base, Sentry para los informes de fallo de la API y el texto de cada aviso en la fila de Firebase; `ProveedoresPrivacidadWebTest` fija la lista. |
 | `04deac3a` | build(api): Tomcat 10.1.63, Netty 4.1.142, HttpClient 5.6.6, HttpCore 5.4.4 y Jackson 2.21.10 (GP-322). |

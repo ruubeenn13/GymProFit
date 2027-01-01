@@ -1,0 +1,58 @@
+---
+/**
+ * «Ya estás dentro», adonde manda Brevo al confirmar (fase 4 de «Un día»): el texto, tal cual estaba en public/beta/dentro.html
+ * (TextoIgualWebTest); la firma pasa a la cabecera común. Sin JavaScript (DEC-050).
+ */
+import Pagina from '../../componentes/comunes/Pagina.astro';
+import '../../estilos/beta.css';
+---
+<Pagina titulo="Ya estás dentro · Beta de GymProFit" descripcion="Tu correo está confirmado: estás en la lista de espera de la beta de GymProFit." noindex hora="19:00" colorOscuro="#0B0C0E" colorClaro="#F5F1EA">
+
+<main class="marco dentro">
+
+  <section class="portada" aria-labelledby="titular">
+
+    <div class="golpe">
+      <div class="sello" aria-hidden="true">
+        <span class="esquirlas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M27 43 l10 10 l21 -22"/></svg>
+      </div>
+      <h1 class="titular" id="titular">
+        <span style="--k: 3.27">Ya estás</span>
+        <span style="--k: 3.06">dentro.</span>
+      </h1>
+      <span class="tajo" aria-hidden="true"></span>
+    </div>
+
+    <div class="llamada">
+      <p class="entrada"><strong>Tu correo está confirmado.</strong> Te escribiremos cuando abra la beta.</p>
+
+      <!-- El paso que se puede dar ya (GP-202, DEC-052). El enlace al grupo solo va aquí y en /beta/entrar. -->
+      <div class="destacado">
+        <h2>Únete ya al grupo de probadores</h2>
+        <p>La beta es una prueba cerrada de Google Play y solo entran las cuentas del grupo. <strong>Hace falta una cuenta de Google</strong>, aunque te hayas apuntado con otro correo: usa la de tu móvil. Así, el día de apertura solo tendrás que aceptar la prueba.</p>
+        <a class="boton" href="https://groups.google.com/g/gymprofit-beta">Unirme al grupo</a>
+      </div>
+
+      <p class="entrada">Mientras, mira cómo nace la app:</p>
+      <div class="redes">
+        <a class="boton hueco" href="https://www.tiktok.com/@gymprofitapp">TikTok</a>
+        <a class="boton hueco" href="https://www.instagram.com/gymprofitapp">Instagram</a>
+      </div>
+      <p class="nota">@gymprofitapp en los dos.</p>
+    </div>
+  </section>
+
+  <footer class="pie">
+    <p>Puedes darte de baja cuando quieras con el enlace de cualquiera de nuestros correos, o escribiendo a <a href="mailto:privacidad@gymprofit.app">privacidad@gymprofit.app</a>. Lo que hacemos con tus datos está en la <a href="/privacidad">política de privacidad</a>.</p>
+    <nav aria-label="Más de GymProFit">
+      <a href="/">Inicio</a>
+      <a href="/privacidad">Privacidad</a>
+      <a href="/terminos">Términos</a>
+      <a href="mailto:soporte@gymprofit.app">Soporte</a>
+    </nav>
+  </footer>
+
+</main>
+
+</Pagina>

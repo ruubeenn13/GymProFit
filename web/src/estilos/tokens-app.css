@@ -1,0 +1,126 @@
+/* ============================================================
+   tokens-app.css — los tokens de la app en oscuro, para la interfaz rehecha en HTML
+   (DEC-069, DEC-071; web/PLAN-UN-DIA.md §1 y §2).
+
+   Liquid Glass (DEC-070): copiados de app/GymProFit/app/src/main/res/values-night/colors.xml,
+   values/colors.xml (gp_marca_*) y values/dimens.xml, con el mismo valor. El color de Android
+   va en #AARRGGBB y el de CSS en #RRGGBBAA. CristalWebTest cruza cada uno con el suyo: el
+   comentario de la derecha es el nombre que busca. 1 dp = 1 px CSS.
+
+   Regla (DEC-071): el cristal solo se usa en las piezas de la app y en la lente.
+   · .cristal: estático, sin desenfoque.
+   · .cristal-vivo: con desenfoque. Solo en el resumen de la sesión, el panel del descanso, el
+     aviso de fin y la barra, que son los que la app lleva vivos.
+   · .maciza: la acción principal. No es cristal: naranja con el acabado de la marca.
+   ============================================================ */
+:root {
+  --a-base: #08090B;                 /* gp_ambiente_base */
+  /* Texto */
+  --a-texto: #F2F2F3;                /* gp_cristal_texto */
+  --a-texto-2: #C9CDD6;              /* gp_cristal_texto_2 */
+  --a-acento: #FFB27A;               /* gp_cristal_acento */
+  --a-grafico: #FF8A3D;              /* gp_cristal_grafico */
+  --a-lente-acento: #FFC9A3;         /* gp_cristal_lente_acento */
+  --a-exito: #8FE3B0;                /* gp_cristal_exito */
+  --a-exito-fondo: #8FE3B029;        /* gp_cristal_exito_fondo */
+  --a-oro: #E8B84B;                  /* gp_cristal_oro */
+  --a-oro-fila: #F0DDA8;             /* gp_cristal_oro_fila */
+  /* Cristal estático */
+  --a-cristal-alto: #FFFFFF29;       /* gp_cristal_alto */
+  --a-cristal-medio: #FFFFFF0D;      /* gp_cristal_medio */
+  --a-cristal-bajo: #FFFFFF17;       /* gp_cristal_bajo */
+  --a-cristal-borde: #FFFFFF2E;      /* gp_cristal_borde */
+  --a-cristal-brillo: #FFFFFF59;     /* gp_cristal_brillo */
+  --a-cristal-boton: #FFFFFF1F;      /* gp_cristal_boton */
+  /* Cristal vivo */
+  --a-vivo-alto: #282A30B8;
+  --a-vivo-bajo: #14161A9E;
+  --a-vivo-sombra: #00000059;
+  --a-vivo-desenfoque: 22px;         /* cristal_desenfoque */
+  /* La lente */
+  --a-lente: #FFFFFF12;
+  --a-lente-brillo: #FFFFFF66;       /* gp_lente_brillo */
+  --a-lente-canto: #FFFFFF14;
+  /* Récord */
+  --a-oro-surco: #00000040;          /* gp_cristal_oro_surco */
+  --a-oro-alto: #E8B84B47;           /* gp_cristal_oro_alto */
+  --a-oro-bajo: #E8B84B14;           /* gp_cristal_oro_bajo */
+  --a-oro-brillo: #FFECBE66;         /* gp_cristal_oro_brillo */
+  /* Campos, pistas y aros */
+  --a-pista: #00000066;              /* gp_cristal_pista */
+  --a-campo-borde: #FFFFFF96;        /* gp_cristal_campo_borde */
+  --a-campo-borde-resaltado: #FFFFFF94; /* gp_cristal_campo_borde_resaltado */
+  --a-tenue: #FFFFFF73;              /* gp_cristal_barra_tenue */
+  --a-descanso-alto: #FFB27A;        /* gp_cristal_descanso_alto */
+  --a-descanso-bajo: #FF6A00;        /* gp_cristal_descanso_bajo */
+  /* La marca maciza */
+  --a-marca-alto: #FF7514;           /* gp_marca_alto */
+  --a-marca-bajo: #F06000;           /* gp_marca_bajo */
+  --a-marca-texto: #1A0E00;          /* gp_marca_texto */
+  --a-marca-brillo: #FFFFFF33;       /* gp_marca_brillo */
+  --a-marca-borde-alto: #FFFFFFB3;   /* gp_marca_borde_alto */
+  --a-marca-borde-bajo: #FFFFFF26;   /* gp_marca_borde_bajo */
+  --a-marca-reflejo: #FFFFFF66;      /* gp_marca_reflejo */
+  --a-marca-sombra: #FF6A0059;       /* gp_marca_sombra */
+  /* Radios */
+  --a-radio-heroe: 30px;             /* radio_cristal_heroe */
+  --a-radio: 26px;                   /* radio_cristal */
+  --a-radio-tile: 22px;              /* radio_cristal_tile */
+  --a-lente-alto: 52px;              /* barra_lente_alto */
+  --a-barra-alto: 64px;              /* barra_alto */
+
+  /* Curvas de Movimiento.java (REBOTE no se usa en la web: ENFATIZADA en su lugar) */
+  --a-enfatizada: cubic-bezier(.05, .7, .1, 1);
+  --a-estandar: cubic-bezier(.2, 0, 0, 1);
+}
+
+.app {
+  font-family: "Barlow", system-ui, sans-serif;
+  color: var(--a-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── El material ────────────────────────────────────────────────────────── */
+.cristal {
+  background: linear-gradient(160deg, var(--a-cristal-alto), var(--a-cristal-medio) 55%, var(--a-cristal-bajo)) border-box;
+  border: 1px solid var(--a-cristal-borde);
+  box-shadow: inset 0 1px 0 var(--a-cristal-brillo);
+}
+.cristal-vivo {
+  background: linear-gradient(160deg, var(--a-vivo-alto), var(--a-vivo-bajo)) border-box;
+  border: 1px solid var(--a-cristal-borde);
+  box-shadow: inset 0 1px 0 var(--a-cristal-brillo), 0 12px 26px var(--a-vivo-sombra);
+  -webkit-backdrop-filter: blur(var(--a-vivo-desenfoque)) saturate(1.8);
+  backdrop-filter: blur(var(--a-vivo-desenfoque)) saturate(1.8);
+}
+.lente-app {
+  background: var(--a-lente) border-box;
+  border: 1px solid var(--a-lente-canto);
+  box-shadow: inset 0 1px 0 var(--a-lente-brillo);
+}
+.oro-app {
+  background: linear-gradient(90deg, var(--a-oro-alto), var(--a-oro-bajo)), var(--a-oro-surco);
+  box-shadow: inset 0 1px 0 var(--a-oro-brillo);
+}
+/* La acción principal: el naranja de la marca con su brillo, su canto y su reflejo. */
+.maciza {
+  position: relative; isolation: isolate; border-radius: 999px; color: var(--a-marca-texto);
+  background:
+    radial-gradient(30% 60% at 50% 14%, var(--a-marca-brillo), transparent),
+    linear-gradient(var(--a-marca-alto), var(--a-marca-bajo));
+  box-shadow: 0 3px 10px var(--a-marca-sombra);
+}
+.maciza::before, .maciza::after { content: ""; position: absolute; border-radius: inherit; pointer-events: none; z-index: -1; }
+.maciza::before {
+  inset: 0; padding: 1.5px; background: linear-gradient(var(--a-marca-borde-alto), var(--a-marca-borde-bajo));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.maciza::after {
+  inset: 3px; background: linear-gradient(var(--a-marca-reflejo), transparent 28%);
+}
+
+/* Roles de texto (themes.xml): Number y Display son Condensed 700 */
+.app .number { font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1; }
+.app .display { font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: .01em; line-height: 1.2; }
+.app .ico { width: 1em; height: 1em; flex: none; }

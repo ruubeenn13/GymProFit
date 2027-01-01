@@ -1,7 +1,6 @@
 package es.pmdm.gymprofit.ui;
 
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -10,7 +9,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -22,9 +20,9 @@ import java.util.stream.Stream;
 // RedesWebTest — la web solo manda a las cuentas de GymProFit.
 //
 // Las cuentas son @gymprofitapp en TikTok, Instagram y YouTube; @gymprofit es de otra
-// persona, y un enlace a ella le regala las visitas que llegan a /beta. Se miran todas
-// las páginas, hojas y scripts de web/: cada enlace a una red y cada @ de GymProFit
-// escrito. Las direcciones de correo @gymprofit.app no son una cuenta y no cuentan.
+// persona, y un enlace a ella le regala las visitas que llegan a /beta. Se miran las
+// fuentes y lo construido (web/src, web/public, web/dist): cada enlace a una red y cada @
+// de GymProFit escrito. Las direcciones de correo @gymprofit.app no son una cuenta y no cuentan.
 // ============================================================
 public class RedesWebTest {
 
@@ -66,13 +64,15 @@ public class RedesWebTest {
         assertTrue("se nombra una cuenta que no es @" + CUENTA + ": " + ajenas, ajenas.isEmpty());
     }
 
-    /** Lo que Pages sirve como texto: páginas, hojas y scripts, sin la documentación. */
+    /** Fuentes y lo que se sirve: páginas, componentes, hojas, scripts y datos, sin dependencias ni documentación. */
     private static List<Path> publicados() throws IOException {
-        Path raiz = Paths.get("").toAbsolutePath();
-        while (raiz != null && !Files.isDirectory(raiz.resolve("web"))) raiz = raiz.getParent();
-        assertNotNull("no se encuentra la carpeta web", raiz);
-        try (Stream<Path> todos = Files.walk(raiz.resolve("web"))) {
-            List<Path> ficheros = todos.filter(p -> p.toString().matches(".*\\.(html|css|js)"))
+        WebDist.dist(); // sin construir, lo que de verdad se sirve no se miraría
+        Path web = WebDist.web();
+        try (Stream<Path> todos = Files.walk(web)) {
+            List<Path> ficheros = todos.filter(Files::isRegularFile)
+                    .filter(p -> p.toString().matches(".*\\.(html|css|js|mjs|ts|astro|json)")
+                            && !web.relativize(p).startsWith("node_modules")
+                            && !p.getFileName().toString().equals("package-lock.json"))
                     .collect(Collectors.toList());
             assertFalse("web/ no tiene páginas", ficheros.isEmpty());
             return ficheros;

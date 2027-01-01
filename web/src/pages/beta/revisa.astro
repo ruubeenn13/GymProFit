@@ -1,0 +1,44 @@
+---
+/**
+ * «Revisa tu correo», adonde manda Brevo tras apuntarse (fase 4 de «Un día»): el texto, tal cual estaba en public/beta/revisa.html
+ * (TextoIgualWebTest); la firma pasa a la cabecera común. Sin JavaScript (DEC-050).
+ */
+import Pagina from '../../componentes/comunes/Pagina.astro';
+import '../../estilos/beta.css';
+---
+<Pagina titulo="Revisa tu correo · Beta de GymProFit" descripcion="Confirma tu correo para entrar en la lista de espera de la beta de GymProFit." noindex hora="19:00" colorOscuro="#0B0C0E" colorClaro="#F5F1EA">
+
+<main class="marco dentro">
+
+  <section class="portada" aria-labelledby="titular">
+
+    <div class="golpe">
+      <div class="sello sobre" aria-hidden="true">
+        <svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M28 32 h28 v20 h-28 z M28 32 l14 11 l14 -11"/></svg>
+      </div>
+      <h1 class="titular" id="titular">
+        <span style="--k: 2.55">Revisa</span>
+        <span style="--k: 4.14">tu correo.</span>
+      </h1>
+      <span class="tajo" aria-hidden="true"></span>
+    </div>
+
+    <div class="llamada">
+      <p class="entrada"><strong>Te acabamos de enviar un correo.</strong> Ábrelo y confirma tu dirección con su botón: hasta entonces no estás en la lista.</p>
+      <p class="entrada">¿No lo ves? Mira en spam o en Promociones. Si en unos minutos no ha llegado, <a href="/beta">vuelve a apuntarte</a>.</p>
+    </div>
+  </section>
+
+  <footer class="pie">
+    <p>Puedes darte de baja cuando quieras con el enlace de cualquiera de nuestros correos, o escribiendo a <a href="mailto:privacidad@gymprofit.app">privacidad@gymprofit.app</a>. Lo que hacemos con tus datos está en la <a href="/privacidad">política de privacidad</a>.</p>
+    <nav aria-label="Más de GymProFit">
+      <a href="/">Inicio</a>
+      <a href="/privacidad">Privacidad</a>
+      <a href="/terminos">Términos</a>
+      <a href="mailto:soporte@gymprofit.app">Soporte</a>
+    </nav>
+  </footer>
+
+</main>
+
+</Pagina>
