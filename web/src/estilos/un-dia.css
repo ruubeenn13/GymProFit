@@ -443,8 +443,6 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
       position: absolute; right: 4px; bottom: calc(100% + 8px); margin: 0; padding: 7px 14px; border-radius: 999px;
       background: #1B1D22; color: var(--texto); font: 600 16px/1.2 "Barlow", sans-serif; opacity: 0;
     }
-    .fuga-check { width: 24vw; max-width: 130px; right: 8vw; top: calc(var(--movil-arriba) + 170px); overflow: visible; }
-    .fuga-check path { fill: none; stroke: var(--a-exito); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
     /* «Hoy toca» suelto: asoma en la entrada, sube bajo la frase y, sin ella, se queda arriba.
        La postura la lleva su caja; lo que entra y sale, la pieza. */
     .pose-hoy { position: absolute; left: 20px; right: 20px; top: var(--bajo-reloj); transform: translateY(calc(84svh - var(--bajo-reloj))); }
@@ -453,7 +451,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
     /* En pantallas bajas el botón de la entrada llega más abajo: «Hoy toca» asoma menos. */
     @media (max-width: 599px) and (max-height: 600px) { .pose-hoy { transform: translateY(calc(87svh - var(--bajo-reloj))); } }
     @media (max-width: 599px) {
-      .escenario > .movil-ventana, .record-movil, .fuga-check { display: none; }
+      .escenario > .movil-ventana, .record-movil { display: none; }
       /* «Hoy toca», entero bajo la frase y con «Empezar» a la vista: sin el carrusel. */
       .pose-hoy .hoy .hoy-carrusel { display: none; }
       /* El panel es la pieza más baja: algo más grande y más arriba, para no dejar hueco. */
@@ -537,7 +535,6 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px
       /* El récord ya se lee en grande encima: aquí, solo su fila. */
       .fuga-record { --zf: 1.3; }
       .fuga-record .ej :is(.ej-nombre, .ej-aviso) { display: none; }
-      .fuga-check { width: 9vw; max-width: 150px; left: calc(var(--margen) + 24px); right: auto; top: calc(var(--bajo-reloj) + 2.2 * var(--frase) + 28px); }
       @media (min-height: 860px) { .fuga-fila, .fuga-descanso { --zf: 1.75; } .fuga-record { --zf: 1.5; } }
       @media (min-height: 1000px) and (min-width: 1500px) { .fuga-fila, .fuga-descanso { --zf: 2.1; } .fuga-series { --zf: 1.75; } .fuga-record { --zf: 1.7; } }
     }

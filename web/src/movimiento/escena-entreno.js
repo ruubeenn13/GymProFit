@@ -70,8 +70,6 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const boton = $('.fuga-marcar', escenario);
   const pista = $('.fuga-pista', escenario);
   const dicho = $('[role="status"]', escenario);
-  const fugaCheck = $('.fuga-check', escenario);
-  const trazo = $('path', fugaCheck);
   const chispas = $('.chispas', escenario);
   // La cuenta atrás va dos veces, en el móvil y en la pieza suelta: se escriben juntas.
   const cuentas = $$('[data-cifra="cuenta"]', escenario);
@@ -126,7 +124,6 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     gsap.set(ejercicio, { '--pliegue': `${pliegue}px` });
   });
   ejercicio.classList.remove('sin-record');
-  gsap.set(trazo, { drawSVG: '0%' });
   gsap.set(record, { opacity: 1 });
   gsap.set([recordRotulo, recordAntes], { opacity: 0 });
   gsap.set(tachon, { drawSVG: '0%' });
@@ -282,9 +279,8 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   let pasando = null;
   let desde = null;      // cuándo empezó su descanso, en ms: corre en segundos de verdad
   let tictac = 0;
-  let checkTl = null;
   let punto = -1;        // por dónde va la escena (0 a 1)
-  function marcarPrimera(si, en = null, trazar = true) {
+  function marcarPrimera(si, en = null) {
     if (marcada === si) return;
     marcada = si;
     aMano = si && en !== null;
@@ -295,14 +291,6 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     escribir(0);
     boton.setAttribute('aria-pressed', String(si));
     dicho.textContent = si && en !== null ? dicho.dataset.dicho : '';
-    // El check gigante, de un trazo, y se va.
-    checkTl?.kill();
-    gsap.set(trazo, { drawSVG: '0%' });
-    gsap.set(fugaCheck, { opacity: si && trazar ? 1 : 0 });
-    if (si && trazar) {
-      checkTl = gsap.timeline().to(trazo, { drawSVG: '100%', duration: s(420), ease: SALIDA })
-        .to(fugaCheck, { opacity: 0, duration: s(260), ease: ESTANDAR }, s(900));
-    }
     // El descanso sube desde abajo (momento 26, 450 ms).
     enElMovil(() => gsap.to(capaDescanso, { y: si ? 0 : 260, duration: s(si ? 450 : 250), ease: si ? ENFATIZADA : ESTANDAR, overwrite: true }));
     clearInterval(tictac);
@@ -401,8 +389,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   const irA = (n) => { dia.irA(minutoDe(n), true); dia.volverA(minutoDe(n)); };
   const PASOS = [
     { en: 0.14, hacer: () => teclear(0), deshacer: () => borrar(0) },
-    { en: AUTO, // Quien pasa de largo de un salto (tecla Fin) no ve un check a destiempo.
-      hacer: (p) => marcarPrimera(true, null, p < AUTO + 0.05), deshacer: () => { if (!aMano) marcarPrimera(false); } },
+    { en: AUTO, hacer: () => marcarPrimera(true), deshacer: () => { if (!aMano) marcarPrimera(false); } },
     { en: 0.34, hacer: () => irA(2), deshacer: () => { dia.irA(dia.entreno, true); dia.volverA(dia.entreno); } },
     { en: CUENTA[0] + (CUENTA[1] - CUENTA[0]) * MAS15, hacer: () => pulsar(sinMarco ? $('[data-pieza="mas15"]', fugaDescanso) : mas15), deshacer: () => {} },
     { en: CUENTA[1], hacer: () => avisarFin(true), deshacer: () => avisarFin(false) },
@@ -429,7 +416,7 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
     punto = (t - ini) / dura;
     const p = Math.max(0, Math.min(1, punto));
     if (aMano && t < sale) marcarPrimera(false);
-    while (hechos < PASOS.length && PASOS[hechos].en <= p) PASOS[hechos++].hacer(p);
+    while (hechos < PASOS.length && PASOS[hechos].en <= p) PASOS[hechos++].hacer();
     while (hechos > 0 && PASOS[hechos - 1].en > p) PASOS[--hechos].deshacer();
     cuenta = Math.max(0, Math.min(1, (p - CUENTA[0]) / (CUENTA[1] - CUENTA[0])));
     ponerCuenta();
@@ -451,5 +438,5 @@ export async function iniciar({ RECORD, TRAMOS, largo }, dia) {
   await ceder();
   fugaFila.inert = false;
 
-  return { quitar() { clearInterval(tictac); checkTl?.kill(); pasando?.kill(); entradaRecord.kill(); tecleos.forEach((t) => t.tl.kill()); } };
+  return { quitar() { clearInterval(tictac); pasando?.kill(); entradaRecord.kill(); tecleos.forEach((t) => t.tl.kill()); } };
 }

@@ -135,6 +135,13 @@ public class UnDiaImpactoWebTest {
     }
 
     @Test
+    public void noQuedaElCheckGigante() throws IOException {
+        assertFalse("el check gigante sigue en la página", pagina().contains("fuga-check"));
+        assertFalse("el check gigante sigue en los estilos", css().contains("fuga-check"));
+        for (Path js : movimiento()) assertFalse(js.getFileName() + " sigue animando el check gigante", leer(js).contains("fuga-check"));
+    }
+
+    @Test
     public void lasAlturasSonLasDefinitivasYNadaQuedaDeLaPersiana() throws IOException {
         String css = css();
         assertFalse("la persiana se quitó", Pattern.compile("persiana|lama").matcher(css).find());
@@ -197,7 +204,7 @@ public class UnDiaImpactoWebTest {
             }
         }
         assertTrue("no hay ningún trozo con SplitText (titulares por caracteres)", split);
-        assertTrue("no hay ningún trozo con DrawSVG (el check y el tachado)", draw);
+        assertTrue("no hay ningún trozo con DrawSVG (el tachado)", draw);
     }
 
     @Test

@@ -230,7 +230,8 @@ otro y un hueco en medio, el reloj en una esquina y la luz casi invisible) por s
   ella. Cada cifra es una columna de cuentakilómetros que rueda (`Odometro.astro`,
   `motor.js → cuentakilometros`). Lleno en la entrada (un poco más claro que el carbón: tapa la luz
   como una silueta), en contorno desde las 19:00, dorado en el récord.
-- **La interfaz se sale del móvil.** La fila de la serie, el aro del descanso y el check escapan del
+- **La interfaz se sale del móvil.** *(El check gigante se quita el 01-01-2027: cruzaba el título de la
+  tarjeta en escritorio.)* La fila de la serie, el aro del descanso y el check escapan del
   teléfono, crecen a escala de página, hacen su momento y vuelven a su sitio exacto (se calculan con
   la pose del móvil, `rectEnEscenario`). El móvil es un plano más: se aparta y se apaga mientras.
 - **La luz es un motivo.** *(El 27-12-2026 el color pasa a ser el de los brillos de la app y la persiana desaparece: §1, «La luz sale de la pantalla».)* Luz de ventana por las lamas de una persiana: bandas proyectadas sobre el
@@ -255,7 +256,7 @@ Escenas de esta vuelta: 7:00 (la luz barre 1200 ms, «07:00» rueda columna a co
 escalón de 60 ms, el titular por caracteres, el móvil sube 120 px y gira de −8° a −2°); 7:00 → 19:00
 (120 svh atados al scroll: las horas ruedan, las lamas giran y se alargan, el color pasa al naranja,
 el móvil cruza al centro y se enciende en «Hoy toca»); 19:00, Torso A (fijada: la fila de la serie 1
-sale y crece, la pista deja sitio a los números cifra a cifra, un check gigante de un trazo; el aro
+sale y crece, la pista deja sitio a los números cifra a cifra, un check gigante de un trazo (quitado el 01-01-2027); el aro
 del descanso enmarca la pantalla con la cuenta atrás gigante atada al scroll y «+15 s» a mitad); y
 19:05, el récord (luz dorada en toda la escena, la marca nueva enorme, la de antes tachada con un
 trazo, el trofeo, 16 chispas DOM solo donde el equipo da la talla, y los dos relojes en oro).
