@@ -134,7 +134,7 @@ def titulares(nav, url):
     ir(p, FIN, 2500)
     comprobar(p.evaluate(letra) is True, "el titular del cierre entra al verse")
     frase = "i => { const l = document.querySelectorAll('.frases li')[i].querySelector('.car'), r = l.getBoundingClientRect(), m = l.parentElement.getBoundingClientRect(); return r.top < m.bottom - 4 && r.bottom > m.top + 4; }"
-    for i, svh in ((1, 260), (2, 300), (4, 500)):
+    for i, svh in ((1, 260), (2, 300), (3, 420), (5, 500)):
         ir(p, 200)
         antes = p.evaluate(frase, i)
         ir(p, svh)
@@ -230,7 +230,7 @@ def lente(nav, url):
 LEGIBLES = """() => {
   const fuera = [];
   for (const [quien, s] of [['titular', '.titular'], ['linea', '.entrada-linea'], ['boton', '.entrada-accion'], ['etiqueta', '.etiqueta'], ['transicion', '.frase-transicion'],
-    ...[1,2,3,4,5].map((n) => ['frase ' + n, `.frases li:nth-child(${n})`]), ['record', '.record-cifra'], ['rotulo', '.record-rotulo'], ['antes', '.record-antes'],
+    ...[1,2,3,4,5,6].map((n) => ['frase ' + n, `.frases li:nth-child(${n})`]), ['record', '.record-cifra'], ['rotulo', '.record-rotulo'], ['antes', '.record-antes'],
     ['fila', '.fuga-fila'], ['panel', '.fuga-descanso'], ['series', '.fuga-series'], ['pieza record', '.fuga-record'], ['hoy', '.fuga-hoy'], ['pista', '.fuga-pista'], ['movil', '.escenario .movil'], ['lente', '.cierre-en .reloj-dia .lente'], ['cierre', '.cierre h2'], ['beta', '.cierre .accion'], ['cabecera', '.cab-beta']]) {
     const e = document.querySelector(s); if (!e) continue;
     let op = 1; for (let n = e; n; n = n.parentElement) op *= getComputedStyle(n).opacity;

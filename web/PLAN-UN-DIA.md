@@ -190,7 +190,7 @@ las mismas piezas de la app (`componentes/app/`), a tamaño de página.
 | 60–190, de 7:00 a 19:00 | las horas, que ruedan de una en una (420 ms) | la lente va a los minutos y vuelve; la luz de Inicio se funde en la de la Sesión; en móvil sube «Hoy toca»; «Empezar» se pulsa | frase disparada (sale 200 ms, entra 400 ms) |
 | 214–310, serie 1 | la fila suelta | los números entran cifra a cifra | la pieza, 500 ms; el check, 260 ms |
 | 310–414, descanso | el panel suelto y su cuenta | la barra se vacía; 19:03 | cuenta atada al scroll; «+15 s» a mitad |
-| 414–486, series 2 y 3 | las dos filas | los minutos llegan a 19:05 | escribir, 150 ms por cifra |
+| 414–486, series 2 y 3 | las dos filas | frase de la segunda desde que salen; los minutos llegan a 19:05 | escribir, 150 ms por cifra |
 | 486–590, récord | la lente, que pasa a los minutos, y la fila de la serie 3 | el dorado se abre desde ella; aviso y fila de oro; la marca nueva entra y la de antes se tacha | dorado 700 ms; marca y tachado 850 ms |
 | pasado 596, cierre | la lente, que baja del reloj y se convierte en el botón | el escenario se apaga, el reloj vuelve a las 07:00; titular, botón y firma | lente 0,8 s: vidrio hasta la mitad del camino, luego toma la forma del botón y se vuelve naranja; al llegar, el botón de verdad la releva. Las letras del titular esperan 600 ms: la lente no las cruza. Al entrar el pie, el reloj se apaga antes de meterse bajo la cabecera |
 
@@ -212,7 +212,7 @@ hora se lea en el mismo sitio que en la base; al moverse, dobla más. `?debug=mo
 `&nivel=alta` fuerzan una u otra para comparar.
 
 **Quieta** (sin JavaScript o con movimiento reducido), junto al móvil de las 19:00 solo se ven las tres
-frases que cuentan lo que hay en él; las otras dos quedan para el lector de pantalla.
+frases que cuentan lo que hay en él; las otras tres quedan para el lector de pantalla.
 
 **Se quita** el reloj pequeño de la cabecera de `/un-dia`: el gigante se lee ya en todas las escenas y
 decía la hora dos veces. En las páginas secundarias se queda.

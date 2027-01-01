@@ -128,10 +128,28 @@ public class UnDiaImpactoWebTest {
         assertEquals("se tacha algo más que la marca de antes", antes, tachada.group(1));
         Matcher frases = Pattern.compile("<ol class=\"frases\"[^>]*>(.*?)</ol>", Pattern.DOTALL).matcher(html);
         assertTrue("las frases de la escena van en una lista", frases.find());
-        assertEquals("cinco frases, una por paso de la sesión", 5, cuenta(frases.group(1), "<li"));
+        assertEquals("seis frases, una por paso de la sesión", 6, cuenta(frases.group(1), "<li"));
         String dichas = texto(frases.group(1));
         assertFalse("«¿Necesitas más? +15 s.» se quitó", dichas.contains("Necesitas más"));
         assertFalse("«Igualar no es récord.» se quitó", dichas.contains("Igualar no es récord"));
+    }
+
+    @Test
+    public void laSegundaSerieTieneSuFraseEnCuantoSalenLasFilas() throws IOException {
+        JsonObject sesion = datos().getAsJsonObject("sesion");
+        JsonObject primera = sesion.getAsJsonArray("series").get(0).getAsJsonObject();
+        JsonObject segunda = sesion.getAsJsonArray("series").get(1).getAsJsonObject();
+        // La frase dice «igual»: si los datos dejan de serlo, hay que cambiarla.
+        for (String campo : new String[]{"kg", "reps"}) {
+            assertEquals("la segunda serie ya no es igual que la primera en " + campo,
+                    primera.get(campo).getAsString(), segunda.get(campo).getAsString());
+        }
+        String frase = "La segunda, igual: " + segunda.get("kg").getAsString() + " kg × " + segunda.get("reps").getAsString() + ".";
+        Matcher li = Pattern.compile("(?s)<li[^>]*data-en=\"([0-9.]+)\"[^>]*>\\s*<span class=\"solo-lector\"[^>]*>([^<]*)</span>").matcher(pagina());
+        String entra = null;
+        while (li.find()) if (li.group(2).replace("&nbsp;", " ").replace('\u00a0', ' ').equals(frase)) entra = li.group(1);
+        assertTrue("falta la frase «" + frase + "»", entra != null);
+        assertEquals("tiene que entrar cuando salen las series 2 y 3", "0.56", entra);
     }
 
     @Test
