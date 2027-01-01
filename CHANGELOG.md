@@ -8,6 +8,9 @@ Hasta publicar en Google Play los lotes no suben la versión (DEC-056): lo que s
 
 | Hash | Descripción |
 |---|---|
+| `06986ffe` | fix(web): en «Un día», el teclado ya no deja el foco en nada invisible: el ✓ y el botón del cierre solo se tabulan cuando se ven (GP-323). |
+| `4ca5421c` | fix(web): en «Un día», la segunda serie tiene su propia frase (GP-323). |
+| `6417ab8b` | fix(web): en «Un día», se quita el check gigante de escritorio, que cruzaba la tarjeta (GP-323). |
 | `5be35e28` | docs(web): las órdenes de la vista previa de `web/README.md` funcionan en PowerShell y avisan de que su formulario de `/beta` envía al Brevo real (GP-323). |
 | `1202b5f5` | fix(web): en «Un día», la serie marcada con el dedo ya no se deshace al rebotar: se conserva mientras la sesión esté en pantalla (GP-323). |
 | `530fdc0a` | fix(web): en el cierre de «Un día», la lente ya no cruza el titular y el reloj no se corta bajo la cabecera al final (GP-323). |
